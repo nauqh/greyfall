@@ -180,7 +180,7 @@ _Avoid_: the drowned, the chosen, the Unkindled
 The hero's name when none was given. A save from before the class pick is named the Wanderer.
 
 **Class**:
-Who the hero came ashore as, picked at a new game's start: Warrior (with a shield), Lancer (who guards, and whose every thrust knocks back), Archer (who shoots from afar and pins with every third arrow) or Monk (who casts from afar and mends itself with every third prayer). The band can hold the hero's own kind.
+Who the hero came ashore as, picked at a new game's start: Warrior (with a shield), Lancer (who guards, and whose every thrust knocks back), Archer (who shoots from afar, pins with every third arrow, draws a heavier shot and looses fire arrows, with no guard and less health) or Monk (who casts from afar and mends itself with every third prayer). The band can hold the hero's own kind.
 _Avoid_: job, role, archetype
 
 **The band**:

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { BOSS_KITS, bossAim, CLASSES, FOES, GIFTS, HERO, LENT, ITEMS, LOOT, lootDrop, NPCS, LEVEL_UP, NO_LEVELS, SOFT_CAP, savedLevels, heroLevel, swingWait, type Levels, kit, levelCost, onOffer, STAMINA, block, canAct, recover, spend, clearLine, clearShot, comboStep, drink, findPath, canReach, foeIntent, routeToward, smoothPath, struck, throughGuard, useIsland } from "../src/index.ts";
+import { BOSS_KITS, bossAim, CLASSES, FOES, GIFTS, HERO, LENT, ITEMS, LOOT, lootDrop, NPCS, LEVEL_UP, NO_LEVELS, SOFT_CAP, savedLevels, heroLevel, swingWait, drawn, drawnBlow, type Levels, kit, levelCost, onOffer, STAMINA, block, canAct, recover, spend, clearLine, clearShot, comboStep, drink, findPath, canReach, foeIntent, routeToward, smoothPath, struck, throughGuard, useIsland } from "../src/index.ts";
 
 const goblin = FOES.torch!;
 const home = { col: 10, row: 10 };
@@ -308,5 +308,27 @@ describe("trade goods", () => {
     expect(lootDrop("spider", 0)).toBe("Spider Silk");
     expect(lootDrop("spider", LOOT["Spider Silk"].chance)).toBeUndefined();
     expect(lootDrop("minotaur", 0)).toBeUndefined();
+  });
+});
+
+describe("a drawn bow", () => {
+  const draw = CLASSES.archer.draw!;
+
+  it("is the archer's alone, with a fire arrow in place of a guard", () => {
+    expect(CLASSES.archer.shield).toBe(false);
+    expect(CLASSES.archer.fire).toBeDefined();
+    expect(kit(new Set(), NO_LEVELS, "archer").hp).toBeLessThan(kit(new Set(), NO_LEVELS, "warrior").hp);
+    expect(CLASSES.warrior.draw).toBeUndefined();
+  });
+
+  it("is a plain shot let go too soon", () => {
+    expect(drawn(draw, draw.least / 2)).toBe(0);
+    expect(drawnBlow(draw, 10, draw.least / 2)).toBe(10);
+  });
+
+  it("grows the blow with the draw, up to its most at full and no further", () => {
+    expect(drawnBlow(draw, 10, draw.full / 2)).toBeGreaterThan(10);
+    expect(drawnBlow(draw, 10, draw.full)).toBe(10 * draw.most);
+    expect(drawnBlow(draw, 10, draw.full * 3)).toBe(10 * draw.most);
   });
 });

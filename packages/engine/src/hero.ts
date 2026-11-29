@@ -24,12 +24,13 @@ export type Levels = Record<Attribute, number>;
  * attributes at a new game, twenty in all, as a Dark Souls class is its starting spread. `weapon`: its blow's own
  * weight, before `scales`, the attributes its attack grows with, each level a share of `LEVEL_UP.attack`.
  */
-export const CLASSES: Record<HeroClass, { start: Levels; weapon: number; chain: number; every: number; speed: number; reach: number; shield: boolean; scales: Partial<Record<Attribute, number>>; knockAll?: boolean; pin?: boolean; mend?: number }> = {
+export const CLASSES: Record<HeroClass, { start: Levels; weapon: number; chain: number; every: number; speed: number; reach: number; shield: boolean; scales: Partial<Record<Attribute, number>>; knockAll?: boolean; pin?: boolean; mend?: number; draw?: Draw; fire?: FireArrow }> = {
   warrior: { start: { vigour: 5, endurance: 4, strength: 2, agility: 2, intelligence: 1, warmth: 3, luck: 3 }, weapon: 6, chain: HERO.chain, every: HERO.every, speed: HERO.speed, reach: 1, shield: true, scales: { strength: 1, agility: 0.5 } },
   // Every thrust throws the foe back, not only the finisher; the most health, slow between blows.
   lancer: { start: { vigour: 8, endurance: 3, strength: 4, agility: 1, intelligence: 0, warmth: 3, luck: 1 }, weapon: 5, chain: 0.9, every: 1.4, speed: 2.5, reach: 1, shield: true, knockAll: true, scales: { strength: 1, vigour: 0.25 } },
-  // Shoots from afar, fliers too, the third arrow pinning its mark; no guard.
-  archer: { start: { vigour: 4, endurance: 4, strength: 1, agility: 5, intelligence: 1, warmth: 2, luck: 3 }, weapon: 2, chain: 0.8, every: 1.3, speed: 3, reach: 5, shield: false, pin: true, scales: { agility: 1 } },
+  // Shoots from afar, fliers too, the third arrow pinning its mark; the shot held to draw it, and a fire arrow in place of a
+  // guard. Reach is paid for in health, a Warrior's less one hit, and a draw any blow breaks.
+  archer: { start: { vigour: 3, endurance: 4, strength: 1, agility: 5, intelligence: 1, warmth: 2, luck: 4 }, weapon: 2, chain: 0.8, every: 1.3, speed: 3, reach: 5, shield: false, pin: true, scales: { agility: 1 }, draw: { least: 0.25, full: 1, most: 2.5, reach: 2, stamina: 24, walk: 0.4 }, fire: { burn: 4, tick: 0.5, share: 0.25, stamina: 30, wait: 2 } },
   // Casts from afar, the third prayer mending this much of its own health; the least health, and no guard.
   monk: { start: { vigour: 3, endurance: 4, strength: 0, agility: 2, intelligence: 5, warmth: 4, luck: 2 }, weapon: 1, chain: 0.8, every: 1.3, speed: 2.6, reach: 4, shield: false, mend: 0.1, scales: { intelligence: 0.75 } },
 };
@@ -480,6 +481,39 @@ export function foeIntent(foe: Cell, home: Cell, hero: Cell | null, stats: FoeSt
  *  back, and a pause starts over. */
 export function comboStep(last: number, secondsReady: number): number {
   return last >= 3 || secondsReady > HERO.combo ? 1 : last + 1;
+}
+
+/** A bow drawn and held: let go before `least` seconds it is a plain shot; after, the arrow's blow grows to `most`
+ *  times a plain one at `full` seconds, which also flies `reach` tiles further, throws its mark back and pins it.
+ *  Loosing costs `stamina`; drawn, the hero walks at `walk` of its pace. */
+export interface Draw {
+  least: number;
+  full: number;
+  most: number;
+  reach: number;
+  stamina: number;
+  walk: number;
+}
+
+/** An arrow loosed alight: a plain shot's blow where it lands, and the ground round it burning `burn` seconds, every
+ *  `tick` seconds hurting a monster stood in it `share` of that blow. It costs `stamina`, then `wait` times the
+ *  finisher's recovery before the next shot. */
+export interface FireArrow {
+  burn: number;
+  tick: number;
+  share: number;
+  stamina: number;
+  wait: number;
+}
+
+/** How far a bow held `held` seconds is drawn, 0 to 1; 0 below its least, a plain shot. */
+export function drawn(draw: Draw, held: number): number {
+  return held < draw.least ? 0 : Math.min(1, held / draw.full);
+}
+
+/** A drawn arrow's blow: a plain one's `attack` grown with the draw. */
+export function drawnBlow(draw: Draw, attack: number, held: number): number {
+  return Math.round(attack * (1 + (draw.most - 1) * drawn(draw, held)));
 }
 
 /** Seconds until the hero can swing again after swing `step`: quick between the first two, a longer recovery after the

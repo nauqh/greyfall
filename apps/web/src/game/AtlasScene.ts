@@ -30,6 +30,8 @@ import {
   GOLD_STONE,
   HERO,
   CLASSES,
+  drawn,
+  drawnBlow,
   type HeroClass,
   ITEMS,
   GIFTS,
@@ -658,6 +660,12 @@ const HERO_ART: Record<HeroClass, { look: Dweller; attack: { key: string; file: 
   archer: { look: { kind: "archer", col: 0, row: 0, color: "blue" }, attack: COMPANION_ATTACK.archer, attack2: COMPANION_ATTACK.archer },
   monk: { look: { kind: "monk", col: 0, row: 0, color: "blue" }, attack: COMPANION_ATTACK.monk, attack2: COMPANION_ATTACK.monk },
 };
+/** The tutorial's notes on the buttons, as the Archer reads them; a class with no shield passes the guard's by. */
+const ARCHER_NOTES: Record<string, string> = { "Left click: Attack": "Left click: Shoot, hold to draw", "Hold right click: Guard": "Hold right click: Aim a fire arrow" };
+/** The ground a fire arrow lights: where it lands and the four beside. */
+const FIRE_SPREAD = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]] as const;
+/** The Archer's shot split in two: the draw, held on its last frame, and the loose. */
+const DRAW_FRAMES = { draw: [0, 3], loose: [4, 7] } as const;
 /** How long a pinning arrow holds its mark, in ms: the Skirmish Hex Shaman's 1.5 s. */
 const PIN_HOLD = 1500;
 /** The Monk's healing swirl, green for a monk's mending and tinted amber for an ember burned. */
@@ -708,8 +716,8 @@ interface Foe extends Body {
   /** Sitting to eat: until when, and health a second. */
   feeding?: { until: number; rate: number };
 }
-/** Ground left burning by a boss's blow (the troll's embers, the king's grave fire): it hurts whoever stands in it
- *  every `every` ms until it dies down. */
+/** Ground left burning by a boss's blow (the troll's embers, the king's grave fire), or by the Archer's fire arrow: it
+ *  hurts whoever of the other side stands in it every `every` ms until it dies down. */
 interface Ember {
   at: Cell;
   until: number;
@@ -718,7 +726,7 @@ interface Ember {
   damage: number;
   /** A web: whoever stands in it walks at this share of their pace. */
   snare?: number;
-  from: Foe;
+  from: Body;
   s: Phaser.GameObjects.Sprite;
 }
 /** A companion in the band, and the spot it keeps on hold. */
@@ -986,6 +994,16 @@ export class AtlasScene extends Phaser.Scene {
   private hero: Body | null = null;
   /** The right button held in play: the shield up, as F. */
   private shieldUp = false;
+  /** The left button held in play, a bow in hand: drawing. */
+  private bowHeld = false;
+  /** When the bow was drawn, in scene ms; -1 when it is not. */
+  private drawAt = -1;
+  /** The right button held in play, a fire arrow in hand: aiming. */
+  private fireHeld = false;
+  /** Where the fire arrow will land, while it is aimed and until it is loosed. */
+  private fireAim: Cell | null = null;
+  /** On the ground while the bow is drawn or a fire arrow aimed: how far the arrow would fly now, and where it lands. */
+  private drawRing: Phaser.GameObjects.Graphics | null = null;
   private keys: Record<"up" | "down" | "left" | "right" | "w" | "a" | "s" | "d", Phaser.Input.Keyboard.Key> | null = null;
   private stamina: number = STAMINA.max;
   /** When stamina was last spent: it comes back only after a pause. */
@@ -1125,6 +1143,10 @@ export class AtlasScene extends Phaser.Scene {
     this.bossKey = "";
     this.hooks.onBoss?.(null);
     this.shieldUp = false;
+    this.bowHeld = false;
+    this.fireHeld = false;
+    this.fireAim = null;
+    this.drawAt = -1;
     this.keys = null;
     this.foes = [];
     this.aloft = null;
@@ -1350,7 +1372,8 @@ export class AtlasScene extends Phaser.Scene {
       for (const p of local.props) if (COVER_ART.has(p.art)) for (const c of footprint(p)) this.cover.add(`${c.col},${c.row}`);
       for (const k of solidCells(local)) this.solid.add(k);
       for (const p of local.props) this.baseOf(p);
-      this.notes = local.notes ?? [];
+      const { shield, fire: alight } = CLASSES[this.cls];
+      this.notes = (local.notes ?? []).flatMap((n) => (alight && ARCHER_NOTES[n.text] ? [{ ...n, text: ARCHER_NOTES[n.text]! }] : shield || !/right click/.test(n.text) ? [n] : []));
       for (const n of this.notes) this.addNote(n);
       this.spawnHero(near);
       if (this.hooks.carry) this.hero!.hp = Math.max(1, Math.min(this.hero!.max, this.hooks.carry.hp));
@@ -1795,13 +1818,20 @@ export class AtlasScene extends Phaser.Scene {
       const cam = this.active;
       if (this.playing) {
         // Dark Souls on a mouse: the left button strikes the way the hero faces, the right held raises the shield.
-        if (p.rightButtonDown()) this.shieldUp = true;
-        else if (p.leftButtonDown()) this.attack(this.time.now);
+        // A bow is drawn while the left is held, and the right looses a fire arrow.
+        const { draw, fire } = CLASSES[this.cls];
+        if (p.rightButtonDown()) return void (fire ? (this.fireHeld = true) : (this.shieldUp = true));
+        if (!p.leftButtonDown() || this.fireHeld) return;
+        if (draw) (this.bowHeld = true), (this.queued = true);
+        else this.attack(this.time.now);
         return;
       }
       this.drag = { x: p.x, y: p.y, sx: cam.scrollX, sy: cam.scrollY, moved: false };
     });
-    const lower = (p: Phaser.Input.Pointer): void => void (p.rightButtonReleased() && (this.shieldUp = false));
+    const lower = (p: Phaser.Input.Pointer): void => {
+      if (p.rightButtonReleased()) this.shieldUp = this.fireHeld = false;
+      if (p.leftButtonReleased()) this.bowHeld = false;
+    };
     this.input.on("pointerupoutside", lower);
     this.input.on("pointermove", (p: Phaser.Input.Pointer) => {
       const d = this.drag;
@@ -2165,6 +2195,7 @@ export class AtlasScene extends Phaser.Scene {
     const whole = blocked ? throughGuard(attack) : attack;
     const dealt = stone < 1 ? Math.max(1, Math.round(whole * stone)) : whole;
     to.hp = struck(to.hp, dealt);
+    if (to === this.hero && this.drawAt >= 0) (this.drawAt = -1), (to.busy = Math.max(to.busy, now + 400));
     if (blocked || to === this.hero || from === this.hero) play(blocked ? BLOCK : to === this.hero ? HURT : HIT, 0.6);
     to.s.setTintFill(blocked ? 0x9cc4e8 : 0xffffff);
     this.time.delayedCall(90, () => untint(to.s));
@@ -2173,7 +2204,8 @@ export class AtlasScene extends Phaser.Scene {
     this.tweens.add({ targets: n, y: n.y - 40, alpha: 0, duration: 700, ease: "Sine.easeOut", onComplete: () => n.destroy() });
     if (to.hp === 0) this.fall(to, from);
     else if (this.band.includes(to as Companion)) this.emitBand();
-    else if (this.foes.includes(to as Foe)) this.flinch(to as Foe, now, 400);
+    // A burn hurts, but breaks no wind-up: else a monster stood in fire could never strike.
+    else if (this.foes.includes(to as Foe) && !open) this.flinch(to as Foe, now, 400);
   }
 
   /** An archer's shot: the draw, then the arrow across, landing if the mark still stands. */
@@ -2183,7 +2215,7 @@ export class AtlasScene extends Phaser.Scene {
   }
 
   /** A missile let fly at `to`: it lands if they still stand and the line is still clear. */
-  private loose(from: Body, to: Body, attack: number, missile: (typeof MISSILE)[string], landed?: () => void): void {
+  private loose(from: Body, to: Body, attack: number, missile: (typeof MISSILE)[string], landed?: () => void): Phaser.GameObjects.Sprite {
     const launch = { ...from.at };
     const [x, y] = [from.s.x, from.s.y - 40];
     const [tx, ty] = [to.s.x, to.s.y - to.lift * 0.5];
@@ -2210,6 +2242,7 @@ export class AtlasScene extends Phaser.Scene {
         landed?.();
       },
     });
+    return m;
   }
 
   /** Blades at drill, heard from up to 14 tiles off and louder the nearer the captain stands. */
@@ -3021,6 +3054,7 @@ export class AtlasScene extends Phaser.Scene {
     play(DASH, 0.5);
     this.spentAt = time;
     this.queued = false;
+    this.drawAt = -1;
     this.roll = { until: time + ms, dx: dx / len, dy: dy / len, speed: (tiles * CELL) / (ms / 1000), trail: 0, back };
     Object.assign(hero, { way: [], busy: time + ms + ROLL.recover });
     if (!back) hero.s.setFlipX(dx < 0);
@@ -3040,11 +3074,49 @@ export class AtlasScene extends Phaser.Scene {
     const rolling = time < this.roll.until;
     if (!hero.dead) hero.s.setAngle(0);
     this.guarding = !rolling && !hero.dead && !this.gone && this.playing && this.shieldUp && CLASSES[this.cls].shield && time >= this.guardBroken;
+    const { draw } = CLASSES[this.cls];
+    const free = !rolling && !hero.dead && !this.gone && this.playing && !this.menu && !this.board && !this.talk;
+    if (this.drawAt >= 0 && !free) this.drawAt = -1;
+    else if (this.drawAt >= 0 && !this.bowHeld) this.looseDrawn(time);
+    else if (draw && this.drawAt < 0 && this.bowHeld && free && time >= hero.busy && time >= hero.next && canAct(this.stamina)) {
+      this.drawAt = time;
+      this.queued = false;
+      hero.way = [];
+      hero.s.play(`${HERO_ART.archer.attack.key}_draw`);
+      play(LEATHER, 0.5);
+    }
+    if (!free || this.drawAt >= 0) this.fireAim = null;
+    else if (this.fireHeld) this.fireAim = this.fireSpot();
+    else if (this.fireAim && time >= hero.busy && time >= hero.next && canAct(this.stamina)) {
+      this.fireArrow(time, this.fireAim);
+      this.fireAim = null;
+    }
+    if (this.fireAim) this.showFireAim(time);
+    else if (this.drawAt < 0) this.drawRing?.clear();
     if (rolling) {
       this.slide(this.roll.dx, this.roll.dy, (this.roll.speed * dt) / 1000, !this.roll.back);
       if (time - this.roll.trail > 45) {
         this.roll.trail = time;
         this.echo();
+      }
+    } else if (this.drawAt >= 0) {
+      // Drawn, it eases along at a creep, the bow kept on the mark the arrow would take if let go now.
+      const [kx, ky] = this.keyDir();
+      if (kx || ky) this.slide(kx, ky, (CLASSES[this.cls].speed * draw!.walk * CELL * dt) / 1000, true);
+      const full = drawn(draw!, (time - this.drawAt) / 1000) === 1;
+      const r = CLASSES[this.cls].reach + (full ? draw!.reach : 0);
+      const foe = this.aim(r);
+      if (foe && Math.abs(foe.s.x - hero.s.x) > 4) hero.s.setFlipX(foe.s.x < hero.s.x);
+      if (!this.drawRing?.active) this.drawRing = this.add.graphics().setDepth(DEPTH.unit - 1);
+      const ink = full ? 0xffd66b : 0xfdfaf0;
+      const ring = this.drawRing.clear().lineStyle(5, ink, full ? 1 : 0.7).strokeCircle(hero.s.x, hero.s.y, (r + 0.5) * CELL);
+      if (foe) ring.lineStyle(4, ink, 0.95).strokeEllipse(foe.s.x, foe.s.y, 0.9 * CELL, 0.4 * CELL);
+      const was = (time - dt - this.drawAt) / 1000;
+      if (drawn(draw!, was) < 1 && drawn(draw!, (time - this.drawAt) / 1000) === 1) {
+        // Fully drawn: a glint, and a click to hear it by.
+        play(CLICK, 0.6);
+        hero.s.setTintFill(0xfff0b0);
+        this.time.delayedCall(90, () => untint(hero.s));
       }
     } else if (this.guarding) {
       // Behind the shield it stands its ground, once any swing is through, the shield kept to the nearest monster.
@@ -3077,7 +3149,7 @@ export class AtlasScene extends Phaser.Scene {
       this.stepped += Math.hypot(hero.s.x - x0, hero.s.y - y0);
       if (this.stepped >= 1.1 * CELL) (this.stepped = 0, play(STEP, 0.6));
     }
-    this.stamina = recover(this.stamina, dt / 1000, (time - this.spentAt) / 1000, this.guarding, this.gear.stamina);
+    this.stamina = recover(this.stamina, dt / 1000, (time - this.spentAt) / 1000, this.guarding || this.drawAt >= 0, this.gear.stamina);
     this.lead(time, dt);
     this.burn(time);
     this.drain(time, dt);
@@ -3181,7 +3253,7 @@ export class AtlasScene extends Phaser.Scene {
     f.busy = time + PACE.recover * 1000;
     if (mark.dead) return;
     const missile = MISSILE[f.kind];
-    if (missile) return this.loose(f, mark, f.stats.attack, missile);
+    if (missile) return void this.loose(f, mark, f.stats.attack, missile);
     if (tileDistance(f.at, mark.at) <= 1 && Math.hypot(mark.s.x - f.s.x, mark.s.y - f.s.y) < 1.6 * CELL) this.hurt(f, mark, f.stats.attack);
   }
 
@@ -3614,7 +3686,8 @@ export class AtlasScene extends Phaser.Scene {
       if (time >= e.until) return void e.s.destroy();
       if (time >= e.tick) {
         e.tick = time + e.every;
-        if (e.damage) for (const b of [this.hero!, ...this.band]) if (!b.dead && b.at.col === e.at.col && b.at.row === e.at.row) this.hurt(e.from, b, e.damage, true);
+        const prey: Body[] = e.from === this.hero ? this.foes : [this.hero!, ...this.band];
+        if (e.damage) for (const b of prey) if (!b.dead && b.at.col === e.at.col && b.at.row === e.at.row) this.hurt(e.from, b, e.damage, true);
       }
       return true;
     });
@@ -3680,6 +3753,9 @@ export class AtlasScene extends Phaser.Scene {
         // The hero's swings fill the wait to the next; a monster's attack plays out over its wind-up.
         const rate = key === HERO_ART.warrior.attack.key || key === HERO_ART.warrior.attack2.key || (key.startsWith("beast_") && /_(attack|windup|recovery)$/.test(key)) ? 10 : key === HEAL_FX.key ? 12 : 16;
         this.anims.create({ key: `${key}_once`, frames: this.anims.generateFrameNumbers(key), frameRate: rate, repeat: 0 });
+      }
+      if (key === HERO_ART.archer.attack.key && !this.anims.exists(`${key}_draw`)) {
+        for (const [part, [start, end]] of Object.entries(DRAW_FRAMES)) this.anims.create({ key: `${key}_${part}`, frames: this.anims.generateFrameNumbers(key, { start, end }), frameRate: part === "draw" ? 8 : 14, repeat: 0 });
       }
       const frames = this.textures.get(key).frameTotal - 1;
       if (frames < 2 || this.anims.exists(`${key}_loop`) || key.startsWith("tileset")) continue;
@@ -4886,14 +4962,121 @@ export class AtlasScene extends Phaser.Scene {
   /** A swing the way the hero faces: at the monster in reach nearest ahead, else the air. */
   private attack(time: number): void {
     const hero = this.hero!;
-    if (hero.dead || this.gone || this.menu || this.board || this.talk || this.guarding || !canAct(this.stamina)) return;
+    if (hero.dead || this.gone || this.menu || this.board || this.talk || this.guarding || this.drawAt >= 0 || !canAct(this.stamina)) return;
     if (time < hero.busy || time < hero.next) return void (this.queued = true);
     this.queued = false;
+    this.heroSwing(this.aim(CLASSES[this.cls].reach), time);
+  }
+
+  /** The monster within `r` tiles nearest ahead of the hero, in a clear line past arm's length. */
+  private aim(r: number): Foe | null {
+    const hero = this.hero!;
     const at = { x: hero.s.x + (hero.s.flipX ? -1 : 1), y: hero.s.y };
-    const { reach: r } = CLASSES[this.cls];
     const reach = this.foes.filter((f) => !f.dead && canReach(r, f.stats) && tileDistance(f.at, hero.at) <= r && Math.hypot(f.s.x - hero.s.x, f.s.y - hero.s.y) < (r + 0.5) * CELL && (r === 1 || clearShot(hero.at, f.at, this.blocks)));
-    const foe = reach.sort((a, b) => Math.hypot(a.s.x - at.x, a.s.y - at.y) - Math.hypot(b.s.x - at.x, b.s.y - at.y))[0];
-    this.heroSwing(foe ?? null, time);
+    return reach.sort((a, b) => Math.hypot(a.s.x - at.x, a.s.y - at.y) - Math.hypot(b.s.x - at.x, b.s.y - at.y))[0] ?? null;
+  }
+
+  /** Where a fire arrow aimed at the pointer would land: the cell under it, or short of it as far as the bow reaches
+   *  and the line runs clear over the hero's own ground, never onto a cliff's face. */
+  private fireSpot(): Cell {
+    const hero = this.hero!;
+    const { reach } = CLASSES[this.cls];
+    const p = this.input.activePointer;
+    const w = this.active.getWorldPoint(p.x, p.y);
+    const want = { col: Math.floor(w.x / CELL), row: Math.floor(w.y / CELL) };
+    const n = Math.max(Math.abs(want.col - hero.at.col), Math.abs(want.row - hero.at.row));
+    let spot = hero.at;
+    for (let i = 1; i <= n; i++) {
+      const c = { col: Math.round(hero.at.col + ((want.col - hero.at.col) * i) / n), row: Math.round(hero.at.row + ((want.row - hero.at.row) * i) / n) };
+      if (tileDistance(c, hero.at) > reach || this.shut(c) || this.blocks(c) || !canStep(spot, c)) break;
+      spot = c;
+    }
+    return spot;
+  }
+
+  /** The aimed fire arrow on the ground: the bow's reach, and the cells it will set burning, pulsing. */
+  private showFireAim(time: number): void {
+    const hero = this.hero!;
+    const at = this.fireAim!;
+    if (Math.abs((at.col + 0.5) * CELL - hero.s.x) > 4) hero.s.setFlipX((at.col + 0.5) * CELL < hero.s.x);
+    if (!this.drawRing?.active) this.drawRing = this.add.graphics().setDepth(DEPTH.unit - 1);
+    const g = this.drawRing.clear().lineStyle(4, 0xfdfaf0, 0.5).strokeCircle(hero.s.x, hero.s.y, (CLASSES[this.cls].reach + 0.5) * CELL);
+    const pulse = 0.6 + 0.4 * Math.sin(time / 120);
+    for (const [dc, dr] of FIRE_SPREAD) {
+      const c = { col: at.col + dc, row: at.row + dr };
+      if (!this.burnable(at, c)) continue;
+      const heart = !dc && !dr;
+      const [x, y, side] = [c.col * CELL + 5, c.row * CELL + 5, CELL - 10];
+      g.fillStyle(0xff7a2a, (heart ? 0.6 : 0.4) * pulse).fillRoundedRect(x, y, side, side, 10);
+      g.lineStyle(heart ? 4 : 3, 0xffb050, pulse).strokeRoundedRect(x, y, side, side, 10);
+    }
+  }
+
+  /** Whether a fire arrow landing at `at` sets `c` burning: open ground on the same level, a step from it. */
+  private burnable(at: Cell, c: Cell): boolean {
+    return (c.col === at.col && c.row === at.row) || (canStep(at, c) && !this.shut(c) && !this.blocks(c));
+  }
+
+  /** A fire arrow loosed at `at`: a blow on whoever stands there, and the ground round it set burning. */
+  private fireArrow(time: number, at: Cell): void {
+    const hero = this.hero!;
+    const { every, fire } = CLASSES[this.cls];
+    const foe = this.foes.find((f) => !f.dead && f.at.col === at.col && f.at.row === at.row) ?? null;
+    this.stamina = spend(this.stamina, fire!.stamina);
+    this.spentAt = time;
+    this.queued = false;
+    this.combo = 0;
+    this.swing(hero, foe, every * fire!.wait * this.gear.swing, time, HERO_ART[this.cls].attack.key);
+    hero.busy = time + (HERO.hit + 0.25) * 1000;
+    play(SWING, 0.6);
+    const land = at;
+    const light = (): void => {
+      const now = this.time.now;
+      play(LIT, 0.5);
+      // One fire at a time: the last dies as this one catches.
+      for (const e of this.embers) if (e.from === hero) e.until = now;
+      for (const [dc, dr] of FIRE_SPREAD) {
+        const c = { col: land.col + dc, row: land.row + dr };
+        if (!this.burnable(land, c)) continue;
+        const s = this.add.sprite((c.col + 0.5) * CELL, (c.row + 0.75) * CELL, "fire").setOrigin(0.5, FIRE.anchor).setScale(0.45).setDepth(DEPTH.unit - 1);
+        this.loop(s, "fire");
+        this.embers.push({ at: c, until: now + fire!.burn * 1000, tick: now + fire!.tick * 1000, every: fire!.tick * 1000, damage: Math.max(1, Math.round(this.gear.attack * fire!.share)), from: hero, s });
+      }
+    };
+    this.time.delayedCall(HERO.hit * 1000, () => {
+      if (hero.dead) return;
+      if (foe && !foe.dead) return void this.loose(hero, foe, this.gear.attack, MISSILE.archer!, light).setTint(0xffa040);
+      const [x, y] = [hero.s.x, hero.s.y - 40];
+      const [tx, ty] = [(land.col + 0.5) * CELL, (land.row + 0.75) * CELL];
+      const m = this.add.sprite(x, y, MISSILE.archer!.key).setDepth(DEPTH.fx).setTint(0xffa040).setRotation(Math.atan2(ty - y, tx - x));
+      this.tweens.add({ targets: m, x: tx, y: ty, duration: Math.max(120, Math.hypot(tx - x, ty - y) / 0.9), onComplete: () => (m.destroy(), light()) });
+    });
+  }
+
+  /** The bow let go: unshot if barely drawn, else an arrow as heavy as the draw; a full one flies further, throws its
+   *  mark back and pins it. */
+  private looseDrawn(time: number): void {
+    const hero = this.hero!;
+    const { draw, reach, every } = CLASSES[this.cls];
+    const held = (time - this.drawAt) / 1000;
+    this.drawAt = -1;
+    const k = drawn(draw!, held);
+    if (!k) return this.heroSwing(this.aim(reach), time);
+    const full = k === 1;
+    const foe = this.aim(reach + (full ? draw!.reach : 0));
+    this.stamina = spend(this.stamina, draw!.stamina);
+    this.spentAt = time;
+    this.combo = 0;
+    hero.next = time + every * this.gear.swing * 1000;
+    hero.busy = time + 300;
+    if (foe && Math.abs(foe.s.x - hero.s.x) > 4) hero.s.setFlipX(foe.s.x < hero.s.x);
+    hero.s.play(`${HERO_ART.archer.attack.key}_loose`);
+    hero.s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => !hero.dead && this.drawAt < 0 && this.play(hero.s, hero.idle));
+    play(SWING, full ? 0.8 : 0.5);
+    if (!foe) return this.toll(time);
+    this.lastHit = foe;
+    const m = this.loose(hero, foe, drawnBlow(draw!, this.gear.attack, held), MISSILE.archer!, full ? () => (BOSSES.has(foe.kind) || this.knockBack(foe, this.time.now), this.pin(foe)) : undefined);
+    if (full) m.setScale(1.5).setTint(0xfff0b0);
   }
 
   /** The hero's next swing of its combo: the first and third cut one way, the second back the other; the third knocks back. */
