@@ -581,15 +581,18 @@ export function footprint(p: Placed, ring = false): Cell[] {
 }
 
 /** Props walked over, not into: gold to pick up, ore nuggets, bones in the grass, a torch on the wall, whatever floats,
- *  and what is too small to read as in the way: a stump, a rack of tools. */
-const UNDERFOOT: ReadonlySet<string> = new Set(["goldStone", "ore1", "ore2", "ore3", "bones", "sconce", "boat", "pirateTowerWater", "bush", "rock", "waterRock", "stump", "tools", "steam"]);
+ *  and what is too small to read as in the way: a bush, a stump, a rack of tools. */
+const UNDERFOOT: ReadonlySet<string> = new Set(["goldStone", "ore1", "ore2", "ore3", "bones", "sconce", "boat", "pirateTowerWater", "bush", "waterRock", "stump", "tools", "steam"]);
+
+/** The largest a rock is drawn and still walked over: a pebble. Any bigger stands in the way. */
+export const PEBBLE = 0.6;
 
 /** The tiles no one walks through: every prop's base but those underfoot, and every fence post, as "col,row". A base
  *  stands centred under the art, drawn on its tile's middle: an even width rounds down, so none juts out to one side. */
 export function solidCells(t: Pick<AtlasTier, "props" | "fences">): Set<string> {
   const out = new Set<string>();
   for (const p of t.props) {
-    if (UNDERFOOT.has(p.art)) continue;
+    if (UNDERFOOT.has(p.art) || (p.art === "rock" && (p.scale ?? 1) <= PEBBLE)) continue;
     const f = FOOT[p.art] ?? { w: 1, d: 1 };
     const half = Math.floor((Math.max(1, Math.round(f.w * (p.scale ?? 1))) - 1) / 2);
     const [col, row] = [Math.round(p.col), Math.round(p.row)];

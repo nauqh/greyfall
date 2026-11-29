@@ -1673,7 +1673,7 @@ function harbour(): AreaMap {
   prop("cave", 100, 20, { fixed: true });
   // The upper bench: the old mine in the crest's face, in its west corner.
   prop("goldMine", 91, 21, { fixed: true });
-  for (const [c, r] of [[88.4, 21.3], [93.3, 21.3]] as const) prop("rock", c, r, { fixed: true });
+  for (const [c, r, scale] of [[88.4, 21.3, 1], [93.3, 21.3, 0.6]] as const) prop("rock", c, r, { scale, fixed: true });
   // The draws of the crowd that stood here once, so the woods grown after keep their places.
   for (let i = 0; i < 12; i++) rng.next();
   // The crest, split by a gully under the crag: its west half up the west stair, its east half only by the long way round

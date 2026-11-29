@@ -168,6 +168,7 @@ export {
   SEA_KINDS,
   WATER_ART,
   LIFTS,
+  PEBBLE,
   TIERS,
   TIER_INFO,
   atlasMap,

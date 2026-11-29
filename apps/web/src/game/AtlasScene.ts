@@ -72,6 +72,7 @@ import {
   atlasMap,
   footprint,
   shown,
+  PEBBLE,
   solidCells,
   inGate,
   useIsland,
@@ -4074,6 +4075,7 @@ export class AtlasScene extends Phaser.Scene {
     for (const w of ways) for (let r = w.row - 1; r <= w.row + 1; r++) for (let c = w.col - 1; c <= w.col + 1; c++) if (!isForest(c, r)) built.add(r * STRAT_COLS + c);
     // What a rock may not crowd: every solid prop and post, and each rock already set in the way.
     const shut = solidCells(tier);
+    for (const d of tier.dwellers) shut.add(`${d.col},${d.row}`);
     // Nor on a woodcutter's way to its tree, or the row below it, whose trees would stand over the walker.
     for (const d of tier.dwellers) {
       if (d.act !== "fell" || !d.to) continue;
@@ -4089,11 +4091,40 @@ export class AtlasScene extends Phaser.Scene {
     // A tree's crown rises some three tiles over its own: with open ground that near to its north it would stand over the
     // way, so it grows low there.
     const low = (c: number, r: number): boolean => walled && (isWalkable(c, r - 1) || isWalkable(c, r - 2) || isWalkable(c - 1, r - 1) || isWalkable(c + 1, r - 1));
-    const woodTree = (c: number, r: number): void => {
+    // A rock or tree with two tiles of open level ground all round stands in the way; one nearer a cliff, a stair,
+    // a building or another block would narrow a pass to one tile or seal it, so none stands there.
+    const roomy = (c: number, r: number): boolean => {
+      if (!this.local || walled) return false;
+      for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) {
+        const [x, y] = [c + dc, r + dr];
+        if (!isWalkable(x, y) || isSlope(x, y) || level(x, y) !== level(c, r) || shut.has(`${x},${y}`)) return false;
+      }
+      return true;
+    };
+    const block = (c: number, r: number, s: Phaser.GameObjects.Sprite, art: string): void => {
+      shut.add(`${c},${r}`);
+      this.solid.add(`${c},${r}`);
+      const b = BASE[art.replace(/^prop_/, "")];
+      if (!b) return;
+      this.boxed.add(`${c},${r}`);
+      const cx = s.x + b.dx * (s.flipX ? -1 : 1) * s.scaleX;
+      this.bases.push({ x0: cx - (b.w * s.scaleX) / 2, x1: cx + (b.w * s.scaleX) / 2, y0: s.y - 12, y1: s.y });
+    };
+    // A tree on open ground is a wall like any other; where it would choke a pass, undergrowth grows instead.
+    const upright = (c: number, r: number, grow: () => Phaser.GameObjects.Sprite): void => {
+      if (!roomy(c, r)) {
+        if (tier.base !== "rock") decor("bush", (c + 0.3 + r01() * 0.4) * CELL, (r + 0.8) * CELL, 0.9);
+        return;
+      }
+      const s = grow();
+      block(c, r, s, s.texture.key);
+    };
+    const woodTree = (c: number, r: number): Phaser.GameObjects.Sprite => {
       if (r01() < 0.55) {
         const pick = r01() < 0.5 ? 0 : 1;
-        spot(c, r, `bigTree${pick}`, BIG_TREE[pick]!);
-      } else decor("tree", (c + 0.3 + r01() * 0.4) * CELL, (r + 0.75 + r01() * 0.2) * CELL);
+        return spot(c, r, `bigTree${pick}`, BIG_TREE[pick]!);
+      }
+      return decor("tree", (c + 0.3 + r01() * 0.4) * CELL, (r + 0.75 + r01() * 0.2) * CELL);
     };
     for (let r = 0; r < STRAT_ROWS; r++) {
       for (let c = 0; c < STRAT_COLS; c++) {
@@ -4117,9 +4148,8 @@ export class AtlasScene extends Phaser.Scene {
         }
         if (isForest(c, r)) {
           if (hedge) {
-            // Bushes along the line, a tree every few tiles: full trees on every tile piled into a wall.
-            decor("bush", (c + 0.5) * CELL, (r + 0.85) * CELL, 1.1);
-            if (r01() < 0.3) decor("tree", (c + 0.4 + r01() * 0.2) * CELL, (r + 0.8) * CELL);
+            // Small trees along the line, not full ones piled into a wall; never bushes, which are walked over.
+            decor("tree", (c + 0.4 + r01() * 0.2) * CELL, (r + 0.85) * CELL, 0.7);
           } else if (groves(c, r)) {
             woodTree(c, r);
             if (r01() < 0.35) decor("tree", (c + r01()) * CELL, (r + 0.45) * CELL);
@@ -4132,13 +4162,11 @@ export class AtlasScene extends Phaser.Scene {
             // An underground map's walls stay bare: a rock set on a wall tile draws on its face. The floor's scatter
             // puts the rubble at their foot.
           } else if (id === "barrowmoor" || id === "greyfall" || tier.base === "rock") {
-            // A burnt stretch of the Emberwood is walled by its dead trees, every tile; elsewhere a bush stands in for some.
-            if (walled || r01() < 0.45) spot(c, r, "prop_deadTree", { ...PROP.deadTree!, scale: walled && !low(c, r) ? 0.55 : 0.42 }, 0, edge(c, r));
-            else decor("bush", (c + 0.5) * CELL, (r + 0.8) * CELL, 0.8);
+            // Walled by dead trees, every tile: a bush is walked over, so none stands in for a wall.
+            spot(c, r, "prop_deadTree", { ...PROP.deadTree!, scale: walled && !low(c, r) ? 0.55 : 0.42 }, 0, edge(c, r));
           } else if (id === "fen") {
-            decor("bush", (c + 0.3 + r01() * 0.4) * CELL, (r + 0.8) * CELL, 0.9);
-            if (r01() < 0.5) decor("bush", (c + r01()) * CELL, (r + 0.5) * CELL, 0.7);
-            if (r01() < 0.35) decor("tree", (c + 0.5) * CELL, (r + 0.9) * CELL);
+            decor("tree", (c + 0.3 + r01() * 0.4) * CELL, (r + 0.85) * CELL, 0.8);
+            if (r01() < 0.5) decor("tree", (c + r01()) * CELL, (r + 0.5) * CELL, 0.6);
           } else {
             decor("tree", (c + 0.3 + r01() * 0.4) * CELL, (r + 0.75 + r01() * 0.3) * CELL);
             if (r01() < 0.25) decor("tree", (c + r01()) * CELL, (r + 0.45) * CELL);
@@ -4159,7 +4187,7 @@ export class AtlasScene extends Phaser.Scene {
           if (grove) {
             const g = clump(c, r);
             if (r01() < (g > 0.6 ? 0.75 : 0.03)) {
-              woodTree(c, r);
+              upright(c, r, () => woodTree(c, r));
               continue;
             }
             if (g > 0.45 && r01() < 0.12) {
@@ -4171,19 +4199,19 @@ export class AtlasScene extends Phaser.Scene {
             if (walled) decor("bush", (c + 0.3 + r01() * 0.4) * CELL, (r + 0.8) * CELL, 0.9);
             else if (id === "emberwood") {
               const pick = r01() < 0.55 ? 0 : 1;
-              spot(c, r, `bigTree${pick}`, BIG_TREE[pick]!, 0);
-            } else if (id === "barrowmoor" || id === "greyfall") spot(c, r, "prop_deadTree", { ...PROP.deadTree!, scale: 0.42 }, 0);
+              upright(c, r, () => spot(c, r, `bigTree${pick}`, BIG_TREE[pick]!, 0));
+            } else if (id === "barrowmoor" || id === "greyfall") upright(c, r, () => spot(c, r, "prop_deadTree", { ...PROP.deadTree!, scale: 0.42 }, 0));
             // The gnomes' rock is bare: boulders and scree on its ledges, no trees.
             // On the mountain, scrub on its lower slopes and boulders above.
-            else if (id === "crags" && this.local) decor(level(c, r) <= 2 ? "tree" : "rock", (c + 0.3 + r01() * 0.4) * CELL, (r + 0.75) * CELL, level(c, r) <= 2 ? 1 : 1.3);
-            else decor("tree", (c + 0.3 + r01() * 0.4) * CELL, (r + 0.75) * CELL);
+            else if (id === "crags" && this.local) upright(c, r, () => decor(level(c, r) <= 2 ? "tree" : "rock", (c + 0.3 + r01() * 0.4) * CELL, (r + 0.75) * CELL, level(c, r) <= 2 ? 1 : 1.3));
+            else upright(c, r, () => decor("tree", (c + 0.3 + r01() * 0.4) * CELL, (r + 0.75) * CELL));
             continue;
           }
         }
         if (!isWalkable(c, r) || isSlope(c, r) || isSlope(c, r - 1) || roads.has(r * STRAT_COLS + c)) {
-          // A cliff's foot: shrubs and stones soften the wall.
+          // A cliff's foot: stones soften the wall. Not a bush, which would read as walked over where no one can step.
           // Not underground, where the stone would sit on the cave wall's face.
-          if (tier.base !== "rock" && !isWalkable(c, r) && level(c, r - 1) > level(c, r) && r01() < 0.45) decor(r01() < 0.6 ? "bush" : "rock", (c + 0.25 + r01() * 0.5) * CELL, (r + 0.92) * CELL);
+          if (tier.base !== "rock" && !isWalkable(c, r) && level(c, r - 1) > level(c, r) && r01() < 0.2) decor("rock", (c + 0.25 + r01() * 0.5) * CELL, (r + 0.92) * CELL);
           continue;
         }
         if (this.local && districtOf(this.local, c, r)?.crops) {
@@ -4200,21 +4228,6 @@ export class AtlasScene extends Phaser.Scene {
         if (roll < chance && !(tier.base === "rock" && !isWalkable(c, r - 1))) {
           const x = (c + 0.2 + r01() * 0.6) * CELL;
           const y = (r + 0.5 + r01() * 0.35) * CELL;
-          // A rock or stump with two tiles of open level ground all round stands in the way; one nearer a cliff, a stair,
-          // a building or another rock stays scenery, or it could narrow a pass to one tile or seal it.
-          const block = (s: Phaser.GameObjects.Sprite, art: string): void => {
-            if (edgy || !this.local || walled) return;
-            for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) {
-              const [x, y] = [c + dc, r + dr];
-              if (!isWalkable(x, y) || isSlope(x, y) || level(x, y) !== level(c, r) || shut.has(`${x},${y}`)) return;
-            }
-            shut.add(`${c},${r}`);
-            this.solid.add(`${c},${r}`);
-            this.boxed.add(`${c},${r}`);
-            const b = BASE[art]!;
-            const cx = s.x + b.dx * (s.flipX ? -1 : 1) * s.scaleX;
-            this.bases.push({ x0: cx - (b.w * s.scaleX) / 2, x1: cx + (b.w * s.scaleX) / 2, y0: s.y - 12, y1: s.y });
-          };
           // Bones only where the dead lie: the moor, and a room dressed as it; elsewhere underground, bare floor.
           if ((id === "barrowmoor" || tier.base === "rock") && r01() < 0.5) {
             if (id === "barrowmoor" || (this.local && districtOf(this.local, c, r)?.dress === "barrowmoor")) spot(c, r, "prop_bones", PROP.bones!, 0);
@@ -4222,10 +4235,11 @@ export class AtlasScene extends Phaser.Scene {
           // A stump is too small to read as in the way: scenery, never a block.
           else if (id === "emberwood" && r01() < 0.35) spot(c, r, "prop_stump", PROP.stump!, 0);
           else if (roll < chance * 0.6 && tier.base !== "rock") decor("bush", x, y, 0.75);
-          else {
+          // A rock stands in the way; where it would choke a pass, only a pebble, walked over.
+          else if (roomy(c, r)) {
             const rock = decor("rock", x, y, 1);
-            block(rock, rock.texture.key);
-          }
+            block(c, r, rock, rock.texture.key);
+          } else decor("rock", x, y, PEBBLE);
         }
       }
     }
