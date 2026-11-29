@@ -99,7 +99,7 @@ export const FOES: Partial<Record<string, FoeStats>> = {
   minotaur: { hp: 340, attack: 24, every: 2.4, windup: 0.9, poise: true, aggro: 9, leash: 14, speed: 2.0, gold: 150 },
   // The Bull's Wall's boss, after the Taurus Demon: a goblin chief on a war boar, on a wall too narrow to circle. Its
   // moves are BOSS_KITS'; it sees the length of its wall.
-  rampartBull: { hp: 300, attack: 24, every: 2.4, windup: 0.85, poise: true, aggro: 10, leash: 40, speed: 2.4, gold: 120 },
+  rampartBull: { hp: 260, attack: 24, every: 2.4, windup: 0.85, poise: true, aggro: 10, leash: 40, speed: 2.4, gold: 120 },
   // The Belfry's boss, after the Bell Gargoyles: a stone gargoyle on the bell loft.
   stoneWarden: { hp: 380, attack: 26, every: 2.6, windup: 1.0, poise: true, aggro: 9, leash: 14, speed: 2.0, gold: 160 },
   // The Landing's end, the Cinder Troll in the Bull's Ring: its moves are BOSS_KITS', warned long, to teach the roll.
@@ -111,8 +111,8 @@ export const FOES: Partial<Record<string, FoeStats>> = {
   // Optional, asleep on its isle: a beast grown vast on the Hearth's warmth.
   shellBelow: { hp: 600, attack: 32, every: 2.6, windup: 1.3, poise: true, aggro: 9, leash: 16, speed: 1.4, gold: 260 },
   // The last: the Citadel's lord, kept warm by his crown, quick for his weight.
-  warlord: { hp: 700, attack: 30, every: 2.0, windup: 0.75, poise: true, aggro: 10, leash: 18, speed: 2.2, gold: 400 },
-  oldBamboo: { hp: 440, attack: 22, every: 2.4, windup: 0.9, poise: true, aggro: 9, leash: 16, speed: 2.0, gold: 220 },
+  warlord: { hp: 620, attack: 30, every: 2.0, windup: 0.75, poise: true, aggro: 10, leash: 18, speed: 2.2, gold: 400 },
+  oldBamboo: { hp: 400, attack: 22, every: 2.4, windup: 0.9, poise: true, aggro: 9, leash: 16, speed: 2.0, gold: 220 },
   // The Belfry's other gargoyle, woken off the far turret when the Warden is half broken.
   gargoyle: { hp: 120, attack: 14, every: 2.2, windup: 0.7, poise: true, aggro: 12, leash: 16, speed: 2.4, gold: 30 },
   // The Rampart Boar's rider, thrown off it at half: a goblin chief afoot.
@@ -165,6 +165,8 @@ export interface BossMove {
   feeds?: number;
   /** One of its raised dead stands a fallen one of this kind back up where it stood; if none is left, nothing. */
   revive?: string;
+  /** Wound up the moment this move lands, with no recover and no wait between: the next blow of a string. */
+  then?: string;
 }
 
 /** What a boss sees of the fight when it picks: its mark held in a web, how many it raised still stand, how many of
@@ -202,62 +204,79 @@ export interface BossKit {
 /** The bosses with moves of their own, after `ATLAS.md`. Tiles, seconds and points. */
 export const BOSS_KITS: Partial<Record<string, BossKit>> = {
   // The Cinder Troll, Tidewake's lesson: a club slam on a ground circle, a charge down a line, the outflow's hot
-  // water flung to scald, each warned long; a charge a rock in the Ring stops dead leaves him dazed and open. Up
-  // close he slams, then sweeps the club round him, then scalds the ground: step aside, back off, get clear.
+  // water flung to scald, each warned long, and every blow on him lands. Up close he slams and lifts the club again,
+  // holding it high before it falls: roll on the fall, not the lift. Right on him he sweeps first. A charge a rock in
+  // the Ring stops dead leaves him dazed and open.
   troll: {
     moves: {
-      slam: { shape: "mark", windup: 1.0, radius: 1, damage: 16 },
-      sweep: { shape: "self", windup: 1.1, radius: 2, damage: 14 },
+      slam: { shape: "mark", windup: 1.0, radius: 1, damage: 16, then: "late" },
+      late: { shape: "mark", windup: 1.6, radius: 1, damage: 16 },
+      sweep: { shape: "self", windup: 1.1, radius: 2, damage: 14, then: "slam" },
       charge: { shape: "line", windup: 0.9, tiles: 6, width: 1, speed: 10, damage: 14, stun: 2.5 },
       toss: { shape: "scatter", windup: 0.95, patches: 3, radius: 2, damage: 4, burn: 3, tick: 0.6, colour: 0xd8f0ff },
     },
     recover: 1.1,
     drops: 16,
-    pick: (d, last) => (d <= 2 ? (last === "slam" ? "sweep" : last === "sweep" ? "toss" : "slam") : d > 6 ? null : last === "charge" ? "toss" : "charge"),
+    pick: (d, last) => (d <= 2 ? (last === "late" ? "toss" : d <= 1 ? "sweep" : "slam") : d > 6 ? null : last === "charge" ? "toss" : "charge"),
   },
-  // The Ember Bull: a horn swipe up close and a stomp round him after it, so beside him is no safe place; from three
-  // tiles off a rush that sets the ash alight behind him, so every rush dodged leaves less floor. Past half he bellows
-  // and rushes twice running, the second turned on where the hero went.
+  // The Ember Bull: his hide turns most of a blow but while he stands spent after a move. A horn swipe up close, a
+  // quick hook after it, then a stomp held long round him; from three tiles off a rush that sets the ash alight behind
+  // him and leaves him blown, the long opening. Past half he bellows, rushes twice running, and bellows again up close after a second rush.
   minotaur: {
     moves: {
-      swipe: { shape: "front", windup: 0.8, radius: 1, damage: 18 },
-      stomp: { shape: "self", windup: 0.9, radius: 2, damage: 20 },
+      swipe: { shape: "front", windup: 0.7, radius: 1, damage: 18, then: "hook" },
+      hook: { shape: "front", windup: 0.4, radius: 1, damage: 12, then: "stomp" },
+      stomp: { shape: "self", windup: 1.3, radius: 2, damage: 20 },
       rush: { shape: "line", windup: 1.0, tiles: 9, width: 1, speed: 11, damage: 22, past: 1, recover: 2, wake: { burn: 6, damage: 5 } },
-      again: { shape: "line", windup: 0.7, tiles: 9, width: 1, speed: 13, damage: 22, past: 1, recover: 2, wake: { burn: 6, damage: 5 } },
-      bellow: { shape: "self", windup: 0.6, radius: 3, damage: 12 },
+      again: { shape: "line", windup: 0.7, tiles: 9, width: 1, speed: 13, damage: 22, past: 1, recover: 2.4, wake: { burn: 6, damage: 5 } },
+      bellow: { shape: "self", windup: 0.6, radius: 3, damage: 12, then: "stomp" },
     },
-    recover: 1.1,
+    recover: 0.8,
     rage: { at: 0.5, haste: 0.75, opener: "bellow" },
+    stone: 0.3,
     pick: (d, last, raging) =>
-      raging && last === "rush" ? "again" : d <= 1 ? (last === "swipe" ? "stomp" : "swipe") : d >= 3 && d <= 9 && last !== "rush" && last !== "again" ? "rush" : null,
+      raging && last === "rush"
+        ? "again"
+        : d <= 1
+          ? raging && last === "again" ? "bellow" : "swipe"
+          : d >= 3 && d <= 9 && last !== "rush" && last !== "again" ? "rush" : null,
   },
-  // The Rampart Boar: a goblin chief on the garrison's war boar, on a wall three lanes wide. It charges down one lane,
-  // stepped out of, and a charge run into the parapet leaves it dazed; the chief hauls it round to charge again where
-  // the hero went, then calls the goblins' cannons down while it turns. Up close it gores, then bucks round it. Past
-  // half the boar throws him: the chief fights on afoot, and the boar, riderless, only gores, bucks and charges, quicker.
+  // The Rampart Boar: a goblin chief on the garrison's war boar, on a wall three lanes wide. Its hide shrugs off
+  // blows but while it stands dazed, and only the parapet dazes it. It charges down one lane, the chief hauls it
+  // round to charge again where the hero went, then calls the goblins' cannons down while it turns: one string. Up
+  // close it gores and bucks late. Past the line the boar throws him: the chief fights on afoot, and the boar,
+  // riderless, charges and doubles back at once, quicker, with no cannons.
   rampartBull: {
     moves: {
-      gore: { shape: "front", windup: 0.7, radius: 1, damage: 20 },
-      buck: { shape: "self", windup: 0.8, radius: 1, damage: 16 },
-      charge: { shape: "line", windup: 1.0, tiles: 14, width: 1, speed: 14, damage: 26, past: 3, stun: 2, recover: 1.4 },
-      wheel: { shape: "line", windup: 0.5, tiles: 14, width: 1, speed: 16, damage: 22, past: 3, stun: 2 },
+      gore: { shape: "front", windup: 0.7, radius: 1, damage: 20, then: "buck" },
+      buck: { shape: "self", windup: 1.2, radius: 1, damage: 16 },
+      charge: { shape: "line", windup: 1.0, tiles: 14, width: 1, speed: 14, damage: 26, past: 3, stun: 2.5, then: "wheel" },
+      wheel: { shape: "line", windup: 0.45, tiles: 14, width: 1, speed: 16, damage: 22, past: 3, stun: 2.5, then: "cannons" },
       cannons: { shape: "scatter", windup: 1.4, patches: 6, radius: 3, damage: 18 },
-      throw: { shape: "summon", windup: 0.4, damage: 0, summon: { kind: "boarChief", n: 1, cap: 1 } },
+      bolt: { shape: "line", windup: 0.8, tiles: 14, width: 1, speed: 16, damage: 24, past: 3, stun: 2.5, then: "back" },
+      back: { shape: "line", windup: 0.4, tiles: 14, width: 1, speed: 16, damage: 22, past: 3, stun: 2.5, recover: 1.6 },
+      throw: { shape: "summon", windup: 0.5, damage: 0, summon: { kind: "boarChief", n: 1, cap: 1 } },
     },
     recover: 1.1,
-    rage: { at: 0.5, haste: 0.6, opener: "throw", look: "pig" },
-    pick: (d, last, raging) =>
-      !raging && last === "charge" ? "wheel" : !raging && (last === "wheel" || d > 12) ? "cannons" : d <= 1 ? (last === "gore" ? "buck" : "gore") : "charge",
+    rage: { at: 0.6, haste: 0.7, opener: "throw", look: "pig" },
+    stone: 0.1,
+    dazedOnly: true,
+    pick: (d, last, raging) => (d <= 1 && last !== "buck" ? "gore" : raging ? "bolt" : "charge"),
   },
   // The Stone Warden: a gargoyle on the bell loft, its skin stone: a blow takes a fifth off it but while it stands open
-  // after a move. It comes down off the bell's frame onto whoever walks in. Up close its wings beat; a step off, the
-  // bell tolls round it, safe only hugging it or past the ring; further, it dives the length of the loft; and it
-  // shakes the roof's stones down. Past half its mate wakes on the far turret. The bell itself, struck, dazes stone.
+  // after a move. It comes down off the bell's frame onto whoever walks in. Up close its wings beat twice, then it
+  // rises and crashes down on the mark late; a step off, the bell tolls round it, safe only hugging it or past the
+  // ring; further, it dives the length of the loft; and it shakes the roof's stones down. Past half its mate wakes on
+  // the far turret and it keeps to the air: it dives and brings the roof down after every dive. The bell itself,
+  // struck, dazes stone.
   stoneWarden: {
     moves: {
-      buffet: { shape: "self", windup: 0.7, radius: 1, damage: 18 },
+      buffet: { shape: "self", windup: 0.7, radius: 1, damage: 18, then: "beat" },
+      beat: { shape: "self", windup: 0.4, radius: 1, damage: 12, then: "crash" },
+      crash: { shape: "mark", windup: 1.5, radius: 1, damage: 22 },
       toll: { shape: "ring", windup: 1.2, inner: 2, radius: 3, damage: 20 },
       dive: { shape: "line", windup: 0.9, tiles: 8, width: 1, speed: 16, flies: true, damage: 22 },
+      swoop: { shape: "line", windup: 0.8, tiles: 8, width: 1, speed: 18, flies: true, damage: 22, then: "rubble" },
       rubble: { shape: "scatter", windup: 1.5, patches: 7, radius: 4, damage: 16 },
       mate: { shape: "summon", windup: 0.6, damage: 0, summon: { kind: "gargoyle", n: 1, cap: 1 } },
     },
@@ -265,64 +284,80 @@ export const BOSS_KITS: Partial<Record<string, BossKit>> = {
     rage: { at: 0.5, haste: 0.8, opener: "mate" },
     stone: 0.2,
     drops: 20,
-    pick: (d, last) =>
-      d <= 1 ? (last === "buffet" ? "rubble" : "buffet") : d <= 3 ? (last === "toll" ? "dive" : "toll") : d <= 8 ? (last === "dive" ? "rubble" : "dive") : "rubble",
+    pick: (d, last, raging) =>
+      d <= 1
+        ? last === "crash" ? (raging ? "swoop" : "toll") : "buffet"
+        : d <= 3 && !raging
+          ? last === "toll" ? "dive" : "toll"
+          : d <= 8 ? (raging ? "swoop" : last === "dive" ? "rubble" : "dive") : "rubble",
   },
   // The Barrow King: the eldest barrow-warden in an old king's bone face, and no blade bites him while the grave
-  // totems round his hall stand. A curse bursts under the mark, grave fire runs the ground from him to it and burns
-  // on, and he raises the barrow's dead; and while a totem lies broken and one of his dead stands, he sends it to
-  // stand the totem up again: cut the dead down before he does. Past half he sings a dirge and raises more.
+  // totems round his hall stand. A curse bursts under the mark and again where the hero went, grave fire runs the
+  // ground from him to it and burns on, and he raises the barrow's dead; and while a totem lies broken and one of his
+  // dead stands, he sends it to stand the totem up again: cut the dead down before he does. Past his line he sings a
+  // dirge, raises more, and after the second curse holds a doom over the mark a long while before it falls.
   barrowKing: {
     moves: {
-      hex: { shape: "mark", windup: 1.0, radius: 1, damage: 22, colour: 0x9a6ae0 },
+      hex: { shape: "mark", windup: 1.0, radius: 1, damage: 22, colour: 0x9a6ae0, then: "rehex" },
+      rehex: { shape: "mark", windup: 0.45, radius: 1, damage: 14, colour: 0x9a6ae0 },
+      curse: { shape: "mark", windup: 0.9, radius: 1, damage: 22, colour: 0x9a6ae0, then: "recurse" },
+      recurse: { shape: "mark", windup: 0.45, radius: 1, damage: 14, colour: 0x9a6ae0, then: "doom" },
+      doom: { shape: "mark", windup: 1.8, radius: 2, damage: 24, colour: 0x9a6ae0 },
       gravefire: { shape: "trail", windup: 1.1, damage: 6, burn: 5, tick: 0.6, colour: 0x7cf0b0 },
       raise: { shape: "summon", windup: 1.4, damage: 0, summon: { kind: "skull", n: 2, cap: 3 } },
       rouse: { shape: "mark", windup: 2.2, radius: 0, damage: 0, revive: "graveTotem", colour: 0x8cf0b4 },
       dirge: { shape: "summon", windup: 0.8, damage: 0, summon: { kind: "skull", n: 3, cap: 4 } },
     },
     recover: 1.2,
-    rage: { at: 0.5, haste: 0.75, opener: "dirge" },
+    rage: { at: 0.66, haste: 0.75, opener: "dirge" },
     wards: "graveTotem",
     pick: (d, last, raging, sees) =>
       sees.fallen > 0 && sees.adds > 0 && last !== "rouse"
         ? "rouse"
         : d > 9
           ? null
-          : last === "hex"
+          : last === "rehex" || last === "doom"
             ? raging ? "raise" : "gravefire"
             : last === "gravefire" || last === null || (sees.fallen > 0 && sees.adds === 0)
               ? "raise"
-              : "hex",
+              : raging ? "curse" : "hex",
   },
-  // The Weaver, after Quelaag: quick and often. It strings webs that hold whoever stands in them, and pounces on whoever
-  // they hold, over anything; it bites up close, leaps the length of its web, and lets its brood down on threads. Past
-  // half it hangs the whole cavern with silk at once.
+  // The Weaver, after Quelaag: quick and often, and her hide turns most of a blow but where she lands from a leap or a
+  // pounce, spent. She strings webs that hold whoever stands in them and leaps after them, and pounces on whoever
+  // they hold, over anything; she bites twice up close and then holds the third. Past her line she hangs the whole
+  // cavern with silk, bites no more, and only weaves and pounces.
   weaver: {
     moves: {
-      bite: { shape: "front", windup: 0.6, radius: 1, damage: 16 },
-      leap: { shape: "line", windup: 0.8, tiles: 7, width: 1, speed: 18, flies: true, damage: 18 },
-      pounce: { shape: "line", windup: 0.5, tiles: 9, width: 1, speed: 22, flies: true, damage: 26 },
-      web: { shape: "scatter", windup: 1.0, patches: 6, radius: 3, damage: 0, burn: 8, tick: 1, snare: 0.4, colour: 0xf0ece0 },
+      bite: { shape: "front", windup: 0.6, radius: 1, damage: 16, then: "nip" },
+      nip: { shape: "front", windup: 0.4, radius: 1, damage: 10, then: "fang" },
+      fang: { shape: "front", windup: 1.2, radius: 1, damage: 20 },
+      leap: { shape: "line", windup: 0.8, tiles: 7, width: 1, speed: 18, flies: true, damage: 18, recover: 1.6 },
+      pounce: { shape: "line", windup: 0.5, tiles: 9, width: 1, speed: 22, flies: true, damage: 26, recover: 1.8 },
+      web: { shape: "scatter", windup: 1.0, patches: 6, radius: 3, damage: 0, burn: 8, tick: 1, snare: 0.4, colour: 0xf0ece0, then: "leap" },
       shroud: { shape: "scatter", windup: 1.0, patches: 14, radius: 5, damage: 0, burn: 10, tick: 1, snare: 0.4, colour: 0xf0ece0 },
       brood: { shape: "summon", windup: 1.2, damage: 0, summon: { kind: "spider", n: 3, cap: 4 } },
     },
-    recover: 0.9,
-    rage: { at: 0.5, haste: 0.75, opener: "shroud" },
+    recover: 0.4,
+    rage: { at: 0.4, haste: 0.75, opener: "shroud" },
+    stone: 0.3,
     pick: (d, last, raging, sees) =>
       sees.snared && last !== "pounce" && d <= 9
         ? "pounce"
-        : d <= 1
-          ? last === "bite" ? "web" : "bite"
-          : last === "web" ? (raging || sees.adds === 0 ? "brood" : "leap") : last === "leap" || last === "brood" ? "web" : d <= 7 ? "leap" : "web",
+        : raging
+          ? last === "leap" ? "shroud" : last === "shroud" && sees.adds === 0 ? "brood" : "web"
+          : d <= 1
+            ? last === "fang" ? "web" : "bite"
+            : last === "leap" && sees.adds === 0 ? "brood" : "web",
   },
   // The Shell Below, asleep on its isle: the first blow on it lands whole and wakes it, and after that no blade gets
-  // through its shell but while it lies flipped. It bites, it stamps the isle round it, and it draws in and spins
-  // down a line; a stone tree or the lake stops the spin and turns it on its back, belly up and open. Past a little
-  // under two thirds it spins twice running.
+  // through its shell but while it lies flipped. It bites, snaps again, then rears and stamps the isle late, and it
+  // draws in and spins down a line; a stone tree or the lake stops the spin and turns it on its back, belly up and
+  // open. Past its line it spins twice running.
   shellBelow: {
     moves: {
-      bite: { shape: "front", windup: 0.9, radius: 1, damage: 26 },
-      stamp: { shape: "self", windup: 1.2, radius: 2, damage: 22 },
+      bite: { shape: "front", windup: 0.9, radius: 1, damage: 26, then: "snap" },
+      snap: { shape: "front", windup: 0.45, radius: 1, damage: 18, then: "stamp" },
+      stamp: { shape: "self", windup: 1.5, radius: 2, damage: 22 },
       spin: { shape: "line", windup: 1.2, tiles: 10, width: 3, speed: 13, damage: 28, stun: 3.5 },
       respin: { shape: "line", windup: 0.7, tiles: 10, width: 3, speed: 15, damage: 28, stun: 3.5 },
     },
@@ -332,54 +367,80 @@ export const BOSS_KITS: Partial<Record<string, BossKit>> = {
     dazedOnly: true,
     sleeps: true,
     pick: (d, last, raging) =>
-      raging && last === "spin" ? "respin" : d <= 1 ? (last === "bite" ? "stamp" : "bite") : d <= 2 ? "stamp" : d <= 10 ? "spin" : null,
+      raging && last === "spin" ? "respin" : d <= 1 ? "bite" : d <= 2 ? "stamp" : d <= 10 ? "spin" : null,
   },
   // The Grey Warlord, the last: his crown drinks the warmth from whoever stands near him, so the hero's stamina bleeds
-  // away beside him and does not come back there: strike and get out. A cleave up close, a lunge that ends at the
-  // mark, and the Grey run along the ground to it, lying long, so the hall closes in. Past half he calls his taken
-  // garrison to him and the crown drinks from further off.
+  // away beside him and does not come back there: strike and get out. His mail turns most of a blow but after the
+  // crown comes down, the last of each string: a cleave, a second, then the crown brought down late; or a lunge to the
+  // mark and the crown after it. The Grey run along the ground, lying long, so the hall closes in. Past his line the
+  // cold rings out round him, the crown drinks from further off, and after each crown falls his taken garrison comes.
   warlord: {
     moves: {
-      cleave: { shape: "front", windup: 0.7, radius: 2, damage: 28 },
-      lunge: { shape: "line", windup: 0.8, tiles: 7, width: 1, speed: 16, damage: 26, past: 1 },
+      cleave: { shape: "front", windup: 0.7, radius: 2, damage: 28, then: "backhand" },
+      backhand: { shape: "front", windup: 0.45, radius: 2, damage: 18, then: "crown" },
+      crown: { shape: "mark", windup: 1.3, radius: 1, damage: 30, recover: 1.8 },
+      lunge: { shape: "line", windup: 0.8, tiles: 7, width: 1, speed: 16, damage: 26, past: 1, then: "crown" },
       grey: { shape: "trail", windup: 1.0, damage: 7, burn: 16, tick: 0.6, colour: 0x9c9fa8 },
+      cold: { shape: "ring", windup: 1.0, inner: 1, radius: 3, damage: 20, colour: 0x9c9fa8 },
       legion: { shape: "summon", windup: 1.0, damage: 0, summon: { kind: "taken", n: 3, cap: 4 } },
     },
-    recover: 1.0,
-    rage: { at: 0.5, haste: 0.65, opener: "legion" },
+    recover: 0.4,
+    rage: { at: 0.7, haste: 0.7, opener: "cold" },
+    stone: 0.35,
     drains: { radius: 2, rate: 18, raging: 3 },
-    pick: (d, last, raging) =>
-      raging && last === "lunge" ? "legion" : d <= 2 ? (last === "cleave" ? "grey" : "cleave") : last === "lunge" ? "grey" : d <= 8 ? "lunge" : "grey",
+    pick: (d, last, raging, sees) =>
+      raging && last === "crown" && sees.adds === 0 ? "legion" : d <= 2 ? (last === "crown" ? "grey" : "cleave") : last === "crown" || d > 8 ? "grey" : "lunge",
   },
-  // Old Bamboo, the pandas' grandsire on the Tinker Peak: he rolls, he belly-slams round him, he hurls bamboo, and
-  // after it he sits down to eat, mending as he chews until a blow startles him out of it. His cubs are not taken:
-  // struck once, they run. Past half he calls them all back.
+  // Old Bamboo, the pandas' grandsire on the Tinker Peak: his fur turns most of a blow but while he sits to eat. He
+  // swats and belly-slams late after it, he rolls and rolls back and slams, he hurls bamboo, and after it he sits down
+  // to eat, mending as he chews, open, until a blow startles him out of it. His cubs are not taken: struck once, they
+  // run. Past half he shakes the peak, calls the cubs back, and hurls twice before he eats.
   oldBamboo: {
     moves: {
-      slam: { shape: "self", windup: 1.0, radius: 2, damage: 22 },
-      roll: { shape: "line", windup: 1.0, tiles: 8, width: 2, speed: 12, damage: 22 },
+      swat: { shape: "front", windup: 0.6, radius: 1, damage: 16, then: "slam" },
+      slam: { shape: "self", windup: 1.4, radius: 2, damage: 22 },
+      roll: { shape: "line", windup: 1.0, tiles: 8, width: 2, speed: 12, damage: 22, then: "tumble" },
+      tumble: { shape: "line", windup: 0.45, tiles: 8, width: 2, speed: 12, damage: 18, then: "slam" },
       toss: { shape: "scatter", windup: 1.1, patches: 4, radius: 2, damage: 14 },
+      hail: { shape: "scatter", windup: 1.0, patches: 6, radius: 3, damage: 14, then: "toss" },
       eat: { shape: "self", windup: 0.6, radius: 0, damage: 0, recover: 4, feeds: 16, colour: 0x8cd080 },
+      quake: { shape: "self", windup: 0.9, radius: 3, damage: 18 },
       cubs: { shape: "summon", windup: 1.2, damage: 0, summon: { kind: "pandaCub", n: 3, cap: 3 } },
     },
-    recover: 1.2,
-    rage: { at: 0.5, haste: 0.75, opener: "cubs" },
-    pick: (d, last) => (last === null ? "cubs" : last === "toss" ? "eat" : d <= 2 ? (last === "slam" ? "toss" : "slam") : last === "roll" ? "toss" : d <= 8 ? "roll" : "toss"),
+    recover: 0.5,
+    rage: { at: 0.5, haste: 0.75, opener: "quake" },
+    stone: 0.25,
+    pick: (d, last, raging, sees) =>
+      last === null || (raging && last === "quake" && sees.adds === 0)
+        ? "cubs"
+        : last === "toss"
+          ? "eat"
+          : last === "slam" || d > 8
+            ? raging ? "hail" : "toss"
+            : d <= 1 ? "swat" : "roll",
   },
   // The Sun Sentinel, Sunhold's hall guard: its shield turns every blow from the side it faces, so it is beaten
-  // from behind. A thrust that runs it past the mark (turn and strike), a sunburst in a ring round it, and sunfire
-  // falling to burn. Past half it throws the shield down: every blow lands now, but it comes twice as quick.
+  // from behind. A thrust that runs it past the mark (turn and strike), a shield bash twice and a sunburst held late
+  // in a ring round it, and sunfire falling to burn before it thrusts. Past its line it throws the shield down: every
+  // blow lands now, but it comes quicker, thrusts and turns to thrust back at once, and flares round it up close.
   sunSentinel: {
     moves: {
       thrust: { shape: "line", windup: 0.9, tiles: 6, width: 1, speed: 22, damage: 26, past: 2 },
-      sunburst: { shape: "ring", windup: 1.2, inner: 2, radius: 4, damage: 22, colour: 0xffe080 },
-      sunfire: { shape: "scatter", windup: 1.2, patches: 5, radius: 3, damage: 6, burn: 3, tick: 0.5, colour: 0xffd040 },
+      bash: { shape: "front", windup: 0.6, radius: 1, damage: 18, then: "rebash" },
+      rebash: { shape: "front", windup: 0.4, radius: 1, damage: 12, then: "sunburst" },
+      sunburst: { shape: "ring", windup: 1.4, inner: 2, radius: 4, damage: 22, colour: 0xffe080 },
+      sunfire: { shape: "scatter", windup: 1.2, patches: 5, radius: 3, damage: 6, burn: 3, tick: 0.5, colour: 0xffd040, then: "thrust" },
+      lance: { shape: "line", windup: 0.8, tiles: 6, width: 1, speed: 22, damage: 26, past: 2, then: "back" },
+      back: { shape: "line", windup: 0.45, tiles: 6, width: 1, speed: 22, damage: 22, past: 2, recover: 1.6 },
       flare: { shape: "self", windup: 0.7, radius: 3, damage: 18, colour: 0xffe080 },
     },
     recover: 1.4,
-    rage: { at: 0.5, haste: 0.5, opener: "flare", bare: true },
+    rage: { at: 0.35, haste: 0.6, opener: "flare", bare: true },
     shield: true,
-    pick: (d, last) => (d <= 2 ? (last === "sunburst" ? "thrust" : "sunburst") : last === "thrust" ? "sunfire" : d <= 6 ? "thrust" : "sunfire"),
+    pick: (d, last, raging) =>
+      raging
+        ? d <= 2 && last !== "flare" ? "flare" : last === "back" ? "sunfire" : "lance"
+        : d <= 2 ? (last === "sunburst" ? "thrust" : "bash") : last === "thrust" ? "sunfire" : d <= 6 ? "thrust" : "sunfire",
   },
 };
 

@@ -229,9 +229,9 @@ describe("a boss's moves", () => {
     expect(line).toHaveLength(11);
     expect(line.at(-1)).toEqual({ col: 11, row: 5 });
     expect(new Set(line.map((c) => c.row))).toEqual(new Set([5]));
-    expect(boar.pick(6, "charge", false, calm)).toBe("wheel");
-    expect(boar.pick(6, "wheel", false, calm)).toBe("cannons");
-    expect(boar.pick(6, "charge", true, calm)).toBe("charge");
+    expect(boar.moves.charge!.then).toBe("wheel");
+    expect(boar.moves.wheel!.then).toBe("cannons");
+    expect(boar.pick(6, "cannons", true, calm)).toBe("bolt");
   });
   it("stops the minotaur's rush at a rock, short of its reach", () => {
     useIsland({ rows: ["............", ".....%......", "............"], start: { a: { castle: { col: 1, row: 1 }, barracks: { col: 1, row: 1 } }, b: { castle: { col: 1, row: 1 }, barracks: { col: 1, row: 1 } } }, mines: [], lair: { col: 1, row: 1 } });
@@ -264,6 +264,51 @@ describe("a boss's moves", () => {
     expect(BOSS_KITS.barrowKing!.pick(5, "hex", false, { snared: false, adds: 0, fallen: 1 })).not.toBe("rouse");
     expect(BOSS_KITS.oldBamboo!.pick(5, "toss", false, calm)).toBe("eat");
   });
+  it("strings blows to moves of its own kit, two to four long, each string ending", () => {
+    for (const [kind, kit] of Object.entries(BOSS_KITS)) {
+      let strings = 0;
+      for (const [name, m] of Object.entries(kit!.moves)) {
+        if (m.then) expect(kit!.moves[m.then], `${kind} ${name} then ${m.then}`).toBeDefined();
+        if (Object.values(kit!.moves).some((o) => o.then === name)) continue;
+        const seen = new Set([name]);
+        for (let at = m; at.then; at = kit!.moves[at.then]!) {
+          expect(seen.has(at.then), `${kind} ${name} loops`).toBe(false);
+          seen.add(at.then);
+        }
+        if (seen.size > 1) (strings++, expect(seen.size, `${kind} ${name}`).toBeLessThanOrEqual(4));
+      }
+      expect(strings, kind).toBeGreaterThan(0);
+    }
+  });
+  it("holds a late blow in every boss's strings, and winds up quick only as a string's next blow", () => {
+    for (const [kind, kit] of Object.entries(BOSS_KITS)) {
+      const moves = Object.values(kit!.moves);
+      expect(moves.some((m) => m.then && kit!.moves[m.then]!.windup > m.windup), kind).toBe(true);
+      for (const [name, m] of Object.entries(kit!.moves))
+        if (m.windup < 0.45) expect(moves.some((o) => o.then === name), `${kind} ${name}`).toBe(true);
+    }
+  });
+  it("turns each boss at its own line, and each its own way", () => {
+    const lines = Object.fromEntries(Object.entries(BOSS_KITS).map(([k, kit]) => [k, kit!.rage?.at]));
+    expect(lines).toEqual({ troll: undefined, minotaur: 0.5, rampartBull: 0.6, stoneWarden: 0.5, barrowKing: 0.66, weaver: 0.4, shellBelow: 0.6, warlord: 0.7, oldBamboo: 0.5, sunSentinel: 0.35 });
+    const raged = Object.values(BOSS_KITS).filter((k) => k!.rage);
+    expect(raged.filter((k) => k!.moves[k!.rage!.opener!]!.summon).length).toBeLessThanOrEqual(raged.length / 2);
+    for (const [kind, kit] of Object.entries(BOSS_KITS)) {
+      if (!kit!.rage) continue;
+      const picks = (raging: boolean) => Array.from({ length: 15 }, (_, d) => [null, ...Object.keys(kit!.moves)].map((l) => kit!.pick(d, l, raging, calm))).flat().join();
+      expect(picks(true), kind).not.toBe(picks(false));
+    }
+  });
+  it("is hard to hurt but in its opening, all but the troll, and each opening its own", () => {
+    const gate = (k: (typeof BOSS_KITS)[string]) => (k!.wards ? "wards" : k!.shield ? "shield" : k!.dazedOnly ? "dazed" : k!.stone !== undefined ? "stone" : "none");
+    expect(gate(BOSS_KITS.troll)).toBe("none");
+    for (const k of ["minotaur", "rampartBull", "weaver", "warlord", "oldBamboo"]) expect(gate(BOSS_KITS[k]), k).not.toBe("none");
+    expect(BOSS_KITS.oldBamboo!.moves.eat!.recover).toBeGreaterThan(BOSS_KITS.oldBamboo!.recover * 4);
+    expect(BOSS_KITS.weaver!.moves.pounce!.recover).toBeGreaterThan(BOSS_KITS.weaver!.recover * 3);
+    expect(BOSS_KITS.warlord!.moves.crown!.recover).toBeGreaterThan(BOSS_KITS.warlord!.recover * 3);
+    const walls = Object.entries(BOSS_KITS).filter(([k, kit]) => k !== "shellBelow" && Object.values(kit!.moves).some((m) => m.stun)).map(([k]) => k);
+    expect(walls).toEqual(["troll", "rampartBull"]);
+  });
   it("tolls a ring round the warden, safe up close", () => {
     const ring = bossAim(BOSS_KITS.stoneWarden!.moves.toll!, { col: 5, row: 5 }, { col: 7, row: 5 }, open);
     expect(ring.every((c) => Math.max(Math.abs(c.col - 5), Math.abs(c.row - 5)) >= 2)).toBe(true);
@@ -271,8 +316,8 @@ describe("a boss's moves", () => {
   });
   it("raises only while the king's raised dead are few, and leaves the cannons to the boar's chief", () => {
     expect(BOSS_KITS.barrowKing!.moves.raise!.summon).toEqual({ kind: "skull", n: 2, cap: 3 });
-    expect(boar.pick(5, "wheel", false, calm)).toBe("cannons");
-    expect(boar.pick(5, "wheel", true, calm)).toBe("charge");
+    expect(boar.pick(5, "cannons", false, calm)).toBe("charge");
+    expect(boar.moves.bolt!.then).toBe("back");
   });
 });
 
