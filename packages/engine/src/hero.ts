@@ -132,11 +132,13 @@ export const FOES: Partial<Record<string, FoeStats>> = {
  *   unless it `flies`;
  * - scatter: `patches` cells within `radius` of the mark, the mark's own first;
  * - trail: the cells from the boss to the mark;
- * - summon: `n` of `kind` raised beside the boss, while fewer than `cap` it raised still stand.
+ * - summon: `n` of `kind` raised beside the boss, while fewer than `cap` it raised still stand;
+ * - wave: a shockwave rolling out from the boss to `radius` at `speed` tiles a second, hurting only at its front: roll
+ *   through it as it passes.
  * With `burn`, the cells stay alight that many seconds, hurting `damage` every `tick`, guard or no.
  */
 export interface BossMove {
-  shape: "mark" | "self" | "ring" | "front" | "line" | "scatter" | "trail" | "summon";
+  shape: "mark" | "self" | "ring" | "front" | "line" | "scatter" | "trail" | "summon" | "wave";
   windup: number;
   damage: number;
   radius?: number;
@@ -198,7 +200,16 @@ export interface BossKit {
   drops?: number;
   /** Stamina drawn a second from a hero within `radius` tiles, and none of it coming back there. */
   drains?: { radius: number; rate: number; raging?: number };
+  /** Struck this many times, as in Hollow Knight, it reels: its blow undone, open and hurt in full a moment. */
+  stagger?: number;
   pick(distance: number, last: string | null, raging: boolean, sees: BossSight): string | null;
+}
+
+/** One of `options` at random, never `last` again while another is left: a boss with a choice, not a loop learnt once. */
+export function vary(last: string | null, ...options: string[]): string {
+  const fresh = options.filter((o) => o !== last);
+  const from = fresh.length ? fresh : options;
+  return from[Math.floor(Math.random() * from.length)]!;
 }
 
 /** The bosses with moves of their own, after `ATLAS.md`. Tiles, seconds and points. */
@@ -217,7 +228,8 @@ export const BOSS_KITS: Partial<Record<string, BossKit>> = {
     },
     recover: 1.1,
     drops: 16,
-    pick: (d, last) => (d <= 2 ? (last === "late" ? "toss" : d <= 1 ? "sweep" : "slam") : d > 6 ? null : last === "charge" ? "toss" : "charge"),
+    stagger: 8,
+    pick: (d, last) => (d <= 2 ? (last === "late" ? "toss" : d <= 1 ? vary(last, "sweep", "slam") : "slam") : d > 6 ? null : last === "charge" ? "toss" : "charge"),
   },
   // The Ember Bull: his hide turns most of a blow but while he stands spent after a move. A horn swipe up close, a
   // quick hook after it, then a stomp held long round him; from three tiles off a rush that sets the ash alight behind
@@ -230,16 +242,18 @@ export const BOSS_KITS: Partial<Record<string, BossKit>> = {
       rush: { shape: "line", windup: 1.0, tiles: 9, width: 1, speed: 11, damage: 22, past: 1, recover: 2, wake: { burn: 6, damage: 5 } },
       again: { shape: "line", windup: 0.7, tiles: 9, width: 1, speed: 13, damage: 22, past: 1, recover: 2.4, wake: { burn: 6, damage: 5 } },
       bellow: { shape: "self", windup: 0.6, radius: 3, damage: 12, then: "stomp" },
+      tremor: { shape: "wave", windup: 1.1, radius: 6, speed: 7, damage: 16, colour: 0xff7a3a },
     },
     recover: 0.8,
     rage: { at: 0.5, haste: 0.75, opener: "bellow" },
     stone: 0.3,
+    stagger: 10,
     pick: (d, last, raging) =>
       raging && last === "rush"
         ? "again"
         : d <= 1
-          ? raging && last === "again" ? "bellow" : "swipe"
-          : d >= 3 && d <= 9 && last !== "rush" && last !== "again" ? "rush" : null,
+          ? raging && last === "again" ? "bellow" : vary(last, "swipe", "swipe", "stomp", "tremor")
+          : d >= 3 && d <= 9 && last !== "rush" && last !== "again" ? vary(last, "rush", "rush", "tremor") : null,
   },
   // The Rampart Boar: a goblin chief on the garrison's war boar, on a wall three lanes wide. Its hide shrugs off
   // blows but while it stands dazed, and only the parapet dazes it. It charges down one lane, the chief hauls it
@@ -284,12 +298,13 @@ export const BOSS_KITS: Partial<Record<string, BossKit>> = {
     rage: { at: 0.5, haste: 0.8, opener: "mate" },
     stone: 0.2,
     drops: 20,
+    stagger: 10,
     pick: (d, last, raging) =>
       d <= 1
-        ? last === "crash" ? (raging ? "swoop" : "toll") : "buffet"
+        ? last === "crash" ? (raging ? "swoop" : "toll") : vary(last, "buffet", "buffet", "toll")
         : d <= 3 && !raging
-          ? last === "toll" ? "dive" : "toll"
-          : d <= 8 ? (raging ? "swoop" : last === "dive" ? "rubble" : "dive") : "rubble",
+          ? vary(last, "toll", "dive")
+          : d <= 8 ? (raging ? vary(last, "swoop", "swoop", "rubble") : vary(last, "dive", "rubble")) : "rubble",
   },
   // The Barrow King: the eldest barrow-warden in an old king's bone face, and no blade bites him while the grave
   // totems round his hall stand. A curse bursts under the mark and again where the hero went, grave fire runs the
@@ -307,20 +322,22 @@ export const BOSS_KITS: Partial<Record<string, BossKit>> = {
       raise: { shape: "summon", windup: 1.4, damage: 0, summon: { kind: "skull", n: 2, cap: 3 } },
       rouse: { shape: "mark", windup: 2.2, radius: 0, damage: 0, revive: "graveTotem", colour: 0x8cf0b4 },
       dirge: { shape: "summon", windup: 0.8, damage: 0, summon: { kind: "skull", n: 3, cap: 4 } },
+      wail: { shape: "wave", windup: 1.2, radius: 7, speed: 5, damage: 14, colour: 0x9a6ae0 },
     },
     recover: 1.2,
     rage: { at: 0.66, haste: 0.75, opener: "dirge" },
     wards: "graveTotem",
+    stagger: 12,
     pick: (d, last, raging, sees) =>
       sees.fallen > 0 && sees.adds > 0 && last !== "rouse"
         ? "rouse"
         : d > 9
           ? null
           : last === "rehex" || last === "doom"
-            ? raging ? "raise" : "gravefire"
+            ? raging ? vary(last, "raise", "wail") : "gravefire"
             : last === "gravefire" || last === null || (sees.fallen > 0 && sees.adds === 0)
               ? "raise"
-              : raging ? "curse" : "hex",
+              : raging ? vary(last, "curse", "curse", "wail") : vary(last, "hex", "hex", "gravefire"),
   },
   // The Weaver, after Quelaag: quick and often, and her hide turns most of a blow but where she lands from a leap or a
   // pounce, spent. She strings webs that hold whoever stands in them and leaps after them, and pounces on whoever
@@ -340,14 +357,15 @@ export const BOSS_KITS: Partial<Record<string, BossKit>> = {
     recover: 0.4,
     rage: { at: 0.4, haste: 0.75, opener: "shroud" },
     stone: 0.3,
+    stagger: 9,
     pick: (d, last, raging, sees) =>
       sees.snared && last !== "pounce" && d <= 9
         ? "pounce"
         : raging
-          ? last === "leap" ? "shroud" : last === "shroud" && sees.adds === 0 ? "brood" : "web"
+          ? last === "leap" ? "shroud" : last === "shroud" && sees.adds === 0 ? "brood" : vary(last, "web", "web", "pounce")
           : d <= 1
-            ? last === "fang" ? "web" : "bite"
-            : last === "leap" && sees.adds === 0 ? "brood" : "web",
+            ? last === "fang" ? "web" : vary(last, "bite", "bite", "web")
+            : last === "leap" && sees.adds === 0 ? "brood" : vary(last, "web", "leap"),
   },
   // The Shell Below, asleep on its isle: the first blow on it lands whole and wakes it, and after that no blade gets
   // through its shell but while it lies flipped. It bites, snaps again, then rears and stamps the isle late, and it
@@ -367,7 +385,7 @@ export const BOSS_KITS: Partial<Record<string, BossKit>> = {
     dazedOnly: true,
     sleeps: true,
     pick: (d, last, raging) =>
-      raging && last === "spin" ? "respin" : d <= 1 ? "bite" : d <= 2 ? "stamp" : d <= 10 ? "spin" : null,
+      raging && last === "spin" ? "respin" : d <= 1 ? vary(last, "bite", "bite", "stamp") : d <= 2 ? "stamp" : d <= 10 ? "spin" : null,
   },
   // The Grey Warlord, the last: his crown drinks the warmth from whoever stands near him, so the hero's stamina bleeds
   // away beside him and does not come back there: strike and get out. His mail turns most of a blow but after the
@@ -383,13 +401,19 @@ export const BOSS_KITS: Partial<Record<string, BossKit>> = {
       grey: { shape: "trail", windup: 1.0, damage: 7, burn: 16, tick: 0.6, colour: 0x9c9fa8 },
       cold: { shape: "ring", windup: 1.0, inner: 1, radius: 3, damage: 20, colour: 0x9c9fa8 },
       legion: { shape: "summon", windup: 1.0, damage: 0, summon: { kind: "taken", n: 3, cap: 4 } },
+      frost: { shape: "wave", windup: 0.9, radius: 7, speed: 8, damage: 20, colour: 0x9c9fa8 },
     },
     recover: 0.4,
     rage: { at: 0.7, haste: 0.7, opener: "cold" },
     stone: 0.35,
     drains: { radius: 2, rate: 18, raging: 3 },
+    stagger: 14,
     pick: (d, last, raging, sees) =>
-      raging && last === "crown" && sees.adds === 0 ? "legion" : d <= 2 ? (last === "crown" ? "grey" : "cleave") : last === "crown" || d > 8 ? "grey" : "lunge",
+      raging && last === "crown" && sees.adds === 0
+        ? "legion"
+        : d <= 2
+          ? last === "crown" ? (raging ? vary(last, "grey", "frost") : "grey") : "cleave"
+          : last === "crown" || d > 8 ? "grey" : raging ? vary(last, "lunge", "lunge", "frost") : "lunge",
   },
   // Old Bamboo, the pandas' grandsire on the Tinker Peak: his fur turns most of a blow but while he sits to eat. He
   // swats and belly-slams late after it, he rolls and rolls back and slams, he hurls bamboo, and after it he sits down
@@ -410,6 +434,7 @@ export const BOSS_KITS: Partial<Record<string, BossKit>> = {
     recover: 0.5,
     rage: { at: 0.5, haste: 0.75, opener: "quake" },
     stone: 0.25,
+    stagger: 10,
     pick: (d, last, raging, sees) =>
       last === null || (raging && last === "quake" && sees.adds === 0)
         ? "cubs"
@@ -417,7 +442,7 @@ export const BOSS_KITS: Partial<Record<string, BossKit>> = {
           ? "eat"
           : last === "slam" || d > 8
             ? raging ? "hail" : "toss"
-            : d <= 1 ? "swat" : "roll",
+            : d <= 1 ? (raging ? vary(last, "swat", "swat", "quake") : "swat") : vary(last, "roll", "roll", "toss"),
   },
   // The Sun Sentinel, Sunhold's hall guard: its shield turns every blow from the side it faces, so it is beaten
   // from behind. A thrust that runs it past the mark (turn and strike), a shield bash twice and a sunburst held late
@@ -433,14 +458,16 @@ export const BOSS_KITS: Partial<Record<string, BossKit>> = {
       lance: { shape: "line", windup: 0.8, tiles: 6, width: 1, speed: 22, damage: 26, past: 2, then: "back" },
       back: { shape: "line", windup: 0.45, tiles: 6, width: 1, speed: 22, damage: 22, past: 2, recover: 1.6 },
       flare: { shape: "self", windup: 0.7, radius: 3, damage: 18, colour: 0xffe080 },
+      dawn: { shape: "wave", windup: 1.0, radius: 7, speed: 8, damage: 20, colour: 0xffe080 },
     },
     recover: 1.4,
     rage: { at: 0.35, haste: 0.6, opener: "flare", bare: true },
     shield: true,
+    stagger: 10,
     pick: (d, last, raging) =>
       raging
-        ? d <= 2 && last !== "flare" ? "flare" : last === "back" ? "sunfire" : "lance"
-        : d <= 2 ? (last === "sunburst" ? "thrust" : "bash") : last === "thrust" ? "sunfire" : d <= 6 ? "thrust" : "sunfire",
+        ? d <= 2 && last !== "flare" ? "flare" : last === "back" ? vary(last, "sunfire", "dawn") : vary(last, "lance", "lance", "dawn")
+        : d <= 2 ? (last === "sunburst" ? "thrust" : vary(last, "bash", "bash", "sunburst")) : last === "thrust" ? "sunfire" : d <= 6 ? vary(last, "thrust", "thrust", "sunfire") : "sunfire",
   },
 };
 
@@ -461,6 +488,8 @@ export function bossAim(move: BossMove, self: Cell, mark: Cell, open: (c: Cell) 
       return round(mark, move.radius ?? 1);
     case "self":
       return round(self, move.radius ?? 1);
+    case "wave":
+      return round(self, move.radius ?? 5, (x, y) => x !== 0 || y !== 0);
     case "ring":
       return round(self, move.radius ?? 3, (x, y) => Math.max(Math.abs(x), Math.abs(y)) >= (move.inner ?? 2));
     case "front":

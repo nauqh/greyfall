@@ -26,6 +26,7 @@ import {
   REST_CLEAR,
   BOSS_KITS,
   bossAim,
+  type BossMove,
   type Note,
   GOLD_STONE,
   HERO,
@@ -619,6 +620,8 @@ const COVER_ART: ReadonlySet<string> = new Set(["castle", "monastery", "barracks
 /** Space, after Dark Souls on a keyboard: a tap rolls (or backsteps, standing still), held while moving it sprints. */
 const TAP = 250;
 const ROLL = { tiles: 2.2, ms: 320, back: { tiles: 1.1, ms: 220 }, recover: 120 } as const;
+/** Milliseconds a staggered boss reels, open. */
+const REEL = 2000;
 /** How far above its feet a flyer hangs, as a share of its frame. */
 const HOVER = 0.28;
 
@@ -714,6 +717,9 @@ interface Foe extends Body {
   /** A boss past its rage line has turned to its second phase; until `turning`, it takes no harm. */
   turned?: boolean;
   turning?: number;
+  /** Blows taken toward its stagger, and until when it reels from the last one. */
+  hits?: number;
+  reeling?: number;
   /** Asleep at its post, until struck. */
   asleep?: Phaser.Time.TimerEvent;
   /** Sitting to eat: until when, and health a second. */
@@ -2219,6 +2225,8 @@ export class AtlasScene extends Phaser.Scene {
     const color = blocked ? "#9cc4e8" : to === this.hero ? "#ff8a7a" : "#fdfaf0";
     const n = this.add.text(to.s.x, to.s.y - to.lift - 10, `${dealt}`, { fontFamily: FONT, fontSize: "28px", fontStyle: "bold", color, stroke: "#1c2634", strokeThickness: 6 }).setOrigin(0.5).setDepth(DEPTH.fx + 1);
     this.tweens.add({ targets: n, y: n.y - 40, alpha: 0, duration: 700, ease: "Sine.easeOut", onComplete: () => n.destroy() });
+    // Burns count for no stagger: it is earned blade in hand.
+    if (to.hp > 0 && !open && kit?.stagger && this.isBoss(foe!)) this.reel(foe!, kit.stagger, now);
     if (to.hp === 0) this.fall(to, from);
     else if (this.band.includes(to as Companion)) this.emitBand();
     // A burn hurts, but breaks no wind-up: else a monster stood in fire could never strike.
@@ -3565,6 +3573,40 @@ export class AtlasScene extends Phaser.Scene {
     }
   }
 
+  /** Struck its `hits`th time since it last reeled: its blow undone, it reels open, and the count starts over. */
+  private reel(f: Foe, hits: number, now: number): void {
+    f.hits = (f.hits ?? 0) + 1;
+    if (f.hits < hits) return;
+    f.hits = 0;
+    Object.assign(f, { windup: null, way: [], reeling: now + REEL });
+    f.busy = f.open = Math.max(f.busy, now + REEL);
+    this.play(f.s, f.idle);
+    this.active.shake(220, 0.008);
+    this.dust(f.at, 8, 2);
+    this.float(f.s.x, f.s.y - f.lift - 40, "Staggered", "#fdfaf0");
+  }
+
+  /** A shockwave rolls out from where the boss stood a ring a second `speed` times: only its front hurts, once each. */
+  private wave(f: Foe, move: BossMove, aim: Cell[]): void {
+    const from = { ...f.at };
+    const radius = move.radius ?? 5;
+    const step = 1000 / (move.speed ?? 6);
+    const colour = move.colour ?? 0xffffff;
+    this.active.shake(200, 0.006);
+    const hit = new Set<Body>();
+    for (let k = 1; k <= radius; k++)
+      this.time.delayedCall(step * k, () => {
+        if (f.dead) return;
+        // The front is drawn on the cells it hurts, as it hurts them.
+        const ring = aim.filter((c) => tileDistance(c, from) === k);
+        const g = this.add.graphics().setDepth(DEPTH.unit - 1);
+        for (const c of ring) g.fillStyle(colour, 0.7).fillRect(c.col * CELL + 2, c.row * CELL + 2, CELL - 4, CELL - 4);
+        this.tweens.add({ targets: g, alpha: 0, duration: 2 * step, onComplete: () => g.destroy() });
+        const on = new Set(ring.map((c) => `${c.col},${c.row}`));
+        for (const b of [this.hero!, ...this.band]) if (!b.dead && !hit.has(b) && on.has(`${b.at.col},${b.at.row}`)) (hit.add(b), this.hurt(f, b, move.damage));
+      });
+  }
+
   /** Whether a boss is down past its kit's rage line, and winds up the quicker for it. */
   private raging(f: Foe): boolean {
     const rage = BOSS_KITS[f.kind]?.rage;
@@ -3595,7 +3637,8 @@ export class AtlasScene extends Phaser.Scene {
     }
     const colour = move.summon ? 0x9a6ae0 : move.snare ? 0xf0ece0 : move.burn ? 0xff9a3a : 0xe03a2a;
     const g = this.add.graphics().setDepth(DEPTH.unit - 1);
-    for (const c of aim) g.fillStyle(colour, 0.45).fillRect(c.col * CELL + 2, c.row * CELL + 2, CELL - 4, CELL - 4);
+    // A wave is told by where it starts; its front is drawn as it rolls.
+    for (const c of move.shape === "wave" ? aim.filter((c) => tileDistance(c, f.at) === 1) : aim) g.fillStyle(colour, 0.45).fillRect(c.col * CELL + 2, c.row * CELL + 2, CELL - 4, CELL - 4);
     this.tweens.add({ targets: g, alpha: { from: 0.4, to: 1 }, duration: ms, onComplete: () => g.destroy() });
   }
 
@@ -3676,6 +3719,7 @@ export class AtlasScene extends Phaser.Scene {
       });
       return;
     }
+    if (move.shape === "wave") return this.wave(f, move, aim);
     if (move.burn) {
       for (const at of aim) {
         const y = (at.row + 0.75) * CELL;
@@ -3705,7 +3749,7 @@ export class AtlasScene extends Phaser.Scene {
     const run = move.shape === "line" ? (aim.length / (move.speed ?? 12)) * 1000 : 0;
     this.time.delayedCall(run, () => {
       const now = this.time.now;
-      if (f.dead || f.windup || mark.dead || now < (f.turning ?? 0) || (kit.rage && !f.turned && this.raging(f))) return;
+      if (f.dead || f.windup || mark.dead || now < (f.turning ?? 0) || now < (f.reeling ?? 0) || (kit.rage && !f.turned && this.raging(f))) return;
       this.bossWindUp(f, mark, move.then!, now);
     });
   }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { BOSS_KITS, bossAim, CLASSES, FOES, GIFTS, HERO, LENT, ITEMS, LOOT, lootDrop, NPCS, LEVEL_UP, NO_LEVELS, SOFT_CAP, savedLevels, heroLevel, swingWait, drawn, drawnBlow, type Levels, kit, levelCost, onOffer, STAMINA, block, canAct, recover, spend, clearLine, clearShot, comboStep, drink, findPath, canReach, foeIntent, routeToward, smoothPath, struck, throughGuard, useIsland } from "../src/index.ts";
+import { BOSS_KITS, bossAim, vary, CLASSES, FOES, GIFTS, HERO, LENT, ITEMS, LOOT, lootDrop, NPCS, LEVEL_UP, NO_LEVELS, SOFT_CAP, savedLevels, heroLevel, swingWait, drawn, drawnBlow, type Levels, kit, levelCost, onOffer, STAMINA, block, canAct, recover, spend, clearLine, clearShot, comboStep, drink, findPath, canReach, foeIntent, routeToward, smoothPath, struck, throughGuard, useIsland } from "../src/index.ts";
 
 const goblin = FOES.torch!;
 const home = { col: 10, row: 10 };
@@ -313,6 +313,18 @@ describe("a boss's moves", () => {
     const ring = bossAim(BOSS_KITS.stoneWarden!.moves.toll!, { col: 5, row: 5 }, { col: 7, row: 5 }, open);
     expect(ring.every((c) => Math.max(Math.abs(c.col - 5), Math.abs(c.row - 5)) >= 2)).toBe(true);
     expect(ring).toHaveLength(49 - 9);
+  });
+  it("varies its picks, never twice running while another is left, and staggers but where a wall dazes it", () => {
+    for (let i = 0; i < 50; i++) expect(vary("swipe", "swipe", "swipe", "tremor")).toBe("tremor");
+    expect(vary("a", "a")).toBe("a");
+    const seen = new Set(Array.from({ length: 200 }, () => BOSS_KITS.minotaur!.pick(1, null, false, calm)));
+    expect(seen).toEqual(new Set(["swipe", "stomp", "tremor"]));
+    const staggers = Object.entries(BOSS_KITS).filter(([, k]) => !k!.stagger).map(([k]) => k);
+    expect(staggers).toEqual(["rampartBull", "shellBelow"]);
+  });
+  it("rolls a wave out round the boss to its radius, its own cell spared", () => {
+    const wave = bossAim(BOSS_KITS.minotaur!.moves.tremor!, { col: 6, row: 6 }, { col: 8, row: 6 }, open);
+    expect(wave).toHaveLength(13 * 13 - 1);
   });
   it("raises only while the king's raised dead are few, and leaves the cannons to the boar's chief", () => {
     expect(BOSS_KITS.barrowKing!.moves.raise!.summon).toEqual({ kind: "skull", n: 2, cap: 3 });
