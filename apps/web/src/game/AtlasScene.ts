@@ -4976,21 +4976,27 @@ export class AtlasScene extends Phaser.Scene {
     return reach.sort((a, b) => Math.hypot(a.s.x - at.x, a.s.y - at.y) - Math.hypot(b.s.x - at.x, b.s.y - at.y))[0] ?? null;
   }
 
-  /** Where a fire arrow aimed at the pointer would land: the cell under it, or short of it as far as the bow reaches
-   *  and the line runs clear over the hero's own ground, never onto a cliff's face. */
+  /** Where a fire arrow aimed at the pointer would land: the open cell on the hero's own level nearest the pointer,
+   *  inside the drawn ring and with a clear line to it. Nearest, not first-blocked: a bush or a slope on the way used
+   *  to pin the mark short of the pointer. */
   private fireSpot(): Cell {
     const hero = this.hero!;
     const { reach } = CLASSES[this.cls];
     const p = this.input.activePointer;
     const w = this.active.getWorldPoint(p.x, p.y);
-    const want = { col: Math.floor(w.x / CELL), row: Math.floor(w.y / CELL) };
-    const n = Math.max(Math.abs(want.col - hero.at.col), Math.abs(want.row - hero.at.row));
+    const lv = level(hero.at.col, hero.at.row);
+    const cover = (c: Cell): boolean => this.blocks(c) || level(c.col, c.row) > lv;
     let spot = hero.at;
-    for (let i = 1; i <= n; i++) {
-      const c = { col: Math.round(hero.at.col + ((want.col - hero.at.col) * i) / n), row: Math.round(hero.at.row + ((want.row - hero.at.row) * i) / n) };
-      if (tileDistance(c, hero.at) > reach || this.shut(c) || this.blocks(c) || !canStep(spot, c)) break;
-      spot = c;
-    }
+    let near = Infinity;
+    for (let dr = -reach; dr <= reach; dr++)
+      for (let dc = -reach; dc <= reach; dc++) {
+        const c = { col: hero.at.col + dc, row: hero.at.row + dr };
+        const [x, y] = [(c.col + 0.5) * CELL, (c.row + 0.5) * CELL];
+        const d = Math.hypot(x - w.x, y - w.y);
+        if (d >= near || Math.hypot(x - hero.s.x, y - hero.s.y) > (reach + 0.5) * CELL) continue;
+        if (!isWalkable(c.col, c.row) || level(c.col, c.row) !== lv || this.shut(c) || this.blocks(c) || !clearShot(hero.at, c, cover)) continue;
+        [spot, near] = [c, d];
+      }
     return spot;
   }
 
