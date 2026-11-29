@@ -1097,6 +1097,8 @@ export class AtlasScene extends Phaser.Scene {
   /** Open with someone who hires out: Talk, Hire, Leave. */
   /** `shopping`: a merchant's goods are open, picked from the menu's Shop. */
   private menu: { folk: Folk; pick: number; shopping?: boolean; selling?: boolean } | null = null;
+  /** How far the captain may stand from whoever they talk to before the talk or menu is walked away from. */
+  private reach = TALK_RANGE;
   private board: { pick: number } | null = null;
   /** The camera in close: at a bonfire, or on a merchant through their menu and the talks it opens. */
   private close: "fire" | "folk" | null = null;
@@ -2932,6 +2934,7 @@ export class AtlasScene extends Phaser.Scene {
     f.bubble = null;
     f.s.setFlipX(hero.s.x < f.s.x);
     hero.s.setFlipX(f.s.x < hero.s.x);
+    this.reach = Math.max(TALK_RANGE, tileDistance(f.at, hero.at));
     this.menu = { folk: f, pick: 0 };
     this.closeUp({ x: (hero.s.x + f.s.x) / 2, y: (hero.s.y + f.s.y) / 2 }, f);
     this.showMenu();
@@ -5370,6 +5373,7 @@ export class AtlasScene extends Phaser.Scene {
     f.s.setFlipX(hero.s.x < f.s.x);
     hero.s.setFlipX(f.s.x < hero.s.x);
     const t = nextTalk(f.npc, this.heard, this.seen);
+    this.reach = Math.max(TALK_RANGE, tileDistance(f.at, hero.at));
     this.talk = { folk: f, lines: t.lines, key: talkKey(f.npc, t), sets: t.sets, gives: t.gives, throws: t.throws, lights: t.lights, page: 0 };
     this.say();
   }
@@ -5428,13 +5432,13 @@ export class AtlasScene extends Phaser.Scene {
         f.near = true;
         f.s.setFlipX(hero.s.x < f.s.x);
       } else if (d > TALK_RANGE + 1) f.near = false;
-      // Dev mode talks from anywhere, so a talk there is not walked away from.
-      if (this.talk?.folk === f && d > TALK_RANGE && !this.dev) {
+      // Dev mode talks from anywhere: a talk opened from afar ends once the captain walks further off.
+      if (this.talk?.folk === f && d > this.reach) {
         this.talk = null;
         this.say();
         this.callOut(f, f.npc.part);
       }
-      if (this.menu?.folk === f && d > TALK_RANGE && !this.dev) this.closeMenu(true);
+      if (this.menu?.folk === f && d > this.reach) this.closeMenu(true);
     }
     if (this.reading && !this.dev && tileDistance(this.reading.at, hero.at) > 1) this.read(null);
     if (this.board && !this.dev && tileDistance(LANE_HOUSE.at, hero.at) > 1) this.closeBoard();
