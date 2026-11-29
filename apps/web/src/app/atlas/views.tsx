@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 
 import type { AtlasApi, AtlasHooks, BandView, BoardView, Departure, DevState, MenuView, SackView, Say, Vitals } from "../../game/AtlasScene";
 import { Clouds, useCloudExit } from "../../game/Clouds";
-import { packUrl } from "../../game/art";
+import { iconUrl, packUrl } from "../../game/art";
 import { GameCanvas } from "../../game/GameCanvas";
 import { Board } from "./Board";
 import { DevPanel, type DevScreen } from "./DevPanel";
@@ -687,6 +687,12 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
                   <span style={{ width: `${(100 * vitals.stamina) / vitals.staminaMax}%` }} />
                 </span>
               </span>
+            </div>
+          )}
+          {vitals?.fire !== undefined && (
+            // After a League ability slot: the fire arrow's wait sweeps off the icon, so the archer can step away and turn back to loose the moment it clears.
+            <div className={vitals.fire ? "fireSlot" : "fireSlot ready"} title="Fire arrow (right click)" aria-label={vitals.fire ? "Fire arrow not ready" : "Fire arrow ready"} style={{ "--wait": `${vitals.fire * 360}deg` } as React.CSSProperties}>
+              <img src={iconUrl("arrow")} alt="" />
             </div>
           )}
           {boss && (

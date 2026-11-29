@@ -352,6 +352,8 @@ export interface Vitals {
   max: number;
   stamina: number;
   staminaMax: number;
+  /** The archer's fire arrow: the share of its wait still to go, 0 once it can be loosed. */
+  fire?: number;
 }
 
 export interface LevelView {
@@ -5219,9 +5221,13 @@ export class AtlasScene extends Phaser.Scene {
     const held = (time - this.drawAt) / 1000;
     this.drawAt = -1;
     const k = drawn(draw!, held);
+    const r = reach + (k === 1 ? draw!.reach : 0);
+    const bell = this.local?.arena?.bell;
+    // Nothing in reach, nor a bell to ring: the bow comes down unshot.
+    if (!this.aim(r) && !(bell && tileDistance(hero.at, bell) <= 3)) return this.play(hero.s, hero.idle);
     if (!k) return this.heroSwing(this.aim(reach), time);
     const full = k === 1;
-    const foe = this.aim(reach + (full ? draw!.reach : 0));
+    const foe = this.aim(r);
     this.stamina = spend(this.stamina, draw!.stamina);
     this.spentAt = time;
     this.combo = 0;
@@ -5551,8 +5557,11 @@ export class AtlasScene extends Phaser.Scene {
       // The HUD's bars, a few times a second and only when they change.
       if (time - this.vitalsAt > 80) {
         this.vitalsAt = time;
-        const v = { hp: this.hero.hp, max: this.hero.max, stamina: Math.round(this.stamina), staminaMax: this.gear.stamina };
-        const key = `${v.hp},${v.max},${v.stamina},${v.staminaMax}`;
+        const { every, fire } = CLASSES[this.cls];
+        const wait = Math.max(this.hero.busy, this.hero.next) - time;
+        const v: Vitals = { hp: this.hero.hp, max: this.hero.max, stamina: Math.round(this.stamina), staminaMax: this.gear.stamina };
+        if (fire) v.fire = !canAct(this.stamina) ? 1 : Math.round(100 * Phaser.Math.Clamp(wait / (every * fire.wait * this.gear.swing * 1000), 0, 1)) / 100;
+        const key = `${v.hp},${v.max},${v.stamina},${v.staminaMax},${v.fire}`;
         if (key !== this.vitalsKey) {
           this.vitalsKey = key;
           this.hooks.onVitals?.(v);

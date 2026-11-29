@@ -1840,6 +1840,40 @@ textarea {
 	bottom: -6px;
 }
 
+/* The fire arrow's slot under the badge: dark while it waits, the shade sweeping off clockwise, bright when ready. */
+.fireSlot {
+	position: absolute;
+	left: 18px;
+	top: 76px;
+	display: grid;
+	place-items: center;
+	width: 44px;
+	height: 44px;
+	border-radius: 8px;
+	border: 2px solid #5d5442;
+	background: radial-gradient(circle at 50% 40%, #2a2d33, #0b0c0f 70%);
+	box-shadow: 0 0 0 2px #14161a;
+}
+
+.fireSlot img {
+	width: 30px;
+	transform: rotate(-45deg);
+	filter: sepia(1) saturate(4) hue-rotate(-20deg) brightness(1.1);
+}
+
+.fireSlot::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: 6px;
+	background: conic-gradient(transparent calc(360deg - var(--wait)), rgb(0 0 0 / 0.72) 0);
+}
+
+.fireSlot.ready {
+	border-color: #ffb050;
+	box-shadow: 0 0 0 2px #14161a, 0 0 10px rgb(255 122 42 / 0.6);
+}
+
 .vitalBars {
 	display: grid;
 	gap: 5px;
