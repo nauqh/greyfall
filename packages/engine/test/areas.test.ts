@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { FLYING, MAPPED_AREAS, NPCS, canStep, SEA_KINDS, areaMap, cellKey, isSlope, isWalkable, level, solidCells, stairLean, stepsFrom, useIsland, type Cell } from "../src/index.ts";
+import { FLYING, MAPPED_AREAS, NPCS, STRAT_COLS, canStep, SEA_KINDS, areaMap, cellKey, footprint, isSlope, isWalkable, level, solidCells, stairLean, stepsFrom, useIsland, type Cell } from "../src/index.ts";
 
 function reach(from: Cell, shut: ReadonlySet<number> = new Set()): Set<number> {
   const seen = new Set([cellKey(from)]);
@@ -153,5 +153,48 @@ describe("the Emberwood", () => {
   it("keeps its three ways out by name", () => {
     expect(m.exits.map((e) => [e.name, e.to])).toEqual([["Ember Gate", "harbour"], ["The Postern", "belfry"], ["The Ash Road", "trollpit"]]);
     expect(m.exits[0]!.opens).toBe("emberGateOpen");
+  });
+});
+
+describe.each(MAPPED_AREAS.filter((id) => areaMap(id).arena))("the %s arena", (id) => {
+  const m = areaMap(id);
+  const arena = m.arena!;
+  const shifted = (arena.shifts ?? []).flatMap((s) => [...(s.fall ?? []), ...(s.rise ?? [])]);
+
+  it("shifts only open ground inside its map", () => {
+    useIsland(m.island);
+    const solid = solidCells(m);
+    for (const c of shifted) {
+      expect(c.row >= 0 && c.row < m.island.rows.length && c.col >= 0 && c.col < m.island.rows[0]!.length, `${c.col},${c.row}`).toBe(true);
+      expect(isWalkable(c.col, c.row) && !solid.has(`${c.col},${c.row}`), `${c.col},${c.row} open`).toBe(true);
+    }
+  });
+
+  it("keeps every shift off the props, which would draw over a pit, and off the boss's home and beat", () => {
+    const decor = new Set(m.props.flatMap((p) => footprint(p)).map(cellKey));
+    const boss = m.dwellers.find((d) => d.kind === arena.boss)!;
+    const home = [boss, ...(boss.to ? [boss.to] : [])].map((c) => ({ col: Math.round(c.col), row: Math.round(c.row) }));
+    for (const c of shifted) {
+      expect(decor.has(cellKey(c)), `${c.col},${c.row} under a prop`).toBe(false);
+      expect(home.some((h) => Math.max(Math.abs(h.col - c.col), Math.abs(h.row - c.row)) <= 1), `${c.col},${c.row} by the boss's home`).toBe(false);
+    }
+  });
+
+  it("keeps the boss, its inside and every way out in reach once every shift has fired", () => {
+    useIsland(m.island);
+    const shut = new Set([...[...solidCells(m)].map((k) => cellKey({ col: Number(k.split(",")[0]), row: Number(k.split(",")[1]) })), ...shifted.map(cellKey)]);
+    const seen = reach(m.entry, shut);
+    const near = (c: Cell, k = 1) => Array.from({ length: 2 * k + 1 }, (_, i) => i - k).some((dr, _, d) => d.some((dc) => seen.has(cellKey({ col: c.col + dc, row: c.row + dr }))));
+    const byOne = (c: Cell) => near(c);
+    expect(seen.has(cellKey(arena.inside)), "inside").toBe(true);
+    for (const e of m.exits) expect(byOne(e.at), e.name).toBe(true);
+    const boss = m.dwellers.find((d) => d.kind === arena.boss)!;
+    expect(byOne(boss), "the boss").toBe(true);
+    // A swing within three tiles rings it.
+    if (arena.bell) expect(near(arena.bell, 3), "the bell").toBe(true);
+    // No shift strands ground that was reached before it: a hero standing there would be cut off.
+    const before = reach(m.entry, new Set([...solidCells(m)].map((k) => cellKey({ col: Number(k.split(",")[0]), row: Number(k.split(",")[1]) }))));
+    const stranded = [...before].filter((k) => !seen.has(k) && !shut.has(k));
+    expect(stranded.map((k) => `${k % STRAT_COLS},${Math.floor(k / STRAT_COLS)}`), "ground cut off").toEqual([]);
   });
 });

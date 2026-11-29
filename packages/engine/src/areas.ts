@@ -6,7 +6,7 @@
  * land is wild, authored blocks where it is built, like a fortress.
  */
 
-import { AREAS, footprint, noise, tierBuilder, type AreaId, type AtlasTier, type Dweller, type GateKind, type LiftKind } from "./atlas.ts";
+import { AREAS, footprint, noise, solidCells, tierBuilder, type AreaId, type AtlasTier, type Dweller, type GateKind, type LiftKind } from "./atlas.ts";
 import { islandInUse, useIsland, type Cell } from "./island.ts";
 import { makeRng, type Rng } from "./rng.ts";
 
@@ -74,8 +74,10 @@ export interface AreaMap extends AtlasTier {
   /** Notes left on the ground, after the Souls games' messages: read with E. */
   notes?: Note[];
   /** A boss room: fog across `gate`, crossed with E from outside to `inside`, shut behind until the `boss` kind falls.
-   *  `bell`: a bell in it that a swing beside rings. */
-  arena?: { boss: string; gate: Cell[]; inside: Cell; bell?: Cell };
+   *  `bell`: a bell in it that a swing beside rings. `shifts`: how the room changes mid-fight, each once a fight, once
+   *  the boss is at or below `at` of its health: its `fall` cells give way, its `rise` cells fill with rubble that
+   *  stops a charge as a wall does, `hurt` to whoever stands on either then, `say` over the boss. */
+  arena?: { boss: string; gate: Cell[]; inside: Cell; bell?: Cell; shifts?: { at: number; fall?: Cell[]; rise?: Cell[]; hurt?: number; say?: string }[] };
   /** Ways shut until a boss's key is carried: `key` is the boss kind that drops it; `flag`, a world flag that opens it too.
    *  With `from`, a shortcut: no key, unbarred for good with E from the side nearer `from`, setting `flag`. With
    *  `lever`, a heap of boulders opened for good from somewhere else: E there (`verb` on the prompt) sets `flag`, and the
@@ -354,7 +356,7 @@ function pad(m: AreaMap, n: number): AreaMap {
     districts: m.districts.map((d) => ({ ...d, at: at(d.at), ...(d.box && { box: { ...d.box, x: d.box.x + n, y: d.box.y + n } }) })),
     decks: m.decks.map(at),
     ...(m.notes && { notes: m.notes.map((x) => ({ ...x, at: at(x.at) })) }),
-    ...(m.arena && { arena: { ...m.arena, gate: m.arena.gate.map(at), inside: at(m.arena.inside), ...(m.arena.bell && { bell: at(m.arena.bell) }) } }),
+    ...(m.arena && { arena: { ...m.arena, gate: m.arena.gate.map(at), inside: at(m.arena.inside), ...(m.arena.bell && { bell: at(m.arena.bell) }), ...(m.arena.shifts && { shifts: m.arena.shifts.map((x) => ({ ...x, ...(x.fall && { fall: x.fall.map(at) }), ...(x.rise && { rise: x.rise.map(at) }) })) }) } }),
     ...(m.locks && { locks: m.locks.map((l) => ({ ...l, cells: l.cells.map(at), ...(l.from && { from: at(l.from) }), ...(l.lever && { lever: { ...l.lever, at: at(l.lever.at) } }) })) }),
   };
 }
@@ -4080,7 +4082,7 @@ function ring(): AreaMap {
   // A note by the first rock in from the cave, (19,22) of the rubble: the lesson in the Ring's rocks.
   // And one a step short of where he comes down, 2 tiles round (26,20).
   const notes: Note[] = [
-    { at: { col: 18, row: 21 }, text: "Lure charge into rock" },
+    { at: { col: 18, row: 21 }, text: "Even he cannot run through rock." },
     { at: { col: 23, row: 20 }, text: "RUNN!" },
   ];
 
@@ -4115,11 +4117,11 @@ function bullwall(): AreaMap {
   edgeWay(t, { col: 3, row: 10 }, { col: 1, row: 10 }, 3);
   edgeWay(t, { col: 68, row: 10 }, { col: 70, row: 10 }, 3);
   t.road([1, 10], [70, 10]);
-  for (const [c, r] of [[14, 11], [22, 9], [47, 11], [56, 9]] as const) prop("bones", c, r);
+  for (const [c, r] of [[14, 11], [47, 11]] as const) prop("bones", c, r);
   who("rampartBull", 35, 10);
   t.bosses.push({ name: "The Rampart Boar", area: "bullwall", col: 35, row: 10 });
 
-  const notes: Note[] = [{ at: { col: 3, row: 9 }, text: "No way round him. Only through." }];
+  const notes: Note[] = [{ at: { col: 3, row: 9 }, text: "The parapet holds. Not all of it." }];
   const exits: AreaExit[] = [
     { to: "ramparts", name: "The Bull's Gate", kind: "open", at: { col: 1, row: 10 } },
     { to: "burg", name: "The Ladder", kind: "shortcut", at: { col: 60, row: 11 }, opens: "ladderDown", guard: "rampartBull" },
@@ -4132,7 +4134,10 @@ function bullwall(): AreaMap {
   ];
   const tier = t.finish({}, [{ col: 3, row: 10 }]);
   // No fog: the whole land is the arena, walked straight into; the boar's guard on the Chapel Door holds the way on.
-  const arena = { boss: "rampartBull", gate: [], inside: { col: 35, row: 10 } };
+  // Past the boar's line its charges crack the wall: the north lane drops away down its middle, three lanes become two,
+  // but for the stones beside where it stands.
+  const fall = Array.from({ length: 47 }, (_, i) => ({ col: 12 + i, row: 9 })).filter((c) => Math.abs(c.col - 35) > 1);
+  const arena = { boss: "rampartBull", gate: [], inside: { col: 35, row: 10 }, shifts: [{ at: 0.6, fall, hurt: 20, say: "The wall cracks" }] };
   return { ...tier, area: "bullwall", entry: { col: 3, row: 10 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes, arena };
 }
 
@@ -4156,7 +4161,7 @@ function belfry(): AreaMap {
   who("stoneWarden", 14, 13);
   t.bosses.push({ name: "The Stone Warden", area: "belfry", col: 14, row: 13 });
 
-  const notes: Note[] = [{ at: { col: 27, row: 10 }, text: "Ring the bell. Stone cannot stand its toll." }];
+  const notes: Note[] = [{ at: { col: 27, row: 10 }, text: "The stone fears the bell." }];
   const exits: AreaExit[] = [
     { to: "chapel", name: "The Bell Stair", kind: "open", at: { col: 28, row: 11 } },
     { to: "emberwood", name: "The Postern", kind: "gate", at: { col: 1, row: 11 }, guard: "stoneWarden" },
@@ -4168,14 +4173,17 @@ function belfry(): AreaMap {
   ];
   const tier = t.finish({}, [{ col: 27, row: 11 }]);
   // No fog: the whole land is the arena, walked straight into; the warden's guard on the Postern holds the way on.
-  const arena = { boss: "stoneWarden", gate: [], inside: { col: 14, row: 11 }, bell: { col: 14, row: 8 } };
+  // When its mate wakes the bell comes down in its frame, still to be rung, and the roof's stones heap round its foot:
+  // cover a dive breaks on.
+  const rise = [{ col: 11, row: 12 }, { col: 12, row: 12 }, { col: 16, row: 12 }, { col: 17, row: 12 }, { col: 9, row: 9 }, { col: 19, row: 9 }];
+  const arena = { boss: "stoneWarden", gate: [], inside: { col: 14, row: 11 }, bell: { col: 14, row: 8 }, shifts: [{ at: 0.5, rise, hurt: 16, say: "The bell falls" }] };
   return { ...tier, area: "belfry", entry: { col: 27, row: 11 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes, arena };
 }
 
 /**
- * Troll's Hollow: a boss room of its own, a land apart. A round floor of ash in the burning pines, ringed by the
- * goblins' fires, room for every rush the Ember Bull has; in by the Ash Road from the Emberwood at its south gap,
- * out by the gnomes' Crag Stair at its north.
+ * Troll's Hollow: a boss room of its own, a land apart. A floor of ash in the burning pines, ringed by the goblins'
+ * fires, pinched at its waist into two lobes, stands of pine and a knoll left standing to break the Ember Bull's
+ * rushes; in by the Ash Road from the Emberwood at its south gap, out by the gnomes' Crag Stair at its north.
  */
 function trollpit(): AreaMap {
   const rng = makeRng("area:trollpit");
@@ -4187,20 +4195,29 @@ function trollpit(): AreaMap {
   edgeWay(t, { col: 30, row: 6 }, { col: 30, row: 1 });
   const hollow = { col: 30, row: 22, rx: 18, ry: 13 };
   const ragged = noise("trollpit:hollow", 3);
+  // Stands of pine left in the hollow, a rush broken on each, and the rim's pines pressing in at its middle.
+  const stands = [[21, 17, 4, 2.6], [39, 28, 4, 2.6], [22, 28, 3, 2], [12, 22, 8, 2.8], [48, 22, 8, 2.8]] as const;
   // The pines wall all but the hollow and the road through it.
   const open = (c: number, r: number): boolean =>
-    r < 11 || r > 33 ? c >= 29 && c <= 31 : ((c - hollow.col) / hollow.rx) ** 2 + ((r - hollow.row) / hollow.ry) ** 2 < 1 + ragged(c, r) * 0.12;
+    r < 11 || r > 33
+      ? c >= 29 && c <= 31
+      : ((c - hollow.col) / hollow.rx) ** 2 + ((r - hollow.row) / hollow.ry) ** 2 < 1 + ragged(c, r) * 0.12 &&
+        stands.every(([x, y, rx, ry]) => ((c - x) / rx) ** 2 + ((r - y) / ry) ** 2 > 1 + ragged(c, r) * 0.1);
+  // A knoll of ash at the north-east, one stair up its west foot: no rush climbs it.
+  t.block(2, 34, 13, 6, 4);
+  t.stair(2, 33, 16, "L");
 
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
     t.campfires.push({ col: Math.round(hollow.col + Math.cos(a) * 15), row: Math.round(hollow.row + Math.sin(a) * 10) });
   }
-  for (const [c, r] of [[25, 18], [36, 25], [28, 29], [34, 16], [21, 24], [40, 21]] as const) prop("bones", c, r);
-  for (const [c, r] of [[18, 15], [43, 28], [17, 29]] as const) prop("deadTree", c, r, { scale: 0.7 });
+  prop("bones", 36, 25);
+  // A dead pine alone mid-floor, south of where he waits: the nearest thing to break a rush on.
+  prop("deadTree", 29, 26, { scale: 0.7, fixed: true });
   who("minotaur", 30, 21, { to: { col: 34, row: 23 } });
   t.bosses.push({ name: "The Ember Bull", area: "trollpit", col: 30, row: 21 });
 
-  const notes: Note[] = [{ at: { col: 31, row: 40 }, text: "Every rush he makes, the ash burns behind him. Keep him near the gap." }];
+  const notes: Note[] = [{ at: { col: 31, row: 40 }, text: "The pines have stopped him. The ash has not." }];
   const exits: AreaExit[] = [
     { to: "emberwood", name: "The Ash Road", kind: "open", at: { col: 30, row: 44 } },
     { to: "crags", name: "Crag Stair", kind: "open", at: { col: 30, row: 1 }, guard: "minotaur" },
@@ -4212,7 +4229,9 @@ function trollpit(): AreaMap {
   ];
   const tier = t.finish({}, [{ col: 30, row: 42 }], open);
   // No fog: the whole land is the arena, walked straight into; the bull's guard on the Crag Stair holds the way on.
-  const arena = { boss: "minotaur", gate: [], inside: { col: 30, row: 22 } };
+  // When he bellows a burning pine comes down off the east rim across the waist: less floor, one more wall.
+  const rise = Array.from({ length: 4 }, (_, i) => ({ col: 36 + i, row: 22 }));
+  const arena = { boss: "minotaur", gate: [], inside: { col: 30, row: 22 }, shifts: [{ at: 0.5, rise, hurt: 18, say: "The pines burn" }] };
   return { ...tier, area: "trollpit", entry: { col: 30, row: 42 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes, arena };
 }
 
@@ -4242,7 +4261,7 @@ function barrow(): AreaMap {
   for (const [c, r] of [[25, 10], [16, 21], [34, 21]] as const) who("graveTotem", c, r);
   t.bosses.push({ name: "The Barrow King", area: "barrow", col: 25, row: 16 });
 
-  const notes: Note[] = [{ at: { col: 26, row: 32 }, text: "Break what he leans on, and cut down the dead who stand it up again." }];
+  const notes: Note[] = [{ at: { col: 26, row: 32 }, text: "He leans on his graves. His dead tend them." }];
   const exits: AreaExit[] = [
     { to: "barrowmoor", name: "Barrow Cave", kind: "lift", at: { col: 25, row: 33 } },
     { to: "deeps", name: "The King's Stair", kind: "open", at: { col: 48, row: 17 }, guard: "barrowKing" },
@@ -4254,7 +4273,9 @@ function barrow(): AreaMap {
   ];
   const tier = stone(t.finish({}, [{ col: 25, row: 32 }]));
   // No fog: the whole land is the arena, walked straight into; the king's guard on the King's Stair holds the way on.
-  const arena = { boss: "barrowKing", gate: [], inside: { col: 25, row: 17 } };
+  // At his line four graves inside the pillars open under the floor, the hall's straight ways broken.
+  const fall = [[20, 14], [21, 14], [29, 14], [30, 14], [19, 22], [20, 22], [30, 21], [31, 21]].map(([col, row]) => ({ col: col!, row: row! }));
+  const arena = { boss: "barrowKing", gate: [], inside: { col: 25, row: 17 }, shifts: [{ at: 0.66, fall, hurt: 14, say: "The graves open" }] };
   return { ...tier, area: "barrow", entry: { col: 25, row: 32 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes, arena };
 }
 
@@ -4267,16 +4288,25 @@ function web(): AreaMap {
   const t = tierBuilder("below", rng, { cols: 60, rows: 44 });
   const { prop, who } = t;
 
-  t.blob("web", 30, 22, 18, 12);
+  // A ring of hollows round the web floor she hangs over: the landing north, a hollow each side, the stair's mouth south.
+  for (const [cx, cy, rx, ry] of [[30, 14, 9, 3.5], [19, 24, 7, 5.5], [41, 24, 7, 5.5], [30, 32, 7, 3], [30, 23, 5, 3.5]] as const) chamber(t, "web", cx, cy, rx, ry);
+  burrow(t, "web", [[24, 15], [19, 20]]);
+  burrow(t, "web", [[36, 15], [41, 20]]);
+  burrow(t, "web", [[20, 29], [25, 32]]);
+  burrow(t, "web", [[40, 29], [35, 32]]);
+  erode(t, "web");
   tunnel(t, [[30, 2], [30, 11]]);
-  tunnel(t, [[30, 33], [30, 42]]);
-  rubble(t, rng, 30, 22, 18, 12, 14);
-  for (const [c, r] of [[22, 18], [37, 26], [26, 29], [35, 15], [19, 25]] as const) prop("bones", c, r);
+  tunnel(t, [[30, 34], [30, 42]]);
+  // Stalagmites in each hollow, every leap and pounce broken on them, and a shelf of rock up out of each side hollow.
+  for (const [c, r] of [[26, 14], [34, 14], [17, 22], [22, 27], [43, 27], [39, 21], [27, 31], [33, 31]] as const) t.pillar(c, r, 1, 1);
+  t.shape(2, 16, 26, 3, 2, 0.3);
+  t.shape(2, 44, 22, 3, 2, 0.3);
+  prop("bones", 26, 29);
   for (const [c, r] of [[29, 4], [29, 39]] as const) prop("sconce", c, r);
-  who("weaver", 30, 21, { scale: 2.2 });
-  t.bosses.push({ name: "The Weaver", area: "web", col: 30, row: 21 });
+  who("weaver", 30, 23, { scale: 2.2 });
+  t.bosses.push({ name: "The Weaver", area: "web", col: 30, row: 23 });
 
-  const notes: Note[] = [{ at: { col: 31, row: 6 }, text: "White ground holds you, and she comes for whoever it holds." }];
+  const notes: Note[] = [{ at: { col: 31, row: 6 }, text: "She comes for what the silk holds." }];
   const exits: AreaExit[] = [
     { to: "deeps", name: "The Web", kind: "open", at: { col: 30, row: 3 } },
     { to: "hollow", name: "Sinking Stair", kind: "open", at: { col: 30, row: 42 }, guard: "weaver" },
@@ -4287,7 +4317,10 @@ function web(): AreaMap {
     { name: "Sinking Stair", at: { col: 30, row: 40 }, palette: [4], dress: "hollow" },
   ];
   const tier = stone(t.finish({}, [{ col: 30, row: 5 }]));
-  const arena = { boss: "weaver", gate: [], inside: { col: 30, row: 22 } };
+  // Past her line the web floor gives under her, the hollows round it left: no leap of hers crosses the hole.
+  const fall: Cell[] = [];
+  for (let r = 25; r <= 27; r++) for (let c = 26; c <= 34; c++) if (((c - 30) / 3.6) ** 2 + ((r - 25.5) / 2) ** 2 <= 1 && tier.island.rows[r]![c] === ".") fall.push({ col: c, row: r });
+  const arena = { boss: "weaver", gate: [], inside: { col: 30, row: 16 }, shifts: [{ at: 0.4, fall, hurt: 16, say: "The silk tears" }] };
   return { ...tier, area: "web", entry: { col: 30, row: 5 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes, arena };
 }
 
@@ -4313,7 +4346,7 @@ function shellisle(): AreaMap {
   who("shellBelow", 34, 24, { scale: 1.3 });
   t.bosses.push({ name: "The Shell Below", area: "shellisle", col: 34, row: 24 });
 
-  const notes: Note[] = [{ at: { col: 6, row: 23 }, text: "Strike it while it sleeps. After that, only a spin into the lake opens its shell." }];
+  const notes: Note[] = [{ at: { col: 6, row: 23 }, text: "It sleeps soft. Awake, only what stops it turns it over." }];
   const exits: AreaExit[] = [
     { to: "hollow", name: "The Shell", kind: "open", at: { col: 1, row: 24 } },
     { to: "fen", name: "The Shell Stair", kind: "lift", at: { col: 34, row: 5 }, guard: "shellBelow" },
@@ -4324,7 +4357,15 @@ function shellisle(): AreaMap {
     { name: "The Shell Stair", at: { col: 34, row: 6 }, palette: [4], dress: "undercroft" },
   ];
   const tier = stone(t.finish({}, [{ col: 4, row: 24 }]));
-  const arena = { boss: "shellBelow", gate: [], inside: { col: 34, row: 24 } };
+  // Past its line the lake rises over the isle's rim, two tiles deep, all but the causeway's and the stair's landings:
+  // less isle to stand on, and the water nearer for every spin to end in.
+  const [rows, solid] = [tier.island.rows, solidCells(tier)];
+  const wet = (c: number, r: number) => [-2, -1, 0, 1, 2].some((dr) => [-2, -1, 0, 1, 2].some((dc) => rows[r + dr]?.[c + dc] === "~"));
+  const fall: Cell[] = [];
+  for (let r = 16; r <= 33; r++)
+    for (let c = 21; c <= 48; c++)
+      if (rows[r]![c] === "." && wet(c, r) && !solid.has(`${c},${r}`) && !(r >= 22 && r <= 26 && c <= 27) && !(c >= 31 && c <= 37 && r <= 18)) fall.push({ col: c, row: r });
+  const arena = { boss: "shellBelow", gate: [], inside: { col: 34, row: 24 }, shifts: [{ at: 0.6, fall, hurt: 12, say: "The lake rises" }] };
   return { ...tier, area: "shellisle", entry: { col: 4, row: 24 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes, arena };
 }
 
@@ -4348,7 +4389,7 @@ function throne(): AreaMap {
   for (const r of [18, 28]) for (const c of [14, 23, 41, 50]) prop("tower", c, r, black);
   prop("castle", 32, 7, black);
   for (const [c, r] of [[24, 10], [40, 10], [17, 33], [47, 33]] as const) prop("skullSpike", c, r);
-  for (const [c, r] of [[28, 22], [38, 26], [20, 24]] as const) prop("bones", c, r);
+  prop("bones", 28, 22);
   who("warlord", 32, 21);
   t.bosses.push({ name: "The Grey Warlord", area: "throne", col: 32, row: 21 });
 
@@ -4361,8 +4402,10 @@ function throne(): AreaMap {
     { name: "The Keep Door", at: { col: 32, row: 40 }, levels: [1], palette: [4], dress: "greyfall", decor: 0.5 },
   ];
   const tier = t.finish({}, [{ col: 32, row: 40 }]);
-  const notes: Note[] = [{ at: { col: 33, row: 39 }, text: "Near him the warmth leaves you. Strike once and step back." }];
-  const arena = { boss: "warlord", gate: [], inside: { col: 32, row: 22 } };
+  const notes: Note[] = [{ at: { col: 33, row: 39 }, text: "Near him, the warmth goes out of you." }];
+  // At his line the vault comes down between each pair of towers, a tile's gap left by each: the nave closes in.
+  const rise = [18, 28].flatMap((row) => [16, 43].flatMap((x) => Array.from({ length: 6 }, (_, i) => ({ col: x + i, row }))));
+  const arena = { boss: "warlord", gate: [], inside: { col: 32, row: 22 }, shifts: [{ at: 0.7, rise, hurt: 20, say: "The vault falls" }] };
   return { ...tier, area: "throne", entry: { col: 32, row: 40 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes, arena };
 }
 
@@ -4378,13 +4421,15 @@ function peak(): AreaMap {
   t.blob("peak", 28, 22, 18, 13);
   edgeWay(t, { col: 28, row: 34 }, { col: 28, row: 42 });
   t.ground("peak", 25, 4, 7, 6);
-  t.grove(28, 22, 21, 16, 0.08);
-  for (const [c, r] of [[20, 16], [36, 15], [19, 28], [37, 29]] as const) prop("stump", c, r);
+  // Stands of bamboo his roll breaks on, and a lookout of rock off the east rim, one stair up its west foot.
+  for (const [cx, cy, rx, ry] of [[20, 17, 2.6, 1.6], [33, 15, 2.2, 1.4], [21, 28, 2.2, 1.6], [34, 28, 2.6, 1.6], [14, 22, 2, 2.4]] as const) t.grove(cx, cy, rx, ry, 1);
+  t.block(2, 38, 18, 6, 6);
+  t.stair(2, 37, 23, "L");
   prop("gnomeTower", 31, 6);
   who("oldBamboo", 28, 22);
   t.bosses.push({ name: "Old Bamboo", area: "peak", col: 28, row: 22 });
 
-  const notes: Note[] = [{ at: { col: 29, row: 39 }, text: "He sits down to eat after he throws. Strike him while he eats." }];
+  const notes: Note[] = [{ at: { col: 29, row: 39 }, text: "He never could eat in peace." }];
   const exits: AreaExit[] = [
     { to: "crags", name: "The Tinker Peak", kind: "open", at: { col: 28, row: 42 } },
     { to: "gilded", name: "Gnome Lift", kind: "lift", at: { col: 28, row: 6 }, guard: "oldBamboo" },
@@ -4414,12 +4459,17 @@ function sunhall(): AreaMap {
   t.bridge({ col: 1, row: 15 }, { col: 9, row: 15 }, 3);
   t.bridge({ col: 54, row: 15 }, { col: 62, row: 15 }, 3);
   t.road([1, 15], [62, 15]);
-  for (const r of [9, 21]) for (const c of [16, 26, 38, 48]) prop("tower", c, r, gold);
+  // A gallery raised along the north wall, a stair down off each end: up one and down the other comes out at its back.
+  t.block(2, 22, 7, 21, 3);
+  t.stair(2, 21, 9, "L");
+  t.stair(2, 43, 9, "R");
+  for (const c of [16, 48]) prop("tower", c, 9, gold);
+  for (const c of [16, 26, 38, 48]) prop("tower", c, 21, gold);
   for (const [c, r] of [[22, 13], [42, 17]] as const) prop("goldStone", c, r);
   who("sunSentinel", 32, 15);
   t.bosses.push({ name: "The Sun Sentinel", area: "sunhall", col: 32, row: 15 });
 
-  const notes: Note[] = [{ at: { col: 4, row: 14 }, text: "Its shield faces you. Be where it does not." }];
+  const notes: Note[] = [{ at: { col: 4, row: 14 }, text: "Its shield faces only one way." }];
   const exits: AreaExit[] = [
     { to: "gilded", name: "The Sun Hall", kind: "open", at: { col: 1, row: 15 } },
     { to: "gilded", name: "The Gilded Span", kind: "open", at: { col: 62, row: 15 }, guard: "sunSentinel" },
@@ -4430,7 +4480,9 @@ function sunhall(): AreaMap {
     { name: "The Gilded Span", at: { col: 59, row: 15 }, palette: [1], dress: "gilded" },
   ];
   const tier = t.finish({}, [{ col: 4, row: 15 }]);
-  const arena = { boss: "sunSentinel", gate: [], inside: { col: 32, row: 15 } };
+  // When it throws its shield down the floor between the south towers drops away to the sky, three bays of it.
+  const fall = [18, 29, 41].flatMap((x) => Array.from({ length: 18 }, (_, i) => ({ col: x + (i % 6), row: 20 + Math.floor(i / 6) })));
+  const arena = { boss: "sunSentinel", gate: [], inside: { col: 32, row: 15 }, shifts: [{ at: 0.35, fall, hurt: 14, say: "The floor gives" }] };
   return { ...tier, area: "sunhall", entry: { col: 4, row: 15 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes, arena };
 }
 
