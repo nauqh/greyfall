@@ -1002,6 +1002,8 @@ export class AtlasScene extends Phaser.Scene {
   private fireHeld = false;
   /** Where the fire arrow will land, while it is aimed and until it is loosed. */
   private fireAim: Cell | null = null;
+  /** Where the aimed mark is drawn: it glides to `fireAim` rather than jump a cell at a time. */
+  private fireGlide: { x: number; y: number } | null = null;
   /** On the ground while the bow is drawn or a fire arrow aimed: how far the arrow would fly now, and where it lands. */
   private drawRing: Phaser.GameObjects.Graphics | null = null;
   private keys: Record<"up" | "down" | "left" | "right" | "w" | "a" | "s" | "d", Phaser.Input.Keyboard.Key> | null = null;
@@ -3085,13 +3087,19 @@ export class AtlasScene extends Phaser.Scene {
       hero.s.play(`${HERO_ART.archer.attack.key}_draw`);
       play(LEATHER, 0.5);
     }
-    if (!free || this.drawAt >= 0) this.fireAim = null;
-    else if (this.fireHeld) this.fireAim = this.fireSpot();
-    else if (this.fireAim && time >= hero.busy && time >= hero.next && canAct(this.stamina)) {
-      this.fireArrow(time, this.fireAim);
-      this.fireAim = null;
+    const nocked = time >= hero.busy && time >= hero.next && canAct(this.stamina);
+    const drawKey = `${HERO_ART.archer.attack.key}_draw`;
+    if (!free || this.drawAt >= 0) this.fireAim = this.fireGlide = null;
+    else if (this.fireHeld) {
+      this.fireAim = this.fireSpot();
+      if (nocked && hero.s.anims.currentAnim?.key !== drawKey) (hero.way = []), hero.s.play(drawKey), play(LEATHER, 0.5);
+    } else if (this.fireAim) {
+      // Let go before the bow is ready and the arrow goes back in the quiver, not loosed seconds later.
+      if (nocked) this.fireArrow(time, this.fireAim);
+      else this.play(hero.s, hero.idle);
+      this.fireAim = this.fireGlide = null;
     }
-    if (this.fireAim) this.showFireAim(time);
+    if (this.fireAim) this.showFireAim(time, dt, nocked);
     else if (this.drawAt < 0) this.drawRing?.clear();
     if (rolling) {
       this.slide(this.roll.dx, this.roll.dy, (this.roll.speed * dt) / 1000, !this.roll.back);
@@ -3099,6 +3107,9 @@ export class AtlasScene extends Phaser.Scene {
         this.roll.trail = time;
         this.echo();
       }
+    } else if (this.fireAim && hero.s.anims.currentAnim?.key === drawKey) {
+      const [kx, ky] = this.keyDir();
+      if (kx || ky) this.slide(kx, ky, (CLASSES[this.cls].speed * draw!.walk * CELL * dt) / 1000, false);
     } else if (this.drawAt >= 0) {
       // Drawn, it eases along at a creep, the bow kept on the mark the arrow would take if let go now.
       const [kx, ky] = this.keyDir();
@@ -5001,20 +5012,26 @@ export class AtlasScene extends Phaser.Scene {
   }
 
   /** The aimed fire arrow on the ground: the bow's reach, and the cells it will set burning, pulsing. */
-  private showFireAim(time: number): void {
+  private showFireAim(time: number, dt: number, nocked: boolean): void {
     const hero = this.hero!;
     const at = this.fireAim!;
-    if (Math.abs((at.col + 0.5) * CELL - hero.s.x) > 4) hero.s.setFlipX((at.col + 0.5) * CELL < hero.s.x);
+    const [tx, ty] = [at.col * CELL, at.row * CELL];
+    const glide = (this.fireGlide ??= { x: tx, y: ty });
+    const k = 1 - Math.exp(-dt / 45);
+    glide.x += (tx - glide.x) * k;
+    glide.y += (ty - glide.y) * k;
+    if (Math.abs(tx + 0.5 * CELL - hero.s.x) > 4) hero.s.setFlipX(tx + 0.5 * CELL < hero.s.x);
     if (!this.drawRing?.active) this.drawRing = this.add.graphics().setDepth(DEPTH.unit - 1);
-    const g = this.drawRing.clear().lineStyle(4, 0xfdfaf0, 0.5).strokeCircle(hero.s.x, hero.s.y, (CLASSES[this.cls].reach + 0.5) * CELL);
-    const pulse = 0.6 + 0.4 * Math.sin(time / 120);
+    // Grey until the bow is ready: let go then and nothing is loosed.
+    const [fill, edge] = nocked ? [0xff7a2a, 0xffb050] : [0x9a948a, 0xc8c2b8];
+    const g = this.drawRing.clear().lineStyle(4, 0xfdfaf0, nocked ? 0.5 : 0.25).strokeCircle(hero.s.x, hero.s.y, (CLASSES[this.cls].reach + 0.5) * CELL);
+    const pulse = nocked ? 0.85 + 0.15 * Math.sin(time / 160) : 0.6;
     for (const [dc, dr] of FIRE_SPREAD) {
-      const c = { col: at.col + dc, row: at.row + dr };
-      if (!this.burnable(at, c)) continue;
+      if (!this.burnable(at, { col: at.col + dc, row: at.row + dr })) continue;
       const heart = !dc && !dr;
-      const [x, y, side] = [c.col * CELL + 5, c.row * CELL + 5, CELL - 10];
-      g.fillStyle(0xff7a2a, (heart ? 0.6 : 0.4) * pulse).fillRoundedRect(x, y, side, side, 10);
-      g.lineStyle(heart ? 4 : 3, 0xffb050, pulse).strokeRoundedRect(x, y, side, side, 10);
+      const [x, y, side] = [glide.x + dc * CELL + 5, glide.y + dr * CELL + 5, CELL - 10];
+      g.fillStyle(fill, (heart ? 0.6 : 0.4) * pulse).fillRoundedRect(x, y, side, side, 10);
+      g.lineStyle(heart ? 4 : 3, edge, pulse).strokeRoundedRect(x, y, side, side, 10);
     }
   }
 
@@ -5032,8 +5049,12 @@ export class AtlasScene extends Phaser.Scene {
     this.spentAt = time;
     this.queued = false;
     this.combo = 0;
-    this.swing(hero, foe, every * fire!.wait * this.gear.swing, time, HERO_ART[this.cls].attack.key);
-    hero.busy = time + (HERO.hit + 0.25) * 1000;
+    // Already drawn while aimed: letting go is the loose, and the arrow leaves at once.
+    hero.next = time + every * fire!.wait * this.gear.swing * 1000;
+    hero.busy = time + 300;
+    hero.way = [];
+    hero.s.play(`${HERO_ART.archer.attack.key}_loose`);
+    hero.s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => !hero.dead && this.drawAt < 0 && !this.fireAim && this.play(hero.s, hero.idle));
     play(SWING, 0.6);
     const land = at;
     const light = (): void => {
@@ -5049,14 +5070,11 @@ export class AtlasScene extends Phaser.Scene {
         this.embers.push({ at: c, until: now + fire!.burn * 1000, tick: now + fire!.tick * 1000, every: fire!.tick * 1000, damage: Math.max(1, Math.round(this.gear.attack * fire!.share)), from: hero, s });
       }
     };
-    this.time.delayedCall(HERO.hit * 1000, () => {
-      if (hero.dead) return;
-      if (foe && !foe.dead) return void this.loose(hero, foe, this.gear.attack, MISSILE.archer!, light).setTint(0xffa040);
-      const [x, y] = [hero.s.x, hero.s.y - 40];
-      const [tx, ty] = [(land.col + 0.5) * CELL, (land.row + 0.75) * CELL];
-      const m = this.add.sprite(x, y, MISSILE.archer!.key).setDepth(DEPTH.fx).setTint(0xffa040).setRotation(Math.atan2(ty - y, tx - x));
-      this.tweens.add({ targets: m, x: tx, y: ty, duration: Math.max(120, Math.hypot(tx - x, ty - y) / 0.9), onComplete: () => (m.destroy(), light()) });
-    });
+    if (foe && !foe.dead) return void this.loose(hero, foe, this.gear.attack, MISSILE.archer!, light).setTint(0xffa040);
+    const [x, y] = [hero.s.x, hero.s.y - 40];
+    const [tx, ty] = [(land.col + 0.5) * CELL, (land.row + 0.75) * CELL];
+    const m = this.add.sprite(x, y, MISSILE.archer!.key).setDepth(DEPTH.fx).setTint(0xffa040).setRotation(Math.atan2(ty - y, tx - x));
+    this.tweens.add({ targets: m, x: tx, y: ty, duration: Math.max(120, Math.hypot(tx - x, ty - y) / 0.9), onComplete: () => (m.destroy(), light()) });
   }
 
   /** The bow let go: unshot if barely drawn, else an arrow as heavy as the draw; a full one flies further, throws its
