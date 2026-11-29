@@ -834,6 +834,9 @@ const BOSS_FLAG: Partial<Record<string, WorldFlag>> = { minotaur: "trollKey", ba
 const BOSSES = new Set(["troll", "minotaur", "rampartBull", "stoneWarden", "barrowKing", "weaver", "shellBelow", "warlord", "oldBamboo", "sunSentinel"]);
 /** The exit last gone through, so a crossing lands at the way of the same name when two ways join the same areas. */
 const VIA = "greyfall.via";
+/** How long an arena's ground rumbles and cracks before a shift breaks it, in ms. */
+const SHIFT_WARN = 1000;
+
 /** A boss's turn to its second phase: the colour the room flashes, and the words across the screen. */
 const TURN: Partial<Record<string, { colour: number; herald: string }>> = {
   minotaur: { colour: 0xff6a2a, herald: "The Ash Takes Fire" },
@@ -1021,6 +1024,10 @@ export class AtlasScene extends Phaser.Scene {
   private bossKey = "";
   /** A boss room's fog: the cells no one crosses, and the clouds drawn on them. */
   private sealed = new Set<string>();
+  /** An arena's ground shifted this fight: the cells given way or heaped with rubble, the shifts done, and their art. */
+  private broken = new Set<string>();
+  private shifted = new Set<number>();
+  private rubble: Phaser.GameObjects.GameObject[] = [];
   /** Ways shut until their key is carried, apart from the fog so a boss's fall never opens them. */
   private locked = new Set<string>();
   /** The posts barring each locked way, taken down when a shortcut is unbarred. */
@@ -1051,6 +1058,8 @@ export class AtlasScene extends Phaser.Scene {
   /** The ring a warmth-drinking crown draws round its boss, and when the next wisp leaves the hero for it. */
   private aura?: Phaser.GameObjects.Ellipse;
   private wisped = 0;
+  /** When the next mote drifts up off a living boss's arena. */
+  private stirred = 0;
   /** When the Belfry's bell may ring again. */
   private tolled = 0;
   private embers: Ember[] = [];
@@ -1131,6 +1140,9 @@ export class AtlasScene extends Phaser.Scene {
     this.built = new Set();
     this.hero = null;
     this.sealed = new Set();
+    this.broken = new Set();
+    this.shifted = new Set();
+    this.rubble = [];
     this.locked = new Set();
     this.lockPosts = [];
     this.torchGlows = [];
@@ -1594,7 +1606,7 @@ export class AtlasScene extends Phaser.Scene {
 
   private shut(c: Cell): boolean {
     const k = `${c.col},${c.row}`;
-    return this.sealed.has(k) || this.locked.has(k) || this.solid.has(k);
+    return this.sealed.has(k) || this.locked.has(k) || this.solid.has(k) || this.broken.has(k);
   }
 
   /** A gate across each locked way, until its key is carried or the captain has come through from the far side. */
@@ -2468,6 +2480,7 @@ export class AtlasScene extends Phaser.Scene {
     this.foes = [];
     this.band = [];
     this.lastHit = null;
+    this.restore();
     for (const d of this.local!.dwellers) if (FOES[d.kind] && !this.slain(d)) this.addFoe(d);
     stored<CompanionKind[]>(BAND, []).forEach((kind) => this.addCompanion(kind));
     this.emitBand();
@@ -3007,7 +3020,7 @@ export class AtlasScene extends Phaser.Scene {
     const open = (x: number, y: number, mx = 0, my = 0): boolean => {
       const to = cellAt(x, y);
       const k = `${to.col},${to.row}`;
-      return (to.col === hero.at.col && to.row === hero.at.row) || ((canStep(hero.at, to) || climbsStair(hero.at, to, mx, my)) && (this.boxed.has(k) ? !this.sealed.has(k) && !this.locked.has(k) : !this.shut(to)));
+      return (to.col === hero.at.col && to.row === hero.at.row) || ((canStep(hero.at, to) || climbsStair(hero.at, to, mx, my)) && (this.boxed.has(k) ? !this.sealed.has(k) && !this.locked.has(k) && !this.broken.has(k) : !this.shut(to)));
     };
     // A prop or a rock stops the feet at its art's base, not at its tile's edge; feet already in one can always step out.
     const hit = (b: Box, x: number, y: number): boolean => x + FEET.w > b.x0 && x - FEET.w < b.x1 && y + FEET.down > b.y0 && y - FEET.up < b.y1;
@@ -3164,6 +3177,7 @@ export class AtlasScene extends Phaser.Scene {
     this.lead(time, dt);
     this.burn(time);
     this.drain(time, dt);
+    this.astir(time);
     if (this.aloft && !hero.dead && tileDistance(hero.at, this.aloft) <= 2) this.drop();
     this.foes.forEach((f, i) => {
       if (f.dead) return;
@@ -3177,6 +3191,7 @@ export class AtlasScene extends Phaser.Scene {
       if (f.kind !== "troll" && !this.met.has(f.kind) && this.isBoss(f)) return;
       const kit = BOSS_KITS[f.kind];
       if (kit?.rage && !f.turned && !f.windup && this.isBoss(f) && this.raging(f)) return this.turn(f, time);
+      if (f.kind === this.local?.arena?.boss && this.isBoss(f) && time >= (f.turning ?? 0)) this.shift(f);
       if (time < f.busy) return;
       // Far from the hero and at home, a monster rests.
       if (tileDistance(f.at, hero.at) > 14 && f.at.col === f.home.col && f.at.row === f.home.row && f.way.length === 0) return;
@@ -3195,7 +3210,7 @@ export class AtlasScene extends Phaser.Scene {
         };
         let move = kit.pick(tileDistance(f.at, mark.at), f.last ?? null, this.raging(f), sees);
         const raise = move && kit.moves[move]!.summon;
-        if (raise && this.foes.filter((o) => o.raisedBy === f && !o.dead).length >= raise.cap) move = Object.keys(kit.moves).find((k) => !kit.moves[k]!.summon && k !== f.last) ?? null;
+        if (raise && this.foes.filter((o) => o.raisedBy === f && !o.dead).length >= raise.cap) move = Object.keys(kit.moves).find((k) => !kit.moves[k]!.summon && k !== f.last && !Object.values(kit.moves).some((m) => m.then === k)) ?? null;
         if (move) return this.bossWindUp(f, mark, move, time);
       }
       const missile = MISSILE[f.kind];
@@ -3259,7 +3274,7 @@ export class AtlasScene extends Phaser.Scene {
   private land(f: Foe, time: number): void {
     const { mark, move, aim, dazed } = f.windup!;
     f.windup = null;
-    if (move) return this.bossLands(f, move, aim!, !!dazed, time);
+    if (move) return this.bossLands(f, move, aim!, !!dazed, time), this.string(f, move, aim!, mark, !!dazed);
     if (BEAST[f.kind]?.hit) f.s.anims.msPerFrame = 100;
     f.busy = time + PACE.recover * 1000;
     if (mark.dead) return;
@@ -3294,6 +3309,12 @@ export class AtlasScene extends Phaser.Scene {
     this.time.delayedCall(rest, () => {
       smoulder.remove();
       if (f.dead) return;
+      // The arena answers: the ground round it lifts in its colour, dust rolling off where it stands.
+      for (let i = 0; i < 40; i++) {
+        const c = { col: f.at.col + Phaser.Math.Between(-8, 8), row: f.at.row + Phaser.Math.Between(-6, 6) };
+        if (isWalkable(c.col, c.row) && !this.shut(c)) this.time.delayedCall(Phaser.Math.Between(0, 900), () => this.mote(c, fx.colour, 2 * CELL));
+      }
+      this.dust(f.at, 12, 4);
       f.s.anims.timeScale = 1;
       f.s.setScale(sx, sy);
       const cam = this.active;
@@ -3627,7 +3648,8 @@ export class AtlasScene extends Phaser.Scene {
         f.busy += move.stun * 1000;
         this.time.delayedCall(ms, () => {
           if (f.dead) return;
-          this.active.shake(200, 0.008);
+          this.active.shake(300, Math.min(0.016, 0.004 + move.damage * 0.0003));
+          this.dust(f.at, 10, 3);
           this.float(f.s.x, f.s.y - f.lift - 40, "Dazed", "#fdfaf0");
           if (f.kind === "troll") (play(TROLL_ROCK), this.time.delayedCall(250, () => !f.dead && play(TROLL_DAZED, 0.7)));
         });
@@ -3663,10 +3685,122 @@ export class AtlasScene extends Phaser.Scene {
       }
       return;
     }
-    if (f.kind === "troll" && (name === "slam" || name === "sweep")) play(TROLL_SLAM, name === "slam" ? 1 : 0.7);
-    this.active.shake(160, 0.006);
+    if (f.kind === "troll" && (name === "slam" || name === "late" || name === "sweep")) play(TROLL_SLAM, name === "sweep" ? 0.7 : 1);
+    // Felt as hard as it lands.
+    this.active.shake(120 + move.damage * 4, Math.min(0.016, 0.002 + move.damage * 0.0003));
     if (move.shape === "scatter" || move.shape === "mark" || move.shape === "ring") for (const at of move.shape === "ring" ? aim.filter((_, i) => i % 3 === 0) : aim) this.blast(at, move.colour ?? 0xffffff);
     struck(move.damage);
+  }
+
+  /** The next blow of a string, wound up as this one lands, a charge's as its run ends: never by a boss dazed, mid-turn
+   *  or due to turn, and never open between blows. */
+  private string(f: Foe, name: string, aim: Cell[], mark: Body, dazed: boolean): void {
+    const kit = BOSS_KITS[f.kind]!;
+    const move = kit.moves[name]!;
+    if (!move.then || dazed) return;
+    f.open = 0;
+    const run = move.shape === "line" ? (aim.length / (move.speed ?? 12)) * 1000 : 0;
+    this.time.delayedCall(run, () => {
+      const now = this.time.now;
+      if (f.dead || f.windup || mark.dead || now < (f.turning ?? 0) || (kit.rage && !f.turned && this.raging(f))) return;
+      this.bossWindUp(f, mark, move.then!, now);
+    });
+  }
+
+  /** The arena gives way under the fight: past each shift's line, once, its ground drops away or heaps with rubble. */
+  private shift(f: Foe): void {
+    const kit = BOSS_KITS[f.kind];
+    // A turn on the same line roars first.
+    if (kit?.rage && !f.turned && this.raging(f)) return;
+    (this.local!.arena!.shifts ?? []).forEach((s, i) => {
+      if (this.shifted.has(i) || f.hp > f.max * s.at) return;
+      this.shifted.add(i);
+      const cells = [...(s.fall ?? []), ...(s.rise ?? [])];
+      const art = this.rubble;
+      // A long rumble first, the ground cracking alight where it will go: a moment to step off, as a wind-up gives.
+      play(TROLL_ROCK, 0.6);
+      this.active.shake(SHIFT_WARN, 0.004);
+      // One graphics for every cell, and dust on a dozen cells at most: a whole lane or isle rim is ~50-100 cells.
+      const cracks = this.add.graphics().setDepth(DEPTH.unit - 2);
+      for (const c of s.fall ?? []) {
+        const [x, y] = [c.col * CELL, c.row * CELL];
+        cracks.fillStyle(0xff9a3a, 0.18).fillRect(x, y, CELL, CELL).lineStyle(3, 0xffb050, 0.95);
+        cracks.strokePoints(([[0, 0.4], [0.25, 0.55], [0.45, 0.3], [0.65, 0.6], [0.8, 0.45], [1, 0.65]] as const).map(([u, v]) => ({ x: x + u * CELL, y: y + v * CELL })));
+        cracks.lineBetween(x + 0.45 * CELL, y + 0.3 * CELL, x + 0.35 * CELL, y + 0.05 * CELL).lineBetween(x + 0.65 * CELL, y + 0.6 * CELL, x + 0.6 * CELL, y + 0.95 * CELL);
+      }
+      this.tweens.add({ targets: cracks, alpha: { from: 0.3, to: 1 }, duration: 150, yoyo: true, repeat: -1 });
+      art.push(cracks);
+      const some = (list: Cell[]) => list.filter((_, j) => j % Math.ceil(list.length / 12) === 0);
+      for (const c of some(s.rise ?? [])) this.dust(c, 4, 1);
+      this.time.delayedCall(SHIFT_WARN, () => {
+        // Rested or left meanwhile: the fight is begun anew, the arena whole.
+        if (this.rubble !== art) return;
+        this.tweens.killTweensOf(cracks);
+        cracks.destroy();
+        if (f.dead) return;
+        for (const c of cells) this.broken.add(`${c.col},${c.row}`);
+        const pits = this.add.graphics().setDepth(DEPTH.unit - 2).setAlpha(0);
+        for (const c of s.fall ?? []) {
+          pits.fillStyle(0x4a443c).fillRect(c.col * CELL, c.row * CELL, CELL, CELL);
+          pits.fillStyle(0x0b0a09).fillRect(c.col * CELL + 3, c.row * CELL + 8, CELL - 6, CELL - 8);
+        }
+        this.tweens.add({ targets: pits, alpha: 1, duration: 300 });
+        art.push(pits);
+        for (const c of some(s.fall ?? [])) this.dust(c, 6, 2);
+        for (const c of s.rise ?? []) {
+          for (const [dx, dy, k] of [[0.3, 0.55, 2.4], [0.75, 0.95, 2.1]] as const) {
+            const rock = addDecor(this, "rock", (c.col + dx) * CELL, (c.row + dy) * CELL, k, `rubble${c.col},${c.row},${dx}`).setAngle(((c.col * 7 + c.row * 13 + dx * 10) % 21) - 10);
+            this.tweens.add({ targets: rock, y: { from: rock.y - 3 * CELL, to: rock.y }, alpha: { from: 0, to: 1 }, duration: 600, delay: Phaser.Math.Between(0, 250), ease: "Bounce.easeOut" });
+            art.push(rock);
+          }
+        }
+        play(TROLL_LAND, 0.8);
+        this.active.shake(500, 0.012);
+        this.quake(cells[Math.floor(cells.length / 2)] ?? f.at);
+        const on = (b: Body) => cells.some((c) => c.col === b.at.col && c.row === b.at.row);
+        if (s.hurt) for (const b of [this.hero!, ...this.band]) if (!b.dead && on(b)) this.hurt(f, b, s.hurt, true);
+        if (s.say) this.float(f.s.x, f.s.y - f.lift - 70, s.say, "#fdfaf0", 1800);
+      });
+    });
+  }
+
+  /** Dust rolled off the ground round a cell, kept under the wind-up's red cells. */
+  private dust(at: Cell, n: number, reach: number): void {
+    if (!this.anims.exists("fogPuff_fade")) this.anims.create({ key: "fogPuff_fade", frames: this.anims.generateFrameNumbers("fogPuff"), frameRate: 9, repeat: 0 });
+    const [x, y] = [(at.col + 0.5) * CELL, (at.row + 0.75) * CELL];
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2;
+      const puff = this.add.sprite(x, y, "fogPuff", 0).setScale(0.6).setTint(0xb8ab94).setAlpha(0.7).setDepth(DEPTH.unit - 2);
+      puff.play("fogPuff_fade");
+      this.tweens.add({ targets: puff, x: x + Math.cos(a) * reach * CELL, y: y + Math.sin(a) * 0.5 * reach * CELL, scale: 1.2, alpha: 0, duration: 800, ease: "Quad.easeOut", onComplete: () => puff.destroy() });
+    }
+  }
+
+  /** A mote lifting off a cell and fading, under the wind-up's red cells. */
+  private mote(c: Cell, colour: number, rise: number): void {
+    const [x, y] = [(c.col + Math.random()) * CELL, (c.row + Math.random()) * CELL];
+    const p = this.add.circle(x, y, Phaser.Math.Between(3, 4), colour).setDepth(DEPTH.unit - 3);
+    this.tweens.add({ targets: p, x: x + Phaser.Math.Between(-20, 20), y: y - rise, alpha: { from: 0.6, to: 0 }, duration: Phaser.Math.Between(1400, 2400), ease: "Sine.easeOut", onComplete: () => p.destroy() });
+  }
+
+  /** While an arena's boss lives, motes of its colour drift up off the ground in view, thicker once it has turned. */
+  private astir(time: number): void {
+    const arena = this.local?.arena;
+    if (!arena || this.gone || time < this.stirred) return;
+    const f = this.foes.find((o) => o.kind === arena.boss && !o.dead && this.isBoss(o) && (o.kind === "troll" || this.met.has(o.kind)));
+    if (!f) return;
+    this.stirred = time + (f.turned ? 80 : 160);
+    const v = this.active.worldView;
+    const c = { col: Math.floor((v.x + Math.random() * v.width) / CELL), row: Math.floor((v.y + Math.random() * v.height) / CELL) };
+    if (isWalkable(c.col, c.row) && !this.shut(c)) this.mote(c, TURN[f.kind]?.colour ?? 0xc8b898, CELL);
+  }
+
+  /** The arena whole again, for a fight begun anew. */
+  private restore(): void {
+    for (const o of this.rubble) (this.tweens.killTweensOf(o), o.destroy());
+    this.rubble = [];
+    this.broken.clear();
+    this.shifted.clear();
   }
 
   /** A charge's wake: each cell of its line set alight as the boss passes over it. */
