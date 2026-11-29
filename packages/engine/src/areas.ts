@@ -4117,6 +4117,14 @@ function bullwall(): AreaMap {
   edgeWay(t, { col: 3, row: 10 }, { col: 1, row: 10 }, 3);
   edgeWay(t, { col: 68, row: 10 }, { col: 70, row: 10 }, 3);
   t.road([1, 10], [70, 10]);
+  // Gun bastions jutting off the wall's south face, the goblins' cannons on them: whose shot the chief calls down.
+  for (const c of [18, 33, 49]) {
+    t.blob("bullwall", c, 14, 4, 3);
+    t.shape(3, c, 14, 4, 3, 0.45);
+    prop("cannon", c, 14, { fixed: true });
+    prop("woodPile", c + 2, 15);
+  }
+  for (const c of [8, 63]) for (const r of [9, 11]) prop("skullSpike", c, r);
   for (const [c, r] of [[14, 11], [47, 11]] as const) prop("bones", c, r);
   who("rampartBull", 35, 10);
   t.bosses.push({ name: "The Rampart Boar", area: "bullwall", col: 35, row: 10 });
@@ -4128,7 +4136,7 @@ function bullwall(): AreaMap {
     { to: "chapel", name: "Chapel Door", kind: "open", at: { col: 70, row: 10 }, guard: "rampartBull" },
   ];
   const districts: District[] = [
-    { name: "The Bull's Wall", at: { col: 35, row: 10 }, palette: [5, 4, 3], gloom: true, dress: "barrowmoor", decor: 0.3, box: { x: 7, y: 8, w: 57, h: 5 } },
+    { name: "The Bull's Wall", at: { col: 35, row: 10 }, palette: [5, 4, 3], gloom: true, dress: "barrowmoor", decor: 0.3, box: { x: 7, y: 8, w: 57, h: 9 } },
     { name: "The Bull's Gate", at: { col: 3, row: 10 }, levels: [3], palette: [2], dress: "greyfall", decor: 0.3 },
     { name: "The Gun Bridge", at: { col: 67, row: 10 }, levels: [3], palette: [2], dress: "greyfall", decor: 0.3 },
   ];
@@ -4152,11 +4160,19 @@ function belfry(): AreaMap {
   const { prop, who } = t;
   const blue = { color: "blue" } as const;
 
-  t.ground("belfry", 6, 4, 18, 13);
+  // The loft's floor, broken off ragged where the roof came in; a turret raised on its own stump at each back corner.
+  t.blob("belfry", 15, 11, 9, 6);
+  t.blob("belfry", 8, 6, 3, 3);
+  t.blob("belfry", 22, 6, 3, 3);
+  t.shape(2, 8, 6, 2.5, 2, 0.3);
+  t.shape(2, 22, 5, 2.5, 2, 0.3);
   edgeWay(t, { col: 23, row: 11 }, { col: 28, row: 11 });
   edgeWay(t, { col: 6, row: 11 }, { col: 1, row: 11 });
   t.fences.push({ col: 12, row: 7, w: 5, h: 3 });
-  for (const c of [7, 22]) prop("tower", c, 5, blue);
+  for (const c of [8, 22]) prop("tower", c, 5, { ...blue, fixed: true });
+  // What the roof dropped: its stones and the frame's spare timbers, heaped at the rim.
+  for (const [c, r] of [[8, 14], [21, 14], [11, 16], [19, 16]] as const) prop("rock", c, r);
+  for (const [c, r] of [[7, 10], [23, 8]] as const) prop("logPile", c, r);
   for (const [c, r] of [[9, 14], [20, 15]] as const) prop("bones", c, r);
   who("stoneWarden", 14, 13);
   t.bosses.push({ name: "The Stone Warden", area: "belfry", col: 14, row: 13 });
@@ -4167,7 +4183,7 @@ function belfry(): AreaMap {
     { to: "emberwood", name: "The Postern", kind: "gate", at: { col: 1, row: 11 }, guard: "stoneWarden" },
   ];
   const districts: District[] = [
-    { name: "The Bell Loft", at: { col: 14, row: 11 }, palette: [5, 3, 2], dress: "barrowmoor", decor: 0.3, box: { x: 5, y: 3, w: 19, h: 15 } },
+    { name: "The Bell Loft", at: { col: 14, row: 11 }, palette: [5, 3, 2], dress: "barrowmoor", decor: 0.6, box: { x: 5, y: 3, w: 19, h: 15 } },
     { name: "The Bell Stair", at: { col: 26, row: 11 }, palette: [3], dress: "harbour", decor: 0.3 },
     { name: "The Postern", at: { col: 2, row: 11 }, palette: [3], dress: "emberwood", decor: 0.3 },
   ];
@@ -4198,20 +4214,27 @@ function trollpit(): AreaMap {
   // Stands of pine left in the hollow, a rush broken on each, and the rim's pines pressing in at its middle.
   const stands = [[21, 17, 4, 2.6], [39, 28, 4, 2.6], [22, 28, 3, 2], [12, 22, 8, 2.8], [48, 22, 8, 2.8]] as const;
   // The pines wall all but the hollow and the road through it.
+  // The roads in and out wander through the pines, straight only at the map's edge where they leave it.
+  const bend = (r: number) => (r <= 3 || r >= 42 ? 0 : Math.round(Math.sin(r * 0.55) * 1.6));
   const open = (c: number, r: number): boolean =>
     r < 11 || r > 33
-      ? c >= 29 && c <= 31
+      ? Math.abs(c - 30 - bend(r)) <= 1
       : ((c - hollow.col) / hollow.rx) ** 2 + ((r - hollow.row) / hollow.ry) ** 2 < 1 + ragged(c, r) * 0.12 &&
         stands.every(([x, y, rx, ry]) => ((c - x) / rx) ** 2 + ((r - y) / ry) ** 2 > 1 + ragged(c, r) * 0.1);
-  // A knoll of ash at the north-east, one stair up its west foot: no rush climbs it.
-  t.block(2, 34, 13, 6, 4);
-  t.stair(2, 33, 16, "L");
+  // A knoll of ash at the north-east, its stairs found at its flanks: no rush climbs it.
+  t.shape(2, 37, 14, 4, 2.5, 0.35);
 
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
     t.campfires.push({ col: Math.round(hollow.col + Math.cos(a) * 15), row: Math.round(hollow.row + Math.sin(a) * 10) });
   }
   prop("bones", 36, 25);
+  // The goblins who keep the bull: their huts and woodpiles on the rim, their spikes, and the vents glowing in the ash.
+  for (const [c, r] of [[17, 13], [44, 31]] as const) prop("goblinHut", c, r);
+  for (const [c, r] of [[20, 12], [41, 32], [15, 27]] as const) prop("woodPile", c, r);
+  for (const [c, r] of [[24, 11], [36, 11], [18, 31], [43, 13]] as const) prop("skullSpike", c, r);
+  for (const [c, r] of [[25, 21], [35, 18], [33, 29]] as const) prop("flame", c, r);
+  for (const [c, r] of [[14, 18], [46, 26]] as const) prop("steam", c, r);
   // A dead pine alone mid-floor, south of where he waits: the nearest thing to break a rush on.
   prop("deadTree", 29, 26, { scale: 0.7, fixed: true });
   who("minotaur", 30, 21, { to: { col: 34, row: 23 } });
@@ -4246,8 +4269,9 @@ function barrow(): AreaMap {
   const { prop, who } = t;
 
   t.blob("barrow", 25, 17, 13, 9);
-  tunnel(t, [[25, 25], [25, 34]]);
-  tunnel(t, [[37, 17], [49, 17]]);
+  // Up from the cave's lift the way bends worn through the rock; out east the King's Stair runs past the alcoves of his dead.
+  burrow(t, "barrow", [[25, 25], [23, 29], [26, 31], [25, 33]]);
+  passage(t, rng, "barrow", [[37, 17], [49, 17]]);
   openEdge(t, t.grid[0]!.length - 1, 17);
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
@@ -4295,8 +4319,11 @@ function web(): AreaMap {
   burrow(t, "web", [[20, 29], [25, 32]]);
   burrow(t, "web", [[40, 29], [35, 32]]);
   erode(t, "web");
-  tunnel(t, [[30, 2], [30, 11]]);
-  tunnel(t, [[30, 34], [30, 42]]);
+  // Down from the Deeps and on to the Sinking Stair, both worn bending through the rock, straight only at the map's edge.
+  tunnel(t, [[30, 2], [30, 4]]);
+  burrow(t, "web", [[30, 4], [28, 7], [31, 11]], 1.5);
+  burrow(t, "web", [[30, 34], [32, 37], [30, 40]], 1.5);
+  tunnel(t, [[30, 40], [30, 42]]);
   // Stalagmites in each hollow, every leap and pounce broken on them, and a shelf of rock up out of each side hollow.
   for (const [c, r] of [[26, 14], [34, 14], [17, 22], [22, 27], [43, 27], [39, 21], [27, 31], [33, 31]] as const) t.pillar(c, r, 1, 1);
   t.shape(2, 16, 26, 3, 2, 0.3);
@@ -4337,12 +4364,20 @@ function shellisle(): AreaMap {
   t.blob("shellisle", 34, 24, 27, 19);
   lake(t, 34, 24, 23, 16);
   t.blob("shellisle", 34, 24, 13, 9);
-  t.bridge({ col: 1, row: 24 }, { col: 22, row: 24 }, 3);
+  // Rock standing up out of the lake, no shore to it, so the finisher leaves it stone.
+  for (const [c, r] of [[17, 14], [50, 15], [47, 33], [21, 34], [26, 11]] as const) t.blob("shellisle", c, r, 1, 1);
+  // The causeway in off the Hollow's shore, kinked where it was laid out to the isle.
+  t.bridge({ col: 1, row: 24 }, { col: 11, row: 24 }, 3);
+  t.bridge({ col: 11, row: 24 }, { col: 22, row: 22 }, 3);
   openEdge(t, 0, 24);
   t.bridge({ col: 34, row: 15 }, { col: 34, row: 8 }, 3);
   t.blob("shellisle", 34, 6, 4, 3);
   for (const [c, r] of [[27, 20], [41, 20], [28, 29], [40, 29]] as const) prop("deadTree", c, r, { scale: 0.55 });
   for (const [c, r] of [[31, 27], [38, 22]] as const) prop("goldStone", c, r);
+  // What came looking for the gold before: a fishers' boat wrecked off the west shore, their bones on the isle.
+  prop("boat", 15, 30, { flip: true });
+  for (const [c, r] of [[30, 21], [38, 27], [34, 28], [37, 20]] as const) prop("bones", c, r, { fixed: true });
+  for (const [c, r] of [[20, 16], [49, 21], [29, 35], [42, 34], [15, 20]] as const) prop("waterRock", c, r, { fixed: true });
   who("shellBelow", 34, 24, { scale: 1.3 });
   t.bosses.push({ name: "The Shell Below", area: "shellisle", col: 34, row: 24 });
 
@@ -4380,16 +4415,27 @@ function throne(): AreaMap {
   const { prop, who } = t;
   const black = { color: "black" } as const;
 
-  t.ground("throne", 8, 5, 48, 33);
-  t.block(2, 20, 5, 24, 8);
-  t.stair(2, 19, 12, "L");
-  t.stair(2, 44, 12, "R");
+  // The nave, an alcove bulging off each side of it, the door court at its foot and the dais at its head: no wall of
+  // the hall runs straight, the woods having taken its outer walls.
+  t.blob("throne", 32, 23, 22, 11);
+  t.blob("throne", 11, 23, 5, 6);
+  t.blob("throne", 53, 23, 5, 6);
+  t.blob("throne", 49, 20, 3, 3);
+  t.blob("throne", 15, 20, 3, 3);
+  t.blob("throne", 32, 34, 8, 5);
+  t.blob("throne", 32, 9, 14, 6);
+  t.shape(2, 32, 8, 11, 4, 0.35);
+  t.stair(2, 44, 10, "R");
+  // The woods grown in at the dais's shoulders, so the way up from the nave narrows between them.
+  for (const c of [22, 42]) (t.blob("throne", c, 13, 3, 2), t.grove(c, 13, 2.5, 1.6, 0.85));
   edgeWay(t, { col: 32, row: 37 }, { col: 32, row: 42 });
   t.road([32, 42], [32, 14]);
-  for (const r of [18, 28]) for (const c of [14, 23, 41, 50]) prop("tower", c, r, black);
-  prop("castle", 32, 7, black);
-  for (const [c, r] of [[24, 10], [40, 10], [17, 33], [47, 33]] as const) prop("skullSpike", c, r);
-  prop("bones", 28, 22);
+  for (const r of [18, 28]) for (const c of [14, 23, 41, 50]) prop("tower", c, r, { ...black, fixed: true });
+  prop("castle", 32, 7, { ...black, fixed: true });
+  // Lanterns in pairs up the nave, the Grey's long dead heaped in the alcoves and under the dais.
+  for (const r of [16, 24, 32]) for (const c of [29, 35]) prop("sconce", c, r);
+  for (const [c, r] of [[24, 12], [40, 12], [10, 21], [54, 25]] as const) prop("skullSpike", c, r);
+  for (const [c, r] of [[11, 25], [53, 21], [20, 31], [44, 31], [28, 22]] as const) prop("bones", c, r);
   who("warlord", 32, 21);
   t.bosses.push({ name: "The Grey Warlord", area: "throne", col: 32, row: 21 });
 
@@ -4404,7 +4450,7 @@ function throne(): AreaMap {
   const tier = t.finish({}, [{ col: 32, row: 40 }]);
   const notes: Note[] = [{ at: { col: 33, row: 39 }, text: "Near him, the warmth goes out of you." }];
   // At his line the vault comes down between each pair of towers, a tile's gap left by each: the nave closes in.
-  const rise = [18, 28].flatMap((row) => [16, 43].flatMap((x) => Array.from({ length: 6 }, (_, i) => ({ col: x + i, row }))));
+  const rise = [18, 28].flatMap((row) => [16, 43].flatMap((x) => Array.from({ length: 6 }, (_, i) => ({ col: x + i, row })))).filter((c) => tier.island.rows[c.row]![c.col] === ".");
   const arena = { boss: "warlord", gate: [], inside: { col: 32, row: 22 }, shifts: [{ at: 0.7, rise, hurt: 20, say: "The vault falls" }] };
   return { ...tier, area: "throne", entry: { col: 32, row: 40 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes, arena };
 }
@@ -4419,13 +4465,19 @@ function peak(): AreaMap {
   const { prop, who } = t;
 
   t.blob("peak", 28, 22, 18, 13);
-  edgeWay(t, { col: 28, row: 34 }, { col: 28, row: 42 });
-  t.ground("peak", 25, 4, 7, 6);
-  // Stands of bamboo his roll breaks on, and a lookout of rock off the east rim, one stair up its west foot.
+  // The summit path winding up off the Crags, and the crane's landing a shelf of its own over the summit.
+  for (const [cx, cy, rx, ry] of [[27, 36, 3, 2], [29, 39, 3, 2], [28, 7, 5, 4]] as const) t.blob("peak", cx, cy, rx, ry);
+  edgeWay(t, { col: 28, row: 40 }, { col: 28, row: 42 });
+  // Stands of bamboo his roll breaks on; a lookout of rock off the east rim and a lower ledge off the west, stairs at their flanks.
   for (const [cx, cy, rx, ry] of [[20, 17, 2.6, 1.6], [33, 15, 2.2, 1.4], [21, 28, 2.2, 1.6], [34, 28, 2.6, 1.6], [14, 22, 2, 2.4]] as const) t.grove(cx, cy, rx, ry, 1);
-  t.block(2, 38, 18, 6, 6);
-  t.stair(2, 37, 23, "L");
-  prop("gnomeTower", 31, 6);
+  t.shape(2, 40, 21, 3.5, 3, 0.35);
+  t.shape(2, 22, 13, 3.5, 2.5, 0.7);
+  prop("gnomeTower", 31, 6, { fixed: true });
+  // The gnomes' winding gear by the crane: the old panda walked their wheel for bamboo.
+  prop("gnomeHut", 25, 8);
+  for (const [c, r] of [[33, 9], [24, 11]] as const) prop("logPile", c, r);
+  prop("woodPile", 32, 11);
+  for (const [c, r] of [[17, 25], [38, 13], [25, 32], [39, 30]] as const) prop("stump", c, r);
   who("oldBamboo", 28, 22);
   t.bosses.push({ name: "Old Bamboo", area: "peak", col: 28, row: 22 });
 
@@ -4455,17 +4507,25 @@ function sunhall(): AreaMap {
   const { prop, who } = t;
   const gold = { color: "yellow" } as const;
 
-  t.ground("sunhall", 9, 7, 46, 16);
-  t.bridge({ col: 1, row: 15 }, { col: 9, row: 15 }, 3);
-  t.bridge({ col: 54, row: 15 }, { col: 62, row: 15 }, 3);
+  // After Anor Londo: a forecourt isle, the hall's own isle and the east landing, each hung apart and joined by a short
+  // span, so the way in and the way on are both narrow.
+  t.blob("sunhall", 11, 15, 5, 4);
+  t.blob("sunhall", 34, 15, 15, 8);
+  t.blob("sunhall", 55, 15, 4, 4);
+  t.bridge({ col: 1, row: 15 }, { col: 7, row: 15 }, 3);
+  t.bridge({ col: 15, row: 15 }, { col: 21, row: 15 }, 3);
+  t.bridge({ col: 47, row: 15 }, { col: 52, row: 15 }, 3);
+  t.bridge({ col: 58, row: 15 }, { col: 62, row: 15 }, 3);
   t.road([1, 15], [62, 15]);
-  // A gallery raised along the north wall, a stair down off each end: up one and down the other comes out at its back.
-  t.block(2, 22, 7, 21, 3);
-  t.stair(2, 21, 9, "L");
-  t.stair(2, 43, 9, "R");
-  for (const c of [16, 48]) prop("tower", c, 9, gold);
-  for (const c of [16, 26, 38, 48]) prop("tower", c, 21, gold);
-  for (const [c, r] of [[22, 13], [42, 17]] as const) prop("goldStone", c, r);
+  // A gallery raised along the hall's north side, its stairs found at its flanks: up one and down the other comes out at its back.
+  t.shape(2, 34, 9, 9, 2.5, 0.35);
+  t.stair(2, 25, 10, "L");
+  // Two plinths either side of where it stands, cover to circle round to its back.
+  t.shape(2, 26, 16, 2, 1.5, 0.3);
+  t.shape(2, 42, 15, 2, 1.5, 0.3);
+  for (const [c, r] of [[23, 11], [45, 11], [23, 20], [45, 20]] as const) prop("tower", c, r, { ...gold, fixed: true });
+  for (const [c, r] of [[8, 12], [8, 18], [57, 12], [57, 18]] as const) prop("sconce", c, r);
+  for (const [c, r] of [[12, 13], [29, 12], [41, 18]] as const) prop("goldStone", c, r);
   who("sunSentinel", 32, 15);
   t.bosses.push({ name: "The Sun Sentinel", area: "sunhall", col: 32, row: 15 });
 
@@ -4475,13 +4535,13 @@ function sunhall(): AreaMap {
     { to: "gilded", name: "The Gilded Span", kind: "open", at: { col: 62, row: 15 }, guard: "sunSentinel" },
   ];
   const districts: District[] = [
-    { name: "The Sun Hall", at: { col: 32, row: 15 }, palette: [1], dress: "gilded", decor: 0.5, box: { x: 9, y: 6, w: 46, h: 18 } },
+    { name: "The Sun Hall", at: { col: 32, row: 15 }, palette: [1], dress: "gilded", decor: 0.8, box: { x: 18, y: 4, w: 33, h: 22 } },
     { name: "The West Bridge", at: { col: 4, row: 15 }, palette: [1], dress: "gilded" },
     { name: "The Gilded Span", at: { col: 59, row: 15 }, palette: [1], dress: "gilded" },
   ];
   const tier = t.finish({}, [{ col: 4, row: 15 }]);
   // When it throws its shield down the floor between the south towers drops away to the sky, three bays of it.
-  const fall = [18, 29, 41].flatMap((x) => Array.from({ length: 18 }, (_, i) => ({ col: x + (i % 6), row: 20 + Math.floor(i / 6) })));
+  const fall = [26, 32, 38].flatMap((x) => Array.from({ length: 20 }, (_, i) => ({ col: x + (i % 4), row: 19 + Math.floor(i / 4) }))).filter((c) => tier.island.rows[c.row]![c.col] === ".");
   const arena = { boss: "sunSentinel", gate: [], inside: { col: 32, row: 15 }, shifts: [{ at: 0.35, fall, hurt: 14, say: "The floor gives" }] };
   return { ...tier, area: "sunhall", entry: { col: 4, row: 15 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes, arena };
 }
