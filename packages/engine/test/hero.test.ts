@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { BOSS_KITS, bossAim, vary, CLASSES, FOES, GIFTS, HERO, LENT, ITEMS, LOOT, lootDrop, NPCS, LEVEL_UP, NO_LEVELS, SOFT_CAP, savedLevels, heroLevel, swingWait, drawn, drawnBlow, type Levels, kit, levelCost, onOffer, STAMINA, block, canAct, recover, spend, clearLine, clearShot, comboStep, drink, findPath, canReach, foeIntent, routeToward, smoothPath, struck, throughGuard, useIsland } from "../src/index.ts";
+import { BOSS_KITS, bossAim, vary, CLASSES, FOES, GIFTS, HERO, LENT, ITEMS, LOOT, lootDrop, NPCS, LEVEL_UP, NO_LEVELS, SOFT_CAP, savedLevels, heroLevel, swingWait, drawn, drawnBlow, type Levels, kit, levelCost, onOffer, STAMINA, PARRY, parries, block, canAct, recover, spend, clearLine, clearShot, comboStep, drink, findPath, canReach, foeIntent, routeToward, smoothPath, struck, throughGuard, useIsland } from "../src/index.ts";
 
 const goblin = FOES.torch!;
 const home = { col: 10, row: 10 };
@@ -95,6 +95,16 @@ describe("stamina", () => {
     expect(block(100, 8)).toEqual({ stamina: 100 - 8 * STAMINA.block, broken: false });
     expect(block(10, 8)).toEqual({ stamina: 0, broken: true });
     expect(block(100, 8, 1.75)).toEqual({ stamina: 86, broken: false });
+  });
+
+  it("catches a blow only inside the parry's window", () => {
+    expect(parries(0)).toBe(true);
+    expect(parries(PARRY.window)).toBe(true);
+    expect(parries(PARRY.window + 0.01)).toBe(false);
+    expect(parries(-0.01)).toBe(false);
+    expect(parries(0.1, FOES.spear!.parry)).toBe(true);
+    expect(parries(0.2, FOES.spear!.parry)).toBe(false);
+    expect(parries(0, FOES.imp!.parry)).toBe(false);
   });
 });
 

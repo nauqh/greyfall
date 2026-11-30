@@ -49,6 +49,8 @@ import {
   PACE,
   mayEngage,
   STAMINA,
+  PARRY,
+  parries,
   block,
   canAct,
   recover,
@@ -494,8 +496,9 @@ interface Beast {
   move?: string;
   /** Its blow, played once a strike. */
   attack?: string;
-  /** The attack frame where the blow connects, drawn out to land as the wind-up ends. */
-  hit?: number;
+  /** The attack frame where its blade connects: the sheet starts so it comes as the wind-up ends, and a parry's window
+   *  closes on it. */
+  strike?: number;
   frame: number;
   anchor: number;
   scale?: number;
@@ -509,9 +512,9 @@ interface Beast {
 }
 const EP = "Enemy Pack/";
 const BEAST: Record<string, Beast> = {
-  torch: { idle: `${EP}Torch Goblin/Torch Goblin_Idle.png`, move: `${EP}Torch Goblin/Torch Goblin_Run.png`, attack: `${EP}Torch Goblin/Torch Goblin_Attack.png`, hit: 2, frame: 192, anchor: 132 / 192 },
-  spear: { idle: `${EP}Spear Goblin/Spear Goblin_Idle.png`, move: `${EP}Spear Goblin/Spear Goblin_Run.png`, attack: `${EP}Spear Goblin/Spear Goblin_Attack Fast.png`, hit: 5, frame: 256, anchor: 174 / 256 },
-  thief: { idle: `${EP}Thief/Thief_Idle.png`, move: `${EP}Thief/Thief_Run.png`, attack: `${EP}Thief/Thief_Attack.png`, frame: 192, anchor: 131 / 192 },
+  torch: { idle: `${EP}Torch Goblin/Torch Goblin_Idle.png`, move: `${EP}Torch Goblin/Torch Goblin_Run.png`, attack: `${EP}Torch Goblin/Torch Goblin_Attack.png`, strike: 2, frame: 192, anchor: 132 / 192 },
+  spear: { idle: `${EP}Spear Goblin/Spear Goblin_Idle.png`, move: `${EP}Spear Goblin/Spear Goblin_Run.png`, attack: `${EP}Spear Goblin/Spear Goblin_Attack Fast.png`, strike: 2, frame: 256, anchor: 174 / 256 },
+  thief: { idle: `${EP}Thief/Thief_Idle.png`, move: `${EP}Thief/Thief_Run.png`, attack: `${EP}Thief/Thief_Attack.png`, strike: 2, frame: 192, anchor: 131 / 192 },
   gnoll: { idle: `${EP}Gnoll/Gnoll_Idle.png`, move: `${EP}Gnoll/Gnoll_Walk.png`, attack: `${EP}Gnoll/Gnoll_Throw.png`, frame: 192, anchor: 133 / 192 },
   // The Ember Hollow's bull, scorched by the wood it lies in.
   minotaur: { idle: `${EP}Minotaur/Minotaur_Idle.png`, move: `${EP}Minotaur/Minotaur_Walk.png`, attack: `${EP}Minotaur/Minotaur_Attack.png`, frame: 320, anchor: 213 / 320, scale: 1.2, tint: 0xe8a080 },
@@ -520,14 +523,14 @@ const BEAST: Record<string, Beast> = {
   troll: { idle: `${EP}Troll/Troll_Idle.png`, move: `${EP}Troll/Troll_Walk.png`, attack: `${EP}Troll/Troll_Attack.png`, windup: `${EP}Troll/Troll_Windup.png`, recovery: `${EP}Troll/Troll_Recovery.png`, frame: 384, anchor: 296 / 384, scale: 0.8 },
   // The Belfry's boss: the giant bat's sheets in stone, a gargoyle off the bell loft's eaves.
   stoneWarden: { idle: `${EP}Giant Bat/Giant Bat_Idle.png`, move: `${EP}Giant Bat/Giant Bat_Move.png`, attack: `${EP}Giant Bat/Giant Bat_Attack.png`, frame: 192, anchor: 0.7, scale: 2, tint: 0xa8acb4 },
-  skull: { idle: `${EP}Skull/Skull_Idle.png`, move: `${EP}Skull/Skull_Run.png`, attack: `${EP}Skull/Skull_Attack.png`, frame: 192, anchor: 128 / 192 },
+  skull: { idle: `${EP}Skull/Skull_Idle.png`, move: `${EP}Skull/Skull_Run.png`, attack: `${EP}Skull/Skull_Attack.png`, strike: 2, frame: 192, anchor: 128 / 192 },
   skullGuard: { idle: `${EP}Extra/Skull Guard/Skull_Guard.png`, frame: 192, anchor: 128 / 192 },
   shaman: { idle: `${EP}Hex Shaman/Hex Shaman_Idle.png`, move: `${EP}Hex Shaman/Hex Shaman_Run.png`, attack: `${EP}Hex Shaman/Hex Shaman_Attack.png`, frame: 192, anchor: 136 / 192 },
-  spider: { idle: `${EP}Spider/Spider_Idle.png`, move: `${EP}Spider/Spider_Run.png`, attack: `${EP}Spider/Spider_Attack.png`, frame: 192, anchor: 0.68 },
-  snake: { idle: `${EP}Snake/Snake_Idle.png`, move: `${EP}Snake/Snake_Run.png`, attack: `${EP}Snake/Snake_Attack.png`, frame: 192, anchor: 0.68 },
+  spider: { idle: `${EP}Spider/Spider_Idle.png`, move: `${EP}Spider/Spider_Run.png`, attack: `${EP}Spider/Spider_Attack.png`, strike: 4, frame: 192, anchor: 0.68 },
+  snake: { idle: `${EP}Snake/Snake_Idle.png`, move: `${EP}Snake/Snake_Run.png`, attack: `${EP}Snake/Snake_Attack.png`, strike: 3, frame: 192, anchor: 0.68 },
   lizard: { idle: `${EP}Lizard/Lizard_Idle.png`, move: `${EP}Lizard/Lizard_Run.png`, attack: `${EP}Lizard/Lizard_Attack.png`, frame: 192, anchor: 0.68 },
-  bat: { idle: `${EP}Giant Bat/Giant Bat_Idle.png`, move: `${EP}Giant Bat/Giant Bat_Move.png`, attack: `${EP}Giant Bat/Giant Bat_Attack.png`, frame: 192, anchor: 0.7, fly: true },
-  bee: { idle: `${EP}Bumblebee/Bumblebee_Idle.png`, move: `${EP}Bumblebee/Bumblebee_Move.png`, attack: `${EP}Bumblebee/Bumblebee_Attack.png`, frame: 192, anchor: 0.7, fly: true, scale: 0.7 },
+  bat: { idle: `${EP}Giant Bat/Giant Bat_Idle.png`, move: `${EP}Giant Bat/Giant Bat_Move.png`, attack: `${EP}Giant Bat/Giant Bat_Attack.png`, strike: 4, frame: 192, anchor: 0.7, fly: true },
+  bee: { idle: `${EP}Bumblebee/Bumblebee_Idle.png`, move: `${EP}Bumblebee/Bumblebee_Move.png`, attack: `${EP}Bumblebee/Bumblebee_Attack.png`, strike: 6, frame: 192, anchor: 0.7, fly: true, scale: 0.7 },
   imp: { idle: `${EP}Imp/Imp_Idle.png`, move: `${EP}Imp/Imp_Move.png`, attack: `${EP}Imp/Imp_Attack_Loop.png`, frame: 192, anchor: 0.7, fly: true },
   bear: { idle: `${EP}Bear/Bear_Idle.png`, move: `${EP}Bear/Bear_Run.png`, frame: 256, anchor: 0.68 },
   panda: { idle: `${EP}Panda/Panda_Idle.png`, move: `${EP}Panda/Panda_Run.png`, frame: 256, anchor: 0.68 },
@@ -543,16 +546,16 @@ const BEAST: Record<string, Beast> = {
   shellBelow: { idle: `${EP}Turtle/Turtle_Idle.png`, move: `${EP}Turtle/Turtle_Walk.png`, attack: `${EP}Turtle/Turtle_Attack.png`, windup: `${EP}Extra/Turtle Guard/Turtle_Guard_In.png`, recovery: `${EP}Extra/Turtle Guard/Turtle_Guard_Out.png`, frame: 320, anchor: 0.66, scale: 1.8, tint: 0x9cc0b0 },
   // Old Bamboo, the pandas' grandsire, and the cubs he calls.
   oldBamboo: { idle: `${EP}Panda/Panda_Idle.png`, move: `${EP}Panda/Panda_Run.png`, attack: `${EP}Panda/Panda_Attack.png`, frame: 256, anchor: 0.68, scale: 1.9, tint: 0xe8e0d0 },
-  pandaCub: { idle: `${EP}Panda/Panda_Idle.png`, move: `${EP}Panda/Panda_Run.png`, attack: `${EP}Panda/Panda_Attack.png`, frame: 256, anchor: 0.68, scale: 0.6 },
+  pandaCub: { idle: `${EP}Panda/Panda_Idle.png`, move: `${EP}Panda/Panda_Run.png`, attack: `${EP}Panda/Panda_Attack.png`, strike: 5, frame: 256, anchor: 0.68, scale: 0.6 },
   // The Warden's mate, smaller, the same stone.
-  gargoyle: { idle: `${EP}Giant Bat/Giant Bat_Idle.png`, move: `${EP}Giant Bat/Giant Bat_Move.png`, attack: `${EP}Giant Bat/Giant Bat_Attack.png`, frame: 192, anchor: 0.7, scale: 1.3, tint: 0x989ca4 },
+  gargoyle: { idle: `${EP}Giant Bat/Giant Bat_Idle.png`, move: `${EP}Giant Bat/Giant Bat_Move.png`, attack: `${EP}Giant Bat/Giant Bat_Attack.png`, strike: 4, frame: 192, anchor: 0.7, scale: 1.3, tint: 0x989ca4 },
   // The Rampart Boar's chief, thrown: a spear goblin, big, in the boar's iron-dark.
-  boarChief: { idle: `${EP}Spear Goblin/Spear Goblin_Idle.png`, move: `${EP}Spear Goblin/Spear Goblin_Run.png`, attack: `${EP}Spear Goblin/Spear Goblin_Attack Fast.png`, hit: 5, frame: 256, anchor: 174 / 256, scale: 1.3, tint: 0xc8b0a0 },
+  boarChief: { idle: `${EP}Spear Goblin/Spear Goblin_Idle.png`, move: `${EP}Spear Goblin/Spear Goblin_Run.png`, attack: `${EP}Spear Goblin/Spear Goblin_Attack Fast.png`, strike: 2, frame: 256, anchor: 174 / 256, scale: 1.3, tint: 0xc8b0a0 },
   // The Sun Sentinel: the yellow guard's lancer grown huge, standing behind its shield.
   sunSentinel: { idle: "Units/Yellow Units/Lancer/Lancer_Right_Defence.png", move: "Units/Yellow Units/Lancer/Lancer_Run.png", attack: "Units/Yellow Units/Lancer/Lancer_Right_Attack.png", frame: 320, anchor: 0.62, scale: 1.7, tint: 0xfff0b0 },
   // The Warlord keeps his colour, warm gold, where his taken have gone grey.
   warlord: { idle: "Units/Black Units/Warrior/Warrior_Idle.png", move: "Units/Black Units/Warrior/Warrior_Run.png", attack: "Units/Black Units/Warrior/Warrior_Attack1.png", frame: 192, anchor: 136 / 192, scale: 1.5, tint: 0xf0d890 },
-  taken: { idle: "Units/Black Units/Warrior/Warrior_Idle.png", move: "Units/Black Units/Warrior/Warrior_Run.png", attack: "Units/Black Units/Warrior/Warrior_Attack1.png", frame: 192, anchor: 136 / 192, tint: 0x9c9fa8 },
+  taken: { idle: "Units/Black Units/Warrior/Warrior_Idle.png", move: "Units/Black Units/Warrior/Warrior_Run.png", attack: "Units/Black Units/Warrior/Warrior_Attack1.png", strike: 2, frame: 192, anchor: 136 / 192, tint: 0x9c9fa8 },
   gnome: { idle: `${EP}Gnome/Gnome_Idle.png`, move: `${EP}Gnome/Gnome_Run.png`, frame: 192, anchor: 0.68 },
   slingshot: { idle: `${EP}Slingshot Gnome/Slingshot Gnome_Idle.png`, move: `${EP}Slingshot Gnome/Slingshot Gnome_Run.png`, attack: `${EP}Slingshot Gnome/Slingshot Gnome_Shoot.png`, frame: 192, anchor: 0.68 },
   turtle: { idle: `${EP}Turtle/Turtle_Idle.png`, move: `${EP}Turtle/Turtle_Walk.png`, frame: 320, anchor: 0.66, scale: 0.8 },
@@ -662,12 +665,13 @@ const COMPANION_ATTACK: Record<CompanionKind, { key: string; file: string }> = {
   monk: { key: "blue_Monk/Heal.png", file: "Units/Blue Units/Monk/Heal.png" },
 };
 /** The captain, drawn from the knights' sheets, by class. */
-const HERO_ART: Record<HeroClass, { look: Dweller; attack: { key: string; file: string }; attack2: { key: string; file: string }; guard?: { key: string; file: string } }> = {
+const HERO_ART: Record<HeroClass, { look: Dweller; attack: { key: string; file: string }; attack2: { key: string; file: string }; guard?: { key: string; file: string }; parry?: { key: string; file: string } }> = {
   warrior: {
     look: { kind: "warrior", col: 0, row: 0, color: "blue" },
     attack: { key: "blue_Warrior/Warrior_Attack1.png", file: "Units/Blue Units/Warrior/Warrior_Attack1.png" },
     attack2: { key: "blue_Warrior/Warrior_Attack2.png", file: "Units/Blue Units/Warrior/Warrior_Attack2.png" },
     guard: { key: "blue_Warrior/Warrior_Guard.png", file: "Units/Blue Units/Warrior/Warrior_Guard.png" },
+    parry: { key: "blue_Warrior/Warrior_Parry.png", file: "Units/Blue Units/Warrior/Warrior_Parry.png" },
   },
   lancer: {
     look: { kind: "lancer", col: 0, row: 0, color: "blue" },
@@ -721,7 +725,7 @@ interface Foe extends Body {
   home: Cell;
   stats: FoeStats;
   /** A blow drawn back: when it lands, and on whom; a boss's, which blow and the cells it falls on. */
-  windup: { at: number; mark: Body; move?: string; aim?: Cell[]; dazed?: boolean } | null;
+  windup: { at: number; mark: Body; move?: string; aim?: Cell[]; dazed?: boolean; parry?: number } | null;
   /** A boss's last blow, so it does not repeat one at range. */
   last?: string;
   /** Until when a boss stands open after a blow: a stone one is hurt in full only then. */
@@ -731,6 +735,8 @@ interface Foe extends Body {
   /** A boss past its rage line has turned to its second phase; until `turning`, it takes no harm. */
   turned?: boolean;
   turning?: number;
+  /** Until when a parried blow leaves it open to a riposte. */
+  riposte?: number;
   /** Blows taken toward its stagger, and until when it reels from the last one. */
   hits?: number;
   reeling?: number;
@@ -1046,6 +1052,8 @@ export class AtlasScene extends Phaser.Scene {
   private roll = { until: 0, dx: 0, dy: 0, speed: 0, trail: 0, back: false };
   /** A guard broken by a blow it could not pay for holds nothing up until then. */
   private guardBroken = 0;
+  /** When P last threw the shield out. */
+  private parryAt = -1e9;
   private vitalsAt = 0;
   private vitalsKey = "";
   private bossKey = "";
@@ -1206,6 +1214,7 @@ export class AtlasScene extends Phaser.Scene {
     this.spaceAt = -1;
     this.roll = { until: 0, dx: 0, dy: 0, speed: 0, trail: 0, back: false };
     this.guardBroken = 0;
+    this.parryAt = -1e9;
     this.vitalsKey = "";
     this.combo = 0;
     this.folk = [];
@@ -1295,7 +1304,7 @@ export class AtlasScene extends Phaser.Scene {
         const { idle, move, frame } = this.look(art.look);
         sheet(idle.key, { file: idle.file, frame, anchor: 0 });
         if (move) sheet(move.key, { file: move.file, frame, anchor: 0 });
-        for (const a of [art.attack, art.attack2, art.guard]) if (a) sheet(a.key, { file: a.file, frame, anchor: 0 });
+        for (const a of [art.attack, art.attack2, art.guard, art.parry]) if (a) sheet(a.key, { file: a.file, frame, anchor: 0 });
       }
       sheet(HEAL_FX.key, { file: HEAL_FX.file, frame: 192, anchor: 0 });
       if (!this.textures.exists(EMBER_ICON.key)) this.load.image(EMBER_ICON.key, packUrl(EMBER_ICON.file));
@@ -1424,7 +1433,7 @@ export class AtlasScene extends Phaser.Scene {
       const { shield, fire: alight } = CLASSES[this.cls];
       const healing = maxFlasks() > 0;
       this.notes = (local.notes ?? []).flatMap((n) =>
-        alight && ARCHER_NOTES[n.text] ? [{ ...n, text: ARCHER_NOTES[n.text]! }] : (shield || !/^Hold O:/.test(n.text)) && (healing || !HEAL_NOTE.test(n.text)) ? [n] : [],
+        alight && ARCHER_NOTES[n.text] ? [{ ...n, text: ARCHER_NOTES[n.text]! }] : (shield || !/^Hold O:/.test(n.text)) && (HERO_ART[this.cls].parry || !/^P:/.test(n.text)) && (healing || !HEAL_NOTE.test(n.text)) ? [n] : [],
       );
       for (const n of this.notes) this.addNote(n);
       this.spawnHero(near);
@@ -1465,6 +1474,7 @@ export class AtlasScene extends Phaser.Scene {
       k?.on("keyup-K", () => (this.bowHeld = false));
       k?.on("keydown-O", () => (CLASSES[this.cls].fire ? (this.fireHeld = true) : (this.shieldUp = true)));
       k?.on("keyup-O", () => (this.shieldUp = this.fireHeld = false));
+      k?.on("keydown-P", (e: KeyboardEvent) => !e.repeat && this.parry(this.time.now));
       for (const [n, w] of this.folkHere()) this.addFolk(n, w);
       // Arriving, the area's own name is shown; only the quarters walked into after are.
       this.district.name = districtOf(local, near.col, near.row)?.name ?? "";
@@ -2244,7 +2254,9 @@ export class AtlasScene extends Phaser.Scene {
       this.float(to.s.x, to.s.y - to.lift - 40, "Shelled", "#9cc0b0");
       return;
     }
-    const whole = blocked ? throughGuard(attack) : attack;
+    const riposte = from === this.hero && !!foe && now < (foe.riposte ?? 0);
+    if (riposte) (foe!.riposte = 0), this.float(to.s.x, to.s.y - to.lift - 70, "Riposte", "#ffe080");
+    const whole = blocked ? throughGuard(attack) : riposte ? Math.round(attack * PARRY.riposte) : attack;
     const dealt = stone < 1 ? Math.max(1, Math.round(whole * stone)) : whole;
     to.hp = struck(to.hp, dealt);
     if (to === this.hero && this.drawAt >= 0) (this.drawAt = -1), (to.busy = Math.max(to.busy, now + 400));
@@ -3310,32 +3322,97 @@ export class AtlasScene extends Phaser.Scene {
     });
   }
 
-  /** A monster draws back: a white flash, its attack played out over the wind-up, the blow to land when it ends. */
+  /** A monster draws back: its attack at the sheet's own pace, started late enough that its strike
+   *  frame comes as the wind-up ends and the blow lands. A parry's window closes on that frame, a glint opening it. */
   private windUp(f: Foe, mark: Body, time: number): void {
     const ms = f.stats.windup * 1000;
-    f.windup = { at: time + ms, mark };
+    const windup = (f.windup = { at: time + ms, mark, parry: 0 });
     f.next = time + f.stats.every * 1000;
     f.busy = time + ms;
-    f.s.setTintFill(0xffffff);
-    this.time.delayedCall(70, () => untint(f.s));
-    if (f.attack && this.anims.exists(`${f.attack}_once`)) {
-      const hit = BEAST[f.kind]?.hit;
-      f.s.play(hit ? { key: `${f.attack}_once`, frameRate: (hit * 1000) / ms } : `${f.attack}_once`);
+    const key = `${f.attack}_once`;
+    if (!f.attack || !this.anims.exists(key)) return;
+    const strike = BEAST[f.kind]?.strike;
+    const lead = strike === undefined ? 0 : Math.max(0, ms - strike * this.anims.get(key).msPerFrame);
+    windup.parry = strike === undefined || MISSILE[f.kind] ? 0 : Math.min(ms - lead, (f.stats.parry ?? PARRY.window) * 1000);
+    if (HERO_ART[this.cls].parry && windup.parry > 0) this.time.delayedCall(ms - windup.parry, () => !f.dead && f.windup === windup && this.glint(f, windup.parry));
+    const swing = (): void => {
+      f.s.play(key);
       f.s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => !f.dead && this.play(f.s, f.idle));
-    }
+    };
+    if (!lead) return swing();
+    this.play(f.s, f.idle);
+    this.time.delayedCall(lead, () => !f.dead && f.windup === windup && swing());
   }
 
   /** The wind-up's end: a missile flies, or a blade lands if the mark is still in reach; a roll or a step away is a miss. */
   private land(f: Foe, time: number): void {
-    const { mark, move, aim, dazed } = f.windup!;
+    const windup = f.windup!;
+    const { mark, move, aim, dazed } = windup;
     f.windup = null;
     if (move) return this.bossLands(f, move, aim!, !!dazed, time), this.string(f, move, aim!, mark, !!dazed);
-    if (BEAST[f.kind]?.hit) f.s.anims.msPerFrame = 100;
     f.busy = time + PACE.recover * 1000;
     if (mark.dead) return;
     const missile = MISSILE[f.kind];
     if (missile) return void this.loose(f, mark, f.stats.attack, missile);
-    if (tileDistance(f.at, mark.at) <= 1 && Math.hypot(mark.s.x - f.s.x, mark.s.y - f.s.y) < 1.6 * CELL) this.hurt(f, mark, f.stats.attack);
+    if (tileDistance(f.at, mark.at) > 1 || Math.hypot(mark.s.x - f.s.x, mark.s.y - f.s.y) >= 1.6 * CELL) return;
+    if (this.caught(f, windup)) return this.parried(f, time);
+    this.hurt(f, mark, f.stats.attack);
+  }
+
+  /** Whether the captain's parry caught `f`'s blow: pressed within its window before the strike frame, facing it, in reach. */
+  private caught(f: Foe, w: NonNullable<Foe["windup"]>): boolean {
+    const mark = w.mark;
+    if (!w.parry || mark !== this.hero) return false;
+    return parries((w.at - this.parryAt) / 1000, w.parry / 1000) && this.facing(mark, f) && tileDistance(f.at, mark.at) <= 1 && Math.hypot(mark.s.x - f.s.x, mark.s.y - f.s.y) < 1.6 * CELL;
+  }
+
+  /** P: the shield thrown into a blow. A miss stands the captain open; a catch is `parried`. Only a plain blade is
+   *  caught, as in Dark Souls: no missile, and no boss's move. */
+  private parry(time: number): void {
+    const hero = this.hero!;
+    const art = HERO_ART[this.cls].parry;
+    if (!art || !this.playing || hero.dead || this.gone || this.menu || this.board || this.talk || time < this.roll.until || time < hero.busy || !canAct(this.stamina)) return;
+    this.stamina = spend(this.stamina, PARRY.cost);
+    this.spentAt = this.parryAt = time;
+    this.queued = false;
+    hero.way = [];
+    hero.busy = time + (PARRY.window + PARRY.recover) * 1000;
+    const foe = this.foes.filter((f) => !f.dead && tileDistance(f.at, hero.at) <= 2).sort((a, b) => tileDistance(a.at, hero.at) - tileDistance(b.at, hero.at))[0];
+    if (foe && Math.abs(foe.s.x - hero.s.x) > 4) hero.s.setFlipX(foe.s.x < hero.s.x);
+    hero.s.play(`${art.key}_once`);
+    hero.s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => !hero.dead && this.play(hero.s, hero.idle));
+    play(SWING, 0.35);
+  }
+
+  /** A glint off a monster's blade as the parry's window opens, after Sekiro's: press P now. */
+  private glint(f: Foe, ms: number): void {
+    const x = f.s.x + (f.s.flipX ? -1 : 1) * 0.3 * CELL;
+    const star = this.add.star(x, f.s.y - f.lift * 0.6, 4, 4, 18, 0xfff0b0).setDepth(DEPTH.fx).setScale(0.4);
+    this.tweens.add({ targets: star, scale: 1.3, angle: 45, alpha: 0, duration: ms, ease: "Quad.easeOut", onComplete: () => star.destroy() });
+    play(CLICK, 0.35);
+  }
+
+  /** A blow caught on the shield: sparks, its striker knocked off its swing and open to a riposte, the captain free at once. */
+  private parried(f: Foe, time: number): void {
+    const hero = this.hero!;
+    Object.assign(f, { windup: null, way: [], riposte: time + PARRY.open * 1000 });
+    f.busy = Math.max(f.busy, f.riposte!);
+    this.play(f.s, f.idle);
+    hero.busy = Math.min(hero.busy, time + 120);
+    play(CLASH, 0.9);
+    this.active.shake(120, 0.006);
+    hero.s.setTintFill(0xfff0b0);
+    f.s.setTintFill(0xffffff);
+    this.time.delayedCall(90, () => (untint(hero.s), untint(f.s)));
+    const away = f.s.x < hero.s.x ? -1 : 1;
+    this.tweens.add({ targets: f.s, x: f.s.x + away * 0.3 * CELL, duration: 110, yoyo: true, ease: "Quad.easeOut" });
+    const [x, y] = [hero.s.x + away * 0.45 * CELL, hero.s.y - hero.lift * 0.45];
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const p = this.add.circle(x, y, i % 3 ? 3 : 5, i % 2 ? 0xffe080 : 0xfdfaf0).setDepth(DEPTH.fx);
+      this.tweens.add({ targets: p, x: x + Math.cos(a) * 46 + away * 20, y: y + Math.sin(a) * 34, alpha: 0, duration: 320, ease: "Quad.easeOut", onComplete: () => p.destroy() });
+    }
+    this.float(f.s.x, f.s.y - f.lift - 40, "Parried", "#ffe080");
   }
 
   /** A boss past its rage line turns. Its words go up and it stands spent a moment, breathing hard, then flares in its
@@ -3671,8 +3748,6 @@ export class AtlasScene extends Phaser.Scene {
     const tell = f.kind === "troll" && TROLL_TELL[name];
     if (tell) play(tell, 0.8);
     if (Math.abs(mark.s.x - f.s.x) > 4) f.s.setFlipX(mark.s.x < f.s.x);
-    f.s.setTintFill(0xffffff);
-    this.time.delayedCall(70, () => untint(f.s));
     if (this.anims.exists(`beast_${f.kind}_windup_once`)) f.s.play(`beast_${f.kind}_windup_once`);
     else if (f.attack && this.anims.exists(`${f.attack}_once`)) {
       // No wind-up sheet: its attack, drawn out over the wind-up.
@@ -3983,11 +4058,11 @@ export class AtlasScene extends Phaser.Scene {
   /** Loops for every sheet with more than one frame: props, beasts, knights. */
   private makeAnims(): void {
     for (const key of this.textures.getTextureKeys()) {
-      const once = /_(attack|windup|recovery)$/.test(key) || [HERO_ART.warrior.attack.key, HERO_ART.warrior.attack2.key, HERO_ART.lancer.guard!.key, COMPANION_ATTACK.lancer.key, COMPANION_ATTACK.archer.key, COMPANION_ATTACK.monk.key, HEAL_FX.key].includes(key);
+      const once = /_(attack|windup|recovery)$/.test(key) || [HERO_ART.warrior.attack.key, HERO_ART.warrior.attack2.key, HERO_ART.warrior.parry!.key, HERO_ART.lancer.guard!.key, COMPANION_ATTACK.lancer.key, COMPANION_ATTACK.archer.key, COMPANION_ATTACK.monk.key, HEAL_FX.key].includes(key);
       if (once && !this.anims.exists(`${key}_once`)) {
         // The hero's swings fill the wait to the next one (4 frames, 0.4 s) rather than snap through and stand idle.
         // The hero's swings fill the wait to the next; a monster's attack plays out over its wind-up.
-        const rate = key === HERO_ART.warrior.attack.key || key === HERO_ART.warrior.attack2.key || (key.startsWith("beast_") && /_(attack|windup|recovery)$/.test(key)) ? 10 : key === HEAL_FX.key ? 12 : 16;
+        const rate = key === HERO_ART.warrior.attack.key || key === HERO_ART.warrior.attack2.key || key === HERO_ART.warrior.parry!.key || (key.startsWith("beast_") && /_(attack|windup|recovery)$/.test(key)) ? 10 : key === HEAL_FX.key ? 12 : 16;
         this.anims.create({ key: `${key}_once`, frames: this.anims.generateFrameNumbers(key), frameRate: rate, repeat: 0 });
       }
       if (key === HERO_ART.archer.attack.key && !this.anims.exists(`${key}_draw`)) {

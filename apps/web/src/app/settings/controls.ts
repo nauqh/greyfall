@@ -23,6 +23,7 @@ export const CONTROLS: Mode[] = [
         binds: [
           { action: "Attack", keys: ["K"] },
           { action: "Raise shield (hold)", keys: ["O"] },
+          { action: "Parry (Warrior)", keys: ["P"] },
           { action: "Burn an ember", keys: ["R"] },
         ],
       },

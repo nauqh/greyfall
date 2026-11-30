@@ -48,6 +48,9 @@ export interface FoeStats {
   every: number;
   /** Seconds it winds up before a blow lands: the moment to roll or raise a shield. */
   windup: number;
+  /** Seconds before its blow lands that a parry catches it, read off its sheet: the last frames before contact. 0: it
+   *  cannot be parried, as a frill's burst or a breath of fire is no blade. */
+  parry?: number;
   /** Unflinching: a hit does not break its wind-up. */
   poise?: boolean;
   /** Tiles within which it notices the hero. */
@@ -75,15 +78,15 @@ export const REST_CLEAR = 8;
 /** The monsters that fight, by dweller kind; everything else on a map is scenery or a bystander. Most are a little
  *  slower than the hero, so it can walk away from a fight; spiders and thieves are quicker. */
 export const FOES: Partial<Record<string, FoeStats>> = {
-  torch: { hp: 30, attack: 6, every: 2.4, windup: 0.6, aggro: 6, leash: 10, speed: 2.2, gold: 6 },
-  spear: { hp: 40, attack: 8, every: 2.8, windup: 0.75, aggro: 6, leash: 10, speed: 2.2, gold: 9 },
-  skull: { hp: 25, attack: 5, every: 2.2, windup: 0.55, aggro: 5, leash: 9, speed: 1.9, gold: 7 },
+  torch: { hp: 30, attack: 6, every: 2.4, windup: 0.6, parry: 0.22, aggro: 6, leash: 10, speed: 2.2, gold: 6 },
+  spear: { hp: 40, attack: 8, every: 2.8, windup: 0.75, parry: 0.15, aggro: 6, leash: 10, speed: 2.2, gold: 9 },
+  skull: { hp: 25, attack: 5, every: 2.2, windup: 0.55, parry: 0.18, aggro: 5, leash: 9, speed: 1.9, gold: 7 },
   // The Citadel's garrison, taken by the Grey at their posts and drawn to the Warlord's warmth.
-  taken: { hp: 40, attack: 8, every: 2.4, windup: 0.65, poise: true, aggro: 6, leash: 10, speed: 1.8, gold: 6 },
-  spider: { hp: 22, attack: 5, every: 2.0, windup: 0.5, aggro: 5, leash: 8, speed: 3, gold: 5 },
-  thief: { hp: 28, attack: 7, every: 2.0, windup: 0.45, aggro: 5, leash: 8, speed: 3, gold: 15 },
-  lizard: { hp: 35, attack: 7, every: 2.6, windup: 0.7, poise: true, aggro: 5, leash: 9, speed: 2.2, gold: 8 },
-  snake: { hp: 18, attack: 4, every: 2.2, windup: 0.5, aggro: 4, leash: 7, speed: 2.2, gold: 4 },
+  taken: { hp: 40, attack: 8, every: 2.4, windup: 0.65, parry: 0.2, poise: true, aggro: 6, leash: 10, speed: 1.8, gold: 6 },
+  spider: { hp: 22, attack: 5, every: 2.0, windup: 0.5, parry: 0.14, aggro: 5, leash: 8, speed: 3, gold: 5 },
+  thief: { hp: 28, attack: 7, every: 2.0, windup: 0.45, parry: 0.15, aggro: 5, leash: 8, speed: 3, gold: 15 },
+  lizard: { hp: 35, attack: 7, every: 2.6, windup: 0.7, parry: 0, poise: true, aggro: 5, leash: 9, speed: 2.2, gold: 8 },
+  snake: { hp: 18, attack: 4, every: 2.2, windup: 0.5, parry: 0.16, aggro: 4, leash: 7, speed: 2.2, gold: 4 },
   // Throwers and shooters: they stop at range and let fly.
   gnoll: { hp: 45, attack: 9, every: 3.0, windup: 0.8, poise: true, aggro: 7, leash: 10, speed: 2.2, gold: 12, range: 4 },
   slingshot: { hp: 18, attack: 5, every: 2.6, windup: 0.6, aggro: 7, leash: 10, speed: 2.2, gold: 7, range: 5 },
@@ -91,9 +94,9 @@ export const FOES: Partial<Record<string, FoeStats>> = {
   graveTotem: { hp: 60, attack: 2, every: 99, windup: 1, poise: true, aggro: 0, leash: 0, speed: 0, gold: 0 },
   shaman: { hp: 35, attack: 9, every: 3.2, windup: 0.9, poise: true, aggro: 7, leash: 10, speed: 1.9, gold: 14, range: 5 },
   // On the wing, over anything, quick: only an archer brings them down.
-  bat: { hp: 16, attack: 4, every: 2.2, windup: 0.5, aggro: 6, leash: 9, speed: 3, gold: 5, flies: true },
-  imp: { hp: 22, attack: 6, every: 2.4, windup: 0.6, aggro: 6, leash: 9, speed: 3, gold: 9, flies: true },
-  bee: { hp: 8, attack: 3, every: 2.0, windup: 0.45, aggro: 4, leash: 6, speed: 3.2, gold: 2, flies: true },
+  bat: { hp: 16, attack: 4, every: 2.2, windup: 0.5, parry: 0.14, aggro: 6, leash: 9, speed: 3, gold: 5, flies: true },
+  imp: { hp: 22, attack: 6, every: 2.4, windup: 0.6, parry: 0, aggro: 6, leash: 9, speed: 3, gold: 9, flies: true },
+  bee: { hp: 8, attack: 3, every: 2.0, windup: 0.45, parry: 0.12, aggro: 4, leash: 6, speed: 3.2, gold: 2, flies: true },
   // Bosses: never back once slain.
   // The Ember Hollow's boss, the Ember Bull: its moves are BOSS_KITS'. The Ember Key.
   minotaur: { hp: 340, attack: 24, every: 2.4, windup: 0.9, poise: true, aggro: 9, leash: 14, speed: 2.0, gold: 150 },
@@ -114,12 +117,12 @@ export const FOES: Partial<Record<string, FoeStats>> = {
   warlord: { hp: 620, attack: 30, every: 2.0, windup: 0.75, poise: true, aggro: 10, leash: 18, speed: 2.2, gold: 400 },
   oldBamboo: { hp: 400, attack: 22, every: 2.4, windup: 0.9, poise: true, aggro: 9, leash: 16, speed: 2.0, gold: 220 },
   // The Belfry's other gargoyle, woken off the far turret when the Warden is half broken.
-  gargoyle: { hp: 120, attack: 14, every: 2.2, windup: 0.7, poise: true, aggro: 12, leash: 16, speed: 2.4, gold: 30 },
+  gargoyle: { hp: 120, attack: 14, every: 2.2, windup: 0.7, parry: 0.18, poise: true, aggro: 12, leash: 16, speed: 2.4, gold: 30 },
   // The Rampart Boar's rider, thrown off it at half: a goblin chief afoot.
-  boarChief: { hp: 90, attack: 12, every: 2.0, windup: 0.6, poise: true, aggro: 12, leash: 40, speed: 2.4, gold: 40 },
+  boarChief: { hp: 90, attack: 12, every: 2.0, windup: 0.6, parry: 0.14, poise: true, aggro: 12, leash: 40, speed: 2.4, gold: 40 },
   sunSentinel: { hp: 520, attack: 26, every: 2.4, windup: 0.9, poise: true, aggro: 9, leash: 16, speed: 2.0, gold: 280 },
   // Old Bamboo's cubs, called down to fight beside him: not taken, they run at the first blow.
-  pandaCub: { flees: true, hp: 30, attack: 6, every: 2.2, windup: 0.6, aggro: 7, leash: 14, speed: 2.4, gold: 4 },
+  pandaCub: { flees: true, hp: 30, attack: 6, every: 2.2, windup: 0.6, parry: 0.16, aggro: 7, leash: 14, speed: 2.4, gold: 4 },
 };
 
 /**
@@ -796,6 +799,15 @@ export function recover(stamina: number, dt: number, idle: number, guarding: boo
 export function block(stamina: number, attack: number, rate: number = STAMINA.block): { stamina: number; broken: boolean } {
   const cost = attack * rate;
   return stamina >= cost ? { stamina: stamina - cost, broken: false } : { stamina: 0, broken: true };
+}
+
+/** A parry, after Dark Souls and Sekiro: a blow landing within `window` s of the press does nothing and leaves its
+ *  striker reeling `open` s, its next hit taken `riposte` times over; a miss stands the hero open `recover` s more. */
+export const PARRY = { window: 0.2, recover: 0.45, cost: 12, open: 1.4, riposte: 2.5 } as const;
+
+/** Whether a blow `since` seconds after the parry's press is caught. */
+export function parries(since: number, window: number = PARRY.window): boolean {
+  return window > 0 && since >= 0 && since <= window;
 }
 
 /** What of a blow gets through a raised shield: a share of it, never nothing. */
