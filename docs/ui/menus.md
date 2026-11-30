@@ -75,8 +75,8 @@ The chapel has a shop and stands near enough to everything:
 | Lane House board | `pnpm shot atlas/dev/chapel out.png 4000 --click "Notice board"` |
 | Bonfire rest | `pnpm shot atlas/dev/chapel out.png --click Rest` |
 | Pause menu | `pnpm shot atlas/dev/chapel out.png --keys Escape` |
-| Tracked task | `pnpm shot atlas/dev/chapel out.png --no-dev --keys j` |
-| Task log | `pnpm shot atlas/dev/chapel out.png --keys j,j` |
+| Tracked task | `pnpm shot atlas/dev/chapel out.png --no-dev` |
+| Task log | `pnpm shot atlas/dev/chapel out.png --keys j` |
 
 The board's wood and ribbon load late: give it the 4000ms wait. Leave `--scale` at
 1 unless you need the detail: a 2x shot costs four times the pixels to read.

@@ -28,21 +28,20 @@ function wayWords(from: AreaId, to: AreaId): string {
   return e ? `From ${place(from)}, take the ${e.name.replace(/^The /, "")}.` : "No road open from here yet.";
 }
 
-/** The task the compass follows: the one picked to track while it is still open, else the first open one. */
+/** The task the compass follows: the one picked to track while it is still open, else the first open one. "" is none. */
 export function trackedTask(saved: string | null): ReturnType<typeof taskLog>[number] | null {
+  if (saved === "") return null;
   const open = taskLog(facts()).filter((s) => !s.done);
   return open.find((s) => s.task.id === saved) ?? open[0] ?? null;
 }
 
 /**
  * The task log, after The Witcher 3's journal: a drawer over the left like the sack, the tasks listed down one sheet
- * and the picked one's road told beside it. J steps through: the tracked task under the compass, then this log, then
- * neither. Tab hands over to the sack.
+ * and the picked one's road told beside it. J opens and shuts it, E follows the picked task or lets the followed one
+ * go. Tab hands over to the sack.
  */
-export function Tasks({ area, tracked, brief, onBrief, onCover, onTrack }: { area: AreaId; tracked: string | null; brief: boolean; onBrief: (shown: boolean) => void; onCover: (cover: number) => void; onTrack: (id: string) => void }) {
+export function Tasks({ area, tracked, onCover, onTrack }: { area: AreaId; tracked: string | null; onCover: (cover: number) => void; onTrack: (id: string) => void }) {
   const [open, setOpen] = useState(false);
-  const now = useRef({ open, brief, onBrief });
-  now.current = { open, brief, onBrief };
   const { mounted, shown, panelRef, onTransitionEnd } = useDrawer(open, onCover);
   const [pick, setPick] = useState(0);
   useTick(open ? pick : null);
@@ -52,19 +51,13 @@ export function Tasks({ area, tracked, brief, onBrief, onCover, onTrack }: { are
   const way = picked && !picked.done ? picked.task.to : null;
   const track = useRef(onTrack);
   track.current = onTrack;
-  const trackable = picked && !picked.done && picked.task.id !== tracked ? picked.task.id : null;
+  const following = !!picked && picked.task.id === tracked;
+  const trackable = picked && !picked.done ? (following ? "" : picked.task.id) : null;
   useEffect(() => {
     const key = (e: KeyboardEvent): void => {
       if (typing(e.target) || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
       const k = e.key.toLowerCase();
-      if (k === "j") {
-        const { open, brief, onBrief } = now.current;
-        if (open) {
-          setOpen(false);
-          onBrief(false);
-        } else if (brief) setOpen(true);
-        else onBrief(true);
-      }
+      if (k === "j") setOpen((o) => !o);
       else if (k === "escape" || k === "tab") setOpen(false);
     };
     window.addEventListener("keydown", key);
@@ -75,7 +68,7 @@ export function Tasks({ area, tracked, brief, onBrief, onCover, onTrack }: { are
     const key = (e: KeyboardEvent): void => {
       if (typing(e.target) || e.ctrlKey || e.altKey || e.metaKey) return;
       const k = e.key.toLowerCase();
-      if (k === "e" && trackable && !e.repeat) return track.current(trackable);
+      if (k === "e" && trackable !== null && !e.repeat) return track.current(trackable);
       const d = STEP[k];
       if (d === undefined) return;
       e.preventDefault();
@@ -140,7 +133,7 @@ export function Tasks({ area, tracked, brief, onBrief, onCover, onTrack }: { are
             </section>
           )}
         </div>
-        <KeyHints className="sackKeys" keys={trackable ? "W/S pick   E track   J close" : "W/S pick   J close"} />
+        <KeyHints className="sackKeys" keys={trackable === null ? "W/S pick   J close" : `W/S pick   E ${following ? "unfollow" : "follow"}   J close`} />
       </div>
     )
   );

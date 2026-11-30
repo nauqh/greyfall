@@ -121,9 +121,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   const [pauseTab, setPauseTab] = useState(0);
   const [sackOpen, setSackOpen] = useState(false);
   const [tasksOpen, setTasksOpen] = useState(false);
-  // The tracked task under the compass: off until J brings it up.
-  const [brief, setBrief] = useState(false);
-  // The task picked to track, kept on this browser; the compass follows the first open one until one is picked.
+  // The task picked to track, kept on this browser; the compass follows the first open one until one is picked, "" none.
   const [trackSaved, setTrackSaved] = useState<string | null>(() => {
     try {
       return localStorage.getItem("greyfall.tracked");
@@ -725,7 +723,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
           )}
           {vitals && (
             // The compass, after The Witcher 3's minimap corner: a needle in a badge like the embers', turned toward the
-            // tracked task's way on, and the task itself under it on J.
+            // tracked task's way on, and the task itself under it.
             <div className="compass" aria-label={tracked ? `The way to ${tracked.task.title}` : undefined}>
               <span className="compassDial">
                 <svg viewBox="-20 -20 40 40" aria-hidden="true">
@@ -738,9 +736,8 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
                     </g>
                   )}
                 </svg>
-                {!brief && <kbd className="keyCap">J</kbd>}
               </span>
-              {tracked && brief && (
+              {tracked && (
                 // The tracked task: its name over its steps, the one it is on picked out.
                 <section className="compassTask">
                   <b>{tracked.task.title}</b>
@@ -794,8 +791,6 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
           <Tasks
             area={area}
             tracked={tracked?.task.id ?? null}
-            brief={brief}
-            onBrief={setBrief}
             onTrack={(id) => {
               setTrackSaved(id);
               try {

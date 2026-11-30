@@ -2275,16 +2275,6 @@ textarea {
 	box-shadow: 0 0 0 2px #14161a, inset 0 0 6px rgb(0 0 0 / 0.9);
 }
 
-.compassDial .keyCap {
-	position: absolute;
-	left: -10px;
-	bottom: -8px;
-	min-width: 26px;
-	height: 26px;
-	padding: 1px 5px 5px;
-	font-size: 13px;
-}
-
 .compass svg {
 	width: 60px;
 	height: 60px;
@@ -2322,13 +2312,14 @@ textarea {
 	justify-items: end;
 	max-width: 260px;
 	color: #f3ecd8;
-	font: 700 14px/1.35 var(--book), serif;
+	font: 700 16px/1.35 var(--book), serif;
 	text-align: right;
+	text-shadow: 0 1px 0 #0b0c0f, 0 0 4px #0b0c0f, 0 0 2px #0b0c0f;
 }
 
 .compassTask b {
 	font: 900 14px var(--display), serif;
-	color: #fff;
+	color: #e9c46a;
 }
 
 .compassTask ul {
@@ -2342,7 +2333,7 @@ textarea {
 }
 
 .compassTask li {
-	color: rgb(255 255 255 / 0.6);
+	color: rgb(255 255 255 / 0.8);
 }
 
 .compassTask li.now {
