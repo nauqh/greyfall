@@ -414,11 +414,216 @@
 @media (prefers-reduced-motion: reduce) {
 	.sack,
 	.sack.shown,
-	.sackRow {
+	.sackRow,
+	.taskRow::before {
 		transition: none;
 	}
 
 	.sack.shown > * {
 		animation: none;
 	}
+}
+
+/* The task log on the sack's drawer, after The Witcher 3's journal: each task under its land's banner down one sheet,
+   the picked one's road and steps beside it. The pick is the pause menu's ember glow, not the sack's dark bar. */
+.taskCount {
+	margin-left: auto;
+	font-family: var(--display), serif;
+	font-weight: 800;
+	font-size: 15px;
+	color: var(--mute);
+}
+
+.taskCount b {
+	font-size: 22px;
+	color: var(--gold);
+}
+
+.taskList {
+	gap: 2px;
+	padding: 4px 8px 8px;
+	overflow-y: auto;
+	scrollbar-width: none;
+}
+
+.taskList h3 {
+	margin: 12px 4px 6px;
+	padding-bottom: 4px;
+	border-bottom: 1px solid var(--goldLine);
+	font-family: var(--display), serif;
+	font-weight: 800;
+	font-size: 12px;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	color: var(--gold);
+}
+
+.taskList > :first-child h3 {
+	margin-top: 4px;
+}
+
+.taskRow {
+	display: grid;
+	grid-template: auto auto / auto 1fr auto;
+	align-items: center;
+	column-gap: 12px;
+	width: 100%;
+	padding: 6px 12px 6px 8px;
+	border: 0;
+	border-radius: 4px;
+	background: none;
+	color: var(--bark);
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+	position: relative;
+	isolation: isolate;
+}
+
+/* The glow on its own layer, faded in place: a sliding background ran against the pick when it moved up. */
+.taskRow::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	border-radius: 4px;
+	background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--rust) 28%, transparent));
+	opacity: 0;
+	transition: opacity 160ms ease-out;
+}
+
+.taskRow:hover::before {
+	opacity: 0.5;
+}
+
+.taskRow[aria-pressed="true"]::before {
+	opacity: 1;
+}
+
+.taskRow .landBanner {
+	grid-area: 1 / 1 / 3;
+	width: 24px;
+	height: 34px;
+	margin: 0;
+}
+
+.taskRow b {
+	grid-area: 1 / 2;
+	align-self: end;
+	font-family: var(--display), serif;
+	font-weight: 800;
+	font-size: 17px;
+	color: var(--brown);
+}
+
+.taskRow small {
+	grid-area: 2 / 2;
+	align-self: start;
+	font-size: 13px;
+	color: var(--mute);
+}
+
+.taskSteps {
+	grid-area: 1 / 3 / 3;
+	font-family: var(--display), serif;
+	font-weight: 800;
+	font-size: 14px;
+	color: var(--gold);
+}
+
+.taskRow.done {
+	opacity: 0.6;
+}
+
+.taskRow.done b {
+	text-decoration: line-through;
+}
+
+.taskNote {
+	gap: 12px;
+}
+
+.taskNote header {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding-bottom: 10px;
+	border-bottom: 1px solid var(--goldLine);
+}
+
+.taskNote header .landBanner {
+	width: 36px;
+	height: 50px;
+	margin: 0;
+}
+
+.taskNote header span {
+	display: grid;
+}
+
+.taskNote header small {
+	font-size: 13px;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--mute);
+}
+
+.tasks .taskNote p {
+	font-style: normal;
+	color: var(--bark);
+}
+
+.taskNote ul {
+	display: grid;
+	gap: 6px;
+	margin: 0;
+	padding: 10px 0 0;
+	border-top: 1px solid var(--goldLine);
+	list-style: none;
+}
+
+/* A step as a box to tick, the way The Witcher 3 checks off an objective. */
+.taskNote li {
+	display: flex;
+	gap: 8px;
+	font-weight: 700;
+	line-height: 1.35;
+	color: var(--brown);
+}
+
+.taskNote li::before {
+	content: "";
+	flex: none;
+	width: 12px;
+	height: 12px;
+	margin-top: 3px;
+	border: 2px solid var(--frame);
+	border-radius: 2px;
+	background: var(--paperRaised);
+}
+
+.taskNote li.done {
+	color: var(--mute);
+	text-decoration: line-through;
+}
+
+.taskNote li.done::before {
+	border-color: var(--good);
+	background: var(--good);
+	box-shadow: inset 0 0 0 2px var(--paperRaised);
+}
+
+/* The first step of the road from here, set apart as the ember trail's words. */
+.tasks .taskNote .taskWay {
+	padding: 6px 10px;
+	border-left: 3px solid var(--rust);
+	background: color-mix(in srgb, var(--rust) 10%, transparent);
+	font-weight: 700;
+	color: var(--brown);
+}
+
+.taskTracked {
+	font-style: normal;
+	font-weight: 800;
+	color: var(--gold);
 }

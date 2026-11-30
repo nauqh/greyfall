@@ -8,7 +8,7 @@ The Grey is the cold that came up the Citadel's Deep Cut when the Hearth under A
 
 ## How it works
 
-After Dark Souls: no quest log, no choices, the wanderer never speaks.
+After Dark Souls: no choices, the wanderer never speaks. The one help is the task log (below), which shows the road to the Grey Warlord.
 
 - **Talks.** Each talk to someone plays their next conversation, a few short pages; once all are heard the last one repeats. A remark marked "once ... when" plays once, after the first talk there, when its flag has happened.
 - **Moving on.** Where someone stands depends on world flags. Each NPC has a home and a list of later stations; the last station whose flags have all happened wins. A station with no place means they are gone for good; a dead one lies there and says nothing.
@@ -68,3 +68,17 @@ Each turns on one thing the wanderer does, never on a choice in a menu.
 | Ansel | hear his `ahead` talk in Greyfall, or kill the Warlord first | dead and Ansel's Edge from Brenna for gold, or alive and the Edge free |
 | The Clear Water | kill the Shell Below, or leave it | Ysolde home and the Sister's Candle free; or Ysolde kneeling, her Hollow Water, and the Candle from Jory for gold. Hear her kneel, then kill it, and both are had |
 | The Loud Walker | talk Penny through her crows, or don't | penned in the Gallows Yard then freed, or safe at home; Mum's Bread either way |
+
+## The task log
+
+A pane on J (`apps/web/src/app/atlas/Tasks.tsx`); the list is kept in `../../packages/engine/src/tasks.ts`. Each task names an area to head for: the pane gives the first step of the road from where the wanderer stands ("From the Chapel Ward, take the Bell Stair"). A compass on the HUD, top right, with the tracked task under it whole (its road, the first step from here, its steps ticked), points at that way out, or at the keeper once in the area: E in the pane tracks the picked one, and until one is picked the first open task is tracked (`wayOn` routes over the ways open now). Each task shows once its "after" has happened and is crossed out once any "done" has; a done task's id counts for the tasks after it. It reads world flags and the kinds of bosses slain, and leaves the folk's questlines alone.
+
+| Task | Land | After | Done | Steps |
+| --- | --- | --- | --- | --- |
+| Ashore | Tidewake | | `troll` slain, or `bullWon` | Reach Lanternport |
+| Up through Highward | Highward | Ashore | `stoneWarden` slain | past the Rampart Boar (`rampartBull`); past the Stone Warden (`stoneWarden`) |
+| The Ember Key | Emberwood | Ashore | `minotaur` slain | the Ember Bull (`minotaur`) |
+| The Horned Key | Kingsrest | Ashore | `barrowKing` slain | the Barrow King (`barrowKing`) |
+| The Silk Key | Graveroad | Ashore | `weaver` slain | down the Old Well (`wellDescended`); the Weaver (`weaver`) |
+| The Grey Gate | Kingsrest | `barrowKing` and `weaver` slain | `greyfallReached` | the Horned Key; the Silk Key; through the Gate (`greyfallReached`) |
+| The Grey Warlord | Greyfall | `greyfallReached` | `warlord` slain | the Grey Warlord (`warlord`) |

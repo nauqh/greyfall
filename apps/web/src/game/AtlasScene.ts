@@ -64,6 +64,7 @@ import {
   talkKey,
   whereabouts,
   findRoute,
+  wayOn,
   foeIntent,
   smoothPath,
   groundColours,
@@ -127,6 +128,8 @@ export interface AtlasApi {
   sit: (on: boolean) => string | null;
   /** The sack open over `cover` of the screen's width from the right: the camera in close on the captain in what is left. 0 when shut. */
   look: (cover: number) => void;
+  /** The task the compass follows, by the area it heads for; null puts the compass away. */
+  track: (to: AreaId | null) => void;
   /** Sat at a bonfire: the levels bought, the gold the next one costs, the gold carried and the numbers they raise. */
   levels: () => LevelView;
   /** Sat at a bonfire: buy a level in `stat`, if the gold is there. */
@@ -363,6 +366,8 @@ export interface Vitals {
   staminaMax: number;
   /** The archer's fire arrow: the share of its wait still to go, 0 once it can be loosed. */
   fire?: number;
+  /** The compass: the bearing to the tracked task's way on, in degrees clockwise from up the screen, to the nearest 5. */
+  way?: number;
 }
 
 export interface LevelView {
@@ -1139,6 +1144,10 @@ export class AtlasScene extends Phaser.Scene {
   private district = { name: "", next: "", since: 0, shown: new Set<string>() };
   private heard = new Set<string>();
   private flags = new Set<WorldFlag>();
+  /** The tracked task's area, kept across crossings (the page sets it), and the compass's goal cached for this area. */
+  private wayTo: AreaId | null = null;
+  private wayKey = "";
+  private wayAt: Cell | null = null;
   private dev = false;
   private free = false;
   private devGod = false;
@@ -1480,6 +1489,7 @@ export class AtlasScene extends Phaser.Scene {
       next: () => (this.reading ? this.read(null) : this.nextPage()),
       sit: (on) => this.sit(on),
       look: (cover) => this.frameSack(cover),
+      track: (to) => void (this.wayTo = to),
       levels: () => ({ levels: levels(), cost: levelCost(levels()), gold: this.gold, kit: { ...this.gear, flasks: maxFlasks() }, with: (lv) => ({ ...kit(remembered(BOUGHT), lv, heroClass()), flasks: maxFlasks() }), start: CLASSES[heroClass()].start }),
       levelUp: (stat) => this.levelUp(stat),
       gifts: () => GIFTS.map(sackItem),
@@ -2570,6 +2580,20 @@ export class AtlasScene extends Phaser.Scene {
     }
     this.close = at ? (keep ? "folk" : "fire") : null;
     this.sackCover = 0;
+  }
+
+  /** Where the compass points for the tracked task: the way out that starts its road, or its keeper once there. Worked
+   *  out again only when the area, the task or the flags change. */
+  private wayGoal(): Cell | null {
+    const local = this.local;
+    if (!local || !this.wayTo) return null;
+    const key = `${local.area}|${this.wayTo}|${this.flags.size}`;
+    if (key !== this.wayKey) {
+      this.wayKey = key;
+      const exit = wayOn(local.area, this.wayTo, new Set([...this.flags, ...remembered<string>(SLAIN)]));
+      this.wayAt = exit?.at ?? (local.area === this.wayTo ? (local.bosses[0] ?? null) : null);
+    }
+    return this.wayAt;
   }
 
   /** The camera in close on the captain, centred in the screen the sack leaves clear; one that covers it all just shuts. */
@@ -5181,7 +5205,8 @@ export class AtlasScene extends Phaser.Scene {
 
   /** E: on in a talk, else talk to whoever stands near, else swing; held, it keeps swinging but never skips a page. */
   private interact(repeat: boolean): void {
-    if (!this.hero || this.hero.dead || this.gone) return;
+    // A drawer open over the field (the sack, the tasks) keeps E for itself.
+    if (!this.hero || this.hero.dead || this.gone || this.sackCover) return;
     if (this.menu) return void (!repeat && (play(CLICK), this.choose()));
     if (this.board) return void (!repeat && (play(CLICK), this.chooseNotice(this.board.pick)));
     if (this.reading) return void (!repeat && this.read(null));
@@ -5659,7 +5684,9 @@ export class AtlasScene extends Phaser.Scene {
         const wait = Math.max(this.hero.busy, this.hero.next) - time;
         const v: Vitals = { hp: this.hero.hp, max: this.hero.max, stamina: Math.round(this.stamina), staminaMax: this.gear.stamina };
         if (fire) v.fire = !canAct(this.stamina) ? 1 : Math.round(100 * Phaser.Math.Clamp(wait / (every * fire.wait * this.gear.swing * 1000), 0, 1)) / 100;
-        const key = `${v.hp},${v.max},${v.stamina},${v.staminaMax},${v.fire}`;
+        const goal = this.wayGoal();
+        if (goal) v.way = (Math.round(Phaser.Math.RadToDeg(Math.atan2((goal.col + 0.5) * CELL - this.hero.s.x, -((goal.row + 0.5) * CELL - this.hero.s.y))) / 5) * 5 + 360) % 360;
+        const key = `${v.hp},${v.max},${v.stamina},${v.staminaMax},${v.fire},${v.way}`;
         if (key !== this.vitalsKey) {
           this.vitalsKey = key;
           this.hooks.onVitals?.(v);

@@ -20,6 +20,7 @@ import { Creation } from "./Creation";
 import { Prologue } from "./ProloguePlayer";
 import { Sack } from "./Sack";
 import { Shop } from "./Shop";
+import { Tasks, trackedTask, wayWords } from "./Tasks";
 import { StatIcon } from "./statIcons";
 import { TravelMap, TravelPane, type Fire } from "./TravelMap";
 import { ARRIVE, CLICK, ERROR, loop, play, SACK } from "../sound";
@@ -119,8 +120,24 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   // The pause menu's page; `paused` is the row picked on it.
   const [pauseTab, setPauseTab] = useState(0);
   const [sackOpen, setSackOpen] = useState(false);
+  const [tasksOpen, setTasksOpen] = useState(false);
+  // The task picked to track, kept on this browser; the compass follows the first open one until one is picked.
+  const [trackSaved, setTrackSaved] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem("greyfall.tracked");
+    } catch {
+      return null;
+    }
+  });
+  const drawer = sackOpen || tasksOpen;
   const [devState, setDevState] = useState<DevState | null>(null);
   const api = useRef<AtlasApi | null>(null);
+  // Read fresh each render: the HUD redraws often enough to catch a task done. Told to the scene again on each crossing.
+  const tracked = vitals ? trackedTask(trackSaved) : null;
+  useEffect(() => api.current?.track(tracked?.task.to ?? null), [tracked?.task.to, area, !!vitals]);
+  // The needle's turn kept unwrapped, so crossing north turns it the short way round, not back through south.
+  const needle = useRef(0);
+  if (vitals?.way !== undefined) needle.current += ((((vitals.way - needle.current) % 360) + 540) % 360) - 180;
   const now = useRef({ area: first, cameFrom: undefined as AreaId | undefined, quiet: false, travelling: false, prologue: false, screen: undefined as "level" | "travel" | undefined });
   // The theme, under the prologue only: it fades out with the cutscene's black, as the Landing comes up.
   const theme = useRef<(() => void) | null>(null);
@@ -277,7 +294,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   const newGame = (create: boolean): void =>
     exit.leave(() => {
       try {
-        for (const k of ["band", "bought", "class", "flags", "gold", "heard", "hero", "keys", "kindled", "levels", "lost", "loot", "met", "notices", "prologue", "rest", "sackOpened", "slain", "taken", "thrown"]) localStorage.removeItem(`greyfall.${k}`);
+        for (const k of ["band", "bought", "class", "flags", "gold", "heard", "hero", "keys", "kindled", "levels", "lost", "loot", "met", "notices", "prologue", "rest", "sackOpened", "slain", "taken", "thrown", "tracked"]) localStorage.removeItem(`greyfall.${k}`);
       } catch {}
       window.location.assign(`${base}/landing?rest${create ? "&create" : ""}`);
     });
@@ -375,7 +392,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
     const key = (e: KeyboardEvent): void => {
       const k = e.key.toLowerCase();
       if (paused === null) {
-        if (k !== "escape" || e.repeat || sackOpen) return;
+        if (k !== "escape" || e.repeat || drawer) return;
         api.current?.pause(true);
         setPaused(pauseTop(pauseTab));
         return;
@@ -398,7 +415,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [busy, paused, pauseTab, sackOpen]);
+  }, [busy, paused, pauseTab, drawer]);
   useEffect(() => {
     if (!devRoute) return;
     const key = (e: KeyboardEvent): void => {
@@ -605,7 +622,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
           !board &&
           !fire &&
           !atlas &&
-          !sackOpen &&
+          !drawer &&
           paused === null && (
             <div className="talkPrompt" role="status">
               <kbd className="keyCap">E</kbd> {near}
@@ -668,7 +685,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
           </div>
         )}
         {/* Off under any menu, as Dark Souls clears the screen for one; H hides it the rest of the time. */}
-        <div className={intro ? "worldHud worldHudIntro" : "worldHud"} hidden={!hud || sackOpen || !!firePanel || !!shopPanel || !!boardPanel || pausePanel !== null || !!mapPanel}>
+        <div className={intro ? "worldHud worldHudIntro" : "worldHud"} hidden={!hud || drawer || !!firePanel || !!shopPanel || !!boardPanel || pausePanel !== null || !!mapPanel}>
           {vitals && (
             // After Dark Souls 1: a round badge holding the embers, and beside it health over stamina, the health bar as long as
             // the captain's health is deep; a paler trail lingers where a blow took it.
@@ -704,6 +721,33 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
               </span>
             </div>
           )}
+          {vitals?.way !== undefined && (
+            // The compass, after The Witcher 3's: a needle on the purse's dark plate, turned toward the tracked task's way on.
+            <div className="compass" aria-label={tracked ? `The way to ${tracked.task.title}` : undefined}>
+              <span className="compassDial">
+                <svg viewBox="-20 -20 40 40" style={{ rotate: `${needle.current}deg` }} aria-hidden="true">
+                  <path className="compassHead" d="M0 -16 5 0H-5Z" />
+                  <path className="compassTail" d="M0 16 5 0H-5Z" />
+                  <circle r="2.5" />
+                </svg>
+              </span>
+              {tracked && (
+                // The tracked task whole, as the pane tells it: its road, the first step from here, and what is ticked off.
+                <section className="compassTask">
+                  <b>{tracked.task.title}</b>
+                  <p>{tracked.task.text}</p>
+                  <p className="compassWay">{wayWords(area, tracked.task.to)}</p>
+                  <ul>
+                    {tracked.task.steps.map((s, i) => (
+                      <li key={s.text} className={tracked.steps[i] ? "done" : undefined}>
+                        {s.text}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+            </div>
+          )}
           {gold !== null && (
             // The souls counter's place: gold carried, bottom right.
             <div className="purse" title="Gold">
@@ -735,6 +779,23 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
             onCover={(c) => {
               if (c > 0 && !sackOpen) play(SACK);
               setSackOpen(c > 0);
+              api.current?.look(c);
+            }}
+          />
+        )}
+        {sack && !atlas && !fire && !menu && !board && !intro && !prologue && !picking && paused === null && (
+          <Tasks
+            area={area}
+            tracked={tracked?.task.id ?? null}
+            onTrack={(id) => {
+              setTrackSaved(id);
+              try {
+                localStorage.setItem("greyfall.tracked", id);
+              } catch {}
+            }}
+            onCover={(c) => {
+              if (c > 0 && !tasksOpen) play(SACK);
+              setTasksOpen(c > 0);
               api.current?.look(c);
             }}
           />

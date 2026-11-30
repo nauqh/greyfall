@@ -244,7 +244,11 @@ A talk that plays once, after the first talk there, when its flag has happened.
 A thing that has happened in the world, such as a boss slain or a gate opened.
 
 **Questline**:
-One person's run of talks and stations, moved on by flags. There is no quest log.
+One person's run of talks and stations, moved on by flags. The task log does not track it.
+
+**Task log**:
+A pane opened with J, after The Witcher 3's journal: the road to the Grey Warlord, one task per step, each saying where to go. A task shows once the world has got that far and is crossed out once done. E on a task tracks it: a compass on the HUD points at the way out that starts its road, with the task told whole under it.
+_Avoid_: quest log, journal
 
 **Station**:
 Where someone stands once its flags have happened. A station with no place means they are gone for good.

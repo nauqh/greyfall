@@ -8,7 +8,7 @@ import { KeyHints } from "./SidePanel";
 import { StatIcon, type Stat } from "./statIcons";
 import "./sack.css";
 
-const typing = (t: EventTarget | null): boolean =>
+export const typing = (t: EventTarget | null): boolean =>
   t instanceof HTMLInputElement ||
   t instanceof HTMLTextAreaElement ||
   t instanceof HTMLSelectElement ||
@@ -35,16 +35,46 @@ const STEP: Record<string, number> = { w: -1, arrowup: -1, s: 1, arrowdown: 1 };
 const OPENED = "greyfall.sackOpened";
 
 /**
+ * A drawer over the left of the screen: mounted while it slides out, `shown` where it slides to, and the share of the
+ * screen it covers told to `onCover`, so the camera moves the captain into the rest.
+ */
+export function useDrawer(open: boolean, onCover: (cover: number) => void) {
+  const [mounted, setMounted] = useState(false);
+  const [shown, setShown] = useState(false);
+  const wasShown = useRef(false);
+  useEffect(() => {
+    if (open) {
+      setMounted(true);
+      // Two frames, so the drawer is laid out off the edge before it slides in.
+      let id = requestAnimationFrame(() => (id = requestAnimationFrame(() => setShown((wasShown.current = true)))));
+      return () => cancelAnimationFrame(id);
+    }
+    // Nothing to slide back if it never slid in, or if motion is reduced.
+    if (!wasShown.current || matchMedia("(prefers-reduced-motion: reduce)").matches) setMounted(false);
+    setShown((wasShown.current = false));
+  }, [open]);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const cover = useRef(onCover);
+  cover.current = onCover;
+  useEffect(() => {
+    const el = panelRef.current;
+    cover.current(shown && el ? (el.offsetLeft + el.offsetWidth) / innerWidth : 0);
+  }, [shown]);
+  useEffect(() => () => cover.current(0), []);
+  const onTransitionEnd = (e: React.TransitionEvent): void => {
+    if (e.target === e.currentTarget && e.propertyName === "transform" && !shown) setMounted(false);
+  };
+  return { mounted, shown, panelRef, onTransitionEnd };
+}
+
+/**
  * The captain's sack, after a Souls inventory: a panel over the left of the screen, the camera in close on the captain
  * in the rest, without stopping the world, since it is opened in the field, though the captain stands while it is. Tab
  * opens and closes it; WASD or the arrows pick a good.
  */
 export function Sack({ sack, gold, onCover }: { sack: SackView; gold: number; onCover: (cover: number) => void }) {
   const [open, setOpen] = useState(false);
-  // Open is what was asked; the sack stays mounted while it slides out, and `shown` is where it slides to.
-  const [mounted, setMounted] = useState(false);
-  const [shown, setShown] = useState(false);
-  const wasShown = useRef(false);
+  const { mounted, shown, panelRef, onTransitionEnd } = useDrawer(open, onCover);
   const [pick, setPick] = useState(0);
   useTick(open ? pick : null);
   const [opened, setOpened] = useState(() => {
@@ -64,23 +94,12 @@ export function Sack({ sack, gold, onCover }: { sack: SackView; gold: number; on
     } catch {}
   }, [open, worth]);
   useEffect(() => {
-    if (open) {
-      setMounted(true);
-      // Two frames, so the sack is laid out off the edge before it slides in.
-      let id = requestAnimationFrame(() => (id = requestAnimationFrame(() => setShown((wasShown.current = true)))));
-      return () => cancelAnimationFrame(id);
-    }
-    // Nothing to slide back if it never slid in, or if motion is reduced.
-    if (!wasShown.current || matchMedia("(prefers-reduced-motion: reduce)").matches) setMounted(false);
-    setShown((wasShown.current = false));
-  }, [open]);
-  useEffect(() => {
     const key = (e: KeyboardEvent): void => {
       if (typing(e.target) || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
       if (e.key === "Tab") {
         e.preventDefault();
         setOpen((o) => !o);
-      } else if (e.key === "Escape") setOpen(false);
+      } else if (e.key === "Escape" || e.key.toLowerCase() === "j") setOpen(false);
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
@@ -100,14 +119,6 @@ export function Sack({ sack, gold, onCover }: { sack: SackView; gold: number; on
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [open, sack.items.length]);
-  const panelRef = useRef<HTMLDivElement>(null);
-  const cover = useRef(onCover);
-  cover.current = onCover;
-  useEffect(() => {
-    const el = panelRef.current;
-    cover.current(shown && el ? (el.offsetLeft + el.offsetWidth) / innerWidth : 0);
-  }, [shown]);
-  useEffect(() => () => cover.current(0), []);
   const goodsRef = useRef<HTMLDivElement>(null);
   // The bar's thumb, as fractions of the list: where it starts and how much of it shows; none while all of it shows.
   const [bar, setBar] = useState<{ top: number; size: number } | null>(null);
@@ -146,7 +157,7 @@ export function Sack({ sack, gold, onCover }: { sack: SackView; gold: number; on
           className={`sack${shown ? " shown" : ""}`}
           role="dialog"
           aria-label={name}
-          onTransitionEnd={(e) => e.target === e.currentTarget && e.propertyName === "transform" && !shown && setMounted(false)}
+          onTransitionEnd={onTransitionEnd}
         >
           <header className="sackTop">
             <h2 className="sackTitle">Sack</h2>

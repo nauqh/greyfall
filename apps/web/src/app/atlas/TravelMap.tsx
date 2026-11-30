@@ -28,7 +28,7 @@ const TIER_ICON: Record<TierId, string> = {
 };
 
 /** A land's banner beside its name: its cloth cut swallowtail, its charge on it. */
-function LandBanner({ land }: { land: keyof typeof BANNERS }) {
+export function LandBanner({ land }: { land: keyof typeof BANNERS }) {
   const b = BANNERS[land];
   return (
     <svg className="landBanner" viewBox="0 0 100 140" aria-hidden="true">

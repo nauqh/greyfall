@@ -2239,3 +2239,111 @@ textarea {
 		font-size: clamp(26px, 8vw, 40px);
 	}
 }
+
+/* The compass, top right, on the purse's dark plate so it reads over any ground: a needle turned toward the tracked
+   task's way on, gilt at the head. */
+.compass {
+	position: absolute;
+	top: 28px;
+	right: 32px;
+	display: grid;
+	justify-items: end;
+	gap: 6px;
+}
+
+.compassDial {
+	display: grid;
+	place-items: center;
+	width: 64px;
+	height: 64px;
+	border: 1px solid #5d5442;
+	border-radius: 50%;
+	background: radial-gradient(rgb(24 25 29 / 0.85), rgb(12 13 16 / 0.9));
+	box-shadow: 0 0 0 1px #000, inset 0 0 0 4px rgb(233 196 106 / 0.18);
+}
+
+/* The tracked task whole under the dial, on the purse's plate: bare text over the field did not read. */
+.compassTask {
+	display: grid;
+	gap: 6px;
+	width: 280px;
+	padding: 10px 14px 12px;
+	border: 1px solid #5d5442;
+	background: linear-gradient(rgb(12 13 16 / 0.85), rgb(24 25 29 / 0.85));
+	box-shadow: 0 0 0 1px #000;
+	color: #e9e2cf;
+	font: 600 13px/1.4 var(--book), serif;
+}
+
+.compassTask b {
+	font: 800 16px var(--display), serif;
+	color: #e9c46a; /* own colour: the needle's gilt */
+}
+
+.compassTask p {
+	margin: 0;
+}
+
+.compassWay {
+	padding-left: 8px;
+	border-left: 2px solid #e9c46a; /* own colour: the needle's gilt */
+	font-weight: 700;
+}
+
+.compassTask ul {
+	display: grid;
+	gap: 3px;
+	margin: 0;
+	padding: 6px 0 0;
+	border-top: 1px solid #5d5442;
+	list-style: none;
+}
+
+/* A step as a box to tick, as the pane sets it. */
+.compassTask li {
+	display: flex;
+	gap: 7px;
+}
+
+.compassTask li::before {
+	content: "";
+	flex: none;
+	width: 9px;
+	height: 9px;
+	margin-top: 4px;
+	border: 1px solid #a89a7c; /* own colour: the box's line on the dark plate */
+}
+
+.compassTask li.done {
+	color: #8f8778; /* own colour: a ticked step, faded on the dark plate */
+	text-decoration: line-through;
+}
+
+.compassTask li.done::before {
+	background: #e9c46a; /* own colour: the needle's gilt */
+	border-color: #e9c46a;
+}
+
+.compass svg {
+	width: 46px;
+	height: 46px;
+	transition: rotate 300ms ease-out;
+}
+
+.compassHead {
+	fill: #e9c46a; /* own colour: the needle's gilt, as bright as the purse's ink over the world */
+}
+
+.compassTail {
+	fill: #6b6558; /* own colour: the needle's dark half, faint on the plate */
+}
+
+.compass circle {
+	fill: #e9e2cf;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.compass svg {
+		transition: none;
+	}
+}
