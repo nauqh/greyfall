@@ -1842,7 +1842,7 @@ function harbour(): AreaMap {
   prop("rock", 35.6, 46.6, pinned);
   // The title's trees and stones, less those that land on a stair here, shut a nook off or stand on the causeway; the
   // stones a row down off the cliff faces they would land on here.
-  for (const [c, r] of [[18.6, 3.5], [5.2, 6.6], [20.8, 4.8], [22.4, 6.2], [12.4, 10.8]] as const) prop("tree", sx(c), 41 + r, pinned);
+  for (const [c, r] of [[18.6, 3.5], [5.2, 6.6], [19.9, 4.8], [22.4, 6.2], [12.4, 10.8]] as const) prop("tree", sx(c), 41 + r, pinned);
   for (const [c, r] of [[9.4, 10.6], [18.6, 12.5], [3.3, 12.6], [21.4, 10.6]] as const) prop("bush", sx(c), 41 + r, pinned);
   for (const [c, r] of [[23, 12.6], [14.6, 10.3]] as const) prop("rock", sx(c), 41 + r, pinned);
   for (const [c, r] of [[12.2, 16.8], [16.4, 16.4], [8.6, 17.4], [24.6, 17]] as const) prop("waterRock", sx(c), 41 + r, pinned);
