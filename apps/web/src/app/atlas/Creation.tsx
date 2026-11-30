@@ -18,16 +18,6 @@ import "./creation.css";
 /** Each class: its idle sheet (`frames` square frames of `frame` px, the feet `feet` px down, `face` the top left of an 88 px square round its head and shoulders), and its telling. */
 export const CLASS_ROWS: { cls: HeroClass; name: string; idle: string; frames: number; frame: number; feet: number; face: [number, number]; about: string }[] = [
   {
-    cls: "lancer",
-    name: "Lancer",
-    idle: "Units/Blue Units/Lancer/Lancer_Idle.png",
-    frames: 12,
-    frame: 320,
-    feet: 196,
-    face: [115, 121],
-    about: "A lancer of Highward's wards, who held each ward's gate as it fell. The last of the watch went down to the boats, and no boat came back to the quay.",
-  },
-  {
     cls: "warrior",
     name: "Warrior",
     idle: "Units/Blue Units/Warrior/Warrior_Idle.png",
@@ -38,16 +28,6 @@ export const CLASS_ROWS: { cls: HeroClass; name: string; idle: string; frames: n
     about: "A man of the levy, called up to hold the coast when the Grey came. The muster took ship south, and the sea kept all but one.",
   },
   {
-    cls: "monk",
-    name: "Monk",
-    idle: "Units/Blue Units/Monk/Idle.png",
-    frames: 6,
-    frame: 192,
-    feet: 133,
-    face: [53, 63],
-    about: "A sister who tended Old Ferrow's fire. It sailed with a lit candle for a hold whose fire had gone out, and the sea put out the candle.",
-  },
-  {
     cls: "archer",
     name: "Archer",
     idle: "Units/Blue Units/Archer/Archer_Idle.png",
@@ -56,6 +36,26 @@ export const CLASS_ROWS: { cls: HeroClass; name: string; idle: string; frames: n
     feet: 135,
     face: [50, 46],
     about: "A bow of Highward's watch, posted on the Cloudstair. The posts went dark one by one above it. It came down to the sea, and the sea took it.",
+  },
+  {
+    cls: "lancer",
+    name: "Lancer",
+    idle: "Units/Blue Units/Lancer/Lancer_Idle.png",
+    frames: 12,
+    frame: 320,
+    feet: 196,
+    face: [115, 121],
+    about: "A lancer of Highward's wards, who held each ward's gate as it fell. The last of the watch went down to the boats, and no boat came back to the quay.",
+  },
+  {
+    cls: "monk",
+    name: "Monk",
+    idle: "Units/Blue Units/Monk/Idle.png",
+    frames: 6,
+    frame: 192,
+    feet: 133,
+    face: [53, 63],
+    about: "A sister who tended Old Ferrow's fire. It sailed with a lit candle for a hold whose fire had gone out, and the sea put out the candle.",
   },
 ];
 
