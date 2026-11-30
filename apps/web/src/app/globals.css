@@ -1937,16 +1937,12 @@ textarea {
 	background: linear-gradient(#7fc463, #3d7d2c 55%, #2b5c1f);
 }
 
-/* The captain's bars cut into chunks of 25, as views.tsx sizes them: 2.4px a point of health, 1.9px of stamina. */
+/* Both bars cut into the same 60px chunks: 25 health at the 2.4px a point views.tsx sizes them. */
 .vitals .vitalBar::after {
 	content: "";
 	position: absolute;
 	inset: 0;
 	background: repeating-linear-gradient(to right, transparent 0 59px, rgb(0 0 0 / 0.35) 59px 60px);
-}
-
-.vitals .vitalBar.stamina::after {
-	background: repeating-linear-gradient(to right, transparent 0 46.5px, rgb(0 0 0 / 0.35) 46.5px 47.5px);
 }
 
 /* A major boss: the name in the display face over a long thin bar, low and centred. */
