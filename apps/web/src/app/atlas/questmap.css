@@ -1,59 +1,62 @@
-/* Dev mode's questline board: the whole task log at once, over the whole screen, on the panels' paper. */
+/* Dev mode's questline, over the whole screen and the dev panel: the graph of tasks on top, the picked one told whole
+   under it. Each band scrolls on its own, so nothing is out of reach. */
 .questMap {
 	position: fixed;
 	inset: 0;
 	z-index: 7;
-	display: flex;
-	flex-direction: column;
+	display: grid;
+	grid-template-rows: auto auto minmax(0, 1fr) auto;
 	gap: 12px;
-	padding: 16px 20px;
-	background: var(--parchment);
+	padding: 16px 24px;
+	background: var(--parchmentPane);
 	color: var(--bark);
-	/* Still scrolls on a small screen, with no bar drawn. */
-	overflow: auto;
-	scrollbar-width: none;
 }
 
 .qmTop {
 	display: flex;
 	align-items: baseline;
-	gap: 20px;
-	padding-bottom: 8px;
-	border-bottom: 1px solid var(--frame);
+	gap: 24px;
+	padding-bottom: 10px;
+	border-bottom: 2px solid var(--frame);
+	font-family: var(--display), serif;
+	font-weight: 800;
+	font-size: 14px;
 	color: var(--mute);
-	font-weight: 700;
 }
 
 .qmTop h2 {
 	margin: 0;
 	color: var(--brown);
-	font-family: var(--display), serif;
+	font-weight: 900;
 	font-size: 26px;
+	letter-spacing: 0.02em;
 }
 
 .qmTop b {
 	margin: 0 4px 0 8px;
-	color: var(--brown);
+	color: var(--gold);
 }
 
-.qmKeys {
+.qmHere {
 	margin-left: auto;
 }
 
-/* Columns by what opens each task; the lines run from a task to the ones it opens, green once it is done. */
-.qmBoard {
+/* The graph: a column per depth of what opens a task, lines from a task to the ones it opens. */
+.qmGraph {
 	position: relative;
 	display: flex;
-	/* Topped, not centred: with whole entries a column runs taller than the screen. */
 	align-items: flex-start;
-	gap: 30px;
-	min-width: min-content;
-	margin: auto 0;
+	gap: 40px;
+	max-height: 46vh;
+	padding: 4px 4px 8px;
+	overflow: auto;
+	scrollbar-width: none;
 }
 
 .qmLines {
 	position: absolute;
-	inset: 0;
+	top: 0;
+	left: 0;
 	width: 100%;
 	height: 100%;
 	overflow: visible;
@@ -63,8 +66,8 @@
 .qmLines path {
 	fill: none;
 	stroke: var(--frame);
-	stroke-width: 2;
-	stroke-dasharray: 6 4;
+	stroke-width: 1.5;
+	stroke-dasharray: 5 4;
 }
 
 .qmLines path.lit {
@@ -72,161 +75,298 @@
 	stroke-dasharray: none;
 }
 
+.qmLines path.near {
+	stroke: var(--rust);
+	stroke-width: 2.5;
+	stroke-dasharray: none;
+}
+
 .qmCol {
-	display: flex;
-	flex-direction: column;
+	flex: none;
+	display: grid;
 	gap: 8px;
 }
 
-.qmCard {
+.qmNode {
 	position: relative;
 	display: grid;
-	gap: 4px;
-	width: 300px;
+	grid-template: auto auto / auto 1fr;
+	align-items: center;
+	column-gap: 10px;
+	width: 212px;
 	padding: 6px 8px;
 	border: 2px solid var(--frame);
-	border-radius: 4px;
-	background: var(--paper);
-	font-size: 11px;
+	border-radius: 6px;
+	background: var(--paperRaised);
+	color: var(--bark);
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
 }
 
-/* A side road: a narrow band down its left edge, in the frame's colour. */
-.qmCard.side {
+.qmNode.side {
 	border-left-width: 6px;
 }
 
-.qmCard[data-state="open"] {
-	border-color: var(--rust);
-	box-shadow: 0 0 0 2px color-mix(in srgb, var(--rust) 25%, transparent);
-}
-
-.qmCard[data-state="hidden"] {
-	opacity: 0.7;
-	border-style: dashed;
-}
-
-.qmCard[data-state="done"] {
-	border-color: var(--good);
-}
-
-.qmCard header {
-	display: flex;
-	align-items: center;
-	gap: 10px;
-}
-
-.qmCard header .landBanner {
-	flex: none;
+.qmNode .landBanner {
+	grid-area: 1 / 1 / 3;
 	width: 18px;
 	height: 26px;
 	margin: 0;
 }
 
-.qmCard header span {
-	display: grid;
-	min-width: 0;
-}
-
-.qmCard header b {
+.qmNode b {
 	overflow: hidden;
-	color: var(--brown);
 	font-family: var(--display), serif;
+	font-weight: 800;
 	font-size: 13px;
+	color: var(--brown);
 	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 
-.qmCard small {
-	overflow: hidden;
+.qmNode small {
+	font-size: 12px;
 	color: var(--mute);
-	font-size: 11px;
-	text-overflow: ellipsis;
-	white-space: nowrap;
 }
 
-.qmCard code,
-.qmFacts {
-	font: 700 10px ui-monospace, monospace;
-}
-
-/* A tab on the card's top edge, so the title keeps the width. */
-.qmState {
-	position: absolute;
-	top: -8px;
-	right: 8px;
-	padding: 0 6px;
-	border-radius: 9px;
-	background: color-mix(in srgb, var(--frame) 30%, var(--paper));
-	font-size: 9px;
+.qmNode em {
 	font-style: normal;
 	font-weight: 800;
+	color: var(--gold);
+}
+
+.qmNode[data-state="open"] {
+	border-color: var(--rust);
+}
+
+.qmNode[data-state="done"] {
+	border-color: var(--good);
+}
+
+.qmNode[data-state="done"] b {
+	text-decoration: line-through;
+}
+
+.qmNode[data-state="hidden"] {
+	border-style: dashed;
+	background: none;
+}
+
+.qmNode[data-state="hidden"] > * {
+	opacity: 0.6;
+}
+
+.qmNode:hover {
+	background: var(--paper);
+}
+
+.qmNode[aria-pressed="true"] {
+	background: var(--paper);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--rust) 45%, transparent);
+}
+
+.qmNode[aria-pressed="true"] > * {
+	opacity: 1;
+}
+
+/* The picked task: its entry on the left, read like the log; its steps and rules on the right. */
+.qmDetail {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
+	gap: 16px;
+	min-height: 0;
+}
+
+.qmSheet {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	min-height: 0;
+	padding: 14px 20px 18px;
+	border: 2px solid var(--frame);
+	border-radius: 6px;
+	overflow-y: auto;
+	scrollbar-width: none;
+}
+
+.qmEntry header {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding-bottom: 10px;
+	border-bottom: 1px solid var(--goldLine);
+}
+
+.qmEntry header .landBanner {
+	width: 30px;
+	height: 42px;
+	margin: 0;
+}
+
+.qmEntry header span {
+	display: grid;
+}
+
+.qmEntry header b {
+	font-family: var(--display), serif;
+	font-weight: 800;
+	font-size: 20px;
+	color: var(--brown);
+}
+
+.qmEntry header small {
+	font-size: 13px;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--mute);
+}
+
+.qmEntry code {
+	margin-left: 6px;
+	font: 700 12px ui-monospace, monospace;
+	letter-spacing: 0;
+	text-transform: none;
+}
+
+/* A task's state as a small tag: rust while open, green once done, gold while tracked, faint while hidden. */
+.qmState {
+	margin-left: auto;
+	padding: 2px 10px;
+	border-radius: 9px;
+	background: var(--paperRaised);
+	color: var(--mute);
+	font-size: 11px;
+	font-style: normal;
+	font-weight: 800;
+	letter-spacing: 0.08em;
 	text-transform: uppercase;
 }
 
-.qmCard[data-state="open"] .qmState {
+.qmState[data-state="open"] {
 	background: var(--rust);
 	color: var(--light);
 }
 
-.qmCard[data-state="done"] .qmState {
+.qmState[data-state="done"] {
 	background: var(--good);
 	color: var(--light);
 }
 
-.qmCard dl {
+/* The entry as the log tells it: each later paragraph under the facts that tell it, faint until they hold. */
+.qmTold {
 	display: grid;
-	grid-template-columns: auto 1fr;
-	gap: 3px 10px;
-	margin: 0;
+	gap: 12px;
+	max-width: 72ch;
 }
 
-.qmCard dt {
-	color: var(--mute);
-}
-
-.qmCard dd {
-	margin: 0;
-	font-weight: 700;
-}
-
-.qmCard ol {
+.qmTold p {
 	display: grid;
 	gap: 2px;
 	margin: 0;
-	padding: 4px 0 0 16px;
-	border-top: 1px solid color-mix(in srgb, var(--frame) 50%, transparent);
+	padding-left: 12px;
+	border-left: 3px solid var(--frame);
+	font-weight: 600;
+	font-size: 15px;
+	line-height: 1.5;
+	color: var(--mute);
+}
+
+.qmTold p.on {
+	border-color: var(--good);
+	color: var(--bark);
+}
+
+.qmTold p:first-child {
+	border-color: var(--goldLine);
+}
+
+.qmSide h4 {
+	margin: 0;
+	padding-bottom: 4px;
+	border-bottom: 1px solid var(--goldLine);
+	font-family: var(--display), serif;
+	font-weight: 800;
+	font-size: 12px;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	color: var(--gold);
+}
+
+.qmWay {
+	margin: 0;
+	padding: 6px 10px;
+	border-left: 3px solid var(--rust);
+	background: color-mix(in srgb, var(--rust) 10%, transparent);
 	font-weight: 700;
 	color: var(--brown);
 }
 
-.qmCard li.done {
+/* A step as a box to tick, as the log draws it. */
+.qmSteps {
+	display: grid;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.qmSteps li {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 2px 8px;
+	font-weight: 700;
+	line-height: 1.35;
+	color: var(--brown);
+}
+
+.qmSteps li::before {
+	content: "";
+	grid-row: 1 / 3;
+	width: 12px;
+	height: 12px;
+	margin-top: 3px;
+	border: 2px solid var(--frame);
+	border-radius: 2px;
+	background: var(--paperRaised);
+}
+
+.qmSteps li.done span {
 	color: var(--mute);
 	text-decoration: line-through;
 }
 
-/* The entry: its opening, then each later paragraph, dimmed until its facts hold. */
-.qmTold {
+.qmSteps li.done::before {
+	border-color: var(--good);
+	background: var(--good);
+	box-shadow: inset 0 0 0 2px var(--paperRaised);
+}
+
+.qmRule {
 	display: grid;
-	gap: 4px;
-	padding-top: 4px;
-	border-top: 1px solid color-mix(in srgb, var(--frame) 50%, transparent);
-	line-height: 1.35;
-}
-
-.qmTold p {
+	grid-template-columns: max-content 1fr;
+	gap: 6px 16px;
 	margin: 0;
+	font-size: 13px;
 }
 
-.qmTold p + p:not(.on) {
+.qmRule dt {
+	font-weight: 700;
 	color: var(--mute);
+}
+
+.qmRule dd {
+	margin: 0;
+	font-weight: 700;
+	color: var(--brown);
 }
 
 /* A fact ticked when it holds, crossed while it does not. */
 .qmFacts {
 	display: inline-flex;
 	flex-wrap: wrap;
-	gap: 2px 8px;
-	text-decoration: none;
+	gap: 2px 10px;
+	font: 700 11px ui-monospace, monospace;
 }
 
 .qmFacts i {
@@ -244,4 +384,20 @@
 
 .qmFacts i.on::before {
 	content: "\2713 ";
+}
+
+.qmKeys {
+	display: flex;
+	gap: 6px 24px;
+	padding-top: 10px;
+	border-top: 1px solid var(--frame);
+	font-family: var(--display), serif;
+	font-weight: 800;
+	font-size: 14px;
+}
+
+/* Still scrolls by wheel and keys, with no bar drawn, as the sack's lists do. */
+.qmGraph::-webkit-scrollbar,
+.qmSheet::-webkit-scrollbar {
+	display: none;
 }

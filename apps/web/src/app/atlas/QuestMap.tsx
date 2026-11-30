@@ -3,7 +3,9 @@
 import { AREAS, TASKS, taskLog, type AreaId, type Fact, type Task } from "@greyfall/engine";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
+import { useTick } from "../sound";
 import { typing } from "./Sack";
+import { KeyHints } from "./SidePanel";
 import { facts, wayWords } from "./Tasks";
 import { LandBanner } from "./TravelMap";
 import "./questmap.css";
@@ -12,63 +14,77 @@ import "./questmap.css";
 const source = (f: Fact): Task | undefined => TASKS.find((t) => t.id === f || t.done.includes(f) || t.steps.some((s) => s.done.includes(f)));
 const needs = (t: Task): Task[] => [...new Set((t.after ?? []).map(source).filter((s): s is Task => !!s && s !== t))];
 const depth = (t: Task): number => Math.max(-1, ...needs(t).map(depth)) + 1;
-// The road's tasks head each column, its side roads under them.
+// The road's tasks head each column, its side roads under them; W/S steps down one column, then the next.
 const COLUMNS = [...TASKS.filter((t) => !t.side), ...TASKS.filter((t) => t.side)].reduce<Task[][]>((cols, t) => {
   (cols[depth(t)] ??= []).push(t);
   return cols;
 }, []);
+const ORDER = COLUMNS.flat();
 const EDGES = TASKS.flatMap((t) => needs(t).map((n) => [n.id, t.id] as const));
 const areaName = (id: AreaId): string => AREAS.find((a) => a.id === id)?.name ?? id;
+const STEP: Record<string, number> = { w: -1, arrowup: -1, s: 1, arrowdown: 1 };
 
 /**
- * Dev mode's task log: the whole road to the Grey Warlord on one board, each task a card in the column of what opens
- * it, with its whole entry and every fact it reads ticked or crossed. J opens and shuts it, as the log does off the dev route.
+ * Dev mode's task log, over the whole screen: every task as a node in the column of what opens it, lines to the tasks it
+ * opens, and the picked one's whole entry under the graph, each paragraph and step with the facts that tell it ticked or
+ * crossed. J opens and shuts it, as the log does off the dev route.
  */
 export function QuestMap({ area, tracked, onOpen }: { area: AreaId; tracked: string | null; onOpen: (open: boolean) => void }) {
   const [open, setOpen] = useState(false);
-  const board = useRef<HTMLDivElement>(null);
-  const cards = useRef(new Map<string, HTMLElement>());
-  const [lines, setLines] = useState<{ d: string; lit: boolean }[]>([]);
+  const [pick, setPick] = useState(0);
   const report = useRef(onOpen);
   report.current = onOpen;
-  useEffect(() => report.current(open), [open]);
+  useEffect(() => {
+    report.current(open);
+  }, [open]);
+  useTick(open ? pick : null);
   useEffect(() => {
     const key = (e: KeyboardEvent): void => {
-      if (typing(e.target) || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
+      if (typing(e.target) || e.ctrlKey || e.altKey || e.metaKey) return;
       const k = e.key.toLowerCase();
-      if (k === "j") setOpen((o) => !o);
+      if (k === "j" && !e.repeat) setOpen((o) => !o);
       else if (k === "escape") setOpen(false);
+      else if (open && STEP[k] !== undefined) {
+        e.preventDefault();
+        setPick((p) => Math.max(0, Math.min(p + STEP[k]!, ORDER.length - 1)));
+      }
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, []);
+  }, [open]);
 
-  const all = open ? facts() : new Set<Fact>();
-  const log = new Map(taskLog(all).map((l) => [l.task.id, l]));
-  const holds = (f: Fact): boolean => all.has(f) || !!log.get(f)?.done;
-
+  const nodes = useRef(new Map<string, HTMLElement>());
+  const note = useRef<HTMLDivElement>(null);
+  const [lines, setLines] = useState<{ from: string; to: string; d: string }[]>([]);
+  useEffect(() => {
+    note.current?.scrollTo(0, 0);
+    nodes.current.get(ORDER[pick]!.id)?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [pick, open]);
+  // Drawn in the graph's own coordinates (offsets, not the screen's), so the lines ride along when it scrolls.
   useLayoutEffect(() => {
     if (!open) return;
-    const draw = (): void => {
-      const b = board.current?.getBoundingClientRect();
-      if (!b) return;
+    const draw = (): void =>
       setLines(
         EDGES.flatMap(([from, to]) => {
-          const r1 = cards.current.get(from)?.getBoundingClientRect();
-          const r2 = cards.current.get(to)?.getBoundingClientRect();
-          if (!r1 || !r2) return [];
-          const x1 = r1.right - b.left, y1 = r1.top + 28 - b.top, x2 = r2.left - b.left, y2 = r2.top + 28 - b.top;
+          const a = nodes.current.get(from);
+          const b = nodes.current.get(to);
+          if (!a || !b) return [];
+          const x1 = a.offsetLeft + a.offsetWidth, y1 = a.offsetTop + a.offsetHeight / 2;
+          const x2 = b.offsetLeft, y2 = b.offsetTop + b.offsetHeight / 2;
           const mid = (x1 + x2) / 2;
-          return [{ d: `M${x1} ${y1}C${mid} ${y1} ${mid} ${y2} ${x2} ${y2}`, lit: !!log.get(from)?.done }];
+          return [{ from, to, d: `M${x1} ${y1}C${mid} ${y1} ${mid} ${y2} ${x2} ${y2}` }];
         }),
       );
-    };
     draw();
     window.addEventListener("resize", draw);
     return () => window.removeEventListener("resize", draw);
   }, [open]);
 
   if (!open) return null;
+  const all = facts();
+  const log = new Map(taskLog(all).map((l) => [l.task.id, l]));
+  const holds = (f: Fact): boolean => all.has(f) || !!log.get(f)?.done;
+  const state = (t: Task): string => (!log.has(t.id) ? "hidden" : log.get(t.id)!.done ? "done" : "open");
   const ticks = (list: readonly Fact[]) => (
     <span className="qmFacts">
       {list.map((f) => (
@@ -78,93 +94,113 @@ export function QuestMap({ area, tracked, onOpen }: { area: AreaId; tracked: str
       ))}
     </span>
   );
-  const done = [...log.values()].filter((l) => l.done).length;
+  const t = ORDER[pick]!;
+  const opens = TASKS.filter((o) => needs(o).includes(t));
+  const shown = [...log.values()];
   return (
     <div className="questMap" role="dialog" aria-label="Questline">
       <header className="qmTop">
         <h2>Questline</h2>
         <span>
-          <b>{log.size - done}</b> open <b>{done}</b> done <b>{TASKS.length - log.size}</b> hidden
+          <b>{shown.filter((l) => !l.done).length}</b> open <b>{shown.filter((l) => l.done).length}</b> done <b>{TASKS.length - shown.length}</b> hidden
         </span>
         <span>
-          <b>{TASKS.filter((t) => !t.side).length}</b> on the road <b>{TASKS.filter((t) => t.side).length}</b> side roads, edged thick
+          <b>{TASKS.filter((s) => !s.side).length}</b> on the road <b>{TASKS.filter((s) => s.side).length}</b> side roads, banded left
         </span>
-        <span>In {areaName(area)}</span>
-        <span className="qmKeys">J close</span>
+        <span className="qmHere">In {areaName(area)}</span>
       </header>
-      <div className="qmBoard" ref={board}>
+
+      <div className="qmGraph">
         <svg className="qmLines" aria-hidden="true">
-          {lines.map((l, i) => (
-            <path key={i} d={l.d} className={l.lit ? "lit" : undefined} />
+          {lines.map((l) => (
+            <path key={`${l.from}-${l.to}`} d={l.d} className={l.from === t.id || l.to === t.id ? "near" : log.get(l.from)?.done ? "lit" : undefined} />
           ))}
         </svg>
         {COLUMNS.map((col, i) => (
           <div key={i} className="qmCol">
-            {col.map((t) => {
-              const l = log.get(t.id);
-              const state = !l ? "hidden" : l.done ? "done" : "open";
-              return (
-                <article
-                  key={t.id}
-                  className={`qmCard${t.side ? " side" : ""}`}
-                  data-state={state}
-                  ref={(el) => {
-                    if (el) cards.current.set(t.id, el);
-                  }}
-                >
-                  <header>
-                    <LandBanner land={t.land} />
-                    <span>
-                      <b>{t.title}</b>
-                      <small>
-                        <code>{t.id}</code> {areaName(t.to)}
-                      </small>
-                    </span>
-                    <i className="qmState">{t.id === tracked ? "tracked" : state}</i>
-                  </header>
-                  <dl>
-                    {state === "open" && (
-                      <>
-                        <dt>Way</dt>
-                        <dd>{wayWords(area, t.to)}</dd>
-                      </>
-                    )}
-                    {t.after && (
-                      <>
-                        <dt>After</dt>
-                        <dd>{ticks(t.after)}</dd>
-                      </>
-                    )}
-                    {/* Mostly the last step's facts again, so shown only where it says something else. */}
-                    {t.done.join() !== t.steps.at(-1)?.done.join() && (
-                      <>
-                        <dt>Done</dt>
-                        <dd>{ticks(t.done)}</dd>
-                      </>
-                    )}
-                  </dl>
-                  {/* The whole entry, each paragraph with what tells it, so a writer reads it as the log would at every turn. */}
-                  <div className="qmTold">
-                    <p>{t.text}</p>
-                    {(t.more ?? []).map((m) => (
-                      <p key={m.text} className={m.after.every(holds) ? "on" : undefined}>
-                        {ticks(m.after)} {m.text}
-                      </p>
-                    ))}
-                  </div>
-                  <ol>
-                    {t.steps.map((s, j) => (
-                      <li key={s.text} className={l?.steps[j] ?? s.done.some(holds) ? "done" : undefined}>
-                        {s.text} {ticks(s.done)}
-                      </li>
-                    ))}
-                  </ol>
-                </article>
-              );
-            })}
+            {col.map((task) => (
+              <button
+                key={task.id}
+                type="button"
+                className={`qmNode${task.side ? " side" : ""}`}
+                data-state={state(task)}
+                aria-pressed={task === t}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => setPick(ORDER.indexOf(task))}
+                ref={(el) => {
+                  if (el) nodes.current.set(task.id, el);
+                }}
+              >
+                <LandBanner land={task.land} />
+                <b>{task.title}</b>
+                <small>
+                  {task.land}
+                  {task.id === tracked && <em> tracked</em>}
+                </small>
+              </button>
+            ))}
           </div>
         ))}
       </div>
+
+      <div className="qmDetail">
+        <div className="qmSheet qmEntry" ref={note}>
+          <header>
+            <LandBanner land={t.land} />
+            <span>
+              <b>{t.title}</b>
+              <small>
+                {areaName(t.to) === t.land ? t.land : `${t.land}, ${areaName(t.to)}`} <code>{t.id}</code>
+              </small>
+            </span>
+            <i className="qmState" data-state={state(t)}>
+              {t.id === tracked ? "tracked" : state(t)}
+            </i>
+          </header>
+          <div className="qmTold">
+            <p className="on">{t.text}</p>
+            {(t.more ?? []).map((m) => (
+              <p key={m.text} className={m.after.every(holds) ? "on" : undefined}>
+                {ticks(m.after)}
+                {m.text}
+              </p>
+            ))}
+          </div>
+        </div>
+        <div className="qmSheet qmSide">
+          {log.get(t.id)?.done === false && <p className="qmWay">{wayWords(area, t.to)}</p>}
+          <h4>Steps</h4>
+          <ul className="qmSteps">
+            {t.steps.map((s) => (
+              <li key={s.text} className={s.done.some(holds) ? "done" : undefined}>
+                <span>{s.text}</span>
+                {ticks(s.done)}
+              </li>
+            ))}
+          </ul>
+          <h4>Rules</h4>
+          <dl className="qmRule">
+            <dt>Shows after</dt>
+            <dd>{t.after ? ticks(t.after) : "the start"}</dd>
+            <dt>Done on any</dt>
+            <dd>{ticks(t.done)}</dd>
+            {needs(t).length > 0 && (
+              <>
+                <dt>Follows</dt>
+                <dd>{needs(t).map((n) => n.title).join(", ")}</dd>
+              </>
+            )}
+            {opens.length > 0 && (
+              <>
+                <dt>Opens</dt>
+                <dd>{opens.map((o) => o.title).join(", ")}</dd>
+              </>
+            )}
+          </dl>
+        </div>
+      </div>
+
+      <KeyHints className="qmKeys" keys="W/S pick   J close" />
     </div>
   );
 }
