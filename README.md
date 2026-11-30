@@ -9,8 +9,6 @@
 ![Next.js](https://img.shields.io/badge/Next.js-15-000000?logo=nextdotjs&logoColor=white)
 ![Phaser](https://img.shields.io/badge/Phaser-3.90-8B5CF6?logo=phaser&logoColor=white)
 
-![The Greyfall title screen: a parchment menu beside the blue knights' island](landing.jpg)
-
 </div>
 
 Aurum is going cold. The Grey rose in the east, and Sunhold, the city in the
