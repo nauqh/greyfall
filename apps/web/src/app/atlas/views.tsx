@@ -904,7 +904,7 @@ function Talk({ text, voice = PLAIN, whole, skip, next }: { text: string; voice?
 function noteKeys(text: string): React.ReactNode {
   const i = text.indexOf(": ");
   if (i < 0) return text;
-  const keys = text.slice(0, i).split(/\b(W|A|S|D|E|R|Space|Tab|Esc|[Ll]eft click|[Rr]ight click)\b/);
+  const keys = text.slice(0, i).split(/\b(W|A|S|D|E|R|K|O|Space|Tab|Esc|[Ll]eft click|[Rr]ight click)\b/);
   return (
     <>
       {keys.map((p, j) => {
