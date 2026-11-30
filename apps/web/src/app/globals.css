@@ -1821,11 +1821,11 @@ textarea {
 	100% { opacity: 0; transform: scale(1.03); }
 }
 
-/* The captain's vitals after Dark Souls 1: a round bronze badge with the flasks, thin bevelled bars run out beside it. */
+/* The captain's vitals after Dark Souls 1: a round bronze badge with the flasks, thin bevelled bars run out beside it, bottom left. */
 .vitals {
 	position: absolute;
-	left: 16px;
-	top: 14px;
+	left: 32px;
+	bottom: 32px;
 	display: flex;
 	align-items: flex-start;
 	gap: 6px;
@@ -1937,11 +1937,11 @@ textarea {
 	background: linear-gradient(#7fc463, #3d7d2c 55%, #2b5c1f);
 }
 
-/* A major boss: the name in the display face over a long thin bar, low and centred. */
+/* A major boss: the name in the display face over a long thin bar, high and centred. */
 .bossBar {
 	position: absolute;
 	left: 50%;
-	bottom: 22px;
+	top: 26px;
 	transform: translateX(-50%);
 	display: grid;
 	gap: 6px;
@@ -1965,8 +1965,8 @@ textarea {
 /* Gold carried where Dark Souls keeps its souls: a dark plate, bottom right. */
 .purse {
 	position: absolute;
-	right: 20px;
-	bottom: 20px;
+	right: 32px;
+	bottom: 32px;
 	display: flex;
 	align-items: center;
 	gap: 10px;
@@ -2002,11 +2002,11 @@ textarea {
 	}
 }
 
-/* The band, under the purse: its order, and each companion's health. */
+/* The band, top left: its order, and each companion's health. */
 .bandPanel {
 	position: absolute;
-	left: 16px;
-	top: 76px;
+	left: 32px;
+	top: 32px;
 	display: grid;
 	gap: 4px;
 	padding: 6px 12px 8px;
