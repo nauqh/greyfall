@@ -1,6 +1,6 @@
 "use client";
 
-import { AREAS, NO_LEVELS, levelCost, type AreaId, type Levels } from "@greyfall/engine";
+import { AREAS, NO_LEVELS, levelCost, type AreaId, type Levels, type Voice } from "@greyfall/engine";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -85,6 +85,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   // New game asked for, waiting on its yes; `create` is the dev panel's new hero.
   const [wipe, setWipe] = useState<{ create: boolean } | null>(null);
   const [say, setSay] = useState<Say | null>(null);
+  const typing = useRef<(() => boolean) | null>(null);
   const [near, setNear] = useState<string | null>(null);
   const [flasks, setFlasks] = useState<number | null>(null);
   const [vitals, setVitals] = useState<Vitals | null>(null);
@@ -231,6 +232,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
       if (devRoute) Object.assign(window, { greyfallShot: { opened: false, look: (col: number, row: number, ms?: number) => a.devLook(col, row, ms) } });
     },
     onSay: setSay,
+    typing: () => typing.current?.() ?? false,
     onNear: setNear,
     onFlasks: setFlasks,
     onVitals: setVitals,
@@ -596,10 +598,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
           </button>
         ) : say ? (
           // A talk, after the Souls games: one page at a time across the foot of the screen, unnamed; the name is over their head.
-          <button key={say.text} type="button" className="talk" onClick={() => api.current?.next()} aria-live="polite">
-            <span className="talkText">{say.text}</span>
-            <span className="talkNext" aria-hidden="true">E</span>
-          </button>
+          <Talk key={say.text} text={say.text} voice={say.voice} skip={typing} next={() => api.current?.next()} />
         ) : (
           near &&
           !menu &&
@@ -784,6 +783,51 @@ function useLinger<T>(now: T | null, ms: number): [T | null, boolean] {
 }
 
 /** A tutorial note's keys ("E: Rest At Fire", "Hold right click: Guard") drawn as the field's key caps; only before its colon. */
+const PLAIN: Voice = { letter: 28, stop: 380, comma: 170 };
+
+/** The wait before letter `i` of a talk, as the speaker would say it: a "..." drips out and hangs, "d-don't" catches. */
+function beat(text: string, i: number, v: Voice): number {
+  const [after, at] = [text[i - 1], text[i]];
+  if (after === "." && at === ".") return v.comma;
+  if (after === "." && text[i - 2] === ".") return v.stop * 1.4;
+  if (after === "!") return v.stop * 0.7;
+  if (after && ".?".includes(after)) return v.stop;
+  if (after && ",;:".includes(after)) return v.comma;
+  if (after === "-") return v.comma * 0.8;
+  return v.letter * (0.6 + Math.random() * 0.8);
+}
+
+/** A talk page typed out, there being no voice to speak it; the first E or click lays the rest down at once. */
+function Talk({ text, voice = PLAIN, skip, next }: { text: string; voice?: Voice; skip: React.RefObject<(() => boolean) | null>; next: () => void }) {
+  const [shown, setShown] = useState(() => (matchMedia("(prefers-reduced-motion: reduce)").matches ? text.length : 0));
+  const done = shown >= text.length;
+  useEffect(() => {
+    if (done) return;
+    const t = setTimeout(() => setShown(shown + 1), beat(text, shown, voice));
+    return () => clearTimeout(t);
+  }, [shown, done, text, voice]);
+  useEffect(() => {
+    skip.current = () => !done && (setShown(text.length), true);
+    return () => {
+      skip.current = null;
+    };
+  }, [done, skip, text]);
+  return (
+    <button type="button" className="talk" onClick={next}>
+      <span className="talkSay" aria-live="polite">
+        {text}
+      </span>
+      <span className="talkText" aria-hidden="true">
+        {text.slice(0, shown)}
+        <span className="talkRest">{text.slice(shown)}</span>
+      </span>
+      <span className="talkNext" aria-hidden="true" style={done ? undefined : { visibility: "hidden" }}>
+        E
+      </span>
+    </button>
+  );
+}
+
 function noteKeys(text: string): React.ReactNode {
   const i = text.indexOf(": ");
   if (i < 0) return text;

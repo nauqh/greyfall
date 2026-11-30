@@ -91,7 +91,9 @@ import {
   type LootName,
   type FoeStats,
   type GateKind,
+  sameCell,
   type Npc,
+  type Voice,
   type Placed,
   type TierId,
   type Whereabouts,
@@ -251,6 +253,8 @@ export interface AtlasHooks {
   opened?: () => void;
   /** A page of a talk to show, or null when it ends. */
   onSay?: (say: Say | null) => void;
+  /** A page still typing out: lays it down whole and says so, so the press does not turn the page. */
+  typing?: () => boolean;
   /** The menu of someone who hires out, or null when it closes. */
   onMenu?: (menu: MenuView | null) => void;
   /** The Lane House notices, or null when they close. */
@@ -290,6 +294,7 @@ export interface Say {
   note?: boolean;
   /** More pages follow. */
   more: boolean;
+  voice?: Voice;
 }
 
 /** A good's picture in a menu: the top left of its 32 px cell in the icon sheet. */
@@ -1097,8 +1102,8 @@ export class AtlasScene extends Phaser.Scene {
   /** Open with someone who hires out: Talk, Hire, Leave. */
   /** `shopping`: a merchant's goods are open, picked from the menu's Shop. */
   private menu: { folk: Folk; pick: number; shopping?: boolean; selling?: boolean } | null = null;
-  /** How far the captain may stand from whoever they talk to before the talk or menu is walked away from. */
-  private reach = TALK_RANGE;
+  /** Where the captain stood as a talk or menu opened: stepping off it, out of talk range, walks away from it. */
+  private stood: Cell = { col: 0, row: 0 };
   private board: { pick: number } | null = null;
   /** The camera in close: at a bonfire, or on a merchant through their menu and the talks it opens. */
   private close: "fire" | "folk" | null = null;
@@ -2934,7 +2939,7 @@ export class AtlasScene extends Phaser.Scene {
     f.bubble = null;
     f.s.setFlipX(hero.s.x < f.s.x);
     hero.s.setFlipX(f.s.x < hero.s.x);
-    this.reach = Math.max(TALK_RANGE, tileDistance(f.at, hero.at));
+    this.stood = hero.at;
     this.menu = { folk: f, pick: 0 };
     this.closeUp({ x: (hero.s.x + f.s.x) / 2, y: (hero.s.y + f.s.y) / 2 }, f);
     this.showMenu();
@@ -5373,7 +5378,7 @@ export class AtlasScene extends Phaser.Scene {
     f.s.setFlipX(hero.s.x < f.s.x);
     hero.s.setFlipX(f.s.x < hero.s.x);
     const t = nextTalk(f.npc, this.heard, this.seen);
-    this.reach = Math.max(TALK_RANGE, tileDistance(f.at, hero.at));
+    this.stood = hero.at;
     this.talk = { folk: f, lines: t.lines, key: talkKey(f.npc, t), sets: t.sets, gives: t.gives, throws: t.throws, lights: t.lights, page: 0 };
     this.say();
   }
@@ -5395,13 +5400,13 @@ export class AtlasScene extends Phaser.Scene {
 
   private say(): void {
     const t = this.talk;
-    this.hooks.onSay?.(t ? { name: t.folk.npc.name, text: t.lines[t.page]!, more: t.page < t.lines.length - 1 } : null);
+    this.hooks.onSay?.(t ? { name: t.folk.npc.name, text: t.lines[t.page]!, more: t.page < t.lines.length - 1, voice: t.folk.npc.voice } : null);
   }
 
   /** On to the next page; past the last, the talk is heard and done. */
   private nextPage(): void {
     const t = this.talk;
-    if (!t) return;
+    if (!t || this.hooks.typing?.()) return;
     if (++t.page >= t.lines.length) {
       const first = !this.heard.has(t.key);
       this.heard.add(t.key);
@@ -5432,13 +5437,14 @@ export class AtlasScene extends Phaser.Scene {
         f.near = true;
         f.s.setFlipX(hero.s.x < f.s.x);
       } else if (d > TALK_RANGE + 1) f.near = false;
-      // Dev mode talks from anywhere: a talk opened from afar ends once the captain walks further off.
-      if (this.talk?.folk === f && d > this.reach) {
+      // Dev mode talks from anywhere: a talk opened from afar ends on the first step, not a walk further off.
+      const off = d > TALK_RANGE && !sameCell(this.stood, hero.at);
+      if (this.talk?.folk === f && off) {
         this.talk = null;
         this.say();
         this.callOut(f, f.npc.part);
       }
-      if (this.menu?.folk === f && d > this.reach) this.closeMenu(true);
+      if (this.menu?.folk === f && off) this.closeMenu(true);
     }
     if (this.reading && !this.dev && tileDistance(this.reading.at, hero.at) > 1) this.read(null);
     if (this.board && !this.dev && tileDistance(LANE_HOUSE.at, hero.at) > 1) this.closeBoard();
