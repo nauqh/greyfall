@@ -29,8 +29,8 @@ inside the area map.
 | Input | Action |
 | --- | --- |
 | W A S D or the arrows | Walk the way they point, diagonals too, sliding along walls; in a merchant's menu, W and S move the pick |
-| Left click | Attack, turned toward the cursor: the monster in reach nearest where it points. A press made mid-swing is kept |
-| Shift or right click (hold) | Guard: walk at your pace behind the shield, turned to the nearest monster, stamina coming back at a third the speed; a blow from the front lets a fifth through and costs stamina. Space rolls straight out of it |
+| K | Attack the way the hero faces: the monster in reach nearest ahead. A press made mid-swing is kept |
+| O (hold) | Guard: walk at your pace behind the shield, turned to the nearest monster, stamina coming back at a third the speed; a blow from the front lets a fifth through and costs stamina. Space rolls straight out of it |
 | Space (tap) | Roll the way you walk, or backstep standing still: nothing lands during it, costs stamina |
 | Space (hold, moving) | Sprint, draining stamina |
 | E | Interact: talk and turn the page, light or rest at a bonfire, traverse the clouds at a way out (or ride the lift, or drop) |

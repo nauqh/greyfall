@@ -21,8 +21,8 @@ export const CONTROLS: Mode[] = [
       {
         title: "Combat",
         binds: [
-          { action: "Attack", keys: ["Mouse Left"] },
-          { action: "Raise shield (hold)", keys: ["Mouse Right"] },
+          { action: "Attack", keys: ["K"] },
+          { action: "Raise shield (hold)", keys: ["O"] },
           { action: "Burn an ember", keys: ["R"] },
         ],
       },

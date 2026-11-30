@@ -4038,9 +4038,9 @@ function landing(): AreaMap {
     { at: { col: 36, row: 43 }, text: "W A S D: Move" },
     { at: { col: 46, row: 12 }, text: "From ash, seek fire" },
     { at: { col: 32, row: 37 }, text: "Hold Space: Run" },
-    { at: { col: 27, row: 31 }, text: "Left click: Attack" },
+    { at: { col: 27, row: 31 }, text: "K: Attack" },
     { at: { col: 18, row: 24 }, text: "Tap Space: Dash" },
-    { at: { col: 18, row: 21 }, text: "Hold right click: Guard" },
+    { at: { col: 18, row: 21 }, text: "Hold O: Guard" },
     { at: { col: 33, row: 12 }, text: "R: Heal" },
     { at: { col: 63, row: 28 }, text: "Gold lost upon death. Reclaim it where you fell" },
   ];

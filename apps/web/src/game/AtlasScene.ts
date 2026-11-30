@@ -681,7 +681,7 @@ const HERO_ART: Record<HeroClass, { look: Dweller; attack: { key: string; file: 
 /** The tutorial's notes on the buttons, as the Archer reads them; a class with no shield passes the guard's by. */
 /** A note teaching R, left off the ground while there is no ember to burn. */
 const HEAL_NOTE = /^R:/;
-const ARCHER_NOTES: Record<string, string> = { "Left click: Attack": "Left click: Shoot, hold to draw", "Hold right click: Guard": "Hold right click: Aim a fire arrow" };
+const ARCHER_NOTES: Record<string, string> = { "K: Attack": "K: Shoot, hold to draw", "Hold O: Guard": "Hold O: Aim a fire arrow" };
 /** The ground a fire arrow lights: where it lands and the four beside. */
 const FIRE_SPREAD = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]] as const;
 /** The Archer's shot split in two: the draw, held on its last frame, and the loose. */
@@ -1424,7 +1424,7 @@ export class AtlasScene extends Phaser.Scene {
       const { shield, fire: alight } = CLASSES[this.cls];
       const healing = maxFlasks() > 0;
       this.notes = (local.notes ?? []).flatMap((n) =>
-        alight && ARCHER_NOTES[n.text] ? [{ ...n, text: ARCHER_NOTES[n.text]! }] : (shield || !/right click/.test(n.text)) && (healing || !HEAL_NOTE.test(n.text)) ? [n] : [],
+        alight && ARCHER_NOTES[n.text] ? [{ ...n, text: ARCHER_NOTES[n.text]! }] : (shield || !/^Hold O:/.test(n.text)) && (healing || !HEAL_NOTE.test(n.text)) ? [n] : [],
       );
       for (const n of this.notes) this.addNote(n);
       this.spawnHero(near);
@@ -1456,6 +1456,15 @@ export class AtlasScene extends Phaser.Scene {
       const boss = local.arena?.boss;
       if (boss && BOSS_KEY[boss] && remembered(SLAIN).has(boss) && !remembered(KEYS).has(boss) && local.bosses[0]) this.dropKey(local.bosses[0], boss);
       this.input.keyboard?.on("keydown-R", (e: KeyboardEvent) => !e.repeat && this.quaff());
+      // K strikes the way the hero faces, O held raises the shield; a bow draws while K is held, and O aims a fire arrow.
+      k?.on("keydown-K", (e: KeyboardEvent) => {
+        if (e.repeat || this.fireHeld) return;
+        if (CLASSES[this.cls].draw) (this.bowHeld = true), (this.queued = true);
+        else this.attack(this.time.now);
+      });
+      k?.on("keyup-K", () => (this.bowHeld = false));
+      k?.on("keydown-O", () => (CLASSES[this.cls].fire ? (this.fireHeld = true) : (this.shieldUp = true)));
+      k?.on("keyup-O", () => (this.shieldUp = this.fireHeld = false));
       for (const [n, w] of this.folkHere()) this.addFolk(n, w);
       // Arriving, the area's own name is shown; only the quarters walked into after are.
       this.district.name = districtOf(local, near.col, near.row)?.name ?? "";
@@ -1872,23 +1881,9 @@ export class AtlasScene extends Phaser.Scene {
     this.input.on("pointerdown", (p: Phaser.Input.Pointer) => {
       if (!this.game.loop.running) return;
       const cam = this.active;
-      if (this.playing) {
-        // Dark Souls on a mouse: the left button strikes the way the hero faces, the right held raises the shield.
-        // A bow is drawn while the left is held, and the right looses a fire arrow.
-        const { draw, fire } = CLASSES[this.cls];
-        if (p.rightButtonDown()) return void (fire ? (this.fireHeld = true) : (this.shieldUp = true));
-        if (!p.leftButtonDown() || this.fireHeld) return;
-        if (draw) (this.bowHeld = true), (this.queued = true);
-        else this.attack(this.time.now);
-        return;
-      }
+      if (this.playing) return;
       this.drag = { x: p.x, y: p.y, sx: cam.scrollX, sy: cam.scrollY, moved: false };
     });
-    const lower = (p: Phaser.Input.Pointer): void => {
-      if (p.rightButtonReleased()) this.shieldUp = this.fireHeld = false;
-      if (p.leftButtonReleased()) this.bowHeld = false;
-    };
-    this.input.on("pointerupoutside", lower);
     this.input.on("pointermove", (p: Phaser.Input.Pointer) => {
       const d = this.drag;
       if (!d || !p.isDown) return;
@@ -1897,7 +1892,6 @@ export class AtlasScene extends Phaser.Scene {
       if (d.moved) cam.setScroll(d.sx - (p.x - d.x) / cam.zoom, d.sy - (p.y - d.y) / cam.zoom);
     });
     this.input.on("pointerup", (p: Phaser.Input.Pointer) => {
-      lower(p);
       const d = this.drag;
       this.drag = null;
       if (!d || d.moved) return;
@@ -5246,14 +5240,14 @@ export class AtlasScene extends Phaser.Scene {
     return reach.sort((a, b) => Math.hypot(a.s.x - at.x, a.s.y - at.y) - Math.hypot(b.s.x - at.x, b.s.y - at.y))[0] ?? null;
   }
 
-  /** Where a fire arrow aimed at the pointer would land: the open cell on the hero's own level nearest the pointer,
-   *  inside the drawn ring and with a clear line to it. Nearest, not first-blocked: a bush or a slope on the way used
-   *  to pin the mark short of the pointer. */
+  /** Where a fire arrow would land: the open cell on the hero's own level nearest the monster in reach ahead, else
+   *  the ring's edge straight ahead, inside the drawn ring and with a clear line to it. Nearest, not first-blocked:
+   *  a bush or a slope on the way used to pin the mark short. */
   private fireSpot(): Cell {
     const hero = this.hero!;
     const { reach } = CLASSES[this.cls];
-    const p = this.input.activePointer;
-    const w = this.active.getWorldPoint(p.x, p.y);
+    const foe = this.aim(reach);
+    const w = foe ? foe.s : { x: hero.s.x + (hero.s.flipX ? -1 : 1) * reach * CELL, y: hero.s.y };
     const lv = level(hero.at.col, hero.at.row);
     const cover = (c: Cell): boolean => this.blocks(c) || level(c.col, c.row) > lv;
     let spot = hero.at;
