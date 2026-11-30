@@ -189,7 +189,7 @@ export function Creation({ gifts: giftsNow, onBegin, onDone, onLeave }: { gifts:
             {STEPS.map((s, i) => (
               <li key={s.label} className={i === step ? "on" : undefined} aria-current={i === step ? "step" : undefined}>
                 <span>{s.label}</span>
-                <b>{i === 0 ? (CLASS_ROWS.find((c) => c.cls === cls)?.name ?? "-") : i === 1 ? (gift ?? "-") : name.trim() || NAMELESS}</b>
+                <b>{i === 0 ? (CLASS_ROWS.find((c) => c.cls === cls)?.name ?? "-") : i === 1 ? (gift ?? "-") : name.trim() || (step === 2 ? NAMELESS : "-")}</b>
               </li>
             ))}
           </ol>
