@@ -20,7 +20,7 @@ import { Creation } from "./Creation";
 import { Prologue } from "./ProloguePlayer";
 import { Sack } from "./Sack";
 import { Shop } from "./Shop";
-import { Tasks, trackedTask, wayWords } from "./Tasks";
+import { Tasks, trackedTask } from "./Tasks";
 import { StatIcon } from "./statIcons";
 import { TravelMap, TravelPane, type Fire } from "./TravelMap";
 import { ARRIVE, CLICK, ERROR, loop, play, SACK } from "../sound";
@@ -121,6 +121,8 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   const [pauseTab, setPauseTab] = useState(0);
   const [sackOpen, setSackOpen] = useState(false);
   const [tasksOpen, setTasksOpen] = useState(false);
+  // The tracked task under the compass: off until J brings it up.
+  const [brief, setBrief] = useState(false);
   // The task picked to track, kept on this browser; the compass follows the first open one until one is picked.
   const [trackSaved, setTrackSaved] = useState<string | null>(() => {
     try {
@@ -695,11 +697,11 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
                 <StatIcon stat="flasks" size={22} />
               </span>
               <span className="vitalBars">
-                <span className="vitalBar hp" style={{ width: `${vitals.max * 3}px` }}>
+                <span className="vitalBar hp" style={{ width: `${vitals.max * 2.4}px` }}>
                   <i style={{ width: `${(100 * vitals.hp) / vitals.max}%` }} />
                   <span style={{ width: `${(100 * vitals.hp) / vitals.max}%` }} />
                 </span>
-                <span className="vitalBar stamina" style={{ width: `${vitals.staminaMax * 2.4}px` }}>
+                <span className="vitalBar stamina" style={{ width: `${vitals.staminaMax * 1.9}px` }}>
                   <span style={{ width: `${(100 * vitals.stamina) / vitals.staminaMax}%` }} />
                 </span>
               </span>
@@ -721,25 +723,30 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
               </span>
             </div>
           )}
-          {vitals?.way !== undefined && (
-            // The compass, after The Witcher 3's: a needle on the purse's dark plate, turned toward the tracked task's way on.
+          {vitals && (
+            // The compass, after The Witcher 3's minimap corner: a needle in a badge like the embers', turned toward the
+            // tracked task's way on, and the task itself under it on J.
             <div className="compass" aria-label={tracked ? `The way to ${tracked.task.title}` : undefined}>
               <span className="compassDial">
-                <svg viewBox="-20 -20 40 40" style={{ rotate: `${needle.current}deg` }} aria-hidden="true">
-                  <path className="compassHead" d="M0 -16 5 0H-5Z" />
-                  <path className="compassTail" d="M0 16 5 0H-5Z" />
-                  <circle r="2.5" />
+                <svg viewBox="-20 -20 40 40" aria-hidden="true">
+                  <circle className="compassTicks" r="17" />
+                  {vitals.way !== undefined && (
+                    <g style={{ rotate: `${needle.current}deg` }}>
+                      <path className="compassHead" d="M0 -14 4.5 0H-4.5Z" />
+                      <path className="compassTail" d="M0 14 4.5 0H-4.5Z" />
+                      <circle r="2.2" />
+                    </g>
+                  )}
                 </svg>
+                {!brief && <kbd className="keyCap">J</kbd>}
               </span>
-              {tracked && (
-                // The tracked task whole, as the pane tells it: its road, the first step from here, and what is ticked off.
+              {tracked && brief && (
+                // The tracked task: its name over its steps, the one it is on picked out.
                 <section className="compassTask">
                   <b>{tracked.task.title}</b>
-                  <p>{tracked.task.text}</p>
-                  <p className="compassWay">{wayWords(area, tracked.task.to)}</p>
                   <ul>
                     {tracked.task.steps.map((s, i) => (
-                      <li key={s.text} className={tracked.steps[i] ? "done" : undefined}>
+                      <li key={s.text} className={tracked.steps[i] ? "done" : i === tracked.steps.indexOf(false) ? "now" : undefined}>
                         {s.text}
                       </li>
                     ))}
@@ -787,6 +794,8 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
           <Tasks
             area={area}
             tracked={tracked?.task.id ?? null}
+            brief={brief}
+            onBrief={setBrief}
             onTrack={(id) => {
               setTrackSaved(id);
               try {

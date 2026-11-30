@@ -1821,11 +1821,11 @@ textarea {
 	100% { opacity: 0; transform: scale(1.03); }
 }
 
-/* The captain's vitals after Dark Souls 1: a round bronze badge with the flasks, thin bevelled bars run out beside it, bottom left. */
+/* The captain's vitals after Dark Souls 1: a round bronze badge with the flasks, thin bevelled bars run out beside it, top left as The Witcher 3 keeps them. */
 .vitals {
 	position: absolute;
 	left: 32px;
-	bottom: 32px;
+	top: 32px;
 	display: flex;
 	align-items: flex-start;
 	gap: 6px;
@@ -1835,8 +1835,8 @@ textarea {
 	position: relative;
 	display: grid;
 	place-items: center;
-	width: 48px;
-	height: 48px;
+	width: 52px;
+	height: 52px;
 	border-radius: 50%;
 	border: 2px solid #8a7a58;
 	background: radial-gradient(circle at 50% 40%, #2a2d33, #0b0c0f 70%);
@@ -1844,7 +1844,7 @@ textarea {
 }
 
 .vitalBadge b {
-	font: 700 18px var(--display), serif;
+	font: 700 19px var(--display), serif;
 	color: #e9e2cf;
 	text-shadow: 0 1px 2px #000;
 }
@@ -1858,8 +1858,8 @@ textarea {
 /* The fire arrow's slot under the badge: dark while it waits, the shade sweeping off clockwise, bright when ready. */
 .fireSlot {
 	position: absolute;
-	left: 18px;
-	top: 76px;
+	left: 20px;
+	top: 80px;
 	display: grid;
 	place-items: center;
 	width: 44px;
@@ -1892,14 +1892,14 @@ textarea {
 .vitalBars {
 	display: grid;
 	gap: 5px;
-	padding-top: 9px;
+	padding-top: 11px;
 }
 
 .vitalBar {
 	position: relative;
 	display: block;
-	max-width: calc(100vw - 110px);
-	height: 9px;
+	max-width: calc(100vw - 112px);
+	height: 10px;
 	border: 1px solid #000;
 	outline: 1px solid #5d5442;
 	outline-offset: 0;
@@ -1937,11 +1937,23 @@ textarea {
 	background: linear-gradient(#7fc463, #3d7d2c 55%, #2b5c1f);
 }
 
-/* A major boss: the name in the display face over a long thin bar, high and centred. */
+/* The captain's bars cut into chunks of 25, as views.tsx sizes them: 2.4px a point of health, 1.9px of stamina. */
+.vitals .vitalBar::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: repeating-linear-gradient(to right, transparent 0 59px, rgb(0 0 0 / 0.35) 59px 60px);
+}
+
+.vitals .vitalBar.stamina::after {
+	background: repeating-linear-gradient(to right, transparent 0 46.5px, rgb(0 0 0 / 0.35) 46.5px 47.5px);
+}
+
+/* A major boss: the name in the display face over a long thin bar, low and centred. */
 .bossBar {
 	position: absolute;
 	left: 50%;
-	top: 26px;
+	bottom: 32px;
 	transform: translateX(-50%);
 	display: grid;
 	gap: 6px;
@@ -2002,11 +2014,11 @@ textarea {
 	}
 }
 
-/* The band, top left: its order, and each companion's health. */
+/* The band, under the vitals: its order, and each companion's health. */
 .bandPanel {
 	position: absolute;
 	left: 32px;
-	top: 32px;
+	top: 98px;
 	display: grid;
 	gap: 4px;
 	padding: 6px 12px 8px;
@@ -2240,94 +2252,54 @@ textarea {
 	}
 }
 
-/* The compass, top right, on the purse's dark plate so it reads over any ground: a needle turned toward the tracked
-   task's way on, gilt at the head. */
+/* The compass and the tracked task as one column down the top right, after The Witcher 3's minimap and quest
+   tracker: a badge cast like the embers', the task under it in bare text. */
 .compass {
 	position: absolute;
-	top: 28px;
+	top: 32px;
 	right: 32px;
 	display: grid;
 	justify-items: end;
-	gap: 6px;
+	gap: 10px;
 }
 
 .compassDial {
+	position: relative;
 	display: grid;
 	place-items: center;
-	width: 64px;
-	height: 64px;
-	border: 1px solid #5d5442;
+	width: 68px;
+	height: 68px;
 	border-radius: 50%;
-	background: radial-gradient(rgb(24 25 29 / 0.85), rgb(12 13 16 / 0.9));
-	box-shadow: 0 0 0 1px #000, inset 0 0 0 4px rgb(233 196 106 / 0.18);
+	border: 2px solid #8a7a58;
+	background: radial-gradient(circle at 50% 40%, #2a2d33, #0b0c0f 70%);
+	box-shadow: 0 0 0 2px #14161a, inset 0 0 6px rgb(0 0 0 / 0.9);
 }
 
-/* The tracked task whole under the dial, on the purse's plate: bare text over the field did not read. */
-.compassTask {
-	display: grid;
-	gap: 6px;
-	width: 280px;
-	padding: 10px 14px 12px;
-	border: 1px solid #5d5442;
-	background: linear-gradient(rgb(12 13 16 / 0.85), rgb(24 25 29 / 0.85));
-	box-shadow: 0 0 0 1px #000;
-	color: #e9e2cf;
-	font: 600 13px/1.4 var(--book), serif;
-}
-
-.compassTask b {
-	font: 800 16px var(--display), serif;
-	color: #e9c46a; /* own colour: the needle's gilt */
-}
-
-.compassTask p {
-	margin: 0;
-}
-
-.compassWay {
-	padding-left: 8px;
-	border-left: 2px solid #e9c46a; /* own colour: the needle's gilt */
-	font-weight: 700;
-}
-
-.compassTask ul {
-	display: grid;
-	gap: 3px;
-	margin: 0;
-	padding: 6px 0 0;
-	border-top: 1px solid #5d5442;
-	list-style: none;
-}
-
-/* A step as a box to tick, as the pane sets it. */
-.compassTask li {
-	display: flex;
-	gap: 7px;
-}
-
-.compassTask li::before {
-	content: "";
-	flex: none;
-	width: 9px;
-	height: 9px;
-	margin-top: 4px;
-	border: 1px solid #a89a7c; /* own colour: the box's line on the dark plate */
-}
-
-.compassTask li.done {
-	color: #8f8778; /* own colour: a ticked step, faded on the dark plate */
-	text-decoration: line-through;
-}
-
-.compassTask li.done::before {
-	background: #e9c46a; /* own colour: the needle's gilt */
-	border-color: #e9c46a;
+.compassDial .keyCap {
+	position: absolute;
+	left: -10px;
+	bottom: -8px;
+	min-width: 26px;
+	height: 26px;
+	padding: 1px 5px 5px;
+	font-size: 13px;
 }
 
 .compass svg {
-	width: 46px;
-	height: 46px;
+	width: 60px;
+	height: 60px;
+}
+
+.compass g {
 	transition: rotate 300ms ease-out;
+}
+
+/* Twelve ticks round the rim, a watch's bezel. */
+.compassTicks {
+	fill: none;
+	stroke: #5d5442;
+	stroke-width: 2.5;
+	stroke-dasharray: 1 7.9;
 }
 
 .compassHead {
@@ -2338,12 +2310,51 @@ textarea {
 	fill: #6b6558; /* own colour: the needle's dark half, faint on the plate */
 }
 
-.compass circle {
+.compass g circle {
 	fill: #e9e2cf;
 }
 
+/* After The Blood of Dawnwalker's tracker, no plate over the field: the bare name over its steps, right-aligned, the
+   one it is on in full white and the rest dimmed. */
+.compassTask {
+	display: grid;
+	gap: 4px;
+	justify-items: end;
+	max-width: 260px;
+	color: #f3ecd8;
+	font: 700 14px/1.35 var(--book), serif;
+	text-align: right;
+}
+
+.compassTask b {
+	font: 900 14px var(--display), serif;
+	color: #fff;
+}
+
+.compassTask ul {
+	display: grid;
+	justify-items: end;
+	gap: 2px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	color: #fff;
+}
+
+.compassTask li {
+	color: rgb(255 255 255 / 0.6);
+}
+
+.compassTask li.now {
+	color: #fff;
+}
+
+.compassTask li.done {
+	text-decoration: line-through;
+}
+
 @media (prefers-reduced-motion: reduce) {
-	.compass svg {
+	.compass g {
 		transition: none;
 	}
 }

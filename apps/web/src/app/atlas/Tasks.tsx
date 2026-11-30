@@ -22,7 +22,7 @@ const STEP: Record<string, number> = { w: -1, arrowup: -1, s: 1, arrowdown: 1 };
 const place = (id: AreaId): string => AREAS.find((a) => a.id === id)!.name.replace(/^The /, "the ");
 
 /** The first step of the road from where the captain stands, in words. */
-export function wayWords(from: AreaId, to: AreaId): string {
+function wayWords(from: AreaId, to: AreaId): string {
   if (from === to) return `Here, in ${place(to)}.`;
   const e = wayOn(from, to, facts());
   return e ? `From ${place(from)}, take the ${e.name.replace(/^The /, "")}.` : "No road open from here yet.";
@@ -36,10 +36,13 @@ export function trackedTask(saved: string | null): ReturnType<typeof taskLog>[nu
 
 /**
  * The task log, after The Witcher 3's journal: a drawer over the left like the sack, the tasks listed down one sheet
- * and the picked one's road told beside it. J opens and closes it; Tab hands over to the sack.
+ * and the picked one's road told beside it. J steps through: the tracked task under the compass, then this log, then
+ * neither. Tab hands over to the sack.
  */
-export function Tasks({ area, tracked, onCover, onTrack }: { area: AreaId; tracked: string | null; onCover: (cover: number) => void; onTrack: (id: string) => void }) {
+export function Tasks({ area, tracked, brief, onBrief, onCover, onTrack }: { area: AreaId; tracked: string | null; brief: boolean; onBrief: (shown: boolean) => void; onCover: (cover: number) => void; onTrack: (id: string) => void }) {
   const [open, setOpen] = useState(false);
+  const now = useRef({ open, brief, onBrief });
+  now.current = { open, brief, onBrief };
   const { mounted, shown, panelRef, onTransitionEnd } = useDrawer(open, onCover);
   const [pick, setPick] = useState(0);
   useTick(open ? pick : null);
@@ -54,7 +57,14 @@ export function Tasks({ area, tracked, onCover, onTrack }: { area: AreaId; track
     const key = (e: KeyboardEvent): void => {
       if (typing(e.target) || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
       const k = e.key.toLowerCase();
-      if (k === "j") setOpen((o) => !o);
+      if (k === "j") {
+        const { open, brief, onBrief } = now.current;
+        if (open) {
+          setOpen(false);
+          onBrief(false);
+        } else if (brief) setOpen(true);
+        else onBrief(true);
+      }
       else if (k === "escape" || k === "tab") setOpen(false);
     };
     window.addEventListener("keydown", key);

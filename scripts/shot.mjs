@@ -5,6 +5,7 @@
 // --at col,row flies the free camera onto that cell first, in the map's own cells (pnpm area's plus 3 on the surface).
 // On the dev route, before the keys: --gold n fills the dev panel's Gold, --click text presses that Screens button (a
 // shopkeeper's name, Notice board, Rest), then the panel is hidden. --scale n shoots at that pixel ratio (default 1).
+// --no-dev hides the dev panel but keeps the HUD, for the compass and the rest of the top right.
 // Recipes for each screen: docs/ui/menus.md "Looking at a screen".
 // No leading slash: Git Bash turns one into a Windows path.
 // A dev route takes the cookie the middleware wants, hashed from DEV_PASSWORD in apps/web/.env; it is never printed.
@@ -24,6 +25,7 @@ const flag = (name) => {
 const gold = flag("--gold");
 const click = flag("--click");
 const scale = Number(flag("--scale") ?? 1);
+const noDev = args.includes("--no-dev") && args.splice(args.indexOf("--no-dev"), 1);
 const [path = "", out = "shot.png", waitArg] = args;
 const dev = /^atlas\/dev(\/(?!login)|\?|$)/.test(path);
 const wait = waitArg ?? (dev ? "1000" : "4000");
@@ -61,6 +63,8 @@ if (click) {
   await page.waitForTimeout(2500);
 }
 if (gold !== undefined || click) await page.keyboard.press("h");
+// The dev panel shows with the HUD and covers the top right; --no-dev drops it to see what is under it.
+if (noDev) await page.addStyleTag({ content: ".devPanel { display: none !important; }" });
 for (const key of keys) {
   await page.keyboard.press(key);
   // Past a side panel's 300ms delay and 600ms entrance (panel.css .sideDock).
