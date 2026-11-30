@@ -2333,7 +2333,18 @@ textarea {
 }
 
 .compassTask li {
+	display: flex;
+	align-items: center;
+	gap: 8px;
 	color: rgb(255 255 255 / 0.8);
+}
+
+.compassTask li .statIcon {
+	flex: none;
+	width: 1em;
+	height: 1em;
+	/* The stat colours are set for paper; lifted to read over the field. */
+	filter: brightness(1.8) drop-shadow(0 1px 0 #0b0c0f) drop-shadow(0 0 2px #0b0c0f);
 }
 
 .compassTask li.now {

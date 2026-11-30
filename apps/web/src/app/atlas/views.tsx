@@ -21,7 +21,7 @@ import { Prologue } from "./ProloguePlayer";
 import { Sack } from "./Sack";
 import { Shop } from "./Shop";
 import { Tasks, trackedTask } from "./Tasks";
-import { StatIcon } from "./statIcons";
+import { StatIcon, type Stat } from "./statIcons";
 import { TravelMap, TravelPane, type Fire } from "./TravelMap";
 import { ARRIVE, CLICK, ERROR, loop, play, SACK } from "../sound";
 
@@ -66,6 +66,13 @@ function markWarned(name: string): void {
   try {
     localStorage.setItem(`greyfall.dropped.${name}`, "1");
   } catch {}
+}
+
+/** A task step's mark, read off its verb: a fight, a key, or the road. */
+function stepIcon(text: string): Stat {
+  if (/^(Get past|Fell)\b/.test(text)) return "attack";
+  if (/^(Take|Carry)\b/.test(text)) return "key";
+  return "walk";
 }
 
 /** One area's own map, the camera kept inside it; its exits cross to the next without leaving the page. */
@@ -744,7 +751,8 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
                   <ul>
                     {tracked.task.steps.map((s, i) => (
                       <li key={s.text} className={tracked.steps[i] ? "done" : i === tracked.steps.indexOf(false) ? "now" : undefined}>
-                        {s.text}
+                        <StatIcon stat={stepIcon(s.text)} />
+                        <span>{s.text}</span>
                       </li>
                     ))}
                   </ul>
