@@ -1,0 +1,229 @@
+/* Dev mode's questline board: the whole task log at once, over the whole screen, on the panels' paper. */
+.questMap {
+	position: fixed;
+	inset: 0;
+	z-index: 7;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: 16px 20px;
+	background: var(--parchment);
+	color: var(--bark);
+	/* Still scrolls on a small screen, with no bar drawn. */
+	overflow: auto;
+	scrollbar-width: none;
+}
+
+.qmTop {
+	display: flex;
+	align-items: baseline;
+	gap: 20px;
+	padding-bottom: 8px;
+	border-bottom: 1px solid var(--frame);
+	color: var(--mute);
+	font-weight: 700;
+}
+
+.qmTop h2 {
+	margin: 0;
+	color: var(--brown);
+	font-family: var(--display), serif;
+	font-size: 26px;
+}
+
+.qmTop b {
+	margin: 0 4px 0 8px;
+	color: var(--brown);
+}
+
+.qmKeys {
+	margin-left: auto;
+}
+
+/* Columns by what opens each task; the lines run from a task to the ones it opens, green once it is done. */
+.qmBoard {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 30px;
+	min-width: min-content;
+	margin: auto 0;
+}
+
+.qmLines {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+	pointer-events: none;
+}
+
+.qmLines path {
+	fill: none;
+	stroke: var(--frame);
+	stroke-width: 2;
+	stroke-dasharray: 6 4;
+}
+
+.qmLines path.lit {
+	stroke: var(--good);
+	stroke-dasharray: none;
+}
+
+.qmCol {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.qmCard {
+	position: relative;
+	display: grid;
+	gap: 4px;
+	width: 220px;
+	padding: 6px 8px;
+	border: 2px solid var(--frame);
+	border-radius: 4px;
+	background: var(--paper);
+	font-size: 11px;
+}
+
+/* A side road: a narrow band down its left edge, in the frame's colour. */
+.qmCard.side {
+	border-left-width: 6px;
+}
+
+.qmCard[data-state="open"] {
+	border-color: var(--rust);
+	box-shadow: 0 0 0 2px color-mix(in srgb, var(--rust) 25%, transparent);
+}
+
+.qmCard[data-state="hidden"] {
+	opacity: 0.7;
+	border-style: dashed;
+}
+
+.qmCard[data-state="done"] {
+	border-color: var(--good);
+}
+
+.qmCard header {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.qmCard header .landBanner {
+	flex: none;
+	width: 18px;
+	height: 26px;
+	margin: 0;
+}
+
+.qmCard header span {
+	display: grid;
+	min-width: 0;
+}
+
+.qmCard header b {
+	overflow: hidden;
+	color: var(--brown);
+	font-family: var(--display), serif;
+	font-size: 13px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.qmCard small {
+	overflow: hidden;
+	color: var(--mute);
+	font-size: 11px;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.qmCard code,
+.qmFacts {
+	font: 700 10px ui-monospace, monospace;
+}
+
+/* A tab on the card's top edge, so the title keeps the width. */
+.qmState {
+	position: absolute;
+	top: -8px;
+	right: 8px;
+	padding: 0 6px;
+	border-radius: 9px;
+	background: color-mix(in srgb, var(--frame) 30%, var(--paper));
+	font-size: 9px;
+	font-style: normal;
+	font-weight: 800;
+	text-transform: uppercase;
+}
+
+.qmCard[data-state="open"] .qmState {
+	background: var(--rust);
+	color: var(--light);
+}
+
+.qmCard[data-state="done"] .qmState {
+	background: var(--good);
+	color: var(--light);
+}
+
+.qmCard dl {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	gap: 3px 10px;
+	margin: 0;
+}
+
+.qmCard dt {
+	color: var(--mute);
+}
+
+.qmCard dd {
+	margin: 0;
+	font-weight: 700;
+}
+
+.qmCard ol {
+	display: grid;
+	gap: 2px;
+	margin: 0;
+	padding: 4px 0 0 16px;
+	border-top: 1px solid color-mix(in srgb, var(--frame) 50%, transparent);
+	font-weight: 700;
+	color: var(--brown);
+}
+
+.qmCard li.done {
+	color: var(--mute);
+	text-decoration: line-through;
+}
+
+/* A fact ticked when it holds, crossed while it does not. */
+.qmFacts {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 2px 8px;
+	text-decoration: none;
+}
+
+.qmFacts i {
+	font-style: normal;
+	color: var(--bad);
+}
+
+.qmFacts i::before {
+	content: "\2717 ";
+}
+
+.qmFacts i.on {
+	color: var(--good);
+}
+
+.qmFacts i.on::before {
+	content: "\2713 ";
+}

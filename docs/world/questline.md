@@ -71,14 +71,27 @@ Each turns on one thing the wanderer does, never on a choice in a menu.
 
 ## The task log
 
-A pane on J (`apps/web/src/app/atlas/Tasks.tsx`); the list is kept in `../../packages/engine/src/tasks.ts`. Each task names an area to head for: the pane gives the first step of the road from where the wanderer stands ("From the Chapel Ward, take the Bell Stair"). A compass on the HUD, top right, with the tracked task under it whole (its road, the first step from here, its steps ticked), points at that way out, or at the keeper once in the area: E in the pane tracks the picked one, and until one is picked the first open task is tracked (`wayOn` routes over the ways open now). Each task shows once its "after" has happened and is crossed out once any "done" has; a done task's id counts for the tasks after it. It reads world flags and the kinds of bosses slain, and leaves the folk's questlines alone.
+A pane on J (`apps/web/src/app/atlas/Tasks.tsx`); the list is kept in `../../packages/engine/src/tasks.ts`. Each task names an area to head for: the pane gives the first step of the road from where the wanderer stands ("From the Chapel Ward, take the Bell Stair"). A compass on the HUD, top right, with the tracked task under it whole (its road, the first step from here, its steps ticked), points at that way out, or at the keeper once in the area: E in the pane tracks the picked one, and until one is picked the first open task is tracked (`wayOn` routes over the ways open now). Each task shows once its "after" has happened and is crossed out once any "done" has; a done task's id counts for the tasks after it. It reads world flags, the kinds of bosses slain, and talks heard to their end as `npc.talk`. The road to the Warlord is listed first, the side roads under it: a side road opens on meeting someone or reaching their land, and its steps name where to find them, never which way a fork goes. On the dev route J opens a board of every task instead (`QuestMap.tsx`), each fact ticked or crossed.
 
 | Task | Land | After | Done | Steps |
 | --- | --- | --- | --- | --- |
 | Ashore | Tidewake | | `troll` slain, or `bullWon` | Reach Lanternport |
-| Highward Climb | Highward | Ashore | `stoneWarden` slain | past the Rampart Boar (`rampartBull`); past the Stone Warden (`stoneWarden`) |
-| The Ember Key | Emberwood | Ashore | `minotaur` slain | the Ember Bull (`minotaur`) |
-| The Horned Key | Kingsrest | Ashore | `barrowKing` slain | the Barrow King (`barrowKing`) |
-| The Silk Key | Graveroad | Ashore | `weaver` slain | climb down the Old Well (`wellDescended`); the Weaver (`weaver`) |
+| Ferrow's Fire | Lanternport | Ashore | `embersGiven` | light the fire with Ferrow (`embersGiven`) |
+| Highward Climb | Highward | Ferrow's Fire | `stoneWarden` slain | past the Rampart Boar (`rampartBull`); past the Stone Warden (`stoneWarden`) |
+| The Ember Key | Emberwood | Ferrow's Fire | `minotaur` slain | the Ember Bull (`minotaur`) |
+| The Horned Key | Kingsrest | Ferrow's Fire | `barrowKing` slain | the Barrow King (`barrowKing`) |
+| The Silk Key | Graveroad | Ferrow's Fire | `weaver` slain | climb down the Old Well (`wellDescended`); the Weaver (`weaver`) |
 | The Grey Gate | Kingsrest | `barrowKing` and `weaver` slain | `greyfallReached` | the Horned Key; the Silk Key; through the Gate (`greyfallReached`) |
 | The Grey Warlord | Greyfall | `greyfallReached` | `warlord` slain | the Grey Warlord (`warlord`) |
+
+Side roads:
+
+| Task | Land | After | Done | Steps |
+| --- | --- | --- | --- | --- |
+| The Fortieth Spear | Kingsrest | `minotaur` slain, `corwin.first` | `corwin.last` or `corwin.forty` | the Moor Gate's bar (`moorGateOpen`); Corwin in Barrow Field (`corwin.barrows`) |
+| The Stopped Wheel | Brasscrag | `minotaur` slain | `oldBamboo` slain | the Hoist's bar (`hoistOpen`); Old Bamboo (`oldBamboo`) |
+| The Sky City | Sunhold | The Stopped Wheel | `sunSentinel` slain | the Sun Sentinel (`sunSentinel`) |
+| The Watch Lift | Cloudstair | The Stopped Wheel | `watchLiftOpen` | down the Watch Lift (`watchLiftOpen`) |
+| The Drowned Chapel | Underwell | Ferrow's Fire, `ysolde.first` | `ysoldeDeeper` | the sisters (`sister.first`); the sister's hand (`monkFreed`); Ysolde in the chapel (`ysoldeDeeper`) |
+| Warm Water | Hearthdeep | The Drowned Chapel | `ysolde.kneel` or `ysolde.ash` | Ysolde at the Pilgrims' Rest (`ysolde.clear`) |
+| Tobin's Brother | Graveroad | `wellDescended`, `tobinDown` | `tobin.stay` | Tobin in the Smugglers' Nook (`tobin.nook`); at the Robbers' Camp (`tobin.camp`) |

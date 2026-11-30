@@ -7,10 +7,11 @@ import { KeyHints } from "./SidePanel";
 import { LandBanner } from "./TravelMap";
 import "./sack.css";
 
-/** What the task log reads: the world flags and the bosses slain, as the scene keeps them. */
+/** What the task log reads: the world flags, the bosses slain and the talks heard, as the scene keeps them. */
 export function facts(): Set<string> {
+  const kept = (key: string): string[] => JSON.parse(localStorage.getItem(key) ?? "[]");
   try {
-    return new Set<string>([...JSON.parse(localStorage.getItem("greyfall.flags") ?? "[]"), ...JSON.parse(localStorage.getItem("greyfall.slain") ?? "[]")]);
+    return new Set<string>([...kept("greyfall.flags"), ...kept("greyfall.slain"), ...kept("greyfall.heard")]);
   } catch {
     return new Set();
   }
@@ -22,7 +23,7 @@ const STEP: Record<string, number> = { w: -1, arrowup: -1, s: 1, arrowdown: 1 };
 const place = (id: AreaId): string => AREAS.find((a) => a.id === id)!.name.replace(/^The /, "the ");
 
 /** The first step of the road from where the captain stands, in words. */
-function wayWords(from: AreaId, to: AreaId): string {
+export function wayWords(from: AreaId, to: AreaId): string {
   if (from === to) return `Here, in ${place(to)}.`;
   const e = wayOn(from, to, facts());
   return e ? `From ${place(from)}, take the ${e.name.replace(/^The /, "")}.` : "No road open from here yet.";
@@ -90,7 +91,7 @@ export function Tasks({ area, tracked, onCover, onTrack }: { area: AreaId; track
           <section className="sackSheet taskList" aria-label="Tasks">
             {log.map(({ task, done, steps }, i) => (
               <div key={task.id}>
-                {(i === 0 || done !== log[i - 1]!.done) && <h3>{done ? "Done" : "The road"}</h3>}
+                {(i === 0 || done !== log[i - 1]!.done || (!done && !!task.side !== !!log[i - 1]!.task.side)) && <h3>{done ? "Done" : task.side ? "Side roads" : "The road"}</h3>}
                 <button
                   type="button"
                   className={`taskRow${done ? " done" : ""}`}

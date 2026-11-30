@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { TASKS, areaMap, taskLog, wayOn, type AreaId } from "../src/index.ts";
+import { NPCS, TASKS, areaMap, talkKey, taskLog, wayOn, type AreaId } from "../src/index.ts";
 
 const ids = (facts: string[]) => taskLog(new Set(facts)).map((s) => `${s.task.id}${s.done ? "+" : ""}`);
 
@@ -9,9 +9,27 @@ describe("taskLog", () => {
     expect(ids([])).toEqual(["ashore"]);
   });
 
-  it("opens the lands once ashore, by either way off the Landing", () => {
-    expect(ids(["troll"])).toEqual(["highward", "emberKey", "hornedKey", "silkKey", "ashore+"]);
+  it("sends the wanderer to Ferrow's fire once ashore, by either way off the Landing", () => {
+    expect(ids(["troll"])).toEqual(["fire", "ashore+"]);
     expect(ids(["bullWon"])).toEqual(ids(["troll"]));
+  });
+
+  it("opens the lands from the fire", () => {
+    expect(ids(["troll", "embersGiven"])).toEqual(["highward", "emberKey", "hornedKey", "silkKey", "ashore+", "fire+"]);
+  });
+
+  it("lists the side roads after the road", () => {
+    expect(ids(["troll", "embersGiven", "minotaur", "wellDescended", "tobinDown"])).toEqual(["highward", "hornedKey", "silkKey", "wheel", "brother", "ashore+", "fire+", "emberKey+"]);
+  });
+
+  it("opens a side road on a talk heard", () => {
+    expect(ids(["troll", "embersGiven", "ysolde.first"])).toContain("chapel");
+  });
+
+  it("names only talks there are", () => {
+    const talks = new Set(NPCS.flatMap((n) => [...n.talks, ...(n.later ?? []).flatMap((s) => s.talks ?? [])].map((t) => talkKey(n, t))));
+    const facts = TASKS.flatMap((t) => [...(t.after ?? []), ...t.done, ...t.steps.flatMap((s) => s.done)]);
+    expect(facts.filter((f) => f.includes(".") && !talks.has(f))).toEqual([]);
   });
 
   it("asks for the Grey Gate only with both keys", () => {
@@ -20,7 +38,7 @@ describe("taskLog", () => {
   });
 
   it("ticks each step off on its own", () => {
-    const silk = taskLog(new Set(["troll", "wellDescended"])).find((s) => s.task.id === "silkKey")!;
+    const silk = taskLog(new Set(["troll", "embersGiven", "wellDescended"])).find((s) => s.task.id === "silkKey")!;
     expect(silk.steps).toEqual([true, false]);
     expect(silk.done).toBe(false);
   });
@@ -32,7 +50,7 @@ describe("taskLog", () => {
   });
 
   it("can reach every task's area from Lanternport once its after holds", () => {
-    const facts = new Set<string>(["troll", "barrowKing", "weaver", "greyfallReached"]);
+    const facts = new Set<string>(["troll", "minotaur", "barrowKing", "weaver", "greyfallReached", "oldBamboo", "bambooDead"]);
     for (const t of TASKS) if (t.to !== "harbour") expect(wayOn("harbour", t.to, facts), t.id).not.toBeNull();
     // Builds every area's map on the way.
   }, 20_000);

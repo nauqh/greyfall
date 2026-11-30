@@ -20,6 +20,7 @@ import { Creation } from "./Creation";
 import { Prologue } from "./ProloguePlayer";
 import { Sack } from "./Sack";
 import { Shop } from "./Shop";
+import { QuestMap } from "./QuestMap";
 import { Tasks, trackedTask } from "./Tasks";
 import { StatIcon, type Stat } from "./statIcons";
 import { TravelMap, TravelPane, type Fire } from "./TravelMap";
@@ -795,7 +796,10 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
             }}
           />
         )}
-        {sack && !atlas && !fire && !menu && !board && !intro && !prologue && !picking && paused === null && (
+        {sack && !atlas && !fire && !menu && !board && !intro && !prologue && !picking && paused === null && devRoute && (
+          <QuestMap area={area} tracked={tracked?.task.id ?? null} onOpen={setTasksOpen} />
+        )}
+        {sack && !atlas && !fire && !menu && !board && !intro && !prologue && !picking && paused === null && !devRoute && (
           <Tasks
             area={area}
             tracked={tracked?.task.id ?? null}
