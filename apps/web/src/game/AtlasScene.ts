@@ -1933,9 +1933,11 @@ export class AtlasScene extends Phaser.Scene {
     const cells = tiles.map((k) => k.split(",").map(Number) as [number, number]);
     const b = BASE[p.art];
     const scale = (p.scale ?? 1) * (p.color ? 1 : (PROP[p.art]?.scale ?? 1));
-    const cx = (p.col + 0.5) * CELL + (b?.dx ?? 0) * (p.flip ? -1 : 1) * scale;
+    // Scenery set by hand stands at its feet, as addProp draws it; the rest on its tile's middle, near its foot.
+    const feet = p.art === "tree" || p.art === "rock" || p.art === "waterRock";
+    const cx = (p.col + (feet ? 0 : 0.5)) * CELL + (b?.dx ?? 0) * (p.flip ? -1 : 1) * scale;
     const half = b ? (b.w * scale) / 2 : ((Math.max(...cells.map(([c]) => c)) - Math.min(...cells.map(([c]) => c)) + 1) * CELL) / 2;
-    const y1 = (p.row + 0.95) * CELL;
+    const y1 = (p.row + (feet ? 0 : 0.95)) * CELL;
     // A house's or a mine's walls stand a full row deep, not half: the feet stop at them, not under the eaves behind.
     const deep = new Set(cells.map(([, r]) => r)).size - (p.art.startsWith("house") || p.art === "goldMine" ? 0 : 0.5);
     this.bases.push({ x0: cx - half, x1: cx + half, y0: y1 - deep * CELL, y1 });
@@ -5185,7 +5187,7 @@ export class AtlasScene extends Phaser.Scene {
     if (!text) return;
     f.bubble?.destroy();
     const b = this.add
-      .text(f.s.x, f.s.y - 1.45 * CELL, text, { fontFamily: BOOK, fontSize: "26px", fontStyle: "italic", color: "#fdfaf0", stroke: "#1c2634", strokeThickness: 6, align: "center", wordWrap: { width: 5 * CELL } })
+      .text(f.s.x, f.s.y - 1.45 * CELL, text, { fontFamily: BOOK, fontSize: "26px", fontStyle: "800", color: "#fdfaf0", stroke: "#1c2634", strokeThickness: 6, align: "center", wordWrap: { width: 5 * CELL } })
       .setOrigin(0.5, 1)
       .setDepth(DEPTH.fx + 2)
       .setAlpha(0);
