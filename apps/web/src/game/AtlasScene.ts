@@ -292,6 +292,8 @@ export interface Say {
   text: string;
   /** A note on the ground, read off its paper, not spoken. */
   note?: boolean;
+  /** Laid down whole, not typed: a line the world says, not a talk. */
+  whole?: boolean;
   /** More pages follow. */
   more: boolean;
   voice?: Voice;
@@ -5415,7 +5417,7 @@ export class AtlasScene extends Phaser.Scene {
   private read(n: Note | null, said = false): void {
     this.reading = n;
     if (n && !said) play(PAGE);
-    this.hooks.onSay?.(n && { name: "A note in the sand", text: n.text, more: false, note: !said });
+    this.hooks.onSay?.(n && { name: "A note in the sand", text: n.text, more: false, note: !said, whole: said });
   }
 
   /** A note lying on the ground, glowing softly so it is seen from a way off. */

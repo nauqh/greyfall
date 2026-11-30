@@ -598,7 +598,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
           </button>
         ) : say ? (
           // A talk, after the Souls games: one page at a time across the foot of the screen, unnamed; the name is over their head.
-          <Talk key={say.text} text={say.text} voice={say.voice} skip={typing} next={() => api.current?.next()} />
+          <Talk key={say.text} text={say.text} voice={say.voice} whole={say.whole} skip={typing} next={() => api.current?.next()} />
         ) : (
           near &&
           !menu &&
@@ -798,8 +798,8 @@ function beat(text: string, i: number, v: Voice): number {
 }
 
 /** A talk page typed out, there being no voice to speak it; the first E or click lays the rest down at once. */
-function Talk({ text, voice = PLAIN, skip, next }: { text: string; voice?: Voice; skip: React.RefObject<(() => boolean) | null>; next: () => void }) {
-  const [shown, setShown] = useState(() => (matchMedia("(prefers-reduced-motion: reduce)").matches ? text.length : 0));
+function Talk({ text, voice = PLAIN, whole, skip, next }: { text: string; voice?: Voice; whole?: boolean; skip: React.RefObject<(() => boolean) | null>; next: () => void }) {
+  const [shown, setShown] = useState(() => (whole || matchMedia("(prefers-reduced-motion: reduce)").matches ? text.length : 0));
   const done = shown >= text.length;
   useEffect(() => {
     if (done) return;
