@@ -11,6 +11,7 @@ import "./dev.css";
 const FLAGS = Object.keys({
   died: 1,
   bullWon: 1,
+  embersGiven: 1,
   wellDescended: 1,
   monkFreed: 1,
   moorGateOpen: 1,

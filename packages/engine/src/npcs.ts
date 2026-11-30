@@ -11,6 +11,8 @@ export type WorldFlag =
   | "died"
   // Felled by the troll in the Ring and washed up at the Harbour fire: it waits there still.
   | "bullWon"
+  // The Harbour's fire lit: Ferrow's embers carried from then on.
+  | "embersGiven"
   | "wellDescended"
   | "monkFreed"
   | "moorGateOpen"
@@ -143,7 +145,7 @@ export const NPCS: readonly Npc[] = [
     id: "ferrow",
     name: "Old Ferrow",
     area: "harbour",
-    at: { col: 51, row: 56 },
+    at: { col: 65, row: 62 },
     kind: "pawn",
     greet: "Ahh. Another one.",
     part: "Mind the dark, then.",
@@ -154,9 +156,10 @@ export const NPCS: readonly Npc[] = [
         lines: [
           "Ahh... Another one the tide spat out. Tidewashed, they call your sort.",
           "I am Ferrow, of Lanternport. I keep its fire. Someone has to, don't they?",
-          "The last one sat on that stone where you're standing, warmed his hands at my fire, and went east in the morning.",
+          "The last one stepped off that boat where you're standing, warmed his hands at my fire, and went east in the morning.",
           "He never came back, and nor did the one before him. They always go east. Hah...",
           "Ahh, and it's gone cold on me again while I dozed. Put your hand to it, would you? Mine are too old to coax it.",
+          "Light it, and I'll spare you a few embers off it. Burn one when you're bleeding. It closes you up.",
         ],
         lights: true,
       },
@@ -174,8 +177,8 @@ export const NPCS: readonly Npc[] = [
         when: "bullWon",
         lines: [
           "Ahh, so the tide's brought you back to me. It was the troll in the Ring, I'd wager.",
-          "There's no shame in it. He's sat in that ring a long while and he'll sit a while longer. Take the boat back when your arm is stronger.",
-          "Whatever he's sitting on must be worth a fall or two. Hm.",
+          "There's no shame in it. He's sat in that ring a long while and he'll sit a while longer. That boat only comes the one way.",
+          "Let him keep whatever he's sitting on. Hm.",
         ],
       },
       {

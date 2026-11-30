@@ -672,6 +672,8 @@ const HERO_ART: Record<HeroClass, { look: Dweller; attack: { key: string; file: 
   monk: { look: { kind: "monk", col: 0, row: 0, color: "blue" }, attack: COMPANION_ATTACK.monk, attack2: COMPANION_ATTACK.monk },
 };
 /** The tutorial's notes on the buttons, as the Archer reads them; a class with no shield passes the guard's by. */
+/** A note teaching R, left off the ground while there is no ember to burn. */
+const HEAL_NOTE = /^R:/;
 const ARCHER_NOTES: Record<string, string> = { "Left click: Attack": "Left click: Shoot, hold to draw", "Hold right click: Guard": "Hold right click: Aim a fire arrow" };
 /** The ground a fire arrow lights: where it lands and the four beside. */
 const FIRE_SPREAD = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]] as const;
@@ -889,16 +891,20 @@ function gearNow(): Kit {
 function levels(): Levels {
   return savedLevels(stored<Record<string, unknown>>(LEVELS, {}));
 }
-/** Embers carried at full: the base and the shards bought, and one for each boss that gives one. */
+/** Embers carried at full: the base once Ferrow has given it, the shards bought, and one for each boss that gives one. */
 function maxFlasks(): number {
-  return gearNow().flasks + bossFlasks();
+  return gearNow().flasks - ungiven() + bossFlasks();
+}
+/** The base embers held back until the Harbour's fire is lit; only a gift's ember goes through Tidewake. */
+function ungiven(): number {
+  return remembered<WorldFlag>(FLAGS).has("embersGiven") ? 0 : HERO.flasks;
 }
 function bossFlasks(): number {
   return [...remembered(SLAIN)].filter((k) => BOSS_FLASK.has(k)).length;
 }
 /** One of the captain's numbers in words, with `gear`: the embers with those the bosses gave. */
 function statWords(k: keyof Kit, gear: Kit): string {
-  return STATS[k].words(k === "flasks" ? gear.flasks + bossFlasks() : gear[k]);
+  return STATS[k].words(k === "flasks" ? gear.flasks - ungiven() + bossFlasks() : gear[k]);
 }
 /** A way out shut until its guarding boss falls, or the captain has already rested on the far side; or a shortcut not
  *  yet opened from the far side. */
@@ -1222,6 +1228,8 @@ export class AtlasScene extends Phaser.Scene {
     if (data.area === "harbour" && data.from === "barrowmoor") this.flag("moorGateOpen");
     if (data.area === "greyfall") this.flag("greyfallReached");
     for (const k of remembered<string>(SLAIN)) if (BOSS_FLAG[k]) this.flag(BOSS_FLAG[k]);
+    // A save from before Ferrow gave the embers: lit the Harbour's fire, so carries them.
+    if ([...remembered<string>(KINDLED)].some((k) => k.startsWith("harbour:"))) this.flag("embersGiven");
     this.seen = new Set(this.flags);
     this.flasks = data.carry?.flasks ?? maxFlasks();
     this.gold = stored(GOLD, 0);
@@ -1403,7 +1411,10 @@ export class AtlasScene extends Phaser.Scene {
       for (const k of solidCells(local)) this.solid.add(k);
       for (const p of local.props) this.baseOf(p);
       const { shield, fire: alight } = CLASSES[this.cls];
-      this.notes = (local.notes ?? []).flatMap((n) => (alight && ARCHER_NOTES[n.text] ? [{ ...n, text: ARCHER_NOTES[n.text]! }] : shield || !/right click/.test(n.text) ? [n] : []));
+      const healing = maxFlasks() > 0;
+      this.notes = (local.notes ?? []).flatMap((n) =>
+        alight && ARCHER_NOTES[n.text] ? [{ ...n, text: ARCHER_NOTES[n.text]! }] : (shield || !/right click/.test(n.text)) && (healing || !HEAL_NOTE.test(n.text)) ? [n] : [],
+      );
       for (const n of this.notes) this.addNote(n);
       this.spawnHero(near);
       if (this.hooks.carry) this.hero!.hp = Math.max(1, Math.min(this.hero!.max, this.hooks.carry.hp));
@@ -4495,6 +4506,20 @@ export class AtlasScene extends Phaser.Scene {
     remember(KINDLED, remembered(KINDLED).add(key));
     this.unlit.get(key)?.();
     this.unlit.delete(key);
+    if (this.local!.area === "harbour" && !this.flags.has("embersGiven")) this.giveEmbers();
+  }
+
+  /** Ferrow's embers, off the Harbour's fire just lit: carried full, and the note on R set down beside it. */
+  private giveEmbers(): void {
+    this.flag("embersGiven");
+    this.flasks = maxFlasks();
+    this.hooks.onFlasks?.(this.flasks);
+    this.herald("Embers gained", 1500);
+    for (const n of this.local!.notes ?? []) {
+      if (!HEAL_NOTE.test(n.text) || this.notes.some((o) => o.at.col === n.at.col && o.at.row === n.at.row)) continue;
+      this.notes.push(n);
+      this.addNote(n);
+    }
   }
 
   /**
@@ -5122,7 +5147,7 @@ export class AtlasScene extends Phaser.Scene {
             return;
           }
           ask.remove();
-          this.callOut(f, "There. Now it's yours.");
+          this.callOut(f, "There. Now it's yours, and a few embers off it.");
           this.time.delayedCall(2500, () => walk(findRoute(f.at, (c) => c.col === home.col && c.row === home.row, taken) ?? [], () => (f.leading = false), false));
         },
       });

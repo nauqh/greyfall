@@ -1917,7 +1917,6 @@ function harbour(): AreaMap {
     { to: "chapel", name: "The Sisters' Stair", kind: "gate", at: { col: 35, row: 29 }, shut: "sistersStair" },
     { to: "burg", name: "Burg Gate", kind: "open", at: { col: 55, row: 8 } },
     { to: "undercroft", name: "The Old Well", kind: "drop", at: { col: Math.round(sx(10)), row: 50 } },
-    { to: "ring", name: "The Boat", kind: "lift", at: { col: 62, row: 61 } },
   ];
   // One shade by height over the whole Harbour, as the title paints its island: salt grass by the sea, greening up the
   // hills to a gold capital. Only the fenced crops and the Graves keep colours of their own.
@@ -1949,6 +1948,8 @@ function harbour(): AreaMap {
   const notes: Note[] = [
     { at: { col: Math.round(sx(9)), row: 51 }, text: "The Old Well, sunk in the hill's cave. A rope down; no way back up." },
     { at: { col: 63, row: 59 }, text: "Seek church ahead" },
+    // Shown once Ferrow's embers are carried, beside the fire they came off.
+    { at: { col: 49, row: 54 }, text: "R: Heal" },
     { at: { col: 95, row: 67 }, text: "Our own dead up there. The dogs came over the hill, not through the gate. Not yet." },
     { at: { col: 102, row: 45 }, text: "Three winters on this rock. The beacon stays lit. Someone has to see it." },
     { at: { col: 98, row: 21 }, text: "SHUT. The rock is grey past here. Do not dig it. - D." },
@@ -1958,7 +1959,7 @@ function harbour(): AreaMap {
   const districtAt = districtGrid(tier, districts, t);
   const rim = districtAt[45]![59]!;
   for (const d of decks) districtAt[d.row] = districtAt[d.row]!.slice(0, d.col) + rim + districtAt[d.row]!.slice(d.col + 1);
-  return { ...tier, area: "harbour", entry: { col: 71, row: 49 }, exits, districts, districtAt, decks: [...decks, ...keepBridge, ...sistersBridge], streets: true, notes };
+  return { ...tier, area: "harbour", entry: { col: 62, row: 61 }, exits, districts, districtAt, decks: [...decks, ...keepBridge, ...sistersBridge], streets: true, notes };
 }
 
 /**

@@ -6,14 +6,15 @@ Who lives here, and every line they say. How talks, flags and moving on work is 
 
 Greets you: *"Ahh. Another one."* Walked away from: *"Mind the dark, then."*
 
-### Home: Lanternport, the Lower Town, by the bonfire (51, 56)
+### Home: Lanternport, the Lower Town, on the pier where the boat comes in (65, 62)
 
-- **first** (heard to the end, he walks you to the fire and has you light it, if it is cold)
+- **first** (heard to the end, he walks you to the fire and has you light it, if it is cold; lit, it gives his embers, **embersGiven**)
   1. Ahh... Another one the tide spat out. Tidewashed, they call your sort.
   2. I am Ferrow, of Lanternport. I keep its fire. Someone has to, don't they?
-  3. The last one sat on that stone where you're standing, warmed his hands at my fire, and went east in the morning.
+  3. The last one stepped off that boat where you're standing, warmed his hands at my fire, and went east in the morning.
   4. He never came back, and nor did the one before him. They always go east. Hah...
   5. Ahh, and it's gone cold on me again while I dozed. Put your hand to it, would you? Mine are too old to coax it.
+  6. Light it, and I'll spare you a few embers off it. Burn one when you're bleeding. It closes you up.
 - **shore**
   1. A road, is it? Follow the lanterns. They run straight up from the fire, to the Burg Gate on the crown.
   2. Somebody lit them before you came up out of the cave. Somebody always does, and I've never once caught them at it.
@@ -21,8 +22,8 @@ Greets you: *"Ahh. Another one."* Walked away from: *"Mind the dark, then."*
   4. Not that the dogs on that hill have much respect for bars. Hah...
 - **bull** (once, after meeting, when **bullWon**)
   1. Ahh, so the tide's brought you back to me. It was the troll in the Ring, I'd wager.
-  2. There's no shame in it. He's sat in that ring a long while and he'll sit a while longer. Take the boat back when your arm is stronger.
-  3. Whatever he's sitting on must be worth a fall or two. Hm.
+  2. There's no shame in it. He's sat in that ring a long while and he'll sit a while longer. That boat only comes the one way.
+  3. Let him keep whatever he's sitting on. Hm.
 - **goal**
   1. You'll be wanting the Grey Gate, east past the moor. Everyone does, in the end.
   2. Two locks it has, and two keys. Kingsrest buried one under its barrows with its king, and he's not known for giving things back.
