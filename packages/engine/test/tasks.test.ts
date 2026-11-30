@@ -28,8 +28,14 @@ describe("taskLog", () => {
 
   it("names only talks there are", () => {
     const talks = new Set(NPCS.flatMap((n) => [...n.talks, ...(n.later ?? []).flatMap((s) => s.talks ?? [])].map((t) => talkKey(n, t))));
-    const facts = TASKS.flatMap((t) => [...(t.after ?? []), ...t.done, ...t.steps.flatMap((s) => s.done)]);
+    const facts = TASKS.flatMap((t) => [...(t.after ?? []), ...t.done, ...t.steps.flatMap((s) => s.done), ...(t.more ?? []).flatMap((m) => m.after)]);
     expect(facts.filter((f) => f.includes(".") && !talks.has(f))).toEqual([]);
+  });
+
+  it("tells a task as far as it has got", () => {
+    const told = (facts: string[]) => taskLog(new Set(facts)).find((s) => s.task.id === "brother")!.told.length;
+    expect(told(["troll", "wellDescended", "tobinDown"])).toBe(1);
+    expect(told(["troll", "wellDescended", "tobinDown", "tobin.nook", "tobinDeeper"])).toBe(3);
   });
 
   it("asks for the Grey Gate only with both keys", () => {

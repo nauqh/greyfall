@@ -44,7 +44,8 @@
 .qmBoard {
 	position: relative;
 	display: flex;
-	align-items: center;
+	/* Topped, not centred: with whole entries a column runs taller than the screen. */
+	align-items: flex-start;
 	gap: 30px;
 	min-width: min-content;
 	margin: auto 0;
@@ -81,7 +82,7 @@
 	position: relative;
 	display: grid;
 	gap: 4px;
-	width: 220px;
+	width: 300px;
 	padding: 6px 8px;
 	border: 2px solid var(--frame);
 	border-radius: 4px;
@@ -201,6 +202,23 @@
 .qmCard li.done {
 	color: var(--mute);
 	text-decoration: line-through;
+}
+
+/* The entry: its opening, then each later paragraph, dimmed until its facts hold. */
+.qmTold {
+	display: grid;
+	gap: 4px;
+	padding-top: 4px;
+	border-top: 1px solid color-mix(in srgb, var(--frame) 50%, transparent);
+	line-height: 1.35;
+}
+
+.qmTold p {
+	margin: 0;
+}
+
+.qmTold p + p:not(.on) {
+	color: var(--mute);
 }
 
 /* A fact ticked when it holds, crossed while it does not. */

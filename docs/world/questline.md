@@ -23,6 +23,7 @@ After Dark Souls: no choices, the wanderer never speaks. The one help is the tas
 | --- | --- |
 | died | dying |
 | bullWon | falling to the Cinder Troll in the Bull's Ring, which washes the wanderer up at Lanternport's fire |
+| embersGiven | lighting Lanternport's fire, which Ferrow walks you to: the embers carried from then on, none before but a gift's |
 | wellDescended | arriving in Underwell |
 | moorGateOpen | coming into Lanternport through the Moor Gate |
 | watchLiftOpen | riding the Watch Lift from Cloudstair into the Keep |
@@ -71,7 +72,7 @@ Each turns on one thing the wanderer does, never on a choice in a menu.
 
 ## The task log
 
-A pane on J (`apps/web/src/app/atlas/Tasks.tsx`); the list is kept in `../../packages/engine/src/tasks.ts`. Each task names an area to head for: the pane gives the first step of the road from where the wanderer stands ("From the Chapel Ward, take the Bell Stair"). A compass on the HUD, top right, with the tracked task under it whole (its road, the first step from here, its steps ticked), points at that way out, or at the keeper once in the area: E in the pane tracks the picked one, and until one is picked the first open task is tracked (`wayOn` routes over the ways open now). Each task shows once its "after" has happened and is crossed out once any "done" has; a done task's id counts for the tasks after it. It reads world flags, the kinds of bosses slain, and talks heard to their end as `npc.talk`. The road to the Warlord is listed first, the side roads under it: a side road opens on meeting someone or reaching their land, and its steps name where to find them, never which way a fork goes. On the dev route J opens a board of every task instead (`QuestMap.tsx`), each fact ticked or crossed.
+A pane on J (`apps/web/src/app/atlas/Tasks.tsx`); the list is kept in `../../packages/engine/src/tasks.ts`. Each task names an area to head for: the pane gives the first step of the road from where the wanderer stands ("From the Chapel Ward, take the Bell Stair"). A compass on the HUD, top right, with the tracked task under it whole (its road, the first step from here, its steps ticked), points at that way out, or at the keeper once in the area: E in the pane tracks the picked one, and until one is picked the first open task is tracked (`wayOn` routes over the ways open now). Each task shows once its "after" has happened and is crossed out once any "done" has; a done task's id counts for the tasks after it. It reads world flags, the kinds of bosses slain, and talks heard to their end as `npc.talk`. The road to the Warlord is listed first, the side roads under it: a side road opens on meeting someone or reaching their land, and its steps name where to find them, never which way a fork goes. Each task is told after The Witcher 3's journal: an opening, then paragraphs added as its facts happen, the outcome last. Each tells one person's or one place's story in the past tense, says who said what (folk may be wrong; the log only reports them), never names which way a fork will go, and leaves one question open. On the dev route J opens a board of every task instead (`QuestMap.tsx`), each whole entry shown with the facts that tell each paragraph, ticked or crossed.
 
 | Task | Land | After | Done | Steps |
 | --- | --- | --- | --- | --- |

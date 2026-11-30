@@ -122,7 +122,9 @@ export function Tasks({ area, tracked, onCover, onTrack }: { area: AreaId; track
                   <small>{picked.task.land}</small>
                 </span>
               </header>
-              <p>{picked.task.text}</p>
+              {picked.told.map((t) => (
+                <p key={t}>{t}</p>
+              ))}
               {way && <p className="taskWay">{wayWords(area, way)}</p>}
               <ul>
                 {picked.task.steps.map((s, i) => (

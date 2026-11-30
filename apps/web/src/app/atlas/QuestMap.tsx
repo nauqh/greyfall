@@ -22,7 +22,7 @@ const areaName = (id: AreaId): string => AREAS.find((a) => a.id === id)?.name ??
 
 /**
  * Dev mode's task log: the whole road to the Grey Warlord on one board, each task a card in the column of what opens
- * it, with every fact it reads ticked or crossed and its entry on hover. J opens and shuts it, as the log does off the dev route.
+ * it, with its whole entry and every fact it reads ticked or crossed. J opens and shuts it, as the log does off the dev route.
  */
 export function QuestMap({ area, tracked, onOpen }: { area: AreaId; tracked: string | null; onOpen: (open: boolean) => void }) {
   const [open, setOpen] = useState(false);
@@ -108,7 +108,6 @@ export function QuestMap({ area, tracked, onOpen }: { area: AreaId; tracked: str
                   key={t.id}
                   className={`qmCard${t.side ? " side" : ""}`}
                   data-state={state}
-                  title={t.text}
                   ref={(el) => {
                     if (el) cards.current.set(t.id, el);
                   }}
@@ -144,6 +143,15 @@ export function QuestMap({ area, tracked, onOpen }: { area: AreaId; tracked: str
                       </>
                     )}
                   </dl>
+                  {/* The whole entry, each paragraph with what tells it, so a writer reads it as the log would at every turn. */}
+                  <div className="qmTold">
+                    <p>{t.text}</p>
+                    {(t.more ?? []).map((m) => (
+                      <p key={m.text} className={m.after.every(holds) ? "on" : undefined}>
+                        {ticks(m.after)} {m.text}
+                      </p>
+                    ))}
+                  </div>
                   <ol>
                     {t.steps.map((s, j) => (
                       <li key={s.text} className={l?.steps[j] ?? s.done.some(holds) ? "done" : undefined}>

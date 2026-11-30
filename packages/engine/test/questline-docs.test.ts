@@ -39,7 +39,7 @@ describe("the rest of the player's text", () => {
     ...PROLOGUE.screens.flat(),
     ...MAPPED_AREAS.flatMap((a) => (areaMap(a).notes ?? []).map((n) => n.text)),
     ...Object.values(ITEMS).map((i) => i.about),
-    ...TASKS.flatMap((t) => [t.title, t.text, ...t.steps.map((s) => s.text)]),
+    ...TASKS.flatMap((t) => [t.title, t.text, ...t.steps.map((s) => s.text), ...(t.more ?? []).map((m) => m.text)]),
   ];
 
   it("keeps to the telling's words", () => {
