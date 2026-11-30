@@ -1551,6 +1551,7 @@ export class AtlasScene extends Phaser.Scene {
     const { kind, dir } = this.crossing(e);
     if (kind === "fall") return "Drop";
     if (kind === "ride") return e.name === "The Boat" ? `Take the boat to ${AREAS.find((a) => a.id === e.to)?.name ?? "the far shore"}` : `Ride the lift ${dir}`;
+    if (barred(e) && e.name.includes("Lift")) return "Activate";
     if (barred(e)) {
       const missing = missingKeys(e);
       return missing.length ? `Locked: the ${missing.join(" and the ")} ${missing.length > 1 ? "open" : "opens"} it` : "Barred";
@@ -1561,6 +1562,8 @@ export class AtlasScene extends Phaser.Scene {
 
   /** E at a way out: a slow walk off the edge; a lift or a drop goes at once (a drop still warns). */
   private traverse(e: Exit): void {
+    // A lift not yet sent down from its far end can be stood on, but it goes nowhere.
+    if (barred(e) && e.name.includes("Lift")) return this.read({ at: e.at, text: "That contraption doesn't move." }, true);
     if (barred(e)) return;
     const { kind, dir } = this.crossing(e);
     if (kind !== "walk" && kind !== "stair") return this.depart(e);
@@ -5383,11 +5386,11 @@ export class AtlasScene extends Phaser.Scene {
     this.say();
   }
 
-  /** A note opened, shown as a talk is, or closed. */
-  private read(n: Note | null): void {
+  /** A note opened, shown as a talk is, or closed; `said` puts its words in the talk box, not on paper. */
+  private read(n: Note | null, said = false): void {
     this.reading = n;
-    if (n) play(PAGE);
-    this.hooks.onSay?.(n && { name: "A note in the sand", text: n.text, more: false, note: true });
+    if (n && !said) play(PAGE);
+    this.hooks.onSay?.(n && { name: "A note in the sand", text: n.text, more: false, note: !said });
   }
 
   /** A note lying on the ground, glowing softly so it is seen from a way off. */
