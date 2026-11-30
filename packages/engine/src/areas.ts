@@ -592,11 +592,11 @@ type Builder = ReturnType<typeof tierBuilder>;
  */
 const LOWER_TOWN = [
   "~~~~~~55544444^^^^~~~~~~~~~",
-  "~~~~~^555)4444^^^^^^~~~~~~~",
-  "~~~~~^44444^^^^^^^^^##~~~~~",
-  "~~~~[^^4444}^^^^^^^####~~~~",
-  "~~~.#^^^^^^^^^^########.~~~",
-  "~~.<##^^^##^^^^]######..~~~",
+  "~~~~^^555)4444^^^^^^~~~~~~~",
+  "~~~~^^44444^^^^^^^^^##~~~~~",
+  "~~~~^^^4444}^^^^^^^####~~~~",
+  "~~~.^^^^^^^^^^^########.~~~",
+  "~~..##^^^##^^^^]######..~~~",
   "~~....#####..########....~~",
   "~~....#####..######......~~",
   "~~...<####....#####>.....~~",
@@ -1400,8 +1400,9 @@ function harbour(): AreaMap {
   // Notches cut into the widened cliffs, top and foot, so no edge runs on straight.
   const ground = widen(LOWER_TOWN, W).map((l) => [...l]);
   for (const [c, r, ch] of [[47, 43, "."], [48, 43, "."], [54, 43, "."], [55, 43, "."], [41, 46, "^"], [42, 46, "^"], [48, 48, "#"], [49, 48, "#"], [53, 51, "."], [54, 51, "."], [39, 45, "^"], [39, 46, "{"], [40, 46, "4"], [41, 46, "4"], [42, 46, "4"]] as const) ground[r - 43]![c - X0] = ch;
-  // Lookout Hill's foot runs on west and down the bay's west shore toward West Fields, its stair moved to the new end.
-  for (const [r, line] of [[46, "...####"], [47, "..######"], [48, ".<######"], [49, "..#######"], [50, "..#######"], [51, ".######"], [52, "#####"], [53, "###"], [54, "###"], [55, "###"], [56, "##"]] as const) {
+  // Lookout Hill's foot runs on west and down the bay's west shore toward West Fields, its stair moved to the new end,
+  // and a height higher over the mine on its shelf, a stair up its west end off the shelf.
+  for (const [r, line] of [[46, "...##^^"], [47, "..##[^^^"], [48, ".<######"], [49, "..#######"], [50, "..#######"], [51, ".######"], [52, "#####"], [53, "###"], [54, "###"], [55, "###"], [56, "##"]] as const) {
     [...line].forEach((ch, i) => ch === "." || (ground[r - 43]![i] = ch));
   }
   stamp(t, ground.map((l) => l.join("")), X0, 43);
@@ -1451,7 +1452,7 @@ function harbour(): AreaMap {
   // Copses on the rim and in the bowl's corners, so the hollow is green round the fire.
   for (const [x, y, rx, ry, d] of [[44, 39.5, 2, 1.5, 0.6], [65.5, 39.5, 1.5, 1, 0.7]] as const) t.grove(x, y, rx, ry, d);
 
-  // The Harbour's one bonfire, first, so a fall at the Ring wakes here: on the Lower Town's shore under the Old Well, by the monk.
+  // The Harbour's one bonfire, first, so a fall at the Ring wakes here: on the Lower Town's shore under the Old Well.
   t.fires.push({ col: 47, row: 53 });
 
   // The Upper Town, after Whiterun, drawn tile by tile (UPPER_TOWN), three districts each a height up: the wide lower
@@ -1822,8 +1823,8 @@ function harbour(): AreaMap {
   t.fences = t.fences.filter((f) => !old(f.col, f.row));
   const pinned = { fixed: true } as const;
   prop("tower", sx(6.9), 43.9, { ...blue, ...pinned });
+  who("archer", sx(6.9), 44.15, { ...blue, perch: 1.85 });
   prop("cave", sx(9.5), 48.9, { ...pinned, scale: 0.85 });
-  prop("goldMine", sx(18), 43.9, { ...pinned, scale: 0.89 });
   // As the title draws the landfall now: a chapel on the ridge's first terrace, the butts a step above, the barracks on
   // the high terrace (a row down from the title's, whose top row is the high street here), a house at the climb's foot.
   prop("monastery", sx(20), 47.85, { ...blue, ...pinned });
@@ -1832,25 +1833,35 @@ function harbour(): AreaMap {
   prop("house1", sx(21.8), 52.85, { ...blue, ...pinned });
   prop("house2", sx(19.1), 55.65, { ...blue, ...pinned });
   prop("boat", sx(13.5), 55.6, pinned);
-  // The title's trees and stones, less those that land on a stair here, shut a nook off or stand on the causeway.
-  for (const [c, r] of [[12.4, 3.6], [2.8, 10.4], [20.8, 4.8], [22.4, 6.2], [23, 8], [12.4, 10.8], [7, 10.2], [4.4, 15.4]] as const) prop("tree", sx(c), 41 + r, pinned);
-  for (const [c, r] of [[9.4, 10.6], [6.4, 10.6], [18.6, 12.5], [3.3, 12.6], [21.4, 10.6], [6.3, 6.6]] as const) prop("bush", sx(c), 41 + r, pinned);
-  for (const [c, r] of [[23, 11.6], [14.6, 9.7]] as const) prop("rock", sx(c), 41 + r, pinned);
+  // The mine on the west shelf, under the cliff the title sets it against, diggers in and out of it.
+  prop("goldMine", 36, 48.35, { ...pinned, scale: 0.89 });
+  who("pawn", 32.2, 49.6, { ...blue, act: "dig", to: { col: 36, row: 49 } });
+  who("pawn", 35, 49.7, { ...blue, act: "dig", to: { col: 37, row: 49 }, flip: true });
+  // The terrace up the new stair, scrub and a fallen stone under the tower.
+  prop("bush", 36.2, 45.5, pinned);
+  prop("rock", 35.6, 46.6, pinned);
+  // The title's trees and stones, less those that land on a stair here, shut a nook off or stand on the causeway; the
+  // stones a row down off the cliff faces they would land on here.
+  for (const [c, r] of [[18.6, 3.5], [5.2, 6.6], [20.8, 4.8], [22.4, 6.2], [12.4, 10.8]] as const) prop("tree", sx(c), 41 + r, pinned);
+  for (const [c, r] of [[9.4, 10.6], [18.6, 12.5], [3.3, 12.6], [21.4, 10.6]] as const) prop("bush", sx(c), 41 + r, pinned);
+  for (const [c, r] of [[23, 12.6], [14.6, 10.3]] as const) prop("rock", sx(c), 41 + r, pinned);
   for (const [c, r] of [[12.2, 16.8], [16.4, 16.4], [8.6, 17.4], [24.6, 17]] as const) prop("waterRock", sx(c), 41 + r, pinned);
-  who("monk", sx(11), 53, blue);
-  who("pawn", sx(14), 53, { ...blue, flip: true });
-  who("warrior", sx(15), 54, { ...blue, flip: true });
-  who("pawn", sx(17), 45, { ...blue, act: "pickaxe", flip: false });
-  who("pawn", sx(18), 48, { ...blue, act: "gold", to: { col: sx(16), row: 48 } });
-  who("pawn", sx(21), 56, { ...blue, act: "hammer", flip: true });
-  who("archer", sx(8), 50, blue);
-  who("lancer", sx(5), 54, { ...blue, to: { col: sx(8), row: 54 } });
-  who("warrior", sx(18), 49, { ...blue, to: { col: sx(16), row: 49 } });
-  for (const [c, r] of [[4, 52], [5, 53], [22, 51], [21, 50]] as const) who("sheep", sx(c), r);
-  // The hill's west foot: a hamlet on the shelf, and a watchtower on the shore spur looking over the bay to the farm.
-  for (const [c, r, art] of [[34, 49, "house1"], [38, 49, "house3"], [36, 52, "house2"]] as const) prop(art, c, r, blue);
+  // Each at its post, as the title has them, set off their buildings here by the title's own offsets (the town is wider,
+  // its buildings are not): the monk before the chapel, a warrior before the barracks, an archer at the butts, a lancer
+  // at the house by the climb, a pawn idling at the cave's mouth, another raising the house by the boat.
+  who("monk", 58.6, 48.8, blue);
+  who("warrior", 45, 44.75, { ...blue, to: { col: 43, row: 44.75 } });
+  who("archer", 52.8, 45.75, blue);
+  who("lancer", 61.4, 53.75, { ...blue, to: { col: 59.9, row: 53.75 } });
+  who("pawn", 43.3, 49.85, blue);
+  who("pawn", 58.8, 55.2, { ...blue, act: "hammer", flip: true });
+  prop("fishHut", sx(9.8), 56.2, pinned);
+  // The east pair a step down off the plateau, raised here where the title's is lowland.
+  for (const [c, r] of [[37.5, 53.4], [39, 53.1], [64.8, 53.2], [66, 54.2]] as const) who("sheep", c, r);
+  // The hill's west foot: the miners' house on the shelf, and a watchtower on the shore spur looking over the bay to the farm.
+  prop("house2", 36, 52, blue);
   prop("watchtower", 31, 55, pinned);
-  who("archer", 30, 54, blue);
+  who("archer", 31, 55.25, { ...blue, perch: 1.85 });
   // The island's terraces carried round the bay's upper curve, the shore left as it lies: the west terrace down to the
   // north-west corner, its stair moved to the beach, and the east plateau out to the square.
   // Each row a run of its own length, so the cliffs step in and out like the island's.
