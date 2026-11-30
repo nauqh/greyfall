@@ -31,7 +31,7 @@ inside the area map.
 | W A S D or the arrows | Walk the way they point, diagonals too, sliding along walls; in a merchant's menu, W and S move the pick |
 | K | Attack the way the hero faces: the monster in reach nearest ahead. A press made mid-swing is kept |
 | O (hold) | Guard: walk at your pace behind the shield, turned to the nearest monster, stamina coming back at a third the speed; a blow from the front lets a fifth through and costs stamina. Space rolls straight out of it |
-| P | Parry (Warrior): the shield thrown out as a gold glint flashes on a monster's blade, through to its strike (0.12 to 0.22 s, by monster; a lizard's frill and an imp's breath cannot be caught), costing 12 stamina. A monster's blade landing then does nothing, breaks its swing and leaves it open 1.4 s, its next hit from you taken 2.5 times over (a riposte). Missiles and a boss's moves are not caught. A miss stands you open for 0.45 s |
+| P | Parry (Warrior, Lancer): the shield thrown out as a gold glint flashes on a monster's blade, through to its strike (0.12 to 0.22 s, by monster; a lizard's frill and an imp's breath cannot be caught), costing 12 stamina. A monster's blade landing then does nothing, breaks its swing and leaves it open 1.4 s, its next hit from you taken 2.5 times over (a riposte). Missiles and a boss's moves are not caught. A miss stands you open for 0.45 s |
 | Space (tap) | Roll the way you walk, or backstep standing still: nothing lands during it, costs stamina |
 | Space (hold, moving) | Sprint, draining stamina |
 | E | Interact: talk and turn the page, light or rest at a bonfire, traverse the clouds at a way out (or ride the lift, or drop) |

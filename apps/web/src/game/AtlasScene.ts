@@ -678,6 +678,7 @@ const HERO_ART: Record<HeroClass, { look: Dweller; attack: { key: string; file: 
     attack: COMPANION_ATTACK.lancer,
     attack2: COMPANION_ATTACK.lancer,
     guard: { key: "blue_Lancer/Lancer_Right_Defence.png", file: "Units/Blue Units/Lancer/Lancer_Right_Defence.png" },
+    parry: { key: "blue_Lancer/Lancer_Parry.png", file: "Units/Blue Units/Lancer/Lancer_Parry.png" },
   },
   archer: { look: { kind: "archer", col: 0, row: 0, color: "blue" }, attack: COMPANION_ATTACK.archer, attack2: COMPANION_ATTACK.archer },
   monk: { look: { kind: "monk", col: 0, row: 0, color: "blue" }, attack: COMPANION_ATTACK.monk, attack2: COMPANION_ATTACK.monk },
@@ -4058,11 +4059,11 @@ export class AtlasScene extends Phaser.Scene {
   /** Loops for every sheet with more than one frame: props, beasts, knights. */
   private makeAnims(): void {
     for (const key of this.textures.getTextureKeys()) {
-      const once = /_(attack|windup|recovery)$/.test(key) || [HERO_ART.warrior.attack.key, HERO_ART.warrior.attack2.key, HERO_ART.warrior.parry!.key, HERO_ART.lancer.guard!.key, COMPANION_ATTACK.lancer.key, COMPANION_ATTACK.archer.key, COMPANION_ATTACK.monk.key, HEAL_FX.key].includes(key);
+      const once = /_(attack|windup|recovery)$/.test(key) || [HERO_ART.warrior.attack.key, HERO_ART.warrior.attack2.key, HERO_ART.warrior.parry!.key, HERO_ART.lancer.parry!.key, HERO_ART.lancer.guard!.key, COMPANION_ATTACK.lancer.key, COMPANION_ATTACK.archer.key, COMPANION_ATTACK.monk.key, HEAL_FX.key].includes(key);
       if (once && !this.anims.exists(`${key}_once`)) {
         // The hero's swings fill the wait to the next one (4 frames, 0.4 s) rather than snap through and stand idle.
         // The hero's swings fill the wait to the next; a monster's attack plays out over its wind-up.
-        const rate = key === HERO_ART.warrior.attack.key || key === HERO_ART.warrior.attack2.key || key === HERO_ART.warrior.parry!.key || (key.startsWith("beast_") && /_(attack|windup|recovery)$/.test(key)) ? 10 : key === HEAL_FX.key ? 12 : 16;
+        const rate = key === HERO_ART.warrior.attack.key || key === HERO_ART.warrior.attack2.key || key === HERO_ART.warrior.parry!.key || key === HERO_ART.lancer.parry!.key || (key.startsWith("beast_") && /_(attack|windup|recovery)$/.test(key)) ? 10 : key === HEAL_FX.key ? 12 : 16;
         this.anims.create({ key: `${key}_once`, frames: this.anims.generateFrameNumbers(key), frameRate: rate, repeat: 0 });
       }
       if (key === HERO_ART.archer.attack.key && !this.anims.exists(`${key}_draw`)) {
