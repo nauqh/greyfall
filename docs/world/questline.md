@@ -76,9 +76,9 @@ A pane on J (`apps/web/src/app/atlas/Tasks.tsx`); the list is kept in `../../pac
 | Task | Land | After | Done | Steps |
 | --- | --- | --- | --- | --- |
 | Ashore | Tidewake | | `troll` slain, or `bullWon` | Reach Lanternport |
-| Up through Highward | Highward | Ashore | `stoneWarden` slain | past the Rampart Boar (`rampartBull`); past the Stone Warden (`stoneWarden`) |
+| Highward Climb | Highward | Ashore | `stoneWarden` slain | past the Rampart Boar (`rampartBull`); past the Stone Warden (`stoneWarden`) |
 | The Ember Key | Emberwood | Ashore | `minotaur` slain | the Ember Bull (`minotaur`) |
 | The Horned Key | Kingsrest | Ashore | `barrowKing` slain | the Barrow King (`barrowKing`) |
-| The Silk Key | Graveroad | Ashore | `weaver` slain | down the Old Well (`wellDescended`); the Weaver (`weaver`) |
+| The Silk Key | Graveroad | Ashore | `weaver` slain | climb down the Old Well (`wellDescended`); the Weaver (`weaver`) |
 | The Grey Gate | Kingsrest | `barrowKing` and `weaver` slain | `greyfallReached` | the Horned Key; the Silk Key; through the Gate (`greyfallReached`) |
 | The Grey Warlord | Greyfall | `greyfallReached` | `warlord` slain | the Grey Warlord (`warlord`) |

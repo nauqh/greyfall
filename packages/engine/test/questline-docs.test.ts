@@ -7,6 +7,7 @@ import { MAPPED_AREAS, areaMap } from "../src/areas.ts";
 import { ITEMS } from "../src/hero.ts";
 import { NPCS } from "../src/npcs.ts";
 import { PROLOGUE } from "../src/prologue.ts";
+import { TASKS } from "../src/tasks.ts";
 
 // reach.md rules 11 and 12; "hollow" is left out, as the Hollow Water is a thing's name.
 const outside = /\b(feudal|tutorial|boss|quest|npc|zombie|undead|magic|destiny|fate|prophecy)\b|[–—]/i;
@@ -33,11 +34,12 @@ describe("folk's lines", () => {
 });
 
 describe("the rest of the player's text", () => {
-  // The prologue, the notes on the ground and the item text, under the same rules as the folk.
+  // The prologue, the notes on the ground, the item text and the task log, under the same rules as the folk.
   const text = [
     ...PROLOGUE.screens.flat(),
     ...MAPPED_AREAS.flatMap((a) => (areaMap(a).notes ?? []).map((n) => n.text)),
     ...Object.values(ITEMS).map((i) => i.about),
+    ...TASKS.flatMap((t) => [t.title, t.text, ...t.steps.map((s) => s.text)]),
   ];
 
   it("keeps to the telling's words", () => {
