@@ -266,8 +266,8 @@ export interface AtlasHooks {
   onBoard?: (board: BoardView | null) => void;
   /** The goods bought and kept, and the captain's numbers with them: the sack. */
   onSack?: (sack: SackView) => void;
-  /** What E would do where the captain stands, other than swing: talk, or rest at a bonfire. */
-  onNear?: (action: string | null) => void;
+  /** What E would do where the captain stands, other than swing: talk, or rest at a bonfire; `of` is "2/3" when W/S pick among several. */
+  onNear?: (action: string | null, of?: string | null) => void;
   /** The embers left. */
   onFlasks?: (n: number) => void;
   /** The captain's health and stamina, a few times a second while they change. */
@@ -444,6 +444,9 @@ const PROP: Record<string, Sheet> = {
 };
 
 /** A solid's base in world pixels, as the hero's feet meet it. */
+/** Something E does on the ground besides swing. */
+type ETarget = { folk: Folk } | { fire: Cell } | { note: Note } | { board: true } | { exit: Exit } | { fog: true } | { lock: string } | { unbar: Lock } | { horn: Lock } | { loot: Pile };
+
 interface Box {
   x0: number;
   x1: number;
@@ -1121,6 +1124,11 @@ export class AtlasScene extends Phaser.Scene {
   /** The flags as the area was entered: who stands where, and what they say, holds until the captain leaves and comes back. */
   private seen = new Set<WorldFlag>();
   private nearName: string | null = null;
+  /** How many things E could do here, and which one W/S has picked. */
+  private eCount = 0;
+  private ePick = 0;
+  /** When W/S last picked among them: a tap picks, only a hold walks. */
+  private ePickAt = -Infinity;
   /** Open with someone who hires out: Talk, Hire, Leave. */
   /** `shopping`: a merchant's goods are open, picked from the menu's Shop. */
   private menu: { folk: Folk; pick: number; shopping?: boolean; selling?: boolean } | null = null;
@@ -1452,7 +1460,7 @@ export class AtlasScene extends Phaser.Scene {
       k?.on("keydown-ONE", () => this.command("follow"));
       k?.on("keydown-TWO", () => this.command("attack"));
       k?.on("keydown-THREE", () => this.command("hold"));
-      for (const [key, d, across] of [["W", -1, false], ["UP", -1, false], ["A", -1, true], ["LEFT", -1, true], ["S", 1, false], ["DOWN", 1, false], ["D", 1, true], ["RIGHT", 1, true]] as const) k?.on(`keydown-${key}`, () => this.movePick(d, across));
+      for (const [key, d, across] of [["W", -1, false], ["UP", -1, false], ["A", -1, true], ["LEFT", -1, true], ["S", 1, false], ["DOWN", 1, false], ["D", 1, true], ["RIGHT", 1, true]] as const) k?.on(`keydown-${key}`, (e: KeyboardEvent) => this.movePick(d, across, e.repeat));
       k?.on("keydown-ESC", () => this.back());
       k?.on("keydown-SPACE", (e: KeyboardEvent) => !e.repeat && (this.spaceAt = this.time.now));
       k?.on("keyup-SPACE", () => {
@@ -2367,29 +2375,43 @@ export class AtlasScene extends Phaser.Scene {
     this.time.delayedCall(900, () => this.hooks.onDeath?.(restPoint()?.area ?? "landing"));
   }
 
-  /** What E does here besides swing: talk to someone right beside, else rest at a bonfire beside, else talk to someone near. */
-  private eTarget(): { folk: Folk } | { fire: Cell } | { note: Note } | { board: true } | { exit: Exit } | { fog: true } | { lock: string } | { unbar: Lock } | { horn: Lock } | { loot: Pile } | undefined {
+  /** Everything E could do here besides swing, first the one it does unpicked: someone right beside, a bonfire, a note...
+   *  Someone near but not beside only when nothing else is in reach. */
+  private eTargets(): ETarget[] {
     const at = this.hero!.at;
+    const all: ETarget[] = [];
     const folk = this.folk.filter((f) => f.near).sort((a, b) => tileDistance(a.at, at) - tileDistance(b.at, at))[0];
-    if (folk && tileDistance(folk.at, at) <= 1) return { folk };
+    if (folk && tileDistance(folk.at, at) <= 1) all.push({ folk });
     const fire = this.fireNear();
-    if (fire) return { fire };
+    if (fire) all.push({ fire });
     const note = this.notes.find((n) => tileDistance(n.at, at) <= 1);
-    if (note) return { note };
-    if (this.local?.area === LANE_HOUSE.area && tileDistance(LANE_HOUSE.at, at) <= 1) return { board: true };
-    const loot = this.piles.find((p) => (p.loot || p.item) && tileDistance(p.at, at) <= 1);
-    if (loot) return { loot };
+    if (note) all.push({ note });
+    if (this.local?.area === LANE_HOUSE.area && tileDistance(LANE_HOUSE.at, at) <= 1) all.push({ board: true });
+    for (const loot of this.piles) if ((loot.loot || loot.item) && tileDistance(loot.at, at) <= 1) all.push({ loot });
     const exit = this.local?.exits.find((e) => tileDistance(e.at, at) <= 1);
-    if (exit) return { exit };
-    if (this.atFog()) return { fog: true };
+    if (exit) all.push({ exit });
+    if (this.atFog()) all.push({ fog: true });
     const horn = this.local?.locks?.find((l) => l.lever && tileDistance(l.lever.at, at) <= 1 && l.cells.some((c) => this.locked.has(`${c.col},${c.row}`)));
-    if (horn) return { horn };
+    if (horn) all.push({ horn });
     const lock = this.lockNear();
-    if (lock?.lever) return { lock: `${lock.name}: shut` };
+    if (lock?.lever) all.push({ lock: `${lock.name}: shut` });
     // A shortcut opens only from its far side: nearer `from` than the gate is.
-    if (lock?.from) return tileDistance(at, lock.from) < tileDistance(lock.cells[0]!, lock.from) ? { unbar: lock } : { lock: `${lock.name}: barred from the other side` };
-    if (lock) return { lock: `${lock.name}: locked. The ${(lock.key && BOSS_KEY[lock.key]) ?? "key"} opens it` };
-    return folk && { folk };
+    else if (lock?.from) all.push(tileDistance(at, lock.from) < tileDistance(lock.cells[0]!, lock.from) ? { unbar: lock } : { lock: `${lock.name}: barred from the other side` });
+    else if (lock) all.push({ lock: `${lock.name}: locked. The ${(lock.key && BOSS_KEY[lock.key]) ?? "key"} opens it` });
+    if (!all.length && folk) all.push({ folk });
+    return all;
+  }
+
+  /** The one E does: the first, or the one W/S picked while the same number stay in reach. */
+  private eTarget(): ETarget | undefined {
+    const all = this.eTargets();
+    if (all.length !== this.eCount) [this.eCount, this.ePick] = [all.length, 0];
+    return all[this.ePick];
+  }
+
+  /** What the prompt says E does. */
+  private eWord(t: ETarget): string {
+    return "folk" in t ? "Talk" : "fire" in t ? (this.unlit.has(this.fireKey(t.fire)) ? "Light the bonfire" : "Rest") : "note" in t ? "Read" : "board" in t ? "Enter the Lane House" : "fog" in t ? "Traverse the fog" : "lock" in t ? t.lock : "unbar" in t ? `Unbar the ${t.unbar.name}` : "horn" in t ? t.horn.lever!.verb : "loot" in t ? "Pick up" : this.exitWord(t.exit);
   }
 
   /** Gold on the ground at a cell: a nugget that pops out, or the glowing heap left at a death. */
@@ -3012,13 +3034,19 @@ export class AtlasScene extends Phaser.Scene {
     this.showMenu();
   }
 
-  private movePick(d: number, across = false): void {
+  private movePick(d: number, across = false, repeat = false): void {
     if (this.board) {
       this.board.pick = stepNotice(this.board.pick, NOTICES.length, across ? d : 0, across ? 0 : d);
       return this.showBoard();
     }
     const m = this.menu;
-    if (!m) return;
+    if (!m) {
+      // Several things in reach on the ground, after the Souls games: up and down pick the one E does.
+      if (across || repeat || this.eCount < 2 || !this.playing || this.talk || this.reading || this.sackCover) return;
+      this.ePick = (this.ePick + d + this.eCount) % this.eCount;
+      this.ePickAt = this.time.now;
+      return play(CLICK);
+    }
     const n = this.menuOptions(m.folk).length;
     m.pick = (m.pick + d + n) % n;
     this.showMenu();
@@ -3063,7 +3091,8 @@ export class AtlasScene extends Phaser.Scene {
   private steer(dt: number): boolean {
     const hero = this.hero!;
     if (!this.keys || hero.dead || this.menu || this.board) return false;
-    const [dx, dy] = this.keyDir();
+    const [dx, pushed] = this.keyDir();
+    const dy = this.time.now - this.ePickAt < 220 ? 0 : pushed;
     if (!dx && !dy) return false;
     hero.way = [];
     this.slide(dx, dy, (hero.speed * CELL * dt) / 1000, true);
@@ -5576,8 +5605,12 @@ export class AtlasScene extends Phaser.Scene {
     if (this.reading && !this.dev && tileDistance(this.reading.at, hero.at) > 1) this.read(null);
     if (this.board && !this.dev && tileDistance(LANE_HOUSE.at, hero.at) > 1) this.closeBoard();
     const t = this.talk || this.menu || this.board || this.reading || hero.dead || this.gone ? undefined : this.eTarget();
-    const action = !t ? null : "folk" in t ? "Talk" : "fire" in t ? (this.unlit.has(this.fireKey(t.fire)) ? "Light the bonfire" : "Rest") : "note" in t ? "Read" : "board" in t ? "Enter the Lane House" : "fog" in t ? "Traverse the fog" : "lock" in t ? t.lock : "unbar" in t ? `Unbar the ${t.unbar.name}` : "horn" in t ? t.horn.lever!.verb : "loot" in t ? "Pick up" : this.exitWord(t.exit);
-    if (action !== this.nearName) this.hooks.onNear?.((this.nearName = action));
+    const action = t ? this.eWord(t) : null;
+    const of = t && this.eCount > 1 ? `${this.ePick + 1}/${this.eCount}` : null;
+    if (`${action}|${of}` !== this.nearName) {
+      this.nearName = `${action}|${of}`;
+      this.hooks.onNear?.(action, of);
+    }
   }
 
   /** A quarter's name the first time the captain walks into it on this visit, once they have kept to it a moment: walking
