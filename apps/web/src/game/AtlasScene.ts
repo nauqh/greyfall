@@ -499,8 +499,8 @@ interface Beast {
   move?: string;
   /** Its blow, played once a strike. */
   attack?: string;
-  /** The attack frame where its blade connects: the sheet starts so it comes as the wind-up ends, and a parry's window
-   *  closes on it. */
+  /** The attack frame where its blade connects: the sheet starts so it has played out as the wind-up ends, and a
+   *  parry's window closes on it. */
   strike?: number;
   frame: number;
   anchor: number;
@@ -3352,8 +3352,9 @@ export class AtlasScene extends Phaser.Scene {
     });
   }
 
-  /** A monster draws back: its attack at the sheet's own pace, started late enough that its strike
-   *  frame comes as the wind-up ends and the blow lands. A parry's window closes on that frame, a glint opening it. */
+  /** A monster draws back: its attack at the sheet's own pace, started late enough that its strike frame has played
+   *  out as the wind-up ends and the blow lands, so the swing is seen before it hurts. A sheet too long for its
+   *  wind-up plays faster to fit. A parry's window closes as the blow lands, a glint opening it. */
   private windUp(f: Foe, mark: Body, time: number): void {
     const ms = f.stats.windup * 1000;
     const windup = (f.windup = { at: time + ms, mark, parry: 0 });
@@ -3362,11 +3363,14 @@ export class AtlasScene extends Phaser.Scene {
     const key = `${f.attack}_once`;
     if (!f.attack || !this.anims.exists(key)) return;
     const strike = BEAST[f.kind]?.strike;
-    const lead = strike === undefined ? 0 : Math.max(0, ms - strike * this.anims.get(key).msPerFrame);
+    const sheet = this.anims.get(key);
+    const contact = strike === undefined ? 0 : (strike + 1) * sheet.msPerFrame;
+    const frameRate = contact > ms ? (sheet.frameRate * contact) / ms : sheet.frameRate;
+    const lead = Math.max(0, ms - contact);
     windup.parry = strike === undefined || MISSILE[f.kind] ? 0 : Math.min(ms - lead, (f.stats.parry ?? PARRY.window) * 1000);
     if (HERO_ART[this.cls].parry && windup.parry > 0) this.time.delayedCall(ms - windup.parry, () => !f.dead && f.windup === windup && this.glint(f, windup.parry));
     const swing = (): void => {
-      f.s.play(key);
+      f.s.play({ key, frameRate });
       f.s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => !f.dead && this.play(f.s, f.idle));
     };
     if (!lead) return swing();
