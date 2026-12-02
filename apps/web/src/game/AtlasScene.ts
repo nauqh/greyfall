@@ -266,8 +266,8 @@ export interface AtlasHooks {
   onBoard?: (board: BoardView | null) => void;
   /** The goods bought and kept, and the captain's numbers with them: the sack. */
   onSack?: (sack: SackView) => void;
-  /** What E would do where the captain stands, other than swing: talk, or rest at a bonfire; `of` is "2/3" when W/S pick among several. */
-  onNear?: (action: string | null, of?: string | null) => void;
+  /** What E would do where the captain stands, other than swing: talk, or rest at a bonfire; `more` when W/S switch among several. */
+  onNear?: (action: string | null, more?: boolean) => void;
   /** The embers left. */
   onFlasks?: (n: number) => void;
   /** The captain's health and stamina, a few times a second while they change. */
@@ -2411,7 +2411,7 @@ export class AtlasScene extends Phaser.Scene {
 
   /** What the prompt says E does. */
   private eWord(t: ETarget): string {
-    return "folk" in t ? "Talk" : "fire" in t ? (this.unlit.has(this.fireKey(t.fire)) ? "Light the bonfire" : "Rest") : "note" in t ? "Read" : "board" in t ? "Enter the Lane House" : "fog" in t ? "Traverse the fog" : "lock" in t ? t.lock : "unbar" in t ? `Unbar the ${t.unbar.name}` : "horn" in t ? t.horn.lever!.verb : "loot" in t ? "Pick up" : this.exitWord(t.exit);
+    return "folk" in t ? "Talk" : "fire" in t ? (this.unlit.has(this.fireKey(t.fire)) ? "Light the bonfire" : "Rest") : "note" in t ? "Read" : "board" in t ? "Enter the Lane House" : "fog" in t ? "Traverse the fog" : "lock" in t ? t.lock : "unbar" in t ? `Unbar the ${t.unbar.name}` : "horn" in t ? t.horn.lever!.verb : "loot" in t ? `Pick up ${t.loot.item ?? t.loot.loot}` : this.exitWord(t.exit);
   }
 
   /** Gold on the ground at a cell: a nugget that pops out, or the glowing heap left at a death. */
@@ -5606,10 +5606,10 @@ export class AtlasScene extends Phaser.Scene {
     if (this.board && !this.dev && tileDistance(LANE_HOUSE.at, hero.at) > 1) this.closeBoard();
     const t = this.talk || this.menu || this.board || this.reading || hero.dead || this.gone ? undefined : this.eTarget();
     const action = t ? this.eWord(t) : null;
-    const of = t && this.eCount > 1 ? `${this.ePick + 1}/${this.eCount}` : null;
-    if (`${action}|${of}` !== this.nearName) {
-      this.nearName = `${action}|${of}`;
-      this.hooks.onNear?.(action, of);
+    const more = !!t && this.eCount > 1;
+    if (`${action}|${more}` !== this.nearName) {
+      this.nearName = `${action}|${more}`;
+      this.hooks.onNear?.(action, more);
     }
   }
 

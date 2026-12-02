@@ -96,7 +96,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   const [say, setSay] = useState<Say | null>(null);
   const typing = useRef<(() => boolean) | null>(null);
   const [near, setNear] = useState<string | null>(null);
-  const [nearOf, setNearOf] = useState<string | null>(null);
+  const [nearMore, setNearMore] = useState(false);
   const [flasks, setFlasks] = useState<number | null>(null);
   const [vitals, setVitals] = useState<Vitals | null>(null);
   const [gold, setGold] = useState<number | null>(null);
@@ -259,9 +259,9 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
     },
     onSay: setSay,
     typing: () => typing.current?.() ?? false,
-    onNear: (action, of) => {
+    onNear: (action, more) => {
       setNear(action);
-      setNearOf(of ?? null);
+      setNearMore(!!more);
     },
     onFlasks: setFlasks,
     onVitals: setVitals,
@@ -637,10 +637,12 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
           !drawer &&
           paused === null && (
             <div className="talkPrompt" role="status">
-              <kbd className="keyCap">E</kbd> {near}
-              {nearOf && (
-                <span className="talkPromptOf">
-                  <kbd className="keyCap wide">W/S</kbd> {nearOf}
+              <span className="talkPromptRow">
+                <kbd className="keyCap">E</kbd> {near}
+              </span>
+              {nearMore && (
+                <span className="talkPromptRow talkPromptSwitch">
+                  <kbd className="keyCap wide">W/S</kbd> Switch action
                 </span>
               )}
             </div>

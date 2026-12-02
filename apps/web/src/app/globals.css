@@ -1670,8 +1670,9 @@ textarea {
 	bottom: 72px;
 	z-index: 5;
 	display: flex;
+	flex-direction: column;
 	align-items: center;
-	gap: 10px;
+	gap: 8px;
 	transform: translateX(-50%);
 	color: #fdfaf0;
 	font-family: var(--display), serif;
@@ -1685,12 +1686,14 @@ textarea {
 	animation: talkText 240ms ease-out both;
 }
 
-/* Several things in reach: which one E does, and the keys that pick another. */
-.talkPromptOf {
+/* The action over the keys that switch it, after Elden Ring's prompt. */
+.talkPromptRow {
 	display: flex;
 	align-items: center;
-	gap: 8px;
-	margin-left: 8px;
+	gap: 10px;
+}
+
+.talkPromptSwitch {
 	font-size: 15px;
 	opacity: 0.85;
 }
