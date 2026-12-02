@@ -21,10 +21,9 @@ Greets you: *"Softly. The pines listen."* Walked away from: *"Go softly, Tidewas
   3. The goblins burn everything but here. They will not come under these trees. I have never asked why.
 - **plank**
   1. The goblins drew their plank up off the tree walk. Stand on the bluff all you like, it will not come down.
-  2. Go round. North over the stones, behind their hill. Then drop it from their side.
+  2. ...Not from this side.
 - **bridge**
-  1. There is a bridge under the rock to the east, by the gnomes' hut. It goes round the goblins' camp to the ford.
-  2. There is a fire at the ford, the last warm thing before the bull. Go softly, Tidewashed.
+  1. There is a fire at the ford, the last warm thing before the bull. Go softly, Tidewashed.
 - **thicket**
   1. The bears keep something in the thicket behind them. Gold, by the shine.
   2. Bears do not spend it. ...Nor do I.

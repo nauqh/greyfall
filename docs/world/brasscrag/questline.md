@@ -23,9 +23,8 @@ Greets you: *"Wick? ...No."* Walked away from: *"If you see him..."*
 
 - **first**
   1. Wick? ...No. You're too tall.
-  2. Moss. My Wick kept the lift, up on the wheel step. Old Bamboo walked the wheel for him.
-  3. Then one morning the wheel stopped turning, and Old Bamboo never came down off it.
-  4. Nor did Wick. Have you seen him up there? A small fellow, with brass buttons all down his coat.
+  2. Moss. My Wick kept the lift, up on the wheel step, and Old Bamboo walked the wheel for him. One morning the wheel stopped, and neither came down.
+  3. Have you seen him up there? A small fellow, with brass buttons all down his coat.
 - **hoist**
   1. The Hoist was how we came home of an evening, in a basket straight down the face of the rock.
   2. It's been barred from the top since the gnolls came over the bridge. If you happen up there, lift the bar for me.

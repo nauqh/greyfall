@@ -14,7 +14,6 @@ Sells: Brenna's Edge; Keener Edge (once the Stone Warden falls); Grey-Iron Edge 
   1. Ahh, a newcomer. Don't stand so close. Sparks don't care whose eyes they find.
   2. I'm Brenna. Smith to the Ward, for what's left of it.
   3. Off into all that grey, are y'? Then you'll want a proper edge. Bring me gold, and I'll do the smithing.
-  4. There's a banded shield on the wall, too. Oak and iron. Takes the blow so y' arm doesn't.
 
 ## Sergeant Corwin
 
@@ -25,8 +24,7 @@ Greets you: *"Halt. You're not one of mine."* Walked away from: *"Dismissed."*
 - **first**
   1. You're not one of mine. No, mine are all gone, and I'd know their walk anywhere.
   2. I am Corwin, Sergeant of the Keep. I took forty spears onto the moor once. Forty.
-  3. Now I drill boys with broom handles and call it a garrison. A sorry business.
-  4. Want a lance at your side? Pay, and I'll find you one who still stands.
+  3. Now I drill boys with broom handles and call it a garrison. Want a lance at your side? Pay, and I'll find you one who still stands.
 - **drill**
   1. Point forward. Feet back.
   2. If they're charging you, you've already done it wrong. Remember that, and you might live.
@@ -86,8 +84,9 @@ Greets you: *"Look up."* Walked away from: *"Go on. I'll keep watch. It's all I'
 - **first**
   1. Look up. See that glint, past the clouds?
   2. That's Sunhold. Gold walls and gold roofs, up where the Grey can't reach, and not a soul in it has ever bled for any of it.
-  3. When the Grey came it shut its gates, and it never sent down one spear, or so much as a prayer.
-  4. I'm Ansel. Ansel of the Wall, they call me now. I was Ansel of something else once, but it doesn't matter now.
+  3. I'm Ansel. Ansel of the Wall, they call me now. I was Ansel of something else once, but it doesn't matter now.
+- **gates**
+  1. When the Grey came, Sunhold shut its gates, and it never sent down one spear, or so much as a prayer.
 - **lift**
   1. The Watch Lift only comes down. Sunhold built it so, and Sunhold decides who goes up.
   2. So far they've decided on nobody. Joyous bunch, really.
@@ -140,9 +139,7 @@ Sells: Ember Shard; Smoked Haunch; Pine Resin; Prospector's Purse; Kindled Shard
 - **first**
   1. Hehe. A live one! Oh, don't mind old Mags, dearie. I'm but a humble peddler.
   2. The Grey took the Burg. Not my trade, though. Nor am I so charitable as to give my wares away. Hehe.
-  3. A shard of the old fire, a haunch, a pot of resin, a purse that sews itself fatter. Little things, to ease a weary traveller.
-  4. One of each, mind. Keep them in thy sack, where thy hands can find them.
-  5. Kill whatever sits in Emberwood, and I'll find thee a warmer shard. Hehe.
+  3. Little things, to ease a weary traveller, one of each. Kill whatever sits in Emberwood, and I'll find thee a warmer shard. Hehe.
 
 ## Hale of the Watch
 
@@ -152,15 +149,15 @@ Greets you: *"Living? Then sit a while."* Walked away from: *"Mind the bridges."
 
 - **first**
   1. Living? Oh, thank the fire. Sit a while, then. I am Hale, of the Watch, and the last of it.
-  2. You came over the creek? Then you've met the bridges' keepers.
-  3. I held this square with six men. Then the bell stopped, and one by one the colour went out of them.
-  4. The Rampart Gate's up the street. Or through the graves on the hill, if you'd sooner the dead than the dying.
+  2. I held this square with six men. Then the bell stopped, and one by one the colour went out of them.
+- **creek**
+  1. You came over the creek? Then you've met the bridges' keepers.
 - **ladder**
   1. There was a ladder down to here from the Ramparts, by the fire.
   2. Someone pulled it up from above, and I'd like a word with whoever it was.
 - **keep** (once, after meeting, when **trollKey**)
   1. Is that the Ember Key on your belt?
-  2. The Keep Gate's off the west alley. Corwin's lancers are behind it, if any are left. Mind the bridges.
+  2. Corwin's lancers are behind the Keep Gate, if any are left. Mind the bridges.
 - **rest**
   1. Sit. The fire's the one thing in the Burg that's still ours.
   2. I am well pleased to see you safe.

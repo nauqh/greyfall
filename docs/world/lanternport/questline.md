@@ -10,16 +10,12 @@ Greets you: *"Ahh. Another one."* Walked away from: *"Mind the dark, then."*
 
 - **first** (heard to the end, he walks you to the fire and has you light it, if it is cold; lit, it gives his embers, **embersGiven**)
   1. Ahh... Another one the tide spat out. Tidewashed, they call your sort.
-  2. I am Ferrow, of Lanternport. I keep its fire. Someone has to, don't they?
-  3. The last one stepped off that boat where you're standing, warmed his hands at my fire, and went east in the morning.
-  4. He never came back, and nor did the one before him. They always go east. Hah...
-  5. Ahh, and it's gone cold on me again while I dozed. Put your hand to it, would you? Mine are too old to coax it.
-  6. Light it, and I'll spare you a few embers off it. Burn one when you're bleeding. It closes you up.
+  2. I am Ferrow, of Lanternport. I keep its fire, and it's gone cold on me again while I dozed. Put your hand to it, would you?
+  3. Light it, and I'll spare you a few embers off it. Burn one when you're bleeding. It closes you up.
 - **shore**
-  1. A road, is it? Follow the lanterns. They run straight up from the fire, to the Burg Gate on the crown.
-  2. Somebody lit them before you came up out of the cave. Somebody always does, and I've never once caught them at it.
-  3. There's a path up through the graves to the Moor Gate as well, but the watchman keeps it barred from this side.
-  4. Not that the dogs on that hill have much respect for bars. Hah...
+  1. The last one stepped off that boat where you're standing, warmed his hands at my fire, and went east in the morning.
+  2. He never came back, and nor did the one before him. They always go east. Hah...
+  3. Somebody lit the lanterns before you came up out of the cave. Somebody always does, and I've never once caught them at it.
 - **bull** (once, after meeting, when **bullWon**)
   1. Ahh, so the tide's brought you back to me. It was the troll in the Ring, I'd wager.
   2. There's no shame in it. He's sat in that ring a long while and he'll sit a while longer. That boat only comes the one way.
@@ -134,16 +130,15 @@ Greets you: *"Don't lean on the rope."* Walked away from: *"...Right. Off you go
 
 - **first**
   1. Oh, d-don't lean on that rope. It's older than me.
-  2. That's the Old Well, in the hill there. Not for drawing water, mind.
-  3. My brother went down it after a coin he'd d-dropped, and he never came up.
-  4. It must have been a f-fine coin. He never went to that much trouble for anything else.
+  2. My brother went down the Old Well after a coin he'd d-dropped, and he never came up.
+  3. It must have been a f-fine coin. He never went to that much trouble for anything else.
 - **rule**
   1. No climbing back up. That's the rule of the well.
   2. Funny, a hole having rules. Funnier still that everyone keeps them.
 - **wings**
   1. Something else lives down there, something with wings. You hear them b-beating before you see them.
   2. A sword's no use on a thing that won't come down to meet it.
-  3. Wren hires out bows, at the butts by the west road. Take one, if you go. Please.
+  3. Wren hires out bows. Take one, if you go. Please.
 - **chewed** (once, after meeting, when **died**)
   1. Oh, you look ch-chewed on.
   2. If it had wings, your steel won't reach it. Wren's bows will.
@@ -230,7 +225,7 @@ Greets you: *"Gate stays shut."* Walked away from: *"Back to the wall, then."*
 - **first**
   1. Gate stays barred from this side. Orders.
   2. Whatever's on the moor stays on the moor. That's the whole of my duty, and I'm good at it.
-  3. Want it open? Then go round, and lift the bar from the far side yourself. If you've the stones for it.
+  3. Want it open? Not from this side, you don't.
 - **barrows**
   1. There are lights out on the barrows, some nights, moving about.
   2. I don't look. Looking is how it starts.

@@ -17,8 +17,7 @@ Who lives here, and every line they say. How talks, flags and moving on work is 
   1. Rest by a fire, and it knows you after, the way a dog knows the hand that fed it.
   2. Sit by any fire you've lit and you can go to any other. How, I couldn't tell you. The Order will have a word for it.
 - **way**
-  1. If you mean to leave, the way is south, where the sea comes in over the floor.
-  2. Somewhere past it, the sea will take my gaff back. Don't mourn it.
+  1. Somewhere along your way, the sea will take my gaff back. Don't mourn it.
 - **still**
   1. You again? I've told you all I know, and a good deal of what I only guess.
-  2. Go on, then. South. ...Heh.
+  2. Go on, then. ...Heh.

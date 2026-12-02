@@ -155,10 +155,7 @@ export const NPCS: readonly Npc[] = [
         id: "first",
         lines: [
           "Ahh... Another one the tide spat out. Tidewashed, they call your sort.",
-          "I am Ferrow, of Lanternport. I keep its fire. Someone has to, don't they?",
-          "The last one stepped off that boat where you're standing, warmed his hands at my fire, and went east in the morning.",
-          "He never came back, and nor did the one before him. They always go east. Hah...",
-          "Ahh, and it's gone cold on me again while I dozed. Put your hand to it, would you? Mine are too old to coax it.",
+          "I am Ferrow, of Lanternport. I keep its fire, and it's gone cold on me again while I dozed. Put your hand to it, would you?",
           "Light it, and I'll spare you a few embers off it. Burn one when you're bleeding. It closes you up.",
         ],
         lights: true,
@@ -166,10 +163,9 @@ export const NPCS: readonly Npc[] = [
       {
         id: "shore",
         lines: [
-          "A road, is it? Follow the lanterns. They run straight up from the fire, to the Burg Gate on the crown.",
-          "Somebody lit them before you came up out of the cave. Somebody always does, and I've never once caught them at it.",
-          "There's a path up through the graves to the Moor Gate as well, but the watchman keeps it barred from this side.",
-          "Not that the dogs on that hill have much respect for bars. Hah...",
+          "The last one stepped off that boat where you're standing, warmed his hands at my fire, and went east in the morning.",
+          "He never came back, and nor did the one before him. They always go east. Hah...",
+          "Somebody lit the lanterns before you came up out of the cave. Somebody always does, and I've never once caught them at it.",
         ],
       },
       {
@@ -257,7 +253,6 @@ export const NPCS: readonly Npc[] = [
           "Ahh, a newcomer. Don't stand so close. Sparks don't care whose eyes they find.",
           "I'm Brenna. Smith to the Ward, for what's left of it.",
           "Off into all that grey, are y'? Then you'll want a proper edge. Bring me gold, and I'll do the smithing.",
-          "There's a banded shield on the wall, too. Oak and iron. Takes the blow so y' arm doesn't.",
         ],
       },
     ],
@@ -278,8 +273,7 @@ export const NPCS: readonly Npc[] = [
         lines: [
           "You're not one of mine. No, mine are all gone, and I'd know their walk anywhere.",
           "I am Corwin, Sergeant of the Keep. I took forty spears onto the moor once. Forty.",
-          "Now I drill boys with broom handles and call it a garrison. A sorry business.",
-          "Want a lance at your side? Pay, and I'll find you one who still stands.",
+          "Now I drill boys with broom handles and call it a garrison. Want a lance at your side? Pay, and I'll find you one who still stands.",
         ],
       },
       { id: "drill", lines: ["Point forward. Feet back.", "If they're charging you, you've already done it wrong. Remember that, and you might live."] },
@@ -454,18 +448,9 @@ export const NPCS: readonly Npc[] = [
       },
       {
         id: "plank",
-        lines: [
-          "The goblins drew their plank up off the tree walk. Stand on the bluff all you like, it will not come down.",
-          "Go round. North over the stones, behind their hill. Then drop it from their side.",
-        ],
+        lines: ["The goblins drew their plank up off the tree walk. Stand on the bluff all you like, it will not come down.", "...Not from this side."],
       },
-      {
-        id: "bridge",
-        lines: [
-          "There is a bridge under the rock to the east, by the gnomes' hut. It goes round the goblins' camp to the ford.",
-          "There is a fire at the ford, the last warm thing before the bull. Go softly, Tidewashed.",
-        ],
-      },
+      { id: "bridge", lines: ["There is a fire at the ford, the last warm thing before the bull. Go softly, Tidewashed."] },
       { id: "thicket", lines: ["The bears keep something in the thicket behind them. Gold, by the shine.", "Bears do not spend it. ...Nor do I."] },
       {
         id: "hearth",
@@ -496,8 +481,7 @@ export const NPCS: readonly Npc[] = [
         id: "first",
         lines: [
           "Oh, d-don't lean on that rope. It's older than me.",
-          "That's the Old Well, in the hill there. Not for drawing water, mind.",
-          "My brother went down it after a coin he'd d-dropped, and he never came up.",
+          "My brother went down the Old Well after a coin he'd d-dropped, and he never came up.",
           "It must have been a f-fine coin. He never went to that much trouble for anything else.",
         ],
       },
@@ -507,7 +491,7 @@ export const NPCS: readonly Npc[] = [
         lines: [
           "Something else lives down there, something with wings. You hear them b-beating before you see them.",
           "A sword's no use on a thing that won't come down to meet it.",
-          "Wren hires out bows, at the butts by the west road. Take one, if you go. Please.",
+          "Wren hires out bows. Take one, if you go. Please.",
         ],
       },
       {
@@ -742,7 +726,7 @@ export const NPCS: readonly Npc[] = [
         lines: [
           "Gate stays barred from this side. Orders.",
           "Whatever's on the moor stays on the moor. That's the whole of my duty, and I'm good at it.",
-          "Want it open? Then go round, and lift the bar from the far side yourself. If you've the stones for it.",
+          "Want it open? Not from this side, you don't.",
         ],
       },
       { id: "barrows", lines: ["There are lights out on the barrows, some nights, moving about.", "I don't look. Looking is how it starts."] },
@@ -988,10 +972,10 @@ export const NPCS: readonly Npc[] = [
         lines: [
           "Look up. See that glint, past the clouds?",
           "That's Sunhold. Gold walls and gold roofs, up where the Grey can't reach, and not a soul in it has ever bled for any of it.",
-          "When the Grey came it shut its gates, and it never sent down one spear, or so much as a prayer.",
           "I'm Ansel. Ansel of the Wall, they call me now. I was Ansel of something else once, but it doesn't matter now.",
         ],
       },
+      { id: "gates", lines: ["When the Grey came, Sunhold shut its gates, and it never sent down one spear, or so much as a prayer."] },
       {
         id: "lift",
         lines: ["The Watch Lift only comes down. Sunhold built it so, and Sunhold decides who goes up.", "So far they've decided on nobody. Joyous bunch, really."],
@@ -1089,9 +1073,7 @@ export const NPCS: readonly Npc[] = [
         lines: [
           "Hehe. A live one! Oh, don't mind old Mags, dearie. I'm but a humble peddler.",
           "The Grey took the Burg. Not my trade, though. Nor am I so charitable as to give my wares away. Hehe.",
-          "A shard of the old fire, a haunch, a pot of resin, a purse that sews itself fatter. Little things, to ease a weary traveller.",
-          "One of each, mind. Keep them in thy sack, where thy hands can find them.",
-          "Kill whatever sits in Emberwood, and I'll find thee a warmer shard. Hehe.",
+          "Little things, to ease a weary traveller, one of each. Kill whatever sits in Emberwood, and I'll find thee a warmer shard. Hehe.",
         ],
       },
     ],
@@ -1112,16 +1094,15 @@ export const NPCS: readonly Npc[] = [
         id: "first",
         lines: [
           "Living? Oh, thank the fire. Sit a while, then. I am Hale, of the Watch, and the last of it.",
-          "You came over the creek? Then you've met the bridges' keepers.",
           "I held this square with six men. Then the bell stopped, and one by one the colour went out of them.",
-          "The Rampart Gate's up the street. Or through the graves on the hill, if you'd sooner the dead than the dying.",
         ],
       },
+      { id: "creek", lines: ["You came over the creek? Then you've met the bridges' keepers."] },
       { id: "ladder", lines: ["There was a ladder down to here from the Ramparts, by the fire.", "Someone pulled it up from above, and I'd like a word with whoever it was."] },
       {
         id: "keep",
         when: "trollKey",
-        lines: ["Is that the Ember Key on your belt?", "The Keep Gate's off the west alley. Corwin's lancers are behind it, if any are left. Mind the bridges."],
+        lines: ["Is that the Ember Key on your belt?", "Corwin's lancers are behind the Keep Gate, if any are left. Mind the bridges."],
       },
       { id: "rest", lines: ["Sit. The fire's the one thing in the Burg that's still ours.", "I am well pleased to see you safe."] },
     ],
@@ -1165,12 +1146,9 @@ export const NPCS: readonly Npc[] = [
       },
       {
         id: "way",
-        lines: [
-          "If you mean to leave, the way is south, where the sea comes in over the floor.",
-          "Somewhere past it, the sea will take my gaff back. Don't mourn it.",
-        ],
+        lines: ["Somewhere along your way, the sea will take my gaff back. Don't mourn it."],
       },
-      { id: "still", lines: ["You again? I've told you all I know, and a good deal of what I only guess.", "Go on, then. South. ...Heh."] },
+      { id: "still", lines: ["You again? I've told you all I know, and a good deal of what I only guess.", "Go on, then. ...Heh."] },
     ],
   },
   {
@@ -1214,9 +1192,8 @@ export const NPCS: readonly Npc[] = [
         id: "first",
         lines: [
           "Wick? ...No. You're too tall.",
-          "Moss. My Wick kept the lift, up on the wheel step. Old Bamboo walked the wheel for him.",
-          "Then one morning the wheel stopped turning, and Old Bamboo never came down off it.",
-          "Nor did Wick. Have you seen him up there? A small fellow, with brass buttons all down his coat.",
+          "Moss. My Wick kept the lift, up on the wheel step, and Old Bamboo walked the wheel for him. One morning the wheel stopped, and neither came down.",
+          "Have you seen him up there? A small fellow, with brass buttons all down his coat.",
         ],
       },
       {
