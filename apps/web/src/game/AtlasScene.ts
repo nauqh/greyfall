@@ -4281,6 +4281,8 @@ export class AtlasScene extends Phaser.Scene {
     // A worked wood, as the pack draws one: pine and birch in clumps where this field runs high, stumps round them.
     const groves = (c: number, r: number): boolean => !!this.local && !!districtOf(this.local, c, r)?.groves;
     const clump = (c: number, r: number): number => (Math.sin(c * 0.8 + Math.sin(r * 0.5) * 2) + Math.sin(r * 0.85 + Math.sin(c * 0.45) * 2) + 2) / 4;
+    // Broader than a grove's clumps: a dead wood's stands of rock and of living pine, a few tiles across each.
+    const stand = (c: number, r: number): number => (Math.sin(c * 0.6 + Math.sin(r * 0.45) * 2) + Math.sin(r * 0.65 + Math.sin(c * 0.37) * 2) + 2) / 4;
     // The Emberwood's trees are its walls: a wood's tile beside open ground stands its tree square in the tile, so no crown
     // reads as wall over a lane, and a tree means a wall wherever it stands.
     const walled = this.local?.area === "emberwood";
@@ -4359,8 +4361,20 @@ export class AtlasScene extends Phaser.Scene {
             // An underground map's walls stay bare: a rock set on a wall tile draws on its face. The floor's scatter
             // puts the rubble at their foot.
           } else if (id === "barrowmoor" || id === "greyfall" || tier.base === "rock") {
-            // Walled by dead trees, every tile: a bush is walked over, so none stands in for a wall.
-            spot(c, r, "prop_deadTree", { ...PROP.deadTree!, scale: walled && !low(c, r) ? 0.55 : 0.42 }, 0, edge(c, r));
+            // Walled by dead trees, broken on a land's own map by clumps of outcrop and of pine the cold has not taken; a
+            // bush is walked over, so one only ever stands at the foot of something that walls.
+            const m = this.local ? stand(c, r) : 0.5;
+            if (m > 0.7) {
+              for (let i = 0; i < 3; i++) decor("rock", (c + 0.15 + r01() * 0.7) * CELL, (r + 0.4 + r01() * 0.5) * CELL, 1.1 + r01() * 0.5);
+              if (r01() < 0.5) decor("bush", (c + r01()) * CELL, (r + 0.9) * CELL, 0.8);
+            } else if (m < 0.34) {
+              decor("tree", (c + 0.3 + r01() * 0.4) * CELL, (r + 0.75 + r01() * 0.3) * CELL);
+              if (r01() < 0.3) decor("tree", (c + r01()) * CELL, (r + 0.45) * CELL);
+            } else {
+              spot(c, r, "prop_deadTree", { ...PROP.deadTree!, scale: walled && !low(c, r) ? 0.55 : 0.42 }, 0, edge(c, r));
+              if (this.local && r01() < 0.12) spot(c, r, "prop_stump", PROP.stump!, 0);
+              else if (this.local && r01() < 0.15) decor("bush", (c + r01()) * CELL, (r + 0.95) * CELL, 0.7);
+            }
           } else if (id === "fen") {
             decor("tree", (c + 0.3 + r01() * 0.4) * CELL, (r + 0.85) * CELL, 0.8);
             if (r01() < 0.5) decor("tree", (c + r01()) * CELL, (r + 0.5) * CELL, 0.6);
