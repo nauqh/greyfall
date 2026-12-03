@@ -141,6 +141,8 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   });
   const drawer = sackOpen || tasksOpen;
   const [devState, setDevState] = useState<DevState | null>(null);
+  // The dev route plays as the game does until the backquote turns the free camera on.
+  const devView = devRoute && !!devState?.free;
   const api = useRef<AtlasApi | null>(null);
   // Read fresh each render: the HUD redraws often enough to catch a task done. Told to the scene again on each crossing.
   const tracked = vitals ? trackedTask(trackSaved) : null;
@@ -448,7 +450,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
     />
   );
   return (
-    <main className={devRoute ? "stage" : "stage noMouse"}>
+    <main className={devView ? "stage" : "stage noMouse"}>
       <GameCanvas
         start={(el) => {
           // Arrived by a link with ?from=: the map opens at the exit back there; travelled to with ?rest=, at the bonfire.
@@ -549,7 +551,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
           </div>
         )}
         </div>
-        {devRoute && devState && hud && !atlas && (
+        {devView && devState && hud && !atlas && (
           <DevPanel
             state={devState}
             api={api}
@@ -809,10 +811,10 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
             }}
           />
         )}
-        {sack && !atlas && !fire && !menu && !board && !intro && !prologue && !picking && paused === null && devRoute && (
+        {sack && !atlas && !fire && !menu && !board && !intro && !prologue && !picking && paused === null && devView && (
           <QuestMap area={area} tracked={tracked?.task.id ?? null} onOpen={setTasksOpen} />
         )}
-        {sack && !atlas && !fire && !menu && !board && !intro && !prologue && !picking && paused === null && !devRoute && (
+        {sack && !atlas && !fire && !menu && !board && !intro && !prologue && !picking && paused === null && !devView && (
           <Tasks
             area={area}
             tracked={tracked?.task.id ?? null}

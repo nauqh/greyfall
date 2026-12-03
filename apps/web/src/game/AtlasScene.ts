@@ -5531,7 +5531,7 @@ export class AtlasScene extends Phaser.Scene {
 
   private talkTo(f: Folk): void {
     const hero = this.hero!;
-    if (!this.dev && tileDistance(f.at, hero.at) > TALK_RANGE) return;
+    if (!this.free && tileDistance(f.at, hero.at) > TALK_RANGE) return;
     hero.way = [];
     f.bubble?.destroy();
     f.bubble = null;
@@ -5606,8 +5606,8 @@ export class AtlasScene extends Phaser.Scene {
       }
       if (this.menu?.folk === f && off) this.closeMenu(true);
     }
-    if (this.reading && !this.dev && tileDistance(this.reading.at, hero.at) > 1) this.read(null);
-    if (this.board && !this.dev && tileDistance(LANE_HOUSE.at, hero.at) > 1) this.closeBoard();
+    if (this.reading && !this.free && tileDistance(this.reading.at, hero.at) > 1) this.read(null);
+    if (this.board && !this.free && tileDistance(LANE_HOUSE.at, hero.at) > 1) this.closeBoard();
     const t = this.talk || this.menu || this.board || this.reading || hero.dead || this.gone ? undefined : this.eTarget();
     const action = t ? this.eWord(t) : null;
     const more = !!t && this.eCount > 1;

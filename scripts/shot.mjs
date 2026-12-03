@@ -4,7 +4,7 @@
 // On the dev route it first waits for the clouds to open (minutes, in headless), then the wait (default 1000ms there);
 // --at col,row flies the free camera onto that cell first, in the map's own cells (pnpm area's plus 3 on the surface).
 // On the dev route, before the keys: --gold n fills the dev panel's Gold, --click text presses that Screens button (a
-// shopkeeper's name, Notice board, Rest), then the panel is hidden. --scale n shoots at that pixel ratio (default 1).
+// shopkeeper's name, Notice board, Rest), then the free camera goes off and the panel with it. --scale n shoots at that pixel ratio (default 1).
 // --no-dev hides the dev panel but keeps the HUD, for the compass and the rest of the top right.
 // Recipes for each screen: docs/ui/menus.md "Looking at a screen".
 // No leading slash: Git Bash turns one into a Windows path.
@@ -51,6 +51,8 @@ if (cell) {
   await page.waitForTimeout(1500);
 }
 await page.waitForTimeout(Number(wait));
+// The dev panel shows only under the free camera; the backquote after (unless a screen already set the hero down) plays on.
+if (gold !== undefined || click) await page.keyboard.press("Backquote");
 if (gold !== undefined) {
   await page.getByRole("tab", { name: "Hero" }).click();
   const field = page.getByLabel("Gold", { exact: true });
@@ -62,7 +64,7 @@ if (click) {
   await page.locator(".devScreens button").filter({ hasText: click }).first().click();
   await page.waitForTimeout(2500);
 }
-if (gold !== undefined || click) await page.keyboard.press("h");
+if ((gold !== undefined || click) && (await page.locator(".devPanel").count())) await page.keyboard.press("Backquote");
 // The dev panel shows with the HUD and covers the top right; --no-dev drops it to see what is under it.
 if (noDev) await page.addStyleTag({ content: ".devPanel { display: none !important; }" });
 for (const key of keys) {
