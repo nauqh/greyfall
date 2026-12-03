@@ -41,6 +41,26 @@ inside the area map.
 | 3 | Band: Hold here (guard the spot) |
 | Tab | The sack: your numbers and the goods kept, beside play without pausing it. Told once, with the first good. A touch screen gets a Sack button instead |
 
+A standard gamepad (Xbox layout) plays too, after Elden Ring on a pad. It
+presses the keys above (`apps/web/src/game/pad.ts`), so the on-screen hints
+still name keys. B and the d-pad change under a menu: a talk, a bonfire, a
+merchant, the notice board, the pause screen or the task log. The sack sits
+beside play, so B still rolls there.
+
+| Pad | In play | Under a menu |
+| --- | --- | --- |
+| Left stick | Walk (W A S D) | Pick (W A S D) |
+| D-pad | Up: band Follow (1), right: Attack (2), down: Hold (3) | Pick (W A S D) |
+| A | Interact (E) | Choose, turn the page (E) |
+| B | Roll on a tap, sprint held (Space) | Back (Esc) |
+| X | Burn an ember (R) | |
+| Y | The task log (J) | Close the task log (J) |
+| RB | Attack (K) | |
+| LB (hold) | Guard (O) | |
+| LT or RT | Parry (P) | |
+| View | The sack (Tab) | The sack (Tab) |
+| Menu | Pause and settings (Esc) | Back (Esc) |
+
 ### The hero
 
 A knight in blue, with no banner. On the prologue's black before the

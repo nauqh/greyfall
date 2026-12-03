@@ -8,6 +8,7 @@ import type { AtlasApi, AtlasHooks, BandView, BoardView, Departure, DevState, Me
 import { Clouds, useCloudExit } from "../../game/Clouds";
 import { iconUrl, packUrl } from "../../game/art";
 import { GameCanvas } from "../../game/GameCanvas";
+import { usePad } from "../../game/pad";
 import { Board } from "./Board";
 import { DevPanel, type DevScreen } from "./DevPanel";
 import { LevelUp, STATS, heldCost, plus } from "./LevelUp";
@@ -399,6 +400,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
     return () => window.removeEventListener("keydown", key, true);
   }, [warn, wipe]);
   const busy = !!(atlas || fire || say || menu || board || died || warn || wipe || travel || picking || prologue || intro);
+  usePad(busy || paused !== null || tasksOpen);
   useEffect(() => {
     if (busy) return;
     const key = (e: KeyboardEvent): void => {
