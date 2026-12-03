@@ -2411,7 +2411,7 @@ export class AtlasScene extends Phaser.Scene {
 
   /** What the prompt says E does. */
   private eWord(t: ETarget): string {
-    return "folk" in t ? "Talk" : "fire" in t ? (this.unlit.has(this.fireKey(t.fire)) ? "Light the bonfire" : "Rest") : "note" in t ? "Read" : "board" in t ? "Enter the Lane House" : "fog" in t ? "Traverse the fog" : "lock" in t ? t.lock : "unbar" in t ? `Unbar the ${t.unbar.name}` : "horn" in t ? t.horn.lever!.verb : "loot" in t ? `Pick up ${t.loot.item ?? t.loot.loot}` : this.exitWord(t.exit);
+    return "folk" in t ? "Talk" : "fire" in t ? (this.unlit.has(this.fireKey(t.fire)) ? "Light the bonfire" : "Rest at the bonfire") : "note" in t ? "Read" : "board" in t ? "Enter the Lane House" : "fog" in t ? "Traverse the fog" : "lock" in t ? t.lock : "unbar" in t ? `Unbar the ${t.unbar.name}` : "horn" in t ? t.horn.lever!.verb : "loot" in t ? `Pick up ${t.loot.item ?? t.loot.loot}` : this.exitWord(t.exit);
   }
 
   /** Gold on the ground at a cell: a nugget that pops out, or the glowing heap left at a death. */
