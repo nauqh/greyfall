@@ -2,7 +2,8 @@
 // where to go in the land's own place names; docs/world/questline.md "The task log" keeps the same list.
 
 import { areaMap, MAPPED_AREAS, type AreaExit } from "./areas.ts";
-import type { AreaId, Land } from "./atlas.ts";
+import { AREAS, type AreaId, type Land } from "./atlas.ts";
+import { NOTICES, type Notice } from "./notices.ts";
 import type { WorldFlag } from "./npcs.ts";
 
 /** A world flag, a boss's kind once slain, or a talk heard to its end as `npc.talk` (`tobin.stay`). */
@@ -27,6 +28,31 @@ export interface Task {
   steps: readonly { text: string; done: readonly Fact[] }[];
   /** Off the road to the Grey Warlord: a side road, listed after the road. */
   side?: boolean;
+}
+
+/** A contract once taken, told as a side road in the same log as the folk's, after The Witcher 3's journal: its
+ *  note, then each clue as it is read, then what the note said once paid. Its facts are `noticeFacts`'. */
+function contractTask(n: Notice): Task[] {
+  const c = n.contract;
+  if (!c) return [];
+  return [
+    {
+      id: n.id,
+      to: n.area,
+      land: AREAS.find((a) => a.id === n.area)!.land,
+      steps: [
+        { text: "Follow its trail", done: [`${n.id}.trail`] },
+        { text: `Kill ${c.quarry}`, done: [`${n.id}.fallen`] },
+        { text: "Collect at the Lane House", done: [`${n.id}.paid`] },
+      ],
+      title: n.title,
+      text: n.text,
+      more: [...c.clues.map((clue, i) => ({ after: [`${n.id}.clue${i + 1}`], text: clue.text })), { after: [`${n.id}.paid`], text: c.after }],
+      after: [`${n.id}.taken`],
+      done: [`${n.id}.paid`],
+      side: true,
+    },
+  ];
 }
 
 export const TASKS: readonly Task[] = [
@@ -283,6 +309,7 @@ export const TASKS: readonly Task[] = [
     done: ["tobin.stay"],
     side: true,
   },
+  ...NOTICES.flatMap(contractTask),
 ];
 
 /** The tasks shown for what has happened, each told as far as it has got: the road's open ones, then the side roads', then

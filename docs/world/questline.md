@@ -96,3 +96,6 @@ Side roads:
 | The Drowned Chapel | Underwell | Ferrow's Fire, `ysolde.first` | `ysoldeDeeper` | the sisters (`sister.first`); the sister's hand (`monkFreed`); Ysolde in the chapel (`ysoldeDeeper`) |
 | Warm Water | Hearthdeep | The Drowned Chapel | `ysolde.kneel` or `ysolde.ash` | Ysolde at the Pilgrims' Rest (`ysolde.clear`) |
 | Tobin's Brother | Graveroad | `wellDescended`, `tobinDown` | `tobin.stay` | Tobin in the Smugglers' Nook (`tobin.nook`); at the Robbers' Camp (`tobin.camp`) |
+| The Northwood Bear (a contract) | Lanternport | taken at the Lane House (`northwoodBear.taken`) | `northwoodBear.paid` | its trail (`northwoodBear.trail`); the bear (`northwoodBear.fallen`); the gold at the Lane House (`northwoodBear.paid`) |
+
+Contracts sit in the same log as the folk's roads, after The Witcher 3: each taken one is a side road built from its notice (`contractTask` in `tasks.ts`), its facts the board's own (`noticeFacts` in `notices.ts`), one paragraph added for each clue read. Tracked, the compass points at the next clue, then the beast, then the Lane House door.

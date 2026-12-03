@@ -14,6 +14,11 @@ import {
   LANE_HOUSE,
   NOTICES,
   stepNotice,
+  noticeState,
+  clueShown,
+  beastOut,
+  type NoticeState,
+  type Notice,
   companionPlan,
   foeTarget,
   hire,
@@ -70,6 +75,10 @@ import {
   comboStep,
   drink,
   swingWait,
+  HEAVY,
+  canHeavy,
+  heavyBlow,
+  heavyWait,
   nextTalk,
   talkKey,
   whereabouts,
@@ -357,7 +366,7 @@ export interface SackView {
 /** The Lane House notices: each note, and whether its foes have fallen and its gold been taken. */
 export interface BoardView {
   name: string;
-  notes: { title: string; from: string; text: string; reward: number; state: "up" | "fallen" | "paid" }[];
+  notes: { title: string; from: string; text: string; reward: number; state: NoticeState; contract: boolean }[];
   pick: number;
   gold: number;
 }
@@ -551,7 +560,7 @@ const BEAST: Record<string, Beast> = {
   bat: { idle: `${EP}Giant Bat/Giant Bat_Idle.png`, move: `${EP}Giant Bat/Giant Bat_Move.png`, attack: `${EP}Giant Bat/Giant Bat_Attack.png`, strike: 4, frame: 192, anchor: 0.7, fly: true },
   bee: { idle: `${EP}Bumblebee/Bumblebee_Idle.png`, move: `${EP}Bumblebee/Bumblebee_Move.png`, attack: `${EP}Bumblebee/Bumblebee_Attack.png`, strike: 6, frame: 192, anchor: 0.7, fly: true, scale: 0.7 },
   imp: { idle: `${EP}Imp/Imp_Idle.png`, move: `${EP}Imp/Imp_Move.png`, attack: `${EP}Imp/Imp_Attack_Loop.png`, frame: 192, anchor: 0.7, fly: true },
-  bear: { idle: `${EP}Bear/Bear_Idle.png`, move: `${EP}Bear/Bear_Run.png`, frame: 256, anchor: 0.68 },
+  bear: { idle: `${EP}Bear/Bear_Idle.png`, move: `${EP}Bear/Bear_Run.png`, attack: `${EP}Bear/Bear_Attack.png`, strike: 5, frame: 256, anchor: 0.68 },
   panda: { idle: `${EP}Panda/Panda_Idle.png`, move: `${EP}Panda/Panda_Run.png`, frame: 256, anchor: 0.68 },
   pandaGuard: { idle: `${EP}Extra/Panda Guard/Panda_Guard.png`, frame: 256, anchor: 0.68, scale: 1.2 },
   minotaurGuard: { idle: `${EP}Extra/Minotaur Guard/Minotaur_Guard.png`, frame: 320, anchor: 213 / 320, scale: 1.1 },
@@ -743,6 +752,8 @@ interface Body {
 interface Foe extends Body {
   kind: string;
   home: Cell;
+  /** The contract this beast was laid for, felled only against it. */
+  contract?: string;
   stats: FoeStats;
   /** A blow drawn back: when it lands, and on whom; a boss's, which blow and the cells it falls on. */
   windup: { at: number; mark: Body; move?: string; aim?: Cell[]; dazed?: boolean; parry?: number } | null;
@@ -877,7 +888,9 @@ const GOLD = "greyfall.gold";
 /** Each notice's foes felled so far, or "paid" once its gold is taken. */
 const NOTICED = "greyfall.notices";
 const noticed = (): Record<string, number | "paid"> => stored(NOTICED, {});
-const noticeState = (count: number, v: number | "paid" | undefined): "up" | "fallen" | "paid" => (v === "paid" ? "paid" : (v ?? 0) >= count ? "fallen" : "up");
+/** A contract's clues read since it was taken, kept beside its tally; absent until it is taken. */
+const readKey = (n: Notice): string => `${n.id}.read`;
+const stateOf = (n: Notice, done: Record<string, number | "paid">): NoticeState => noticeState(n, done[n.id], done[readKey(n)] as number | undefined);
 /** Bosses slain, which never come back, and the keys they drop, by the boss's kind. */
 const SLAIN = "greyfall.slain";
 const KEYS = "greyfall.keys";
@@ -1068,6 +1081,8 @@ export class AtlasScene extends Phaser.Scene {
   private drawAt = -1;
   /** The right button held in play, a fire arrow in hand: aiming. */
   private fireHeld = false;
+  /** K held by a blade: when it went down, and the gold pulse once it has held long enough to strike heavy. */
+  private charge: { at: number; glow: Phaser.Tweens.Tween | null } | null = null;
   /** Where the fire arrow will land, while it is aimed and until it is loosed. */
   private fireAim: Cell | null = null;
   /** Where the aimed mark is drawn: it glides to `fireAim` rather than jump a cell at a time. */
@@ -1132,6 +1147,8 @@ export class AtlasScene extends Phaser.Scene {
   private embers: Ember[] = [];
   /** Notes on the ground here, and the one being read. */
   private notes: Note[] = [];
+  /** The contracts' clues laid on this map, by their words. */
+  private clues = new Map<string, { notice: Notice; i: number; note: Note }>();
   private reading: Note | null = null;
   private folk: Folk[] = [];
   /** Ground walked since the last footstep sounded. */
@@ -1248,6 +1265,7 @@ export class AtlasScene extends Phaser.Scene {
     this.spentAt = -1e9;
     this.spaceAt = -1;
     this.roll = { until: 0, dx: 0, dy: 0, speed: 0, trail: 0, back: false };
+    this.charge = null;
     this.guardBroken = 0;
     this.parryAt = -1e9;
     this.vitalsKey = "";
@@ -1470,6 +1488,8 @@ export class AtlasScene extends Phaser.Scene {
         alight && ARCHER_NOTES[n.text] ? [{ ...n, text: ARCHER_NOTES[n.text]! }] : (shield || !/^Hold O:/.test(n.text)) && (HERO_ART[this.cls].parry || !/^P:/.test(n.text)) && (healing || !HEAL_NOTE.test(n.text)) ? [n] : [],
       );
       for (const n of this.notes) this.addNote(n);
+      this.clues.clear();
+      this.placeContracts();
       this.spawnHero(near);
       if (this.hooks.carry) this.hero!.hp = Math.max(1, Math.min(this.hero!.max, this.hooks.carry.hp));
       for (const item of this.seaTook) this.time.delayedCall(1200, () => this.float(this.hero!.s.x, this.hero!.s.y - this.hero!.lift - 30, `The sea took ${item}`, "#9fc8d8", 2600));
@@ -1499,13 +1519,18 @@ export class AtlasScene extends Phaser.Scene {
       const boss = local.arena?.boss;
       if (boss && BOSS_KEY[boss] && remembered(SLAIN).has(boss) && !remembered(KEYS).has(boss) && local.bosses[0]) this.dropKey(local.bosses[0], boss);
       this.input.keyboard?.on("keydown-R", (e: KeyboardEvent) => !e.repeat && this.quaff());
-      // K strikes the way the hero faces, O held raises the shield; a bow draws while K is held, and O aims a fire arrow.
+      // K strikes the way the hero faces, and held past the charge, let go strikes heavy; O held raises the shield; a bow
+      // draws while K is held, and O aims a fire arrow.
       k?.on("keydown-K", (e: KeyboardEvent) => {
         if (e.repeat || this.fireHeld) return;
-        if (CLASSES[this.cls].draw) (this.bowHeld = true), (this.queued = true);
-        else this.attack(this.time.now);
+        if (CLASSES[this.cls].draw) return void ((this.bowHeld = true), (this.queued = true));
+        this.attack(this.time.now);
+        if (canHeavy(this.cls)) this.startCharge(this.time.now);
       });
-      k?.on("keyup-K", () => (this.bowHeld = false));
+      k?.on("keyup-K", () => {
+        this.bowHeld = false;
+        if (this.endCharge()) this.heavy(this.time.now);
+      });
       k?.on("keydown-O", () => (CLASSES[this.cls].fire ? (this.fireHeld = true) : (this.shieldUp = true)));
       k?.on("keyup-O", () => (this.shieldUp = this.fireHeld = false));
       k?.on("keydown-P", (e: KeyboardEvent) => !e.repeat && this.parry(this.time.now));
@@ -2067,14 +2092,13 @@ export class AtlasScene extends Phaser.Scene {
   }
 
   /** A monster at its post: it waits there until it notices the hero. */
-  private addFoe(d: Dweller, landed = false): void {
+  private addFoe(d: Dweller, landed = false, stats: FoeStats = FOES[d.kind]!): void {
     const kit = d.kind === this.local?.arena?.boss ? BOSS_KITS[d.kind] : undefined;
     if (!landed && kit?.drops) {
       this.aloft = d;
       return;
     }
     const look = this.look(d);
-    const stats = FOES[d.kind]!;
     const y = (d.row + 0.75) * CELL;
     const s = this.add
       .sprite((d.col + 0.5) * CELL, y, look.idle.key)
@@ -2245,7 +2269,7 @@ export class AtlasScene extends Phaser.Scene {
   }
 
   /** A blow landing: the target's flash and the number off it; a guarding hero takes little from the front. */
-  private hurt(from: Body, to: Body, attack: number, open = false): void {
+  private hurt(from: Body, to: Body, attack: number, open = false, heavy = false): void {
     const now = this.time.now;
     // Mid-roll nothing lands, as in Dark Souls.
     if (to === this.hero && (now < this.roll.until || this.devGod)) return;
@@ -2291,9 +2315,12 @@ export class AtlasScene extends Phaser.Scene {
     const riposte = from === this.hero && !!foe && now < (foe.riposte ?? 0);
     if (riposte) (foe!.riposte = 0), this.float(to.s.x, to.s.y - to.lift - 70, "Riposte", "#ffe080");
     const whole = blocked ? throughGuard(attack) : riposte ? Math.round(attack * PARRY.riposte) : attack;
-    const dealt = stone < 1 ? Math.max(1, Math.round(whole * stone)) : whole;
+    const bite = foe?.stats.hide !== undefined && !heavy && !open ? foe.stats.hide : 1;
+    const dealt = stone * bite < 1 ? Math.max(1, Math.round(whole * stone * bite)) : whole;
+    if (bite < 1) this.float(to.s.x, to.s.y - to.lift - 70, "Glanced off", "#c8c2b8");
     to.hp = struck(to.hp, dealt);
     if (to === this.hero && this.drawAt >= 0) (this.drawAt = -1), (to.busy = Math.max(to.busy, now + 400));
+    if (to === this.hero && !blocked) this.endCharge();
     if (blocked || to === this.hero || from === this.hero) play(blocked ? BLOCK : to === this.hero ? HURT : HIT, 0.6);
     to.s.setTintFill(blocked ? 0x9cc4e8 : 0xffffff);
     this.time.delayedCall(90, () => untint(to.s));
@@ -2301,11 +2328,11 @@ export class AtlasScene extends Phaser.Scene {
     const n = this.add.text(to.s.x, to.s.y - to.lift - 10, `${dealt}`, { fontFamily: FONT, fontSize: "28px", fontStyle: "bold", color, stroke: "#1c2634", strokeThickness: 6 }).setOrigin(0.5).setDepth(DEPTH.fx + 1);
     this.tweens.add({ targets: n, y: n.y - 40, alpha: 0, duration: 700, ease: "Sine.easeOut", onComplete: () => n.destroy() });
     // Burns count for no stagger: it is earned blade in hand.
-    if (to.hp > 0 && !open && kit?.stagger && this.isBoss(foe!)) this.reel(foe!, kit.stagger, now);
+    if (to.hp > 0 && !open && kit?.stagger && this.isBoss(foe!)) for (let i = heavy ? HEAVY.stagger : 1; i > 0; i--) if ((this.reel(foe!, kit.stagger, now), !foe!.hits)) break;
     if (to.hp === 0) this.fall(to, from);
     else if (this.band.includes(to as Companion)) this.emitBand();
     // A burn hurts, but breaks no wind-up: else a monster stood in fire could never strike.
-    else if (this.foes.includes(to as Foe) && !open) this.flinch(to as Foe, now, 400);
+    else if (this.foes.includes(to as Foe) && !open) this.flinch(to as Foe, now, 400, heavy && !this.isBoss(to as Foe));
   }
 
   /** An archer's shot: the draw, then the arrow across, landing if the mark still stands. */
@@ -2370,7 +2397,7 @@ export class AtlasScene extends Phaser.Scene {
     if (b !== this.hero) {
       if (this.isBoss(b as Foe)) this.perish(b as Foe);
       else this.tweens.add({ targets: b.s, alpha: 0, duration: 500, onComplete: () => b.s.destroy() });
-      this.tally((b as Foe).kind);
+      this.tally((b as Foe).kind, (b as Foe).contract);
       const gold = (b as Foe).stats?.gold;
       if (gold) this.dropGold(b.at, Math.round(gold * this.gear.greed));
       const loot = lootDrop((b as Foe).kind, Math.random(), this.gear.find);
@@ -2582,6 +2609,7 @@ export class AtlasScene extends Phaser.Scene {
     this.lastHit = null;
     this.restore();
     for (const d of this.local!.dwellers) if (FOES[d.kind] && !this.slain(d)) this.addFoe(d);
+    this.placeContracts();
     stored<CompanionKind[]>(BAND, []).forEach((kind) => this.addCompanion(kind));
     this.emitBand();
     this.hooks.onRest?.(this.local!.area);
@@ -2642,6 +2670,8 @@ export class AtlasScene extends Phaser.Scene {
   private wayGoal(): Cell | null {
     const local = this.local;
     if (!local || !this.wayTo) return null;
+    const hunt = local.area === this.wayTo ? this.huntGoal() : undefined;
+    if (hunt !== undefined) return hunt;
     const key = `${local.area}|${this.wayTo}|${this.flags.size}`;
     if (key !== this.wayKey) {
       this.wayKey = key;
@@ -2972,7 +3002,10 @@ export class AtlasScene extends Phaser.Scene {
     this.hooks.onBoard?.(
       b && {
         name: "Lane House",
-        notes: NOTICES.map((n) => ({ title: n.title, from: n.from, text: n.text, reward: n.reward, state: noticeState(n.count, done[n.id]) })),
+        notes: NOTICES.map((n) => {
+          const state = stateOf(n, done);
+          return { title: n.title, from: n.from, text: state === "paid" && n.contract ? `${n.text} ${n.contract.after}` : n.text, reward: n.reward, state, contract: !!n.contract };
+        }),
         pick: b.pick,
         gold: this.gold,
       },
@@ -2995,27 +3028,88 @@ export class AtlasScene extends Phaser.Scene {
     this.showBoard();
   }
 
-  /** E on a note whose foes have fallen: its gold, and the note marked paid. */
+  /** E on a contract still up: taken, its trail laid. E on a note whose foes have fallen: its gold, and the note marked paid. */
   private chooseNotice(i: number): void {
     const n = NOTICES[i];
     if (!n) return;
     this.board!.pick = i;
     const done = noticed();
-    if (noticeState(n.count, done[n.id]) !== "fallen") return this.showBoard();
+    if (n.contract && stateOf(n, done) === "up") {
+      store(NOTICED, { ...done, [readKey(n)]: 0 });
+      play(PAGE);
+      this.placeContracts();
+      return this.showBoard();
+    }
+    if (stateOf(n, done) !== "fallen") return this.showBoard();
     store(NOTICED, { ...done, [n.id]: "paid" });
     this.setGold(this.gold + n.reward);
     play(LEATHER);
     this.showBoard();
   }
 
+  /** The taken contracts' trails in this area, each clue read so far and the next, and a beast whose trail is read at
+   *  its den. Laid on arriving, on resting, and as each clue is read. */
+  private placeContracts(): void {
+    const area = this.local?.area;
+    const done = noticed();
+    for (const n of NOTICES) {
+      const c = n.contract;
+      if (!c || n.area !== area) continue;
+      const read = done[readKey(n)] as number | undefined;
+      if (read === undefined) continue;
+      const shown = clueShown(n, read) ?? (stateOf(n, done) === "taken" ? c.clues.length - 1 : -1);
+      for (let i = 0; i <= shown; i++) {
+        const clue = c.clues[i]!;
+        if (this.clues.has(clue.text)) continue;
+        const note = { at: this.standNear(clue.at) ?? clue.at, text: clue.text };
+        this.clues.set(clue.text, { notice: n, i, note });
+        this.notes.push(note);
+        this.addNote(note);
+      }
+      if (beastOut(n, read, done[n.id]) && !this.foes.some((f) => !f.dead && f.contract === n.id)) {
+        const at = this.standNear(c.beast.at) ?? c.beast.at;
+        this.addFoe({ kind: n.kind, col: at.col, row: at.row, scale: c.beast.scale }, false, c.beast.stats);
+        this.foes.at(-1)!.contract = n.id;
+      }
+    }
+  }
+
+  /** A tracked contract's mark in its own land: the clue to read next, the beast once out, then the Lane House door.
+   *  Undefined when the task tracked is no contract. */
+  private huntGoal(): Cell | null | undefined {
+    let id: string | null = null;
+    try {
+      id = localStorage.getItem("greyfall.tracked");
+    } catch {}
+    const n = NOTICES.find((m) => m.contract && m.id === id);
+    if (!n?.contract) return undefined;
+    const done = noticed();
+    const read = done[readKey(n)] as number | undefined;
+    const state = stateOf(n, done);
+    if (state === "fallen") return this.local?.area === LANE_HOUSE.area ? LANE_HOUSE.at : null;
+    const next = clueShown(n, read);
+    if (next !== null) return [...this.clues.values()].find((c) => c.notice === n && c.i === next)?.note.at ?? n.contract.clues[next]!.at;
+    return this.foes.find((f) => !f.dead && f.contract === n.id)?.at ?? n.contract.beast.at;
+  }
+
+  /** A contract's clue read: the next laid, or with the last, the beast at its den. */
+  private readClue(note: Note): void {
+    const clue = [...this.clues.values()].find((c) => c.note === note);
+    if (!clue) return;
+    const done = noticed();
+    if ((done[readKey(clue.notice)] as number) !== clue.i) return;
+    store(NOTICED, { ...done, [readKey(clue.notice)]: clue.i + 1 });
+    this.placeContracts();
+  }
+
   /** A foe felled: counted against every unpaid notice for its kind in this area. */
-  private tally(kind: string): void {
+  private tally(kind: string, contract?: string): void {
     const area = this.local?.area;
     const done = noticed();
     let changed = false;
     for (const n of NOTICES) {
       const was = done[n.id] ?? 0;
-      if (n.area !== area || n.kind !== kind || was === "paid" || was >= n.count) continue;
+      if (n.area !== area || n.kind !== kind || was === "paid" || was >= n.count || (n.contract ? n.id !== contract : !!contract)) continue;
       done[n.id] = was + 1;
       changed = true;
     }
@@ -3187,6 +3281,7 @@ export class AtlasScene extends Phaser.Scene {
     this.spentAt = time;
     this.queued = false;
     this.drawAt = -1;
+    this.endCharge();
     this.roll = { until: time + ms, dx: dx / len, dy: dy / len, speed: (tiles * CELL) / (ms / 1000), trail: 0, back };
     Object.assign(hero, { way: [], busy: time + ms + ROLL.recover });
     if (!back) hero.s.setFlipX(dx < 0);
@@ -4090,9 +4185,9 @@ export class AtlasScene extends Phaser.Scene {
     this.time.delayedCall(wait, () => (play(HERALD), this.hooks.onHerald?.(text)));
   }
 
-  /** A hit breaks a monster's wind-up, unless it is one that does not flinch. */
-  private flinch(f: Foe, time: number, ms: number): void {
-    if (!f.windup || f.stats.poise) return;
+  /** A hit breaks a monster's wind-up, unless it is one that does not flinch; a heavy blow breaks even that. */
+  private flinch(f: Foe, time: number, ms: number, heavy = false): void {
+    if (!f.windup || (f.stats.poise && !heavy)) return;
     f.windup = null;
     f.busy = Math.max(f.busy, time + ms);
     this.play(f.s, f.idle);
@@ -5356,7 +5451,7 @@ export class AtlasScene extends Phaser.Scene {
     const t = this.eTarget();
     if (!t || repeat) return;
     if ("fire" in t) return this.unlit.has(this.fireKey(t.fire)) ? this.kindle(t.fire) : this.rest(t.fire);
-    if ("note" in t) return this.read(t.note);
+    if ("note" in t) return this.readClue(t.note), this.read(t.note);
     if ("board" in t) return this.openBoard();
     if ("exit" in t) return this.traverse(t.exit);
     if ("fog" in t) return this.enterFog();
@@ -5527,6 +5622,52 @@ export class AtlasScene extends Phaser.Scene {
       if (mend) return this.loose(hero, foe, this.gear.attack, MISSILE.shaman!, step === 3 ? () => this.mendSelf(mend) : undefined);
       this.hurt(hero, foe, this.gear.attack);
       if ((step === 3 || CLASSES[this.cls].knockAll) && !foe.dead && !BOSSES.has(foe.kind)) this.knockBack(foe, this.time.now);
+    });
+  }
+
+  /** K gone down with a blade: held through `HEAVY.charge`, the hero glows gold, pulsing, ready to strike heavy. */
+  private startCharge(time: number): void {
+    const c = (this.charge = { at: time, glow: null as Phaser.Tweens.Tween | null });
+    this.time.delayedCall(HEAVY.charge * 1000, () => {
+      const hero = this.hero;
+      if (this.charge !== c || !hero || hero.dead) return;
+      hero.s.setTint(0xffd070);
+      c.glow = this.tweens.add({ targets: hero.s, alpha: 0.7, duration: 160, yoyo: true, repeat: -1 });
+      play(LIT, 0.4);
+    });
+  }
+
+  /** The charge dropped: true if it was full. A blow taken, a roll or a raised shield drops it too. */
+  private endCharge(): boolean {
+    const c = this.charge;
+    if (!c) return false;
+    this.charge = null;
+    if (c.glow) c.glow.stop(), this.hero && (this.hero.s.setAlpha(1), untint(this.hero.s));
+    return !!c.glow;
+  }
+
+  /** A charged K let go: twice the weight, breaking a poised wind-up. */
+  private heavy(time: number): void {
+    const hero = this.hero!;
+    if (!canHeavy(this.cls) || !this.playing || hero.dead || this.gone || this.menu || this.board || this.talk || this.guarding || !canAct(this.stamina)) return;
+    if (time < hero.busy) return;
+    this.queued = false;
+    this.combo = 0;
+    const foe = this.aim(this.gear.reach);
+    this.stamina = spend(this.stamina, HEAVY.stamina);
+    this.spentAt = time;
+    this.swing(hero, foe, heavyWait(this.cls, this.gear.swing), time, HERO_ART[this.cls].attack.key);
+    play(SWING, 0.8);
+    hero.busy = time + (HEAVY.hit + 0.3) * 1000;
+    this.time.delayedCall(HEAVY.hit * 1000, () => {
+      if (hero.dead) return;
+      if (!foe) return this.toll(this.time.now);
+      const { reach } = this.gear;
+      if (foe.dead || tileDistance(foe.at, hero.at) > reach || Math.hypot(foe.s.x - hero.s.x, foe.s.y - hero.s.y) > (reach + 0.6) * CELL) return;
+      this.lastHit = foe;
+      this.hurt(hero, foe, heavyBlow(this.gear.attack), false, true);
+      this.active.shake(120, 0.004);
+      if (!foe.dead && !BOSSES.has(foe.kind)) this.knockBack(foe, this.time.now);
     });
   }
 

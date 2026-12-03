@@ -32,6 +32,7 @@ inside the area map.
 | K | Attack the way the hero faces: the monster in reach nearest ahead. A press made mid-swing is kept |
 | O (hold) | Guard: walk at your pace behind the shield, turned to the nearest monster, stamina coming back at a third the speed; a blow from the front lets a fifth through and costs stamina. Space rolls straight out of it |
 | P | Parry (Warrior, Lancer): the shield thrown out as a gold glint flashes on a monster's blade, through to its strike (0.12 to 0.22 s, by monster; a lizard's frill and an imp's breath cannot be caught), costing 12 stamina. A monster's blade landing then does nothing, breaks its swing and leaves it open 1.4 s, its next hit from you taken 2.5 times over (a riposte). Missiles and a boss's moves are not caught. A miss stands you open for 0.45 s |
+| K (hold) | Charged attack (Warrior, Lancer), after Hollow Knight's charged nail: the press still swings, and held 0.6 s the hero glows gold, pulsing; let go then and a heavy blow lands, twice a swing's weight for 30 stamina, with a longer recovery. It breaks any wind-up, a gnoll's or a lizard's too, and knocks back; on a boss it breaks nothing but counts two blows toward its stagger. A blow taken or a roll drops the charge |
 | Space (tap) | Roll the way you walk, or backstep standing still: nothing lands during it, costs stamina |
 | Space (hold, moving) | Sprint, draining stamina |
 | E | Interact: talk and turn the page, light or rest at a bonfire, traverse the clouds at a way out (or ride the lift, or drop) |
@@ -55,7 +56,7 @@ beside play, so B still rolls there.
 | B | Roll on a tap, sprint held (Space) | Back (Esc) |
 | X | Burn an ember (R) | |
 | Y | The task log (J) | Close the task log (J) |
-| RB | Attack (K) | |
+| RB | Attack (K), held to charge | |
 | LB (hold) | Guard (O) | |
 | LT or RT | Parry (P) | |
 | View | The sack (Tab) | The sack (Tab) |
@@ -207,7 +208,7 @@ A monster winds up before it strikes, its attack playing out with a white
 flash at the start. Roll or raise the shield then, and strike back while it
 recovers. No more than two blades press one mark at a time; the rest hold
 back and wait their turn. A hit breaks a light monster's wind-up. Gnolls,
-lizards and shamans do not flinch.
+lizards and shamans do not flinch, but a charged blow (K held) breaks theirs too.
 
 Camps sit in the maze rooms. An enemy chases up to 10 tiles from its post,
 then walks back. The engine already has a guard leash.

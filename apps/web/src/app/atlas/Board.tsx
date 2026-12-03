@@ -7,7 +7,8 @@ import "./panel.css";
 import "./board.css";
 
 const NOTICE = { x: 11 * 32, y: 13 * 32 };
-const STAMP = { up: "Wanted", fallen: "Fallen", paid: "Paid" };
+const STAMP = { up: "Wanted", taken: "Taken", fallen: "Fallen", paid: "Paid" };
+const STANDS = { up: "Still out there", taken: "Taken: follow its trail", fallen: "Fallen, reward waiting", paid: "Paid out" };
 
 /** The Lane House board, after Elden Ring's bounty notes: the notes pinned on the wood, the picked one pinned up large
  *  beside them, the hall's name on a ribbon over the top and the keys along the foot of the wood. */
@@ -66,13 +67,13 @@ export function Board({ board, onHover, onChoose }: { board: BoardView; onHover:
                 </div>
                 <div className={pick.state === "fallen" ? "due" : undefined}>
                   <dt>Stands</dt>
-                  <dd>{pick.state === "up" ? "Still out there" : pick.state === "fallen" ? "Fallen, reward waiting" : "Paid out"}</dd>
+                  <dd>{pick.contract && pick.state === "up" ? "A contract: take it to start the hunt" : STANDS[pick.state]}</dd>
                 </div>
               </dl>
               {pick.state !== "up" && <span className="boardStamp big">{STAMP[pick.state]}</span>}
             </section>
           )}
-          <KeyHints className="boardKeys" keys={pick?.state === "fallen" ? "W/A/S/D pick   E collect   Esc leave" : "W/A/S/D pick   Esc leave"} />
+          <KeyHints className="boardKeys" keys={pick?.state === "fallen" ? "W/A/S/D pick   E collect   Esc leave" : pick?.contract && pick.state === "up" ? "W/A/S/D pick   E take   Esc leave" : "W/A/S/D pick   Esc leave"} />
         </div>
       </div>
     </div>

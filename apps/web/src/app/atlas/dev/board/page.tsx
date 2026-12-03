@@ -9,7 +9,7 @@ import type { BoardView } from "../../../../game/AtlasScene";
 import { Board } from "../../Board";
 
 // The game's notices, one in each state.
-const NOTES: BoardView["notes"] = NOTICES.map((n, i) => ({ title: n.title, from: n.from, text: n.text, reward: n.reward, state: (["up", "fallen", "up", "paid"] as const)[i % 4]! }));
+const NOTES: BoardView["notes"] = NOTICES.map((n, i) => ({ title: n.title, from: n.from, text: n.text, reward: n.reward, state: (["taken", "fallen", "up", "paid", "up"] as const)[i % 5]!, contract: !!n.contract }));
 
 export default function BoardPreview() {
   const [notes, setNotes] = useState(NOTES);

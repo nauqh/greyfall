@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { NPCS, TASKS, areaMap, talkKey, taskLog, wayOn, type AreaId } from "../src/index.ts";
+import { NOTICES, NPCS, TASKS, areaMap, talkKey, taskLog, wayOn, type AreaId } from "../src/index.ts";
 
 const ids = (facts: string[]) => taskLog(new Set(facts)).map((s) => `${s.task.id}${s.done ? "+" : ""}`);
 
@@ -29,7 +29,19 @@ describe("taskLog", () => {
   it("names only talks there are", () => {
     const talks = new Set(NPCS.flatMap((n) => [...n.talks, ...(n.later ?? []).flatMap((s) => s.talks ?? [])].map((t) => talkKey(n, t))));
     const facts = TASKS.flatMap((t) => [...(t.after ?? []), ...t.done, ...t.steps.flatMap((s) => s.done), ...(t.more ?? []).flatMap((m) => m.after)]);
-    expect(facts.filter((f) => f.includes(".") && !talks.has(f))).toEqual([]);
+    // A contract's facts are the board's (`noticeFacts`), named after its notice.
+    const board = (f: string) => NOTICES.some((n) => n.contract && f.startsWith(`${n.id}.`));
+    expect(facts.filter((f) => f.includes(".") && !talks.has(f) && !board(f))).toEqual([]);
+  });
+
+  it("logs a contract once taken, a clue a paragraph, and closes it once paid", () => {
+    const bear = (facts: string[]) => taskLog(new Set(facts)).find((s) => s.task.id === "northwoodBear");
+    expect(bear([])).toBeUndefined();
+    expect(bear(["northwoodBear.taken"])!.told).toHaveLength(1);
+    const trail = bear(["northwoodBear.taken", "northwoodBear.clue1", "northwoodBear.clue2", "northwoodBear.clue3", "northwoodBear.trail"])!;
+    expect([trail.told.length, trail.steps, trail.done]).toEqual([4, [true, false, false], false]);
+    const paid = bear(["northwoodBear.taken", "northwoodBear.trail", "northwoodBear.fallen", "northwoodBear.paid"])!;
+    expect([paid.steps, paid.done]).toEqual([[true, true, true], true]);
   });
 
   it("tells a task as far as it has got", () => {

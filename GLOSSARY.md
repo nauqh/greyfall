@@ -209,6 +209,10 @@ A keeper of a way out of a land, fought in its own arena.
 A note pinned up in the Lane House in Lanternport, read at its door: a foe, how many of it, where, and the gold paid at the door once that many have fallen. Nothing is taken up or tracked; read it, go, come back.
 _Avoid_: quest, bounty, task, job
 
+**Contract**:
+A notice taken at the Lane House (E), after The Witcher's: a trail of marks then shows on the ground in its land, each read with E and showing the next, and the last puts the one beast at its den. The note says what it learned once paid. The first is the Northwood Bear, whose hide turns a plain swing; a charged blow (K held) lands whole (`NOTICES` in `packages/engine/src/notices.ts`).
+_Avoid_: quest, hunt, job
+
 **The Grey Gate**:
 The barred road into Greyfall, opened by the Horned Key and the Silk Key together.
 

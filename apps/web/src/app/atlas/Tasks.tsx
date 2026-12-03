@@ -1,4 +1,4 @@
-import { AREAS, taskLog, wayOn, type AreaId } from "@greyfall/engine";
+import { AREAS, noticeFacts, taskLog, wayOn, type AreaId } from "@greyfall/engine";
 import { useEffect, useRef, useState } from "react";
 
 import { useTick } from "../sound";
@@ -11,7 +11,8 @@ import "./sack.css";
 export function facts(): Set<string> {
   const kept = (key: string): string[] => JSON.parse(localStorage.getItem(key) ?? "[]");
   try {
-    return new Set<string>([...kept("greyfall.flags"), ...kept("greyfall.slain"), ...kept("greyfall.heard")]);
+    const board = JSON.parse(localStorage.getItem("greyfall.notices") ?? "{}");
+    return new Set<string>([...kept("greyfall.flags"), ...kept("greyfall.slain"), ...kept("greyfall.heard"), ...noticeFacts(board)]);
   } catch {
     return new Set();
   }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { BOSS_KITS, bossAim, vary, CLASSES, FOES, GIFTS, HERO, LENT, ITEMS, LOOT, lootDrop, NPCS, LEVEL_UP, NO_LEVELS, SOFT_CAP, savedLevels, heroLevel, swingWait, drawn, drawnBlow, type Levels, kit, levelCost, onOffer, NOTHING_WORN, toggleWorn, wearIfFree, WEIGHT, STAMINA, PARRY, parries, block, canAct, recover, spend, clearLine, clearShot, comboStep, drink, findPath, canReach, foeIntent, routeToward, smoothPath, struck, throughGuard, useIsland } from "../src/index.ts";
+import { BOSS_KITS, bossAim, vary, CLASSES, FOES, GIFTS, HERO, LENT, ITEMS, LOOT, lootDrop, NPCS, LEVEL_UP, NO_LEVELS, SOFT_CAP, savedLevels, heroLevel, swingWait, HEAVY, canHeavy, heavyBlow, heavyWait, drawn, drawnBlow, type Levels, kit, levelCost, onOffer, NOTHING_WORN, toggleWorn, wearIfFree, WEIGHT, STAMINA, PARRY, parries, block, canAct, recover, spend, clearLine, clearShot, comboStep, drink, findPath, canReach, foeIntent, routeToward, smoothPath, struck, throughGuard, useIsland } from "../src/index.ts";
 
 const goblin = FOES.torch!;
 const home = { col: 10, row: 10 };
@@ -241,6 +241,14 @@ describe("levelling at a bonfire", () => {
     expect(swingWait(3, "warrior", quick.swing)).toBeCloseTo(HERO.every * 0.82);
     const quickest = kit(new Set(), lv({ agility: 99 }));
     expect([quickest.swing, quickest.roll]).toEqual([0.7, 12]);
+  });
+
+  it("swings heavy only with blade and shield: twice the blow, dearer, slower", () => {
+    expect((Object.keys(CLASSES) as (keyof typeof CLASSES)[]).filter(canHeavy)).toEqual(["warrior", "lancer"]);
+    expect(heavyBlow(12)).toBe(24);
+    expect(HEAVY.stamina).toBeGreaterThan(STAMINA.swing);
+    expect(heavyWait("warrior")).toBeGreaterThan(swingWait(3, "warrior"));
+    expect(heavyWait("warrior", 0.8)).toBeCloseTo(heavyWait("warrior") * 0.8);
   });
 
   it("gives half as much past the soft cap", () => {
