@@ -29,6 +29,22 @@ it shows.
   rust fill to the level, faint rust past it, a paper knob. The bar spans only
   the knob centre's travel, so at 0 and 100 the knob covers the end.
 
+## Field menu
+
+The sack and the tasks are one screen (`atlas/Pack.tsx`, styles in
+`atlas/sack.css`), after The Witcher 3 and Kingdom Come: Deliverance II: one
+sheet over the paused, blurred world, the pages as folder tabs on its head.
+Each page has its own key, as KCD2 opens its menu at the inventory on I and the
+journal on J: Tab opens at the sack, J at the tasks; the open page's key or Esc
+shuts it, the other key turns to the other page, A/D turn pages, and R/F
+scroll the columns that tell of the pick, there being no mouse to wheel them. The sack's
+columns run goods (kept, then trade goods with what they fetch, as KCD2 sorts
+its inventory), the picked good large, then the captain: figure, class,
+attributes and numbers, as both games keep the character beside the goods. The
+tasks run list, the picked task's story and steps, then where it leads: the
+place, its land, its blurb and the road there, as The Witcher 3's journal names
+a quest's region. A new page here is a tab, not another drawer.
+
 ## Colours
 
 Every menu colour is a token in `:root` (`globals.css`); write the token, never
@@ -45,7 +61,7 @@ colour that is truly the screen's own carries an `/* own colour: why */` note.
 
 - **Every key on screen is a `.keyCap`** (`globals.css`): the blue
   `TinySquareBlueButton` of the field's E prompt. `.keyCap.wide` for a named
-  key (Esc, Tab), framed inside its 34px height so it stands as tall as E.
+  key (Esc, Tab), framed inside its 26px height so it stands as tall as E.
 - **A hint strip is `KeyHints`** (`atlas/SidePanel.tsx`), written as
   `"W/S pick   E choose   Esc back"`: three spaces between hints, `/` between
   keys. It shows them as Dark Souls 1 does, `W/S: Pick`: a colon after the
@@ -71,12 +87,13 @@ The chapel has a shop and stands near enough to everything:
 | --- | --- |
 | Shop talk | `pnpm shot atlas/dev/chapel out.png --click Brenna` |
 | Shop goods | `pnpm shot atlas/dev/chapel out.png --click Brenna --keys s,e` |
-| Sack with goods | `pnpm shot atlas/dev/chapel out.png --gold 5000 --click Brenna --keys s,e,e,s,e,Escape,Escape,Tab` |
+| Sack with goods (the click no longer finds Brenna) | `pnpm shot atlas/dev/chapel out.png --gold 5000 --click Brenna --keys s,e,e,s,e,Escape,Escape,Tab` |
 | Lane House board | `pnpm shot atlas/dev/chapel out.png 4000 --click "Notice board"` |
 | Bonfire rest | `pnpm shot atlas/dev/chapel out.png --click Rest` |
 | Pause menu | `pnpm shot atlas/dev/chapel out.png --keys Escape` |
 | Tracked task | `pnpm shot atlas/dev/chapel out.png --no-dev` |
-| Task log | `pnpm shot atlas/harbour out.png 6000 --keys j` (a fresh save) |
+| Field menu, tasks | `pnpm shot atlas/harbour out.png 20000 --keys j` (a fresh save) |
+| Field menu, sack | `pnpm shot atlas/harbour out.png 20000 --keys j,d` |
 | Questline board (dev) | `pnpm shot atlas/dev/harbour out.png --keys j` |
 
 The board's wood and ribbon load late: give it the 4000ms wait. Leave `--scale` at
@@ -90,6 +107,13 @@ Defaults (music 30%, effects 50%) play the mix as made; the field music sits
 about 8 dB (LUFS) under the blows, so it shows lower.
 
 ## Sources
+
+The field menu after The Witcher 3's and Kingdom Come: Deliverance II's menus,
+read 2026-12-03:
+
+5. [KCD2 controls, Fextralife wiki](https://kingdomcomedeliverance2.wiki.fextralife.com/Controls)
+6. [KCD2 interface breakdown, Medium](https://medium.com/@kelsnoopy/%D1%80%D0%B0%D0%B7%D0%B1%D0%BE%D1%80-%D0%B8%D0%BD%D1%82%D0%B5%D1%80%D1%84%D0%B5%D0%B9%D1%81%D0%B0-kingdom-come-deliverance-ii-b3c64017419b)
+7. [Ink and Iron UI, a Witcher 3 menu mod, Nexus Mods](https://www.nexusmods.com/witcher3/mods/13111)
 
 The Dark Souls III and Elden Ring menus (smoked panel, hairline frame, ember
 glow on the picked row, a prompt bar apart at the foot) and Skyrim's controls

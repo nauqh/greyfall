@@ -8,6 +8,7 @@
 import {
   AREAS,
   AREA_CODE,
+  ATTRIBUTES,
   BAND_SIZE,
   COMPANIONS,
   LANE_HOUSE,
@@ -128,8 +129,6 @@ export interface AtlasApi {
   next: () => void;
   /** At a bonfire just rested at: sit by it, the camera drawn in, or stand again; sitting gives the bonfire's name. */
   sit: (on: boolean) => string | null;
-  /** The sack open over `cover` of the screen's width from the right: the camera in close on the captain in what is left. 0 when shut. */
-  look: (cover: number) => void;
   /** The task the compass follows, by the area it heads for; null puts the compass away. */
   track: (to: AreaId | null) => void;
   /** Sat at a bonfire: the levels bought, the gold the next one costs, the gold carried and the numbers they raise. */
@@ -326,6 +325,8 @@ export interface SackItem<L extends string = ItemName> {
   count?: number;
   /** One line of what it is, after a Souls item's description. */
   about?: string;
+  /** A trade good's gold each, at its buyer. */
+  worth?: number;
 }
 
 /** The sack: the goods kept, and every number of the captain's. */
@@ -335,6 +336,9 @@ export interface SackView {
   items: SackItem<ItemName | LootName>[];
   stats: (StatLine & { key: keyof Kit })[];
   level: number;
+  cls: HeroClass;
+  /** Each attribute as it stands: the class's start and the levels bought on it. */
+  attributes: Levels;
 }
 
 /** After the Souls games' merchants: a name over a short list, one option picked; a good says what it gives. */
@@ -1137,8 +1141,6 @@ export class AtlasScene extends Phaser.Scene {
   private board: { pick: number } | null = null;
   /** The camera in close: at a bonfire, or on a merchant through their menu and the talks it opens. */
   private close: "fire" | "folk" | null = null;
-  /** The share of the screen the open sack covers, 0 when shut. */
-  private sackCover = 0;
   private seaTook: ItemName[] = [];
   private flasks: number = HERO.flasks;
   private cls: HeroClass = "warrior";
@@ -1238,7 +1240,6 @@ export class AtlasScene extends Phaser.Scene {
     this.menu = null;
     this.board = null;
     this.close = null;
-    this.sackCover = 0;
     this.heard = remembered(HEARD);
     this.met = remembered(MET);
     this.flags = remembered(FLAGS);
@@ -1516,7 +1517,6 @@ export class AtlasScene extends Phaser.Scene {
       freeCamera: (on) => this.setFree(on),
       next: () => (this.reading ? this.read(null) : this.nextPage()),
       sit: (on) => this.sit(on),
-      look: (cover) => this.frameSack(cover),
       track: (to) => void (this.wayTo = to),
       levels: () => ({ levels: levels(), cost: levelCost(levels()), gold: this.gold, kit: { ...this.gear, flasks: maxFlasks() }, with: (lv) => ({ ...kit(remembered(BOUGHT), lv, heroClass()), flasks: maxFlasks() }), start: CLASSES[heroClass()].start }),
       levelUp: (stat) => this.levelUp(stat),
@@ -2610,7 +2610,6 @@ export class AtlasScene extends Phaser.Scene {
       this.tweens.add({ targets: [f.s, f.tag], alpha: out ? 0 : 1, duration: 500 });
     }
     this.close = at ? (keep ? "folk" : "fire") : null;
-    this.sackCover = 0;
   }
 
   /** Where the compass points for the tracked task: the way out that starts its road, or its keeper once there. Worked
@@ -2625,18 +2624,6 @@ export class AtlasScene extends Phaser.Scene {
       this.wayAt = exit?.at ?? (local.area === this.wayTo ? (local.bosses[0] ?? null) : null);
     }
     return this.wayAt;
-  }
-
-  /** The camera in close on the captain, centred in the screen the sack leaves clear; one that covers it all just shuts. */
-  private frameSack(cover: number): void {
-    // Only on a change: the sack reports 0 as it mounts and unmounts, which must not cut into the intro's shot.
-    if (!this.hero || this.close || this.free || this.gone || cover === this.sackCover) return;
-    this.sackCover = cover;
-    const cam = this.active;
-    const base = this.playZoom();
-    const zoom = cover > 0 && cover < 0.9 ? Math.ceil(base * 2.2) : base;
-    cam.zoomTo(zoom, 600, "Sine.easeInOut", true);
-    this.easeOffset(zoom === base ? 0 : (cam.width * cover) / 2 / zoom, 0, 600);
   }
 
   /** The follow camera's offset eased with its zoom, so the shot moves as one rather than sliding at the follow's pace. */
@@ -2864,8 +2851,10 @@ export class AtlasScene extends Phaser.Scene {
     const stats = (Object.keys(STATS) as (keyof Kit)[]).map((k) => ({ key: k, label: STATS[k].label, now: statWords(k, this.gear) }));
     const lv = levels();
     const level = heroLevel(lv);
-    const goods = (Object.entries(held()) as [LootName, number][]).filter(([, n]) => n > 0).map(([loot, n]) => ({ label: loot, icon: ITEM_ICON[loot], count: n, gives: `${LOOT[loot].worth} gold each to ${NPCS.find((m) => m.id === LOOT[loot].buyer)?.name}`, about: LOOT[loot].about }));
-    this.hooks.onSack?.({ name: stored<string | null>(NAME, null), items: [...items.map(sackItem), ...goods], stats, level });
+    const goods = (Object.entries(held()) as [LootName, number][]).filter(([, n]) => n > 0).map(([loot, n]) => ({ label: loot, icon: ITEM_ICON[loot], count: n, worth: LOOT[loot].worth, gives: `${LOOT[loot].worth} gold each to ${NPCS.find((m) => m.id === LOOT[loot].buyer)?.name}`, about: LOOT[loot].about }));
+    const cls = heroClass();
+    const attributes = Object.fromEntries(ATTRIBUTES.map((a) => [a, CLASSES[cls].start[a] + lv[a]])) as Levels;
+    this.hooks.onSack?.({ name: stored<string | null>(NAME, null), items: [...items.map(sackItem), ...goods], stats, level, cls, attributes });
   }
 
   /** In a talk with someone who hires out: a companion joins, for gold, if there is room. */
@@ -3042,7 +3031,7 @@ export class AtlasScene extends Phaser.Scene {
     const m = this.menu;
     if (!m) {
       // Several things in reach on the ground, after the Souls games: up and down pick the one E does.
-      if (across || repeat || this.eCount < 2 || !this.playing || this.talk || this.reading || this.sackCover) return;
+      if (across || repeat || this.eCount < 2 || !this.playing || this.talk || this.reading) return;
       this.ePick = (this.ePick + d + this.eCount) % this.eCount;
       this.ePickAt = this.time.now;
       return play(CLICK);
@@ -3103,7 +3092,7 @@ export class AtlasScene extends Phaser.Scene {
   /** The way the movement keys point, each axis -1, 0 or 1; none while the sack is open, where they walk its goods. */
   private keyDir(): [number, number] {
     const k = this.keys;
-    if (!k || this.menu || this.board || this.sackCover) return [0, 0];
+    if (!k || this.menu || this.board) return [0, 0];
     return [(k.right.isDown || k.d.isDown ? 1 : 0) - (k.left.isDown || k.a.isDown ? 1 : 0), (k.down.isDown || k.s.isDown ? 1 : 0) - (k.up.isDown || k.w.isDown ? 1 : 0)];
   }
 
@@ -5326,8 +5315,7 @@ export class AtlasScene extends Phaser.Scene {
 
   /** E: on in a talk, else talk to whoever stands near, else swing; held, it keeps swinging but never skips a page. */
   private interact(repeat: boolean): void {
-    // A drawer open over the field (the sack, the tasks) keeps E for itself.
-    if (!this.hero || this.hero.dead || this.gone || this.sackCover) return;
+    if (!this.hero || this.hero.dead || this.gone) return;
     if (this.menu) return void (!repeat && (play(CLICK), this.choose()));
     if (this.board) return void (!repeat && (play(CLICK), this.chooseNotice(this.board.pick)));
     if (this.reading) return void (!repeat && this.read(null));

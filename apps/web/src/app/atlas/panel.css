@@ -352,7 +352,7 @@
 	}
 }
 
-/* Played on the keys alone: Phaser sets the canvas cursor inline, so only !important hides it. */
+/* Played on the keys alone, the cursor hidden while the mouse rests: Phaser sets the canvas cursor inline, so only !important hides it. */
 .noMouse,
 .noMouse * {
 	cursor: none !important;

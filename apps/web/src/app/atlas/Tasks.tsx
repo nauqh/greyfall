@@ -1,8 +1,8 @@
-import { AREAS, TASKS, taskLog, wayOn, type AreaId } from "@greyfall/engine";
+import { AREAS, taskLog, wayOn, type AreaId } from "@greyfall/engine";
 import { useEffect, useRef, useState } from "react";
 
 import { useTick } from "../sound";
-import { typing, useDrawer } from "./Sack";
+import { typing } from "./Sack";
 import { KeyHints } from "./SidePanel";
 import { LandBanner } from "./TravelMap";
 import "./sack.css";
@@ -37,35 +37,22 @@ export function trackedTask(saved: string | null): ReturnType<typeof taskLog>[nu
 }
 
 /**
- * The task log, after The Witcher 3's journal: a drawer over the left like the sack, the tasks listed down one sheet
- * and the picked one's road told beside it. J opens and shuts it, E follows the picked task or lets the followed one
- * go. Tab hands over to the sack.
+ * The tasks' page of the field menu, after The Witcher 3's journal: the tasks listed down one sheet and the picked
+ * one's road told beside it. E follows the picked task or lets the followed one go.
  */
-export function Tasks({ area, tracked, onCover, onTrack }: { area: AreaId; tracked: string | null; onCover: (cover: number) => void; onTrack: (id: string) => void }) {
-  const [open, setOpen] = useState(false);
-  const { mounted, shown, panelRef, onTransitionEnd } = useDrawer(open, onCover);
+export function TasksPage({ area, tracked, onTrack }: { area: AreaId; tracked: string | null; onTrack: (id: string) => void }) {
   const [pick, setPick] = useState(0);
-  useTick(open ? pick : null);
-  const log = open ? taskLog(facts()) : [];
+  useTick(pick);
+  const log = taskLog(facts());
   const at = Math.min(pick, log.length - 1);
   const picked = log[at];
   const way = picked && !picked.done ? picked.task.to : null;
+  const where = picked && AREAS.find((a) => a.id === picked.task.to)!;
   const track = useRef(onTrack);
   track.current = onTrack;
   const following = !!picked && picked.task.id === tracked;
   const trackable = picked && !picked.done ? (following ? "" : picked.task.id) : null;
   useEffect(() => {
-    const key = (e: KeyboardEvent): void => {
-      if (typing(e.target) || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
-      const k = e.key.toLowerCase();
-      if (k === "j") setOpen((o) => !o);
-      else if (k === "escape" || k === "tab") setOpen(false);
-    };
-    window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
-  }, []);
-  useEffect(() => {
-    if (!open) return;
     const key = (e: KeyboardEvent): void => {
       if (typing(e.target) || e.ctrlKey || e.altKey || e.metaKey) return;
       const k = e.key.toLowerCase();
@@ -77,67 +64,68 @@ export function Tasks({ area, tracked, onCover, onTrack }: { area: AreaId; track
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [open, log.length, trackable]);
+  }, [log.length, trackable]);
   return (
-    mounted && (
-      <div ref={panelRef} className={`sack tasks${shown ? " shown" : ""}`} role="dialog" aria-label="Tasks" onTransitionEnd={onTransitionEnd}>
-        <header className="sackTop">
-          <h2 className="sackTitle">Tasks</h2>
-          <span className="taskCount">
-            <b>{log.filter((s) => s.done).length}</b> of {TASKS.length} done
-          </span>
-        </header>
-        <div className="sackBody">
-          <section className="sackSheet taskList" aria-label="Tasks">
-            {log.map(({ task, done, steps }, i) => (
-              <div key={task.id}>
-                {(i === 0 || done !== log[i - 1]!.done || (!done && !!task.side !== !!log[i - 1]!.task.side)) && <h3>{done ? "Done" : task.side ? "Side roads" : "The road"}</h3>}
-                <button
-                  type="button"
-                  className={`taskRow${done ? " done" : ""}`}
-                  aria-pressed={i === at}
-                  onMouseEnter={() => setPick(i)}
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => setPick(i)}
-                >
-                  <LandBanner land={task.land} />
-                  <b>{task.title}</b>
-                  <small>
-                    {task.land}
-                    {task.id === tracked && <i className="taskTracked"> Tracked</i>}
-                  </small>
-                  <span className="taskSteps">
-                    {steps.filter(Boolean).length}/{steps.length}
-                  </span>
-                </button>
-              </div>
-            ))}
-          </section>
-          {picked && (
-            <section className="sackSheet sackNote taskNote" aria-live="polite">
-              <header>
-                <LandBanner land={picked.task.land} />
-                <span>
-                  <b>{picked.task.title}</b>
-                  <small>{picked.task.land}</small>
+    <>
+      <div className="packBody tasks">
+        <section className="sackSheet taskList" aria-label="Tasks">
+          {log.map(({ task, done, steps }, i) => (
+            <div key={task.id}>
+              {(i === 0 || done !== log[i - 1]!.done || (!done && !!task.side !== !!log[i - 1]!.task.side)) && <h3>{done ? "Done" : task.side ? "Side roads" : "The road"}</h3>}
+              <button
+                type="button"
+                ref={i === at ? (el) => el?.scrollIntoView({ block: "nearest" }) : undefined}
+                className={`taskRow${done ? " done" : ""}`}
+                aria-pressed={i === at}
+                onMouseEnter={() => setPick(i)}
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => setPick(i)}
+              >
+                <LandBanner land={task.land} />
+                <b>{task.title}</b>
+                <small>
+                  {task.land}
+                  {task.id === tracked && <i className="taskTracked"> Tracked</i>}
+                </small>
+                <span className="taskSteps">
+                  {steps.filter(Boolean).length}/{steps.length}
                 </span>
-              </header>
-              {picked.told.map((t) => (
-                <p key={t}>{t}</p>
+              </button>
+            </div>
+          ))}
+        </section>
+        {picked && (
+          <section className="sackSheet sackNote taskNote" aria-live="polite">
+            <header>
+              <LandBanner land={picked.task.land} />
+              <span>
+                <b>{picked.task.title}</b>
+                <small>{picked.task.land}</small>
+              </span>
+            </header>
+            {picked.told.map((t) => (
+              <p key={t}>{t}</p>
+            ))}
+            <ul>
+              {picked.task.steps.map((s, i) => (
+                <li key={s.text} className={picked.steps[i] ? "done" : undefined}>
+                  {s.text}
+                </li>
               ))}
-              {way && <p className="taskWay">{wayWords(area, way)}</p>}
-              <ul>
-                {picked.task.steps.map((s, i) => (
-                  <li key={s.text} className={picked.steps[i] ? "done" : undefined}>
-                    {s.text}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-        </div>
-        <KeyHints className="sackKeys" keys={trackable === null ? "W/S pick   J close" : `W/S pick   E ${following ? "unfollow" : "follow"}   J close`} />
+            </ul>
+          </section>
+        )}
+        {where && (
+          <section className="sackSheet taskPlace" aria-label="Where">
+            <h3>Where</h3>
+            <b>{where.name}</b>
+            {where.land !== where.name && <small>{where.land}</small>}
+            <p>{where.blurb}</p>
+            {way && <p className="taskWay">{wayWords(area, way)}</p>}
+          </section>
+        )}
       </div>
-    )
+      <KeyHints className="sackKeys" keys={trackable === null ? "A/D page   W/S pick   R/F scroll   Esc close" : `A/D page   W/S pick   R/F scroll   E ${following ? "unfollow" : "follow"}   Esc close`} />
+    </>
   );
 }

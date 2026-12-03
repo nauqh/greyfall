@@ -1703,33 +1703,33 @@ textarea {
 	display: inline-grid;
 	place-items: center;
 	box-sizing: border-box;
-	min-width: 32px;
-	height: 32px;
+	min-width: 26px;
+	height: 26px;
 	/* The bottom padding is the key's skirt, so the letter centres on the top face. */
-	padding: 2px 7px 6px;
+	padding: 1px 6px 5px;
 	border: 2px solid var(--outline);
-	border-radius: 7px;
+	border-radius: 6px;
 	background: linear-gradient(#58a8b3, #46919d 70%);
 	box-shadow:
-		inset 0 -5px 0 #2b5f6c,
+		inset 0 -4px 0 #2b5f6c,
 		inset 0 2px 0 #8fdccb,
 		0 2px 0 rgb(0 0 0 / 0.25);
 	color: #fdfaf0;
-	font: 800 16px var(--display), serif;
+	font: 800 13px var(--display), serif;
 	line-height: 1;
 	letter-spacing: 0;
 	text-transform: none;
-	-webkit-text-stroke: 3px var(--outline);
+	-webkit-text-stroke: 2.5px var(--outline);
 	paint-order: stroke fill;
 }
 
 .keyCap.wide {
-	padding-inline: 9px;
+	padding-inline: 7px;
 }
 
 /* Cinzel's Q swings its tail past its advance, so the letter sits left to centre the ink. */
 .keyCap.tail {
-	padding-inline: 4px 10px;
+	padding-inline: 3px 8px;
 }
 
 .keyHint {

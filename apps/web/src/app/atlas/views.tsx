@@ -19,10 +19,10 @@ import { SoundPane } from "../settings/Settings";
 import "../settings/settings.css";
 import { Creation } from "./Creation";
 import { Prologue } from "./ProloguePlayer";
-import { Sack } from "./Sack";
+import { Pack } from "./Pack";
 import { Shop } from "./Shop";
 import { QuestMap } from "./QuestMap";
-import { Tasks, trackedTask } from "./Tasks";
+import { trackedTask } from "./Tasks";
 import { StatIcon, type Stat } from "./statIcons";
 import { TravelMap, TravelPane, type Fire } from "./TravelMap";
 import { ARRIVE, CLICK, ERROR, loop, play, SACK } from "../sound";
@@ -129,8 +129,9 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   const [paused, setPaused] = useState<number | null>(null);
   // The pause menu's page; `paused` is the row picked on it.
   const [pauseTab, setPauseTab] = useState(0);
-  const [sackOpen, setSackOpen] = useState(false);
-  const [tasksOpen, setTasksOpen] = useState(false);
+  // The field menu (the sack and the tasks) open over the paused world; on the dev route, the questline board instead.
+  const [packOpen, setPackOpen] = useState(false);
+  const [questOpen, setQuestOpen] = useState(false);
   // The task picked to track, kept on this browser; the compass follows the first open one until one is picked, "" none.
   const [trackSaved, setTrackSaved] = useState<string | null>(() => {
     try {
@@ -139,10 +140,22 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
       return null;
     }
   });
-  const drawer = sackOpen || tasksOpen;
+  const drawer = packOpen || questOpen;
   const [devState, setDevState] = useState<DevState | null>(null);
   // The dev route plays as the game does until the backquote turns the free camera on.
   const devView = devRoute && !!devState?.free;
+  // The cursor shows while the mouse moves and hides 1.5s after it rests; toggled on the element, not through a render.
+  const stage = useRef<HTMLElement>(null);
+  useEffect(() => {
+    let rest = 0;
+    const moved = (): void => {
+      stage.current?.classList.remove("noMouse");
+      clearTimeout(rest);
+      rest = window.setTimeout(() => stage.current?.classList.add("noMouse"), 1500);
+    };
+    window.addEventListener("mousemove", moved);
+    return () => (clearTimeout(rest), window.removeEventListener("mousemove", moved));
+  }, []);
   const api = useRef<AtlasApi | null>(null);
   // Read fresh each render: the HUD redraws often enough to catch a task done. Told to the scene again on each crossing.
   const tracked = vitals ? trackedTask(trackSaved) : null;
@@ -402,7 +415,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
     return () => window.removeEventListener("keydown", key, true);
   }, [warn, wipe]);
   const busy = !!(atlas || fire || say || menu || board || died || warn || wipe || travel || picking || prologue || intro);
-  usePad(busy || paused !== null || tasksOpen);
+  usePad(busy || paused !== null || drawer);
   useEffect(() => {
     if (busy) return;
     const key = (e: KeyboardEvent): void => {
@@ -450,7 +463,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
     />
   );
   return (
-    <main className={devView ? "stage" : "stage noMouse"}>
+    <main ref={stage} className={devView ? "stage" : "stage noMouse"}>
       <GameCanvas
         start={(el) => {
           // Arrived by a link with ?from=: the map opens at the exit back there; travelled to with ?rest=, at the bonfire.
@@ -801,35 +814,27 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
         </div>
         {/* Outside the HUD, so Tab opens the sack with the HUD hidden too, from the first step, goods or none. */}
         {sack && !atlas && !fire && !menu && !board && !intro && !prologue && !picking && paused === null && (
-          <Sack
+          <Pack
             sack={sack}
             gold={gold ?? 0}
-            onCover={(c) => {
-              if (c > 0 && !sackOpen) play(SACK);
-              setSackOpen(c > 0);
-              api.current?.look(c);
-            }}
-          />
-        )}
-        {sack && !atlas && !fire && !menu && !board && !intro && !prologue && !picking && paused === null && devView && (
-          <QuestMap area={area} tracked={tracked?.task.id ?? null} onOpen={setTasksOpen} />
-        )}
-        {sack && !atlas && !fire && !menu && !board && !intro && !prologue && !picking && paused === null && !devView && (
-          <Tasks
             area={area}
             tracked={tracked?.task.id ?? null}
+            tasks={!devView}
+            onOpen={(open) => {
+              if (open) play(SACK);
+              setPackOpen(open);
+              api.current?.pause(open);
+            }}
             onTrack={(id) => {
               setTrackSaved(id);
               try {
                 localStorage.setItem("greyfall.tracked", id);
               } catch {}
             }}
-            onCover={(c) => {
-              if (c > 0 && !tasksOpen) play(SACK);
-              setTasksOpen(c > 0);
-              api.current?.look(c);
-            }}
           />
+        )}
+        {sack && !atlas && !fire && !menu && !board && !intro && !prologue && !picking && paused === null && devView && (
+          <QuestMap area={area} tracked={tracked?.task.id ?? null} onOpen={setQuestOpen} />
         )}
       </GameCanvas>
       {prologue && (
