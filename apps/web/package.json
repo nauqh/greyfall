@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "predev": "node scripts/fetch-assets.mjs && node scripts/compose-ui.mjs",
+    "predev": "node scripts/dev-guard.mjs && node scripts/fetch-assets.mjs && node scripts/compose-ui.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
