@@ -1508,7 +1508,7 @@ function surface(rng: Rng): AtlasTier {
   // Wall east of them, the Chapel past it and the Belfry off the Chapel's west; Troll's Hollow between the wood and the rock.
   for (const [a, x, y, s] of LAY) t.real(a, x, y, s, s >= 8);
   // Saltreach's isles are joined by causeways too thin to survive the shrink: a tile of each, kept clear of woods.
-  for (const [c, r] of [[6, 41], [16, 40], [20, 44], [13, 41], [14, 43], [10, 46], [4, 41], [4, 42], [13, 47], [14, 47]] as const) {
+  for (const [c, r] of [[6, 41], [16, 40], [20, 39], [20, 44], [13, 41], [14, 43], [10, 46], [4, 41], [4, 42], [13, 47], [14, 47]] as const) {
     t.ground("saltreach", c, r, 1, 1);
     t.paths.add(`${c},${r}`);
   }

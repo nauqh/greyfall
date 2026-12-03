@@ -808,17 +808,77 @@ function keepArea(): AreaMap {
   return { ...tier, area: "keep", entry: { col: 58, row: 30 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], streets: true, notes };
 }
 
+const CHAPEL = [
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTT4444TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTT^^444444TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTT^^44444444^^^TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT^^TTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTT^^^^^^4444}^^^^TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT^^^TTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTT^^^^^^^^^^^^^^^^TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT^TTT^^^^^^^^^^TT44TTTTT",
+  "TTTTTTTTTTTTTTTT^^^^^^^^^^^^^^^TTTTT^^TTTTTT^^^TTTTTTTTTTTTTTTTTT^^^^^^^^^^^^^{44444TTTT",
+  "TTTTTTTTTTTTTTTTT^^TT^T^^^^#^^#T^^T^^^^^T^^^^^^^^TT^^TTTTTTT^^^T^^^^^^^^^^^^^^^^^4^^TTTT",
+  "TTT#^^^^TTTTTTTTTT^^^#^^###T#^^^^^^^^^^^^^^^^^^^^^^^^TT^TTT^^^^^^^^^^^^^^^^^^^^^^^##TTTT",
+  "TT##^^^^^#TTTTTTTT#^^^^^^^^T^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^##^^^^^^TTTTTT",
+  "TT##^^^^]##TTTTTTTT##^^^^#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^T^^^^#TT#^TT##TTTTTT",
+  "T###^^######TTTTTTTTT^^^^^#^^^^#^^^^#^##^^^^^^#^^^^^^^^^^^^^^^^^TTTTTT^^^TTTTTTTTTTTTTTT",
+  "T###########TTTTTTTTTTT####[^^####^^#####^^####[^^#^^^^^^^^###TTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "TT##########TTTTTTTTTT##########################TTT^^^^^^^^^TTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "T.########TTTTTTTTTTTTT##########################TTTTTT^^^^^^^TTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "T..######...TTTTTTTTTTT###########################TTTTTT#^^^^^^TTTTTTTTTTTTTTTTTTTTTTTTT",
+  "T...####>..TTTTTTTTTTTTT##########################TTTTTTT#^^^^^TTT^^^TTTTTTTTTTTTTTTTTTT",
+  "T...........TTTTTTTTTTT###########################TTTTTTTT#^^^^T^^^^4TTTTTTT455TTTTTTTTT",
+  "TT.........TTTTTTTTTTTT##########################TTTTTTTTTT^^^^T^^4444^TTTT44555TTTTTTTT",
+  "TTT.......TTTTTTTTTTTT##########...############TTTTTTTTTTTT#^^^^^^{44^^^^^T#4(55TTTTTTTT",
+  "TT.........TTTTTTTTTT#######.##....############TTTTTTTTTTTTT##^^^^^^^#^^^^44444^TTTTTTTT",
+  "TTTT.....TTTTTTTTTTT#######>.........############TTTTTTTTTTTT^^^^^^^^^^^^^444444TTTTTTTT",
+  "TTTT......TTTTTTTTTTT#####.......www....##########TTTTTTTTTTT^^^^^^^^^^^^^^^4444TTTTTTTT",
+  "TTT........TTTT.TTTTT#######...wwwwwww..##########TTTTTTTTTTT#^^^^^^^^^^^^^^444^TTTTTTTT",
+  "TTT..............TTTTT#######.wwwwwwww.############TTTTTTTTTTT^^^^^^^^^^^^^^444#TTTTTTTT",
+  ".................###TTT####....wwwwwwww###########TTTTTTTTTTTT^^^^^^^^^^^^^44444TTTTTTTT",
+  "..............TT############....wwwww.###########TTTTTTTTTT^^^^^^^^^^^^^^^44444^TTTTTTTT",
+  "...............T###########......ww....##########TTTTTTTTTT^^^^^^^^^^^^^^^4444444TTTTTTT",
+  "...............<############............#######TTTTTTTTTTTT^^^^^^^^^^^^^^^^444444TTTTTTT",
+  "T................#TTTT#####.....#.......#######TTTTTTTTTT#^^^^^^^^^^^^^^^^^44444^TTTTTTT",
+  "TTTTTT........T.TTTTTTT#######.####..########TTTTTTTTTTTT##^^^^##^^^^^^^^^^^4444#TTTTTTT",
+  "TTTTTTTTT.....TTTTTTTTTT####################TT####TTT###T###^^]####^^^^^^^{4444#TTTTTTTT",
+  "TTTTTTTTTTT..TTTTTTTTTTTT########TT#################################^^##^^^^TTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTT#####...################################^^^TT#^^^TTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTT.........####TT########################^^^#TTT^^#TTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTTT........<###TT###T######################^TTTT##TTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTTT.........TTTTTTTTTTT######TTT#TTTTT#####TTTTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTT.........TTTTTTTTTTTTTTTT##TTTTTTTTTT#####TTTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTT.........TTTTTTTTTTTTTTTTTTTTTTTTTTTT######TTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTTT........TTTTTTTTTTTTTTTTTTTTTTTTTTT#######TTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTT.......TTTTTTTTTTTTTTTTTTTTTTTTTTTTT#######TTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTT........TTTTTTTTTTTTTTTTTTTTTTTTTTTT#######TTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTT..........TTTTTTTTTTTTTTTTTTTTTTTTTT#######TTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTTTT.......TTTTTTTTTTTTTTTTTTTTTTTTTTT######TTTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTTTT........TTTTTTTTTTTTTTTTTTTTTTTTTTT###T#TTTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTTTT.......TTTTTTTTTTTTTTTTTTTTTTTTTTTT###TTTTTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTTTT......TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT##TTTTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT...TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT###TTTTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT...TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT###TTTTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT...TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT#####TTTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT...TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT#####TTTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTTTT.....TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT#####TTTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTTT.....TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT###TTTTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTTT.....TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT###TTTTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT....TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+];
+
 /**
  * The Chapel Ward, the castle's third area, after Dark Souls' Undead Parish: the
  * Keepers' ward past the Gun Bridge. In through the Cloister Gate, the Garth on its
- * hill over it, round the cloister walk about its still pond, up the lanterned stair
- * onto the chapel terrace and the Ward's bonfire at the chapel door: every way in
- * the Ward starts at it. West along the terrace, the Bell Stair up into the Belfry,
- * where the Stone Warden keeps the bell; east along it under the Coppice, the forge
- * yard, Brenna at her anvil, the Keepers feeding her forge with wood and ore, and
- * the Old Lift on the pier at the yard's south lip, down the hill to the Harbour.
- * The yard's own stair down to the cloister closes the loop; off the cloister's
- * south walk the Cell Row runs down to the Sisters' Stair.
+ * hill over it, up the gate bastion onto the cloister walk, a height over the sunk
+ * garth and its still pond, then up the lanterned stair onto the chapel terrace and
+ * the Ward's bonfire at the chapel door: every way in the Ward starts at it. West
+ * along the terrace, the Bell landing a height up and the Bell Stair into the
+ * Belfry, where the Stone Warden keeps the bell; east, the shelf down onto the forge
+ * yard under the Coppice, Brenna at her anvil, the Keepers feeding her forge with
+ * wood and ore. The casting pit sunk in the yard's south end takes the causeway from
+ * the walk, closing the loop, and the pier on to the Old Lift down to the Harbour;
+ * off the walk's south side the Cell Row runs down to the Sisters' Stair.
  */
 function chapel(): AreaMap {
   const rng = makeRng("area:chapel");
@@ -827,217 +887,129 @@ function chapel(): AreaMap {
   const blue = { color: "blue" } as const;
   const keeper = { color: "purple" } as const;
   const pinned = { fixed: true } as const;
+  const home = { ...blue, ...pinned } as const;
 
-  // The precinct's own grounds only, its walls the hill's woods: the gate court, the cloister round its pond, the chapel
-  // terrace a height up north of it and the Bell Stair's landing a height above that; east, the forge yard a height up its stair
-  // and its pier running to the cliff; the Cell Row off the cloister's south walk.
-  t.ground("chapel", 4, 26, 16, 9);
-  t.ground("chapel", 20, 18, 30, 24);
-  t.blob("chapel", 33, 11, 19, 7);
-  t.ground("chapel", 16, 6, 14, 6);
-  t.ground("chapel", 44, 12, 8, 6);
-  t.ground("chapel", 20, 16, 30, 2);
-  t.ground("chapel", 50, 14, 6, 28);
-  // The forge yard a ragged spur of the hill, its pier a rocky tongue narrowing south to the lift.
-  t.ground("chapel", 56, 18, 10, 23);
-  t.blob("chapel", 70, 29, 16, 13);
-  t.blob("chapel", 68, 44, 7, 6);
-  t.blob("chapel", 68, 51, 4, 6);
-  t.ground("chapel", 27, 41, 13, 10);
-  // The cloister's west range stands back from its walk on ground of its own.
-  t.ground("chapel", 18, 18, 2, 24);
-  lake(t, 35, 29, 4, 3);
-  // The Garth, a hill of its own over the gate court, a wood's width off the Bell Stair's landing so it is no way round
-  // the cloister: graves on its shoulder, the yew on its crown.
-  t.blob("chapel", 8, 17, 5, 7);
-  t.ground("chapel", 4, 22, 9, 4);
-  stamp(t, [
-    "...###...",
-    "..#####..",
-    ".###^^^#.",
-    "####^^^##",
-    "###[^^^##",
-    "#########",
-    "#########",
-    "#########",
-    "#########",
-    ".#######.",
-    ".######>.",
-    ".........",
-  ], 4, 11);
-  // The Coppice, the hill's wood over the yard, at the shelf's height so the cutters walk it to the yard.
-  t.blob("chapel", 73, 10, 12, 6);
-  t.shape(2, 73, 10, 11, 5, 0.4, "The Coppice");
-  t.ground("chapel", 62, 12, 20, 7);
-  t.block(2, 62, 12, 20, 7);
-  // The chapel terrace ragged rock; the chapel's pad, and the Bell Stair's landing a height up at its west end, exact.
-  t.shape(2, 34, 11, 15, 5, 0.45, "The Chapel");
-  t.shape(2, 21, 10, 6, 5, 0.4, "The Chapel");
-  t.shape(2, 46, 13, 6, 4, 0.4, "The Chapel");
-  t.block(2, 37, 8, 9, 6);
-  t.block(2, 47, 13, 5, 4);
-  t.stair(2, 52, 16, "R");
-  t.block(2, 16, 6, 14, 6);
-  t.block(3, 26, 8, 4, 3);
-  t.stair(3, 30, 10, "R");
-  t.shape(2, 70, 29, 13, 10, 0.45, "The Forge Yard");
-  t.shape(2, 62, 21, 6, 4, 0.4, "The Forge Yard");
-  t.shape(2, 80, 36, 5, 4, 0.45, "The Forge Yard");
-  t.shape(2, 68, 43, 5, 4, 0.4, "The Forge Yard");
-  t.shape(2, 68, 49, 3, 4, 0.35, "The Forge Yard");
-  t.shape(2, 61, 37, 6, 3, 0.3, "The Forge Yard");
-  // The ore bench a height up along the yard's east side, its edge stepping, and the knoll a height above it with the ore
-  // cut in its face; a stair up onto each, by the heap and by the cut.
-  t.block(3, 74, 19, 10, 12);
-  // The forge on a ledge off the bench's north end, over the yard floor.
-  t.block(3, 68, 19, 6, 6);
-  t.block(2, 68, 24, 2, 1);
-  t.block(3, 77, 31, 7, 6);
-  t.block(3, 73, 22, 1, 3);
-  t.block(2, 74, 19, 1, 2);
-  t.block(2, 77, 35, 2, 2);
-  t.block(4, 77, 19, 6, 5);
-  t.block(3, 82, 19, 1, 2);
-  t.stair(3, 73, 30, "L");
-  t.stair(4, 76, 23, "L");
-  // The casting pit sunk into the yard, where the bells were cast, a stair down off its north lip.
-  t.block(1, 64, 34, 7, 4);
-  t.block(1, 64, 32, 2, 2);
-  t.block(1, 66, 33, 1, 1);
-  t.stair(2, 66, 33, "L");
-  // The stair's landing and the lift's head drawn exact.
-  t.block(2, 56, 38, 4, 3);
-  t.block(2, 67, 52, 3, 4);
-  t.stair(2, 55, 40, "L");
-  // The terrace carried east at its own height onto a shelf of the forge yard, so the yard is a walk from the fire.
-  t.ground("chapel", 52, 11, 14, 7);
-  t.block(2, 52, 11, 4, 3);
-  t.block(2, 56, 11, 10, 7);
-  // The way out to the map's edge: the Cloister Gate west.
+  t.ground("chapel", 0, 0, 92, 60);
+  stamp(t, CHAPEL.map((l) => l.replace(/T/g, ".")), 2, 2);
+  CHAPEL.forEach((l, r) => [...l].forEach((ch, c) => ch === "T" && t.put(c + 2, r + 2, "T")));
   edgeWay(t, { col: 4, row: 30 }, { col: 1, row: 30 });
-  // The Sisters' Stair off the Cell Row's foot, down the hill to the Harbour's chapel.
-  edgeWay(t, { col: 33, row: 50 }, { col: 33, row: 58 });
-  // Under the terrace clear of its cliff, then along the stair's foot from its open side.
-  // The cloister's four walks round the walled garth: the north walk under the terrace, the gate road in at the west
-  // walk, the south walk on to the yard's stair and down the Cell Row.
-  t.road([4, 30], [23, 30]);
-  t.road([23, 19], [53, 19], [53, 17], [52, 17]);
-  for (const c of [23, 24, 45, 46]) t.road([c, 20], [c, 39]);
-  t.road([23, 38], [46, 38]);
-  t.road([46, 40], [55, 40]);
-  t.road([46, 14], [53, 12], [60, 16], [64, 22]);
-  for (const c of [33, 34]) t.road([c, 40], [c, 50]);
+  edgeWay(t, { col: 33, row: 56 }, { col: 33, row: 58 });
+  t.road([4, 30], [16, 30]);
+  for (const c of [33, 34]) t.road([c + 4, 39], [c, 43], [c, 55]);
 
-  // The Cloister Gate: a tower each side, a lantern at each foot, and the stakes for the taken that got up again.
+  // The Cloister Gate: a tower each side, a lantern at each foot, the stakes for the taken that got up again, and the
+  // Lay House where the taken were laid out. The skull guard keeps the bastion stair.
   for (const [c, r] of [[9, 27], [9, 33]] as const) prop("tower", c, r, blue);
   for (const [c, r] of [[11, 28], [11, 32]] as const) prop("sconce", c, r);
-  for (const c of [13, 15, 17]) for (const r of [28, 32]) prop("skullSpike", c, r, pinned);
-  for (const [c, r] of [[14, 33], [18, 27]] as const) prop("bones", c, r);
-  // The Lay House, where the taken were laid out, its door on the court.
-  prop("house3", 16, 34, { ...blue, fixed: true });
-  prop("house2", 16, 26, { ...blue, fixed: true });
-  who("pawn", 19, 33, { ...keeper, act: "hammer", flip: true });
-  who("skullGuard", 19, 29);
+  for (const c of [13, 15]) for (const r of [28, 32]) prop("skullSpike", c, r, pinned);
+  for (const [c, r] of [[14, 33], [16, 27]] as const) prop("bones", c, r);
+  prop("house3", 13, 34, home);
+  prop("house2", 11, 26, home);
+  who("pawn", 16, 33, { ...keeper, act: "hammer", flip: true });
+  who("skullGuard", 16, 29);
 
-  // The Garth: graves in rows on the shoulder, the dead yew on the crown, the Keeper digging the next and the dead it
-  // dug up for wandering off. The lodge at the hill's foot.
-  prop("deadTree", 8, 13, { scale: 1.6, fixed: true });
-  for (const [c, r] of [[5, 16], [7, 16], [9, 16], [11, 16], [5, 18], [7, 18], [9, 18], [11, 18], [6, 20], [8, 20], [10, 20]] as const) prop("skullSpike", c, r, pinned);
-  for (const [c, r] of [[6, 17], [10, 19], [4, 14]] as const) prop("bones", c, r);
-  prop("tools", 12, 19);
-  who("pawn", 11, 19, { ...keeper, act: "pickaxe", flip: true });
-  who("pawn", 6, 19, { ...keeper, act: "pickaxe" });
-  prop("house1", 5, 24, { ...blue, fixed: true });
-  who("skull", 5, 15, { to: { col: 10, row: 15 } });
+  // The Garth: graves in rows on the shoulder, the dead yew on the crown with the Keepers' last offering under it, the
+  // Keeper digging the next, and the dead it dug up for wandering off. The lodge at the hill's foot.
+  prop("deadTree", 8, 12, { scale: 1.6, fixed: true });
+  prop("goldStone", 9, 13);
+  for (const [c, r] of [[5, 15], [7, 15], [9, 15], [11, 15], [6, 17], [8, 17], [10, 17]] as const) prop("skullSpike", c, r, pinned);
+  for (const [c, r] of [[4, 14], [12, 17]] as const) prop("bones", c, r);
+  prop("tools", 11, 18);
+  who("pawn", 11, 16, { ...keeper, act: "pickaxe", flip: true });
+  who("pawn", 5, 18, { ...keeper, act: "pickaxe" });
+  prop("house1", 6, 22, home);
+  who("skull", 5, 16, { to: { col: 10, row: 16 } });
 
-  // The cloister: the garth walled in a rail round the still pond, its gate on the south walk, a yew at each corner;
-  // the west and east walks each an alley between two ranges, the outer west range broken for the gate road; lanterns
-  // at the walks' corners. The taken Keepers walk the hours clear of the chapel's fire.
-  t.fences.push({ col: 29, row: 23, w: 12, h: 13, gate: 5, gateW: 2 });
-  for (const [c, r] of [[30, 24], [38, 24], [30, 33], [38, 33]] as const) prop("tree", c + 0.4, r + 0.6, pinned);
-  for (const [c, r] of [[33, 28], [37, 30]] as const) prop("waterRock", c, r, pinned);
-  for (const [c, r] of [[31, 32], [39, 27], [36, 33]] as const) prop("bush", c, r);
-  const ranges = ["house1", "house2", "house3"] as const;
-  for (const r of [22, 25, 34, 37]) prop(ranges[r % 3]!, 20, r, { ...blue, fixed: true });
-  for (const r of [25, 28, 31, 34]) prop(ranges[(r + 1) % 3]!, 26, r, { ...blue, fixed: true });
-  for (const r of [25, 28, 31, 34]) prop(ranges[(r + 2) % 3]!, 43, r, { ...blue, fixed: true });
-  for (const r of [22, 25, 28, 31, 34, 37]) prop(ranges[r % 3]!, 48, r, { ...blue, fixed: true });
-  for (const [c, r] of [[25, 21], [44, 21], [25, 37], [44, 37]] as const) prop("sconce", c, r);
-  for (const [c, r, tc, tr] of [[23, 22, 23, 36], [26, 38, 42, 38], [30, 20, 36, 20]] as const) who("skull", c, r, { to: { col: tc, row: tr } });
-  who("thief", 45, 24, { to: { col: 45, row: 34 } });
-  for (const [c, r] of [[24, 33], [21, 19], [44, 30], [31, 38]] as const) prop("bones", c, r);
-  // The shaman keeps the south walk's corner, out of the fire's sight.
-  who("shaman", 46, 36);
+  // The cloister walk round the sunk garth: the ranges on its outer rims, the dorter on the lip over the garth, lanterns
+  // at its corners, the taken Keepers walking the hours clear of the chapel's fire. In the garth, a yew at each corner
+  // and gold by the still pond.
+  for (const [c, r] of [[26, 20], [23, 23], [23, 26]] as const) prop(["house1", "house2", "house3"][r % 3]!, c, r, home);
+  prop("house2", 24, 33, home);
+  for (const r of [20, 23, 26, 29]) prop(["house3", "house1", "house2"][r % 3]!, 47, r, home);
+  prop("house1", 42, 33, home);
+  for (const [i, c] of [31, 34, 37, 40].entries()) prop(["house2", "house3", "house1", "house2"][i]!, c, 21, home);
+  for (const [c, r] of [[25, 21], [44, 21], [27, 35], [44, 34]] as const) prop("sconce", c, r);
+  for (const [c, r] of [[31, 23], [40, 23], [31, 33], [39, 33]] as const) prop("tree", c + 0.4, r + 0.6, pinned);
+  for (const [c, r] of [[35, 27], [38, 29]] as const) prop("waterRock", c, r, pinned);
+  for (const [c, r] of [[30, 31], [41, 26]] as const) prop("bush", c, r);
+  prop("goldStone", 40, 31);
+  for (const [c, r, tc, tr] of [[25, 22, 25, 32], [28, 36, 44, 36], [27, 18, 37, 18]] as const) who("skull", c, r, { to: { col: tc, row: tr } });
+  who("thief", 46, 23, { to: { col: 46, row: 33 } });
+  for (const [c, r] of [[23, 31], [44, 30], [32, 36]] as const) prop("bones", c, r);
+  who("shaman", 47, 35);
   // The Warlord dead, the Keepers come up the Sisters' Stair and walk the round themselves.
-  for (const [c, r, tc, tr] of [[24, 26, 24, 35], [28, 39, 40, 39]] as const) who("monk", c, r, { ...keeper, when: "warlordDead", to: { col: tc, row: tr } });
+  for (const [c, r, tc, tr] of [[25, 22, 25, 32], [31, 37, 42, 37]] as const) who("monk", c, r, { ...keeper, when: "warlordDead", to: { col: tc, row: tr } });
 
   // The Cell Row: the Keepers' cells down each side of the lane to the stair head, one Keeper mending a door; gold left
-  // in the south wall and a thief who knows it.
-  for (const [i, r] of [43, 46, 49].entries()) {
-    prop(["house1", "house2", "house3"][i]!, 30, r, { ...blue, fixed: true });
-    prop(["house2", "house3", "house1"][i]!, 36, r, { ...blue, fixed: true });
+  // in a cell and a thief who knows it.
+  for (const [i, r] of [42, 45, 48].entries()) {
+    prop(["house1", "house2", "house3"][i]!, 31, r, home);
+    prop(["house2", "house3", "house1"][i]!, 36, r, home);
   }
-  who("pawn", 32, 44, { ...keeper, act: "hammer" });
-  prop("goldStone", 38, 50);
-  who("thief", 32, 47, { to: { col: 35, row: 47 } });
-  who("monk", 34, 49, { ...keeper, when: "sistersStair" });
+  who("pawn", 32, 43, { ...keeper, act: "hammer" });
+  prop("goldStone", 38, 45);
+  who("thief", 32, 46, { to: { col: 35, row: 46 } });
+  who("monk", 34, 50, { ...keeper, when: "sistersStair" });
 
-  // The chapel on its terrace, the Ward's fire at its door, a Keeper bringing it wood off the yard's stack; lanterns in
-  // pairs up the stair and along the terrace to the door.
+  // The chapel on its terrace, the Ward's fire at its door at the head of the lanterned stair, a Keeper bringing it
+  // wood off the shelf. The priors' row along the terrace west of the chapel, yews behind it.
   prop("monastery", 40, 11, blue);
-  t.fires.push({ col: 46, row: 14 });
-  for (const [c, r] of [[51, 15], [54, 15], [48, 12], [48, 16], [43, 13], [43, 16]] as const) prop("sconce", c, r);
-  who("pawn", 60, 14, { ...keeper, act: "wood", to: { col: 47, row: 15 } });
-  who("monk", 44, 15, keeper);
-  // The priors' row along the terrace's south lip west of the chapel, yews behind the chapel.
-  for (const [i, c] of [25, 29, 33].entries()) prop(["house1", "house2", "house1"][i]!, c, 14, { ...blue, fixed: true });
-  for (const [c, r] of [[34, 8], [47, 9], [49, 10]] as const) prop("tree", c + 0.4, r + 0.6, pinned);
-  // The Bell Stair's landing: the belfry's foot, the bell tower stood over the terrace's west end, lanterns at the stair.
-  prop("tower", 20, 8, blue);
-  prop("house1", 18, 11, { ...blue, fixed: true });
-  who("pawn", 34, 9, { ...keeper, act: "wood", to: { col: 22, row: 9 } });
-  for (const [c, r] of [[25, 7], [30, 7]] as const) prop("sconce", c, r);
-  prop("bones", 22, 11);
+  t.fires.push({ col: 46, row: 13 });
+  for (const [c, r] of [[47, 16], [51, 17], [44, 14], [49, 12]] as const) prop("sconce", c, r);
+  who("pawn", 58, 14, { ...keeper, act: "wood", to: { col: 47, row: 13 } });
+  who("monk", 44, 11, keeper);
+  for (const [i, c] of [22, 26, 33].entries()) prop(["house1", "house2", "house1"][i]!, c, 13, home);
+  for (const [c, r] of [[35, 10], [44, 10], [49, 11]] as const) prop("tree", c + 0.4, r + 0.6, pinned);
+  // The Bell landing: the bell tower over the terrace's west end, lanterns at its stair, a Keeper carrying up wood.
+  prop("tower", 21, 5, home);
+  for (const [c, r] of [[29, 8], [30, 7]] as const) prop("sconce", c, r);
+  prop("bones", 23, 6);
+  who("pawn", 34, 10, { ...keeper, act: "wood", to: { col: 24, row: 6 } });
 
-  // The Coppice: the Keepers fell its wood and carry it down to the piles at the yard's head.
-  for (const [c, r] of [[63, 18], [68, 17]] as const) prop("logPile", c, r);
-  fell(t, { col: 62, row: 17 }, { col: 64, row: 9 }, keeper);
-  fell(t, { col: 64, row: 19 }, { col: 70, row: 7 }, keeper);
-  fell(t, { col: 67, row: 18 }, { col: 76, row: 9 }, { ...keeper, left: true });
-  fell(t, { col: 70, row: 17 }, { col: 81, row: 11 }, { ...keeper, left: true });
-  for (const [c, r] of [[79, 6], [83, 9], [72, 12], [60, 11]] as const) prop("tree", c + 0.4, r + 0.6, pinned);
-  prop("house1", 77, 13, { ...blue, fixed: true });
-  prop("house2", 67, 7, { ...blue, fixed: true });
-  // The Coppice's crest watches the Emberwood road, empty.
-  prop("watchtower", 83, 12, pinned);
-  who("pawn", 66, 19, { ...keeper, act: "wood", to: { col: 62, row: 32 } });
+  // The Coppice: the Keepers fell its wood and carry it down to the piles on the shelf. Its crest watches the
+  // Belfry over the trees.
+  for (const [c, r] of [[57, 16], [62, 16]] as const) prop("logPile", c, r);
+  fell(t, { col: 60, row: 13 }, { col: 66, row: 8 }, keeper);
+  fell(t, { col: 63, row: 13 }, { col: 71, row: 8 }, keeper);
+  fell(t, { col: 65, row: 12 }, { col: 76, row: 10 }, { ...keeper, left: true });
+  fell(t, { col: 67, row: 13 }, { col: 79, row: 12 }, { ...keeper, left: true });
+  for (const [c, r] of [[73, 7], [70, 9], [72, 12]] as const) prop("tree", c + 0.4, r + 0.6, pinned);
+  prop("house1", 77, 13, home);
+  prop("house2", 67, 10, home);
+  prop("watchtower", 84, 8, pinned);
+  who("pawn", 60, 17, { ...keeper, act: "wood", to: { col: 65, row: 31 } });
 
-  // The forge yard: the foundry's sheds in one line along the west rim; the forge under the bench, Brenna's anvil before
-  // it and a Keeper at the second, the yard's stock between.
-  for (const [i, r] of [22, 25, 28, 31, 34].entries()) prop(["house1", "house2", "barracks", "house2", "house1"][i]!, 59, r, { ...blue, fixed: true });
-  prop("house3", 71, 23, { ...blue, fixed: true });
-  for (const [c, r, art] of [[64, 27, "tools"], [62, 31, "woodPile"], [64, 25, "woodPile"], [72, 28, "goldStone"], [63, 28, "logPile"]] as const) prop(art, c, r);
-  who("pawn", 65, 29, { ...keeper, act: "hammer", flip: true });
-  // The casting pit: the mould, the founders' tools, a Keeper breaking the old bell.
+  // The forge yard: the foundry's sheds in one line along the west rim; the forge on its ledge, Brenna's anvil under
+  // it and a Keeper at the second, the yard's stock between, the smith's gold by the forge door.
+  for (const [i, r] of [23, 26, 29, 32].entries()) prop(["house1", "house2", "barracks", "house1"][i]!, i === 2 ? 65 : 64, r, home);
+  prop("house3", 70, 21, home);
+  prop("goldStone", 72, 22);
+  for (const [c, r, art] of [[66, 28, "tools"], [67, 32, "woodPile"], [67, 24, "woodPile"], [72, 28, "goldStone"], [67, 30, "logPile"]] as const) prop(art, c, r);
+  who("pawn", 67, 27, { ...keeper, act: "hammer", flip: true });
+  for (const [c, r] of [[71, 31], [69, 33]] as const) prop("sconce", c, r);
+  for (const [c, r] of [[61, 19], [72, 33]] as const) who("skull", c, r, { to: { col: c + 3, row: r } });
+  // The ore bench up the yard's east side, the knoll over it with the old cut in its face: Keepers in with picks and out
+  // with the ore to the heap, carriers taking it down the bench stair to the forge. Ore left lying on the knoll.
+  prop("goldMine", 80, 23, pinned);
+  heap(t, 76, 29);
+  who("pawn", 78, 26, { ...keeper, act: "dig", to: { col: 80, row: 24 } });
+  who("pawn", 79, 27, { ...keeper, act: "dig", to: { col: 81, row: 24 }, flip: true });
+  who("pawn", 80, 30, { ...keeper, act: "dig", to: { col: 79, row: 24 } });
+  who("pawn", 70, 27, { ...keeper, act: "fetch", to: { col: 78, row: 30 } });
+  who("pawn", 68, 31, { ...keeper, act: "fetch", to: { col: 77, row: 31 } });
+  prop("goldStone", 80, 21);
+  prop("house2", 80, 32, home);
+  // The casting pit, where the bells were cast and lowered down the pier: the mould, the founders' tools, a Keeper
+  // breaking the old bell.
   prop("rock", 67.4, 35.6, { scale: 1.2, fixed: true });
-  prop("tools", 69, 36);
+  prop("tools", 65, 38);
   who("pawn", 66, 36, { ...keeper, act: "hammer" });
-  // The old cut in the knoll's face over the bench: Keepers in with picks and out with the ore to the heap at the bench's
-  // stair head, carriers taking it down to the forge.
-  prop("goldMine", 80, 24, pinned);
-  heap(t, 75, 27);
-  who("pawn", 76, 29, { ...keeper, act: "dig", to: { col: 80, row: 25 } });
-  who("pawn", 79, 28, { ...keeper, act: "dig", to: { col: 81, row: 25 }, flip: true });
-  who("pawn", 80, 30, { ...keeper, act: "dig", to: { col: 79, row: 25 } });
-  who("pawn", 70, 27, { ...keeper, act: "fetch", to: { col: 75, row: 29 } });
-  who("pawn", 68, 31, { ...keeper, act: "fetch", to: { col: 77, row: 29 } });
-  prop("house2", 81, 34, { ...blue, fixed: true });
-  for (const [c, r] of [[71, 31], [64, 31], [69, 32]] as const) prop("sconce", c, r);
-  for (const [c, r] of [[62, 24], [79, 33]] as const) who("skull", c, r, { to: { col: c + 3, row: r } });
-  // The pier: lanterns at the lift's head; the lift running, Brenna's work goes down it to Old Town.
-  for (const [c, r] of [[66, 51], [70, 51]] as const) prop("sconce", c, r);
+  // The pier: lanterns at the lift's head, the watchtower over the Harbour road; the lift running, Brenna's work goes
+  // down it to Old Town.
+  for (const [c, r] of [[66, 54], [70, 54]] as const) prop("sconce", c, r);
   prop("watchtower", 70, 46, pinned);
-  who("pawn", 68, 38, { ...keeper, act: "gold", when: "oldLiftDown", to: { col: 68, row: 51 } });
+  prop("house1", 66, 49, home);
+  who("pawn", 67, 39, { ...keeper, act: "gold", when: "oldLiftDown", to: { col: 68, row: 53 } });
 
   const notes: Note[] = [
     { at: { col: 6, row: 31 }, text: "The bell has not rung since the Grey came." },
@@ -1050,11 +1022,11 @@ function chapel(): AreaMap {
   ];
   const districts: District[] = [
     { name: "The Cloister Gate", at: { col: 9, row: 30 }, levels: [1], palette: [4], dress: "greyfall", decor: 1.5 },
-    { name: "The Garth", at: { col: 8, row: 17 }, levels: [1, 2, 3], palette: [4, 3], dress: "barrowmoor", decor: 1.5 },
-    { name: "The Cloister", at: { col: 34, row: 22 }, levels: [1], palette: [3], dress: "harbour", decor: 1 },
-    { name: "The Chapel", at: { col: 40, row: 10 }, levels: [2, 3], palette: [2], dress: "harbour", decor: 1 },
-    { name: "The Coppice", at: { col: 73, row: 10 }, levels: [2], palette: [3], dress: "harbour", decor: 1.5 },
-    { name: "The Forge Yard", at: { col: 68, row: 28 }, levels: [2], palette: [3], dress: "harbour", decor: 1.5 },
+    { name: "The Garth", at: { col: 8, row: 15 }, levels: [1, 2, 3], palette: [4, 3], dress: "barrowmoor", decor: 1.5 },
+    { name: "The Cloister", at: { col: 35, row: 26 }, levels: [1, 2], palette: [3], dress: "harbour", decor: 1 },
+    { name: "The Chapel", at: { col: 40, row: 10 }, levels: [3, 4], palette: [2], dress: "harbour", decor: 1 },
+    { name: "The Coppice", at: { col: 74, row: 9 }, levels: [3, 4], palette: [3], dress: "harbour", decor: 1.5 },
+    { name: "The Forge Yard", at: { col: 68, row: 28 }, levels: [2, 3, 4, 5], palette: [3], dress: "harbour", decor: 1.5 },
     { name: "The Cell Row", at: { col: 33, row: 45 }, levels: [1], palette: [4], dress: "harbour", decor: 1.5 },
   ];
   const tier = lowStreets(t.finish({ chapel: 0.02 }, [{ col: 6, row: 30 }]));
@@ -1066,7 +1038,8 @@ function chapel(): AreaMap {
  * castle's curtain wall over the garrison's wards. In at the Gate Yard's bastion
  * from the Burg's crest, up the West Lane onto the Upper Ward, up the gate tower
  * onto the wall, along its walk past three tower bastions to the Bull's Gate at
- * its east end. Off the way up, Anvil Row runs east to the Muster and its dead elm,
+ * its east end. Off the way up, Anvil Row runs east, the armourers' terrace and the
+ * Shambles' ledge a height up off it, to the Muster and its dead elm,
  * the Drill Yard under the garrison's rim, and the Woodyard in the trees behind. A
  * back stair drops off the walk onto the Upper Ward.
  */
@@ -1083,42 +1056,61 @@ function ramparts(): AreaMap {
     who(kind, c, r, { color: "black", flip: more.flip ?? false, when: "warlordDead" });
   };
 
-  // Each place its own ground, the woods between: the gate tower and the walk (3) with a bastion off it for each
-  // tower; the Upper Ward a shelf under it (2); below, the Gate Yard, the West Lane, Anvil Row, the Muster, the Drill
-  // Yard and the Woodyard, each a pocket of lowland.
-  for (const [x, y, w, h] of [
-    [4, 4, 14, 11], [18, 7, 64, 3], [27, 4, 5, 3], [43, 4, 5, 3], [59, 4, 5, 3], [70, 5, 11, 2],
-    [4, 15, 14, 5], [18, 10, 40, 11], [22, 21, 6, 1],
-    [2, 36, 17, 10], [4, 34, 10, 2], [7, 20, 9, 16],
-    [19, 36, 39, 9], [22, 35, 8, 1], [46, 35, 9, 1], [32, 28, 13, 8], [34, 26, 8, 2],
-    [40, 21, 20, 8], [62, 14, 6, 10], [59, 24, 14, 8], [56, 32, 8, 9], [64, 22, 5, 2],
-  ] as const) t.ground("ramparts", x, y, w, h);
-  // The ground the places close round is woods.
-  for (const [x, y, w, h] of [[16, 20, 24, 16], [45, 29, 14, 7]] as const)
-    for (let r = y; r < y + h; r++) for (let c = x; c < x + w; c++) if (t.at(c, r) === "~") (t.ground("ramparts", c, r, 1, 1), t.put(c, r, "T"));
-  t.block(3, 4, 5, 14, 10);
-  t.block(3, 18, 7, 64, 3);
-  for (const x of [27, 43, 59]) t.block(3, x, 4, 5, 3);
-  // The walk widened at its east end, room for the rest before the Bull's Gate.
-  t.block(3, 70, 5, 11, 2);
-  t.block(2, 4, 15, 14, 5);
-  t.block(2, 18, 10, 40, 11);
-  t.block(2, 22, 21, 6, 1);
-  t.block(2, 12, 20, 4, 2);
-  t.stair(2, 11, 21, "L");
-  t.stair(3, 18, 14, "R");
-  // The back stair: a landing off the walk down onto the Upper Ward.
-  t.block(3, 50, 10, 3, 3);
-  t.stair(3, 53, 12, "R");
-  // The garrison's rim, jutting off the Upper Ward over the Drill Yard, a stair down at either end.
-  t.block(2, 44, 21, 14, 2);
-  t.stair(2, 43, 22, "L");
-  t.stair(2, 58, 22, "R");
-  // The Gate Yard's bastion across the road in: a half either side of it, a stair up each outer corner.
-  t.block(2, 5, 41, 4, 3);
-  t.block(2, 12, 41, 4, 3);
-  t.stair(2, 4, 43, "L");
-  t.stair(2, 16, 43, "R");
+  // Each place its own ground, drawn tile by tile so no edge runs straight, the woods ("T") between: the gate tower and
+  // the walk (^) with a bastion off it for each tower and the back stair's landing; the gatekeepers' shelf, the Upper
+  // Ward and the garrison's rim (#) under it; below, the Gate Yard and its bastion, the West Lane, Anvil Row, the
+  // Muster, the Drill Yard and the Woodyard, each a pocket of lowland.
+  const land = [
+    "TTTT^^TTTTTTT^^TTTTTTTTTTTTTT^^^^TTTTTTTTTTTT^^TTTTTTTTTTTTTT^^^TTTTT^^TTT^^^^^^TTTT",
+    "TTTT^^^^TTT^^^^^^TTTTTTTTTTT^^^^^TTTTTTTTTTT^^^^TTTTTTTTTTTT^^^^^TTTT^^^^^^^^^^^^TTT",
+    "TTTTT^^^^^^^^^^^^TT^TTTTTTTT^^^^TTTTT^^^TTTT^^^^^^TTTTTTTT^^^^^^^TTT^^^^^^^^^^^^^TTT",
+    "TTTTT^^^^^^^^^^^^TT^^^^TTT^^^^^^^TT^^^^^^^TT^^^^^^^^TTT^^^^^^^^^^T^^^^^^^^^^^^^^^^TT",
+    "TTTTT^^^^^^^^^^^TTT^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^TT",
+    "TTTTTT^^^^^^^^^^TTTT^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^TTT",
+    "TTTTTT^^^^^^^^^^^TTT^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^t^TT",
+    "TTTTTT^^^^^^^^^^^TTTT^^^^^^^##^^^^^^^##^^^^^^###^^^^^####^^^^^^^^^TT^^^^^^^TTT^^^TTT",
+    "TTTTT^^^^^^^^^^^^^TTT###^^#######^^######^^#######^^^######T^^^TTTTTTT^^TTTTTTTT^TTT",
+    "TTTTT^^^^^^^^^^^^^T###############################^^^]#####TTTTTT...TTTTTTTTTTTTTTTT",
+    "TTTT^^^^^^^^^^^^^^T########################################TTTT.......TTTTTTTTTTTTTT",
+    "TTTT^^^^###^^^^^^^]#######################################TT............TTTTTTTTTTTT",
+    "TTTTT^#######^############################################T...............TTTTTTTTTT",
+    "TTTT#####################################################TTT...............TTTTTTTTT",
+    "TTTT#############t#######################################TTT...............TTTTTTTTT",
+    "TTTT#############t######################################TTTTT..............TTTTTTTTT",
+    "TTTTTT###########tt#####################################T#TTT...............TTTTTTTT",
+    "TTTTT...########.tt#########tt############tt############T#TT................TTTTTTTT",
+    "TTTTT......<####.ttt#####ttttttt########tttt##############TT.................TTTTTTT",
+    "TTTTT...........tttt###tttttttttttt###ttttt<##############>..................TTTTTTT",
+    "TTTTTT..........ttttttttttttttttttttttttt....##..########....................TTTTTTT",
+    "TTTTTT..........ttttttttttttttttttt.tttt............###.....................TTTTTTTT",
+    "TTTTTT...........tttttttttttttttt.....t.....................................TTTTTTTT",
+    "TTTTTTT..........tttttttttttttttt...........................................TTTTTTTT",
+    "TTTTTTT...........tttttttttttttt...........................................TTTTTTTTT",
+    "TTTTTT............ttttttttttttt............................................TTTTTTTTT",
+    "TTTTTT...........ttttttttttttttt...........................................TTTTTTTTT",
+    "TTTTT............ttttttttttttttt..........................t...............TTTTTTTTTT",
+    "TTTTT...........tttttttttttttttt.............t.......tttt.............TTTTTTTTTTTTTT",
+    "TTTTTT..........ttttttttttttttt...............tt...tttt............TTTTTTTTTTTTTTTTT",
+    "TTTTTT...........ttttttttttttttt.............tttttttttt..........TTTTTTTTTTTTTTTTTTT",
+    "TTTTT............ttttt..tttttttt.............tttttt..tt..........TTTTTTTTTTTTTTTTTTT",
+    "TTTT.............tttttt....tt.........tt.......tt................TTTTTTTTTTTTTTTTTTT",
+    "TTTT................ttt.........................................TTTTTTTTTTTTTTTTTTTT",
+    "TTT.............................................................TTTTTTTTTTTTTTTTTTTT",
+    "TTT.............................................................TTTTTTTTTTTTTTTTTTTT",
+    "TTT........................##........................##..........TTTTTTTTTTTTTTTTTTT",
+    "TTTT.....................#######......t.......##t..######........TTTTTTTTTTTTTTTTTTT",
+    "TTTT.####...####........tt########............###########.........TTTTTTTTTTTTTTTTTT",
+    "TTT..####...####.........t#######..............###########........TTTTTTTTTTTTTTTTTT",
+    "TTT.<####...####>........########T.............###########........TTTTTTTTTTTTTTTTTT",
+    "TTT.....................<#######TT............TT##########>......TTTTTTTTTTTTTTTTTTT",
+    "TTT........................#####TT.....TT.....TT########.........TTTTTTTTTTTTTTTTTTT",
+    "TTTTTTTT.......TTT.........T##TTTTT..TTTTTTT...TTT######........TTTTTTTTTTTTTTTTTTTT",
+    "TTTTTTTTTT...TTTTTTT..TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT##TTTTTT..TTTTTTTTTTTTTTTTTTTTTT",
+  ];
+  // "t" the woods walled in between the places: land, or they would stay sea.
+  land.forEach((line, r) =>
+    [...line].forEach((ch, c) => ch === "T" || (t.ground("ramparts", c, r + 3, 1, 1), ch === "t" ? t.put(c, r + 3, "T") : stamp(t, [ch], c, r + 3))),
+  );
 
   edgeWay(t, { col: 10, row: 45 }, { col: 10, row: 48 });
   edgeWay(t, { col: 81, row: 8 }, { col: 82, row: 8 }, 3);
@@ -1136,6 +1128,8 @@ function ramparts(): AreaMap {
     who("archer", c, 42.25, { color: "black", perch: 1.85 });
   }
   for (const c of [3, 17]) prop("sconce", c, 44);
+  prop("goldStone", 15, 42);
+  who("slingshot", 8, 41);
   prop("barracks", 5, 38, wall);
   for (const [c, r] of [[14, 37], [16, 38], [13, 39]] as const) prop("skullSpike", c, r);
   prop("woodPile", 8, 37);
@@ -1176,6 +1170,7 @@ function ramparts(): AreaMap {
   prop("archery", 54, 22, wall);
   prop("cannon", 57, 21, pinned);
   for (const c of [50, 52]) taken("pawn", c, 20, { act: "gold", flip: c > 50 });
+  prop("goldStone", 51, 20);
   // The Drill Yard below it: taken lancers idle at their posts till the muster calls them to their marks.
   const marks = [47, 51, 55].flatMap((c) => [[c, 26], [c, 28]] as const);
   const posts = [[44, 25], [46, 24], [49, 24], [53, 24], [56, 25], [58, 27]] as const;
@@ -1193,6 +1188,7 @@ function ramparts(): AreaMap {
   row([21, 24, 27, 30, 46, 49, 52, 55], 37, [52]);
   row([20, 23, 34, 37, 40, 43, 46], 43);
   for (const [c, r, art] of [[27, 42, "tools"], [30, 43, "woodPile"], [31, 42, "tools"]] as const) prop(art, c, r, pinned);
+  prop("goldStone", 29, 44);
   for (const [c, r, flip] of [[27, 43, false], [29, 42, true], [30, 42, false]] as const) taken("pawn", c, r, { act: "hammer", flip });
   taken("pawn", 33, 40, { act: "hammer" });
   who("skull", 22, 40, { to: { col: 31, row: 40 } });
@@ -1209,7 +1205,6 @@ function ramparts(): AreaMap {
   }
   for (const [c, r] of [[52, 25], [55, 27]] as const) taken("pawn", c, r, { act: "fetch", to: { col: 65, row: 30 }, flip: true });
   for (const [c, r, art] of [[60, 30, "stump"], [61, 17, "stump"], [66, 15, "stump"], [60, 24, "woodPile"]] as const) prop(art, c, r);
-  t.grove(72, 27, 1.5, 2.5, 1);
   who("gnoll", 61, 35, { to: { col: 61, row: 39 } });
   prop("goldStone", 66, 15);
   // The wall walk: a tower on each bastion with its taken archer and its gun; the goblins who took the walk, and kept
@@ -1219,9 +1214,11 @@ function ramparts(): AreaMap {
     who("archer", c, 5.25, { color: "black", perch: 1.85 });
     prop("cannon", c + 3, 6, pinned);
   }
-  for (const [c, r] of [[24, 8], [40, 9], [56, 8]] as const) who("spear", c, r);
+  for (const [c, r] of [[30, 5], [40, 9], [62, 5]] as const) who("spear", c, r);
   who("torch", 33, 8, { to: { col: 38, row: 8 } });
   for (const [c, r] of [[46, 7], [77, 8]] as const) prop("bones", c, r);
+  prop("goldStone", 46, 4);
+  prop("meat", 61, 4);
   prop("skullSpike", 64, 9);
   // The rest before the Bull's Gate, on the end of the walk the goblins kept off: the gate's tower, its guns turned
   // in on the walk, a lantern either side of the way through.
@@ -1232,6 +1229,7 @@ function ramparts(): AreaMap {
 
   const notes: Note[] = [
     { at: { col: 10, row: 44 }, text: "A narrow wall. What holds it does not turn aside." },
+    { at: { col: 34, row: 31 }, text: "Forty fell in here for Kingsrest. The rest of us hold the rank till they come back." },
   ];
   const exits: AreaExit[] = [
     { to: "burg", name: "Rampart Gate", kind: "open", at: { col: 10, row: 48 } },
@@ -1282,65 +1280,65 @@ function burg(): AreaMap {
   t.ground("burg", 0, 0, 96, 64);
   const BURG = [
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT^^^^^TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT^^^^^^^^^^^^^TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-    "T........TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT^^^^^^^^^^^^^^^TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-    "T........TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT^^^^^^^^^^^^^^^^###TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-    "T........TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT^^^^^^^^^^^^^^]###TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-    "T........TTTTTTTTTTTTTTTTTTTTTTTTT#############################TTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-    "T........TTTTTTTTTTTTTTTTTTTTTT##################################TTTTTTTTTTTTTTTTTTTTTTTTTTT",
-    "TT......TTTTTTTTTTTTTTTTTTTTT######################################TTTTTTTTTTTTTTTTTTTTTTTTT",
-    "TT......TTTTTTTTTTTTTTTTTTTT#########################################TTTTTTTTTTTTTTTTTTTTTTT",
-    "TT......TTTTTTTTTTTTTTTTTTTT##########################################TTTTTTTTTTTTTTTTTTTTTT",
-    "TT......TTTTTTTTTTTTTTTTTTT.<##########################################TTTTTTTTTTTTTTTTTTTTT",
-    "TT.........................................TTTTTTTTTTTTTTTTTTTTT#######################TTTTT",
-    "TT.........................................TTTTTTTTTTTTTTTTTTTTT########################TTTT",
-    "TT.........................................TTTTTTTTTTTTTTTTTTTTT#########################TTT",
-    "TT.........................................TTTTTTTTTTTTTTTTTTTTT#########################TTT",
-    "TT......TTTTTTTTTTTTTTTTTTTTTT.............TTTTTTTTTTTTTTTTTTTTT#########################TTT",
-    "TT......TTTT####^^^^^^^^###TTT.............TTTTTTTTTTTTTTTTTTTTT#########################TTT",
-    "TT......TTT####^^^^^^^^^^###TT.............TTTTTTTTTTTTTTTTTTTTT#########################TTT",
-    "TT......TT#####^^^^^^^^^^^###T.............TTTTTTTTTTTTTTTTTTTTTT#######################TTTT",
-    "TT......TT#####[^^^^^^^^^####T.....ww......TTTTTTTTTTTTTTTTTTTTT.<#####################>.TTT",
-    "TT......TT###################T.....................................TTTTTTTTTTTTTTTTT.......T",
-    "TT......TT###################T.....................................TTTTTTTTTTTTTTTTT.......T",
-    "TT......TTT##################T.....................................TTTTTTTTTTTTTTTTT.......T",
-    "TT......TTT#################TT.....................................TTTTTTTTTTTTTTTTT.......T",
-    "TT......TTTT################TT.....................................TTTTTTTTTTTTTTTTT.......T",
-    "TT..........<#############TTTT.............TTTTTTTTTTTTTTTTT....TTTTTTTTTTTTTTTTTTTT.......T",
-    "TT.....................................TTTTT#############TTT....TTTTTTTTTTTTTTTTTTTT.......T",
-    "TT.....................................TTTT###############TT....TTTTTTTTTTTTTTTTTTTT.......T",
-    "TT.....................................TTT#################T....TTTTTTTTTTTTTTTTTTTT.......T",
-    "TT......TTTTTTTTTTTTTTTTTTTTTTTTTT.....TTT##################....TTTTTTTTTTTTTTTTTTTT.......T",
-    "TT......TTTTTTTTTTTTTTTTTTTTTTTTTT.....TTT##################....TTTTTTTTTTTTTTTTTTTT.......T",
-    "TT......TTTTTTTTTTTTTTTTTTTTTTTTTT.........################T....TTTTTTTTTTTTTTTTTTTT.......T",
-    "TT......TTTTTTTTTTTTTTTTTTTTTTTTTT.........<###############>....TTTTTTTTTTTTTTTTTTTT.......T",
-    "TTTTTTT...............TTTT......................................TTTT..................TTTTTT",
-    "TTTTTT................TTT.......................................TTTT..................TTTTTT",
+    "TTTTT...TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT^^^^^^^^^^^^^TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "TT.......TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT^^^^^^^^^^^^^^^TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "TT.......TTTTTTTTTTTTTTTTTTTTTTTTT##TTTTTTT^^^^##^^^^^^^^^^###TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "TT........TTTTTTTTTTTTTTTTTTTTTTTT##TTT##TTT########^^^^^^]###TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "TTT.......TTTTTTTTTTTTTTTTTTTTT#######T####T##########^^#######TTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "TTT........TTTTTTTTTTTTTTTTTTTT##################################TTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "TTTT...TTTTTTTTTTTTTTTTTTTTTT######################################TTTTTTTTTTTTTTTTTTTTTTTTT",
+    "TTT....TTTTTTTTTTTTT..TTTTTT#########################################TTTTTTTTTTTTTTTTTTTTTTT",
+    "TTT...TTTT.TTTTTTT.......TTT###########################################TT###TTTTTTTTTT#TTTTT",
+    "TT....TTTT...TT..........TT.<##.#..#######.###T##TTTT#########################TTTTTTTT#TTTTT",
+    "T.....TTTT...TT....................#..####.TTTT##TTTTT########T##################TTTT##TTTTT",
+    "T..........................................TTTTTTTTTTTTTT###TTTT########################TTTT",
+    "TTT.........TT.......TT...................TTTTTTTTTTTTTTTTTTTTTT#########################TTT",
+    "TTT.........TT..T...TT..T.................TTTTTTTTTTTTTTTTTTTT###########################TTT",
+    "T........TTTTTTTTTTTTTTTTTTTT.............TTTTTTTTTTTTTTTTTTTT##########################TTTT",
+    "T........TTT####TT^^^^^T###TT................TTTTTTTTTTTTTTTTT##########################TTTT",
+    "T.......TTT####^^^^^^^^^^###TT...............TTTTTTTTT..TTTTTTTT#########################TTT",
+    "TT.....TTT#####^^^^^^^^^^^###T...............T..TTTTT..TT..TTTTTT#######################TTTT",
+    "TTT....TTT#####[^^##^^^^^####T.....ww.....TTTT..TT.TT..TT..TT.TT.<###############TTT###>.TTT",
+    "TTT.....TT############^#^##TT......................................TTT##########TTT........T",
+    "TTT.....TT#################TT......................................TTTTT########TTT........T",
+    "TT......TTT##################T....................................TTTTTT#####TTTTT.........T",
+    "TTT.......T#################TTT.............TTTT.......TTT........TTTTTTTT#TTTTTTT........TT",
+    "TTT.......TT################TTT.............TTTT....TTTTTTTT......TTTTTTTTTTTTTTTT........TT",
+    "TTT.........<#######...##...TTTT...........TT##TTTTTTT####TT....TTTTTTTTTTTTTTTTTTT......TTT",
+    "TTTT...........###..........TTTT.......TTTTT####T#########TT....TTTTTTTTTTTTTTTTTTT......TTT",
+    "TTTT...................................TTTT###############TT.....TTTTTTTTTTTTTTTTTT.......TT",
+    "TTT...................................TTTT#################TTT...TTTTTTTTTTTTTTTTTTT......TT",
+    "TTT.....TTTT...TT...TT...TT...TTTTT...TTTT##################.....TTTTTTTTTTTTTTTTTTT......TT",
+    "TT......TTTT...TTTTTTT...TTTTTTTTTT...TTTT##################......TTTTTTTTTTTTTTTTTT.......T",
+    "TT..TTT.TTTTTTTTTTTTTTTTTTTTTTTTTTT........################T......TTTTTTT...TTTTTTTTT..TT..T",
+    "T...TTT.TTT.TTTT...TT.TTTT...TTTTT.........<##..####..#####>.....TTTTT........TTTTTTT..TT..T",
+    "TT..TTT...............TTTT......................##...............TTT.............TTT..TTT..T",
+    "TTTTTT................TTT.......................##...............TTT..................TTTTTT",
     "TTTTT..................T.........................................TT...................TTTTTT",
     "TTTT...................................................................................TTTTT",
     "TTTT.......w..w..w..w...................................................................TTTT",
     "TTTT.......w..w..w..w...................................................................TTTT",
-    "TTT......................................................................................TTT",
-    "TTT......................................................................................TTT",
-    "TTT.................................wwwwwwwwwwwwwwwwwww..................................TTT",
-    "TTTwwwww...................wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww...................wwwwwTTT",
-    "TTTwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwTTT",
-    "TTTwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww....TT..........###wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwTTT",
-    "TTTTTTTTwwwwwwwwwwwwwwwwwww########T....TT..........#########....wwwwwwwwwwwwwwwwwwwTTTTTTTT",
-    "TTTTTTTTTT#########################T....TT..........#########....##################TTTTTTTTT",
-    "TTTTTTTTT###########################....TT..........#########....###################TTTTTTTT",
-    "TTTTTTTT############################....TT..........#########....####################TTTTTTT",
-    "TTTTTTTT############################....TT..........########>....####################TTTTTTT",
-    "TTTTTTTT############################....T...........########.....#################......TTTT",
-    "TTTTTTTTT###########################....T...........##############################......TTTT",
-    "TTTTTTTTTTT#########################....T...........#############################T......TTTT",
-    "TTTT.......#########################....T...........#############################T........TT",
-    "TTTT.......T########################....T...........##############################........TT",
-    "TTTT.......T#######################>....T..............###########################........TT",
-    "TTTT....................................T..............<#########################T........TT",
-    "TTTT....................................T.................................................TT",
-    "TTTTTTTTT...............................T.................................................TT",
-    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT.................................................TT",
+    "TTT...............................ww.....ww..............................................TTT",
+    "TTT.....................ww.w.....www.....ww..............................................TTT",
+    "TTT..........ww....ww..wwwww.....wwwwwwwwwwwwww...www......w........ww.................wwTTT",
+    "TTT...ww....www....wwwwwwwwwwww..wwwwwwwwwwwwwww..wwwww.wwwwwwwww...wwww......www...wwwwwTTT",
+    "TTTwwwww..wwwww..wwwwwwwwwwwwwwwwwwwwwwwwwwww..wwwwwwwwwwwwwwwwwwwwwwwww..ww..www...wwwwwTTT",
+    "TTTwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww....TTT.....wwww.##ww##wwwwwwwww####wwwwwww##wwwTTwwwTTT",
+    "TTTwwwwwwwwww##wwwww####www##wwwwwwT....TTT.....ww...########....www####ww##ww###wwwTTTTTTTT",
+    "TTTTTwwTTT#######w#w######w#####wwwT....TTT...........#######....##################TTTTTTTTT",
+    "TTTTTTTTT##########################.....TT............#######....###################TTTTTTTT",
+    "TTTTTTTT###########################.....TT...........########.....###################TTTTTTT",
+    "TTTTTTTT###########################.....TT...........#######>.....###################TTTTTTT",
+    "TTTTTTTT##########################....TTT............#######...###################......TTTT",
+    "TTTTTTTTT#########################....TT............##############################......TTTT",
+    "TTTTTTTTTTT#########################....TT..........#############################T......TTTT",
+    "TTTTTTTTTTT#########################....TT..........##############################.......TTT",
+    "TTTT..TTT..T###....####....#########..TTTT...........#########....############...........TTT",
+    "TTT........T###....####....####....>..TTT..............###........########..............TTTT",
+    "TTT........................####.......TTT..............<##............####................TT",
+    "TTT...................................TTT.....................TT..............TT.......T..TT",
+    "TTT.....T......TTTT....TT........TT.T..TT...........TTT.......TTTT..........TTTTTTT....TT..T",
+    "TTTTTT..TTTTTTTTTTT....TTTT....TTTTTTT..TT..........TTTT..TTTTTTTTTTTT....TTTTTTTTTTTTTTTTTT",
   ];
   stamp(t, BURG.map((l) => l.replace(/T/g, ".")), 2, 2);
   BURG.forEach((l, r) => [...l].forEach((ch, c) => ch === "T" && t.put(c + 2, r + 2, "T")));
@@ -1369,8 +1367,8 @@ function burg(): AreaMap {
   for (const [c, r, art] of [[47, 51, "meat"], [50, 51, "tools"], [47, 54, "woodPile"], [50, 54, "meat"]] as const) prop(art, c, r, pinned);
   prop("goldStone", 49, 49);
   prop("deadTree", 53.5, 59.4, { scale: 1.6, fixed: true });
-  for (const [c, r] of [[52, 60], [55, 61]] as const) prop("skullSpike", c, r, pinned);
-  prop("bones", 54, 60);
+  for (const [c, r] of [[52, 60], [53, 61]] as const) prop("skullSpike", c, r, pinned);
+  prop("bones", 51, 61);
   who("thief", 48, 51, { to: { col: 48, row: 56 } });
   who("thief", 49, 54, { to: { col: 49, row: 48 } });
   // Lanternport's traders come back up once the Warlord is dead.
@@ -1379,14 +1377,14 @@ function burg(): AreaMap {
 
   // The Rookery, the poor quarter's terrace east of the market: its houses along the south rim, the thieves' camp
   // in its yard, a lane under it to a blind yard.
-  for (const c of [60, 64, 68, 72, 76, 80]) prop(["house1", "house2", "house3"][c % 3]!, c, 57, home);
+  for (const [c, r] of [[60, 56], [64, 55], [68, 57], [72, 58], [76, 56], [80, 55]] as const) prop(["house1", "house2", "house3"][c % 3]!, c, r, home);
   for (const c of [69, 73, 77, 81]) prop(["house3", "house1", "house2"][c % 3]!, c, 49, home);
   t.campfires.push({ col: 72, row: 52 });
   for (const [c, r, art] of [[69, 52, "woodPile"], [75, 51, "meat"], [75, 53, "goldStone"], [70, 54, "tools"]] as const) prop(art, c, r);
   for (const [c, r] of [[70, 53], [74, 52], [72, 54]] as const) who("thief", c, r, { flip: c > 72 });
   who("thief", 57, 49, { to: { col: 57, row: 55 } });
   prop("goldStone", 89, 57);
-  who("thief", 86, 59, { to: { col: 80, row: 60 } });
+  who("thief", 86, 59, { to: { col: 82, row: 59 } });
 
   // The Shambles: the butchers' houses along the ledge's creek side, their blocks in a row before them, the gold still
   // on the blocks, the butchers at them; a lane under the ledge to a blind yard.
@@ -1394,7 +1392,7 @@ function burg(): AreaMap {
   for (const c of [16, 20, 24, 28, 32]) prop("meat", c, 53);
   for (const c of [20, 28]) prop("goldStone", c + 1, 53);
   for (const c of [15, 23, 31]) grey(c, 54, { act: "knife", flip: false });
-  for (const c of [17, 21, 25, 29, 33]) prop(["house1", "house3", "house2"][c % 3]!, c, 56, home);
+  for (const [c, r] of [[17, 55], [21, 57], [25, 55], [29, 57], [33, 56]] as const) prop(["house1", "house3", "house2"][c % 3]!, c, r, home);
   prop("tools", 35, 54);
   who("skull", 17, 52, { to: { col: 33, row: 52 } });
   prop("goldStone", 7, 57);
@@ -1447,6 +1445,7 @@ function burg(): AreaMap {
   for (const c of [36, 39]) prop("sconce", c, 23);
   prop("goldStone", 35, 26);
   who("skull", 41, 24, { to: { col: 34, row: 24 } });
+  notes.push({ at: { col: 38, row: 24 }, text: "The stallholders went down the well. Their purses did not." });
   // The back lane east to the garrison's stair, the Keepers' houses along it.
   for (const c of [46, 50, 54, 58, 62]) prop(["house2", "house1", "house3"][c % 3]!, c, 22, home);
   who("skull", 56, 23, { to: { col: 64, row: 23 } });

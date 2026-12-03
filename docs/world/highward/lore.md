@@ -65,6 +65,32 @@ place, and what is left doing its work:
 The colour went out of the Burg's folk one by one; they work on till the
 Warlord falls, then stop where they stand.
 
+Why a player goes to each place, and to each level in it. A level with no
+row here is cut from the map.
+
+| Place, level | Why a player goes there |
+| --- | --- |
+| Market Row, low | The way in, from the Burg Gate to the creek. Thieves at the stalls to clear, gold by the water, a note that sends you to a bridge. |
+| The Rookery terrace, raised | The way on east: up the stair at the lane's head, across, and down its stair to the east bridge. The thieves' camp round its fire to clear, gold in the yard. |
+| The Rookery lane, low | Gold in the blind yard at its east end, a thief over it. |
+| The Creek, water | Bars the way north. Each bridge is held by a turned watchman. |
+| The Shambles ledge, raised | Over the west bridge only. Gold on the butchers' blocks; its stair is the one way down to the lane under it. |
+| The Shambles lane, low | Gold in the blind yard at its west end, a skull over it. |
+| The Tanneries, low | Mags in her nook at the well lane's foot, the Burg's one merchant. |
+| The Mill, low | Gold in the corner past the sawyers, a gnoll over it. |
+| The mill track, low | The back way up from the Mill to the Garrison's east stair, the plank carriers on it. |
+| The Burg Square, raised rock | The Burg's fire and Hale. The Ladder opens down to it from the Ramparts. |
+| The Well, low | Gold by the well, a skull, and a note on what went down it. The way north from the square. |
+| Bell Lane, low | The short way up: its east stair onto the Upper Street. |
+| The west alley, low | The Keep Gate, barred from the Keep side: a door to come back to. |
+| The blind yard at the alley's head, low | Gold, a skull over it. |
+| Church Hill's graves, raised | The Burg's dead in rows, a skull among them; the stair on to the chapel. |
+| Church Hill's top, high | Gold by the burned chapel. |
+| The back lane, low | From the Well east to the Garrison's stair, a skull on it. |
+| The Upper Street, raised | The way on to the Crest, from Bell Lane's stair or through the Garrison. |
+| The Garrison, raised | The drill to get past, gold in its east corner; it joins the back lane to the Upper Street. |
+| The Crest, high | The Rampart Gate, the way on. |
+
 ## The Ramparts
 
 The curtain wall over the Burg, and the garrison's wards under it. The
@@ -82,6 +108,31 @@ came over the east end after, with the boar.
 | The Upper Ward | The garrison's tenements, shoulder to shoulder under the wall. | Burned by the goblins who took the wall; their torches walk its street. |
 | The Wall Walk | The watch over the east road, a tower and a gun on each bastion. | Goblins on the walk, and taken archers on the towers. The goblins keep off its far end by the Bull's Gate. |
 
+Why the wanderer goes to each place, and to each level in it:
+
+| Place, level | Why go there |
+| --- | --- |
+| The Gate Yard | The way in off the Burg's crest, and the way back out. The note at the gate warns of what holds the wall. A skull by the guardhouse to clear. |
+| The bastion, west half | A goblin slinger holds it over the road in: up the stair at its outer corner to clear him. |
+| The bastion, east half | Gold behind its tower, up the stair at its outer corner. |
+| The West Lane | The route on, up past the empty pound to the gatekeepers' shelf; a goblin spear walks it. |
+| The gatekeepers' shelf | The route on: the stair up off the lane, then the gate tower's stair onto the wall. |
+| The Gate Tower | The slinger and the guns over the road to clear, and the stair onto the walk. From its top the walk runs east to the Bull's Gate's tower. |
+| The Upper Ward | Goblin torches in the burned street to clear, gold by the back stair, and the way across to the garrison's rim. |
+| The back stair | The shortcut: off the walk down onto the Upper Ward, so the rest at the Bull's Gate is a short walk back from the ward and the yards under it. |
+| The garrison's rim | The paymaster's gold on the pay table; a stair down into the Drill Yard at either end. |
+| The Drill Yard | The gnoll that walks the yard to clear, and the way between the rim and the Muster: the loop back down to the Gate Yard. |
+| The Muster | The dead elm, seen from Anvil Row. The rank of the dead under it to clear, gold at its edge, and a note that tells why they stand there. |
+| Anvil Row | The street from the Gate Yard to the Woodyard's track, houses either side, a skull walking it. |
+| The armourers' terrace | A height up off the street's south side, a stair at its west end: the armourers at their anvils, and their pay left by the woodpile. |
+| The Shambles | A ledge a height up at the street's east end, a stair off the Woodyard's track: the thieves' fire to clear and their gold. |
+| The Woodyard | The cutters at their work; gold at its north end under the wall. |
+| The Wall Walk | The route on to the Bull's Gate, through the goblins who took it. |
+| The bastions on the walk | A goblin posted on the first, gold on the middle one, and the goblins' spoils and their guard on the last. |
+| The rest before the Bull's Gate | The fire, the one on the wall, and the Bull's Gate to the boar. |
+
+## The Chapel Ward
+
 The Chapel Ward was the Keepers' ward: they kept Highward's fires and laid
 out its dead. When the bell stopped most of them went down the Sisters'
 Stair and did not climb it again. A few stayed, and do what Keepers do.
@@ -89,8 +140,9 @@ Stair and did not climb it again. A few stayed, and do what Keepers do.
 - **The Cloister Gate.** Off the Gun Bridge, where the Burg carried its
   taken in for the Keepers to lay out. Stakes stand either side of the road
   for the ones that got up again.
-- **The Cloister.** The Keepers walked it round the still pond at every
-  hour. The taken ones walk it yet, and keep the hours.
+- **The Cloister.** The Keepers walked its raised walk round the sunk
+  garth and the still pond at every hour. The taken ones walk it yet, and
+  keep the hours.
 - **The Cell Row.** The Keepers' cells, a lane of them from the cloister's
   south walk down to the Alcove. The doors are shut on nobody.
 - **The Garth.** The Keepers' burying ground on the hill over the gate,
@@ -99,12 +151,38 @@ Stair and did not climb it again. A few stayed, and do what Keepers do.
 - **The Chapel.** The Ward's fire burns at its door, and the Keepers who
   stayed keep it lit. Lanterns go in pairs up the stair to it.
 - **The Forge Yard.** The Keepers' foundry on the spur, where Highward's
-  bells were cast in the pit. Brenna has the forge now. The Keepers feed it: wood off
-  the Coppice, ore out of the old cut under the knoll.
+  bells were cast in the pit and lowered down the pier to the lift. Brenna
+  has the forge now. The Keepers feed it: wood off the Coppice, ore out of
+  the old cut under the knoll.
 - **The Coppice.** The Keepers' wood on the hill over the yard, cut back
   every year for the forge and the fires.
 - **The Alcove.** The head of the Sisters' Stair, the way the Keepers left
   by, down to the Harbour's chapel.
+
+Each place and each height in it, and why the wanderer goes there. Heights
+count up from the gate court's.
+
+| Place | Height | Why go there |
+| --- | --- | --- |
+| The Cloister Gate | the court | The way in from the Chapel Door; the note at the gate; the stakes and the Lay House. |
+| The Cloister Gate | the bastion, one up | The stair onto the cloister walk, a skull guard at its foot: the way on. |
+| The Garth | its foot | The lodge, and the stair up the hill. |
+| The Garth | the shoulder, one up | The graves and the Keeper digging; a dead one wandering the rows to put down. |
+| The Garth | the crown, two up | The dead yew and the gold left under it; the cloister and the bell tower seen over the wood. |
+| The Cloister | the walk, one up | The round that joins the bastion, the chapel stairs, the Cell Row stair and the causeway; the taken keeping the hours, a thief and a shaman to clear. |
+| The Cloister | the garth, sunk to the court's height | The still pond and the gold by it, down a stair off the west walk. |
+| The Chapel | the terrace, two up | The Ward's fire at the chapel door, up the lanterned stair; every way in the Ward starts here. |
+| The Chapel | the Bell landing, three up | The Bell Stair up into the Belfry and the Stone Warden: the way on. |
+| The Chapel | the shelf, two up | The walk from the fire to the forge, past the woodcutters' piles. |
+| The Coppice | its wood, two up | The woodcutters at work; the Keepers' houses. |
+| The Coppice | the crest, three up | The watchtower: the whole Ward below it, the bell tower over the trees. |
+| The Forge Yard | the yard, two up | Brenna and her anvil: an edge for gold and ore. |
+| The Forge Yard | the forge ledge, three up | The forge itself, and the smith's gold left by its door. |
+| The Forge Yard | the ore bench, three up | The old cut in the knoll's face and the ore heap, Keepers digging and carrying it down to the forge. |
+| The Forge Yard | the knoll, four up | Ore left lying on its top: gold. |
+| The Forge Yard | the casting pit, one up | Where the causeway from the cloister walk comes in: the loop back to the walk, the stair up into the yard, the pier on to the lift. |
+| The Forge Yard | the pier, one up | The Old Lift down to Old Town, the shortcut that opens back to the Harbour. |
+| The Cell Row | the lane | The cells, a Keeper mending a door, gold left in a cell and a thief after it; the Sisters' Stair down to the Harbour. |
 
 ## Banner
 
