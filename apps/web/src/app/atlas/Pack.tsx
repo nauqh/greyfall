@@ -1,4 +1,4 @@
-import { GIFTS, TASKS, taskLog, type AreaId } from "@greyfall/engine";
+import { GIFTS, TASKS, taskLog, type AreaId, type ItemName } from "@greyfall/engine";
 import { useEffect, useRef, useState } from "react";
 
 import type { SackView } from "../../game/AtlasScene";
@@ -21,7 +21,7 @@ const OPENED = "greyfall.sackOpened";
  * the tasks as folder tabs on it. Tab or J opens it at its page and shuts it from there, the other key turns to the
  * other page, A/D turn pages, Esc shuts it. Without `tasks` (the dev route keeps its questline board on J) it is the sack alone.
  */
-export function Pack({ sack, gold, area, tracked, tasks, onOpen, onTrack }: { sack: SackView; gold: number; area: AreaId; tracked: string | null; tasks: boolean; onOpen: (open: boolean) => void; onTrack: (id: string) => void }) {
+export function Pack({ sack, gold, area, tracked, tasks, onOpen, onTrack, onWear }: { sack: SackView; gold: number; area: AreaId; tracked: string | null; tasks: boolean; onOpen: (open: boolean) => void; onTrack: (id: string) => void; onWear: (item: ItemName) => void }) {
   const [page, setPage] = useState<Page | null>(null);
   const pages = tasks ? PAGES : PAGES.slice(0, 1);
   const [opened, setOpened] = useState(() => {
@@ -72,7 +72,11 @@ export function Pack({ sack, gold, area, tracked, tasks, onOpen, onTrack }: { sa
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [page, tasks]);
-  const log = page === "Tasks" ? taskLog(facts()) : [];
+  // The page last open, kept on screen while the sheet fades out after it shuts.
+  const [shown, setShown] = useState<Page | null>(null);
+  useEffect(() => void (page && setShown(page)), [page]);
+  const view = page ?? shown;
+  const log = view === "Tasks" ? taskLog(facts()) : [];
   return (
     <>
       {/* Keeps focus off the buttons, so Space rolls rather than pressing them. */}
@@ -84,18 +88,18 @@ export function Pack({ sack, gold, area, tracked, tasks, onOpen, onTrack }: { sa
           <kbd className="keyCap wide">Tab</kbd> to open your sack.
         </p>
       )}
-      {page && (
-        <div className="pack" role="dialog" aria-label={page}>
+      {view && (
+        <div className={`pack${page ? "" : " shut"}`} role="dialog" aria-label={view} onAnimationEnd={(e) => e.target === e.currentTarget && !page && setShown(null)}>
           <div className="packSheet">
             <header className="packTop">
               <div className="packTabs" role="tablist" aria-label="Menu">
                 {pages.map((p) => (
-                  <button key={p} type="button" role="tab" aria-selected={p === page} className={`packTab${p === page ? " on" : ""}`} onMouseDown={(e) => e.preventDefault()} onClick={() => setPage(p)}>
+                  <button key={p} type="button" role="tab" aria-selected={p === view} className={`packTab${p === view ? " on" : ""}`} onMouseDown={(e) => e.preventDefault()} onClick={() => setPage(p)}>
                     {p}
                   </button>
                 ))}
               </div>
-              {page === "Sack" ? (
+              {view === "Sack" ? (
                 <span className="packAside">
                   <StatIcon stat="gold" />
                   <b>{gold}</b>
@@ -106,7 +110,7 @@ export function Pack({ sack, gold, area, tracked, tasks, onOpen, onTrack }: { sa
                 </span>
               )}
             </header>
-            {page === "Sack" ? <SackPage sack={sack} /> : <TasksPage area={area} tracked={tracked} onTrack={onTrack} />}
+            {view === "Sack" ? <SackPage sack={sack} onWear={page ? onWear : () => {}} /> : <TasksPage area={area} tracked={tracked} onTrack={onTrack} />}
           </div>
         </div>
       )}

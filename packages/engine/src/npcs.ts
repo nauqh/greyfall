@@ -239,7 +239,7 @@ export const NPCS: readonly Npc[] = [
     act: "hammer",
     // Each edge a little later, as Andre's titanite and Elden Ring's bell bearings: the better one once a boss falls.
     shop: {
-      stock: [{ item: "Brenna's Edge" }, { item: "Keener Edge", after: "stoneWarden" }, { item: "Grey-Iron Edge", after: "minotaur" }, { item: "Banded Shield" }, { item: "Ansel's Edge", flag: "anselAhead" }, { item: "Digger's Torch", flag: "warlordDead" }],
+      stock: [{ item: "Brenna's Edge" }, { item: "Keener Edge", after: "stoneWarden" }, { item: "Grey-Iron Edge", after: "minotaur" }, { item: "Banded Shield" }, { item: "Watch Hanger" }, { item: "Quilted Jack" }, { item: "Rampart Bill", after: "rampartBull" }, { item: "Bearded Axe", after: "stoneWarden" }, { item: "Keeper's Mail", after: "stoneWarden" }, { item: "Ansel's Edge", flag: "anselAhead" }, { item: "Digger's Torch", flag: "warlordDead" }],
       poor: "Gold first, love. Then sparks.",
       sold: "That's done. I don't make the same thing twice, I'm a smith, not a mill.",
     },

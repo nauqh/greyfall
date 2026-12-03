@@ -1,3 +1,4 @@
+import { CHARM_SLOTS, type ItemName } from "@greyfall/engine";
 import { useEffect, useRef, useState } from "react";
 
 import type { SackView } from "../../game/AtlasScene";
@@ -28,21 +29,34 @@ const ICON: Record<SackView["stats"][number]["key"], Stat> = {
   swing: "agility",
   roll: "walk",
   find: "luck",
+  reach: "reach",
+  weight: "walk",
 };
 /** The order Dark Souls lists them: what the captain is, then what the captain does. */
-const ORDER: SackView["stats"][number]["key"][] = ["hp", "stamina", "attack", "flasks", "flask", "block", "roll", "swing", "greed", "find"];
+const ORDER: SackView["stats"][number]["key"][] = ["hp", "stamina", "attack", "reach", "flasks", "flask", "block", "roll", "swing", "weight", "greed", "find"];
 /** The movement keys walk the goods; the world is paused under the menu. */
 const STEP: Record<string, number> = { w: -1, arrowup: -1, s: 1, arrowdown: 1 };
 
+/** What a worn good's slot is called, as the note under it says. */
+const SLOT_WORD = { charm: "Charm", weapon: "Weapon", armour: "Armour" } as const;
+
 /** The sack's page of the field menu, after a Souls inventory: the goods down one sheet, what the picked one is beside
- *  them, the captain's numbers on the right as The Witcher 3 keeps its stats. W/S or the arrows pick a good. */
-export function SackPage({ sack }: { sack: SackView }) {
+ *  them, the captain's numbers on the right as The Witcher 3 keeps its stats. W/S or the arrows pick a good; E puts a
+ *  charm, weapon or coat on or takes it off, as Kingdom Come equips from its inventory. */
+export function SackPage({ sack, onWear }: { sack: SackView; onWear: (item: ItemName) => void }) {
   const [pick, setPick] = useState(0);
+  const pickRef = useRef(pick);
+  pickRef.current = pick;
   useTick(pick);
   useEffect(() => {
     const n = sack.items.length;
     if (!n) return;
     const key = (e: KeyboardEvent): void => {
+      if (e.key.toLowerCase() === "e" && !e.repeat && !typing(e.target)) {
+        const at = sack.items[Math.min(pickRef.current, n - 1)];
+        if (at?.slot) onWear(at.label as ItemName);
+        return;
+      }
       const d = STEP[e.key.toLowerCase()];
       if (d === undefined || typing(e.target) || e.ctrlKey || e.altKey || e.metaKey) return;
       e.preventDefault();
@@ -53,7 +67,7 @@ export function SackPage({ sack }: { sack: SackView }) {
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [sack.items.length]);
+  }, [sack.items, onWear]);
   const goodsRef = useRef<HTMLDivElement>(null);
   // The bar's thumb, as fractions of the list: where it starts and how much of it shows; none while all of it shows.
   const [bar, setBar] = useState<{ top: number; size: number } | null>(null);
@@ -65,6 +79,8 @@ export function SackPage({ sack }: { sack: SackView }) {
   useEffect(measure, [sack.items.length]);
   const good = sack.items[Math.min(pick, sack.items.length - 1)];
   const stats = ORDER.flatMap((k) => sack.stats.filter((s) => s.key === k));
+  const worn = sack.items.filter((s) => s.slot === "charm" && s.worn);
+  const charms = worn.length;
   const name = sack.name ?? "The Wanderer";
   const cls = CLASS_ROWS.find((c) => c.cls === sack.cls) ?? CLASS_ROWS[0]!;
   // Kept goods come first in the list, then the trade goods, each under its own head as Kingdom Come sorts its inventory.
@@ -84,6 +100,7 @@ export function SackPage({ sack }: { sack: SackView }) {
       <span className="sackIcon">
         <ItemIcon icon={s.icon} size={56} />
         {s.count !== undefined && <b className="sackCount">{s.count}</b>}
+        {s.worn && <b className="sackWorn">E</b>}
       </span>
       <b>{s.label}</b>
       <small>{s.gives}</small>
@@ -122,6 +139,11 @@ export function SackPage({ sack }: { sack: SackView }) {
             </span>
             <b>{good.label}</b>
             <small>{good.gives}</small>
+            {good.slot && (
+              <em className="sackSlot">
+                {SLOT_WORD[good.slot]}, {good.worn ? "worn" : good.slot === "charm" && charms >= CHARM_SLOTS ? `${CHARM_SLOTS} charms already worn` : "not worn"}
+              </em>
+            )}
             {good.about && <p>{good.about}</p>}
           </section>
         )}
@@ -137,6 +159,14 @@ export function SackPage({ sack }: { sack: SackView }) {
               <small>{cls.name}</small>
             </span>
             <b>Level {sack.level}</b>
+          </div>
+          <h3>Charms</h3>
+          <div className="sackCharms">
+            {Array.from({ length: CHARM_SLOTS }, (_, i) => worn[i]).map((c, i) => (
+              <span key={c?.label ?? `empty${i}`} className="sackIcon" title={c?.label ?? "Empty"}>
+                {c && <ItemIcon icon={c.icon} size={48} />}
+              </span>
+            ))}
           </div>
           <h3>Attributes</h3>
           <dl className="sackStats">
@@ -163,8 +193,8 @@ export function SackPage({ sack }: { sack: SackView }) {
             ))}
           </dl>
         </section>
+        <KeyHints className="sackKeys" keys={`A/D page   W/S pick${good?.slot ? `   E ${good.worn ? "take off" : "wear"}` : ""}   R/F scroll   Esc close`} />
       </div>
-      <KeyHints className="sackKeys" keys="A/D page   W/S pick   R/F scroll   Esc close" />
     </>
   );
 }

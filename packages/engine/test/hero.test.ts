@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { BOSS_KITS, bossAim, vary, CLASSES, FOES, GIFTS, HERO, LENT, ITEMS, LOOT, lootDrop, NPCS, LEVEL_UP, NO_LEVELS, SOFT_CAP, savedLevels, heroLevel, swingWait, drawn, drawnBlow, type Levels, kit, levelCost, onOffer, STAMINA, PARRY, parries, block, canAct, recover, spend, clearLine, clearShot, comboStep, drink, findPath, canReach, foeIntent, routeToward, smoothPath, struck, throughGuard, useIsland } from "../src/index.ts";
+import { BOSS_KITS, bossAim, vary, CLASSES, FOES, GIFTS, HERO, LENT, ITEMS, LOOT, lootDrop, NPCS, LEVEL_UP, NO_LEVELS, SOFT_CAP, savedLevels, heroLevel, swingWait, drawn, drawnBlow, type Levels, kit, levelCost, onOffer, NOTHING_WORN, toggleWorn, wearIfFree, WEIGHT, STAMINA, PARRY, parries, block, canAct, recover, spend, clearLine, clearShot, comboStep, drink, findPath, canReach, foeIntent, routeToward, smoothPath, struck, throughGuard, useIsland } from "../src/index.ts";
 
 const goblin = FOES.torch!;
 const home = { col: 10, row: 10 };
@@ -116,10 +116,35 @@ describe("the merchants' goods", () => {
   });
 
   it("add up: the edges on each other, both shards an ember each, an old save's Ember Shard by its name", () => {
-    const all = kit(new Set(Object.keys(ITEMS).filter((k) => ![...GIFTS, ...LENT].includes(k as keyof typeof ITEMS))));
+    const all = kit(new Set(Object.keys(ITEMS).filter((k) => ![...GIFTS, ...LENT].includes(k as keyof typeof ITEMS))), NO_LEVELS, "warrior", { charms: ["The Thrown Coin", "Stilled Bell", "Wheel Cog"] });
     expect(all).toMatchObject({ hp: 210, attack: 26, flasks: HERO.flasks + 4, flask: 85, block: 1.25, stamina: STAMINA.max + 20 });
     expect(all.greed).toBeCloseTo(1.9);
     expect(kit(new Set(["Ember Shard"])).flasks).toBe(HERO.flasks + 1);
+  });
+
+  it("count a charm, weapon or coat only while worn, three charms at most", () => {
+    const owned = new Set(["Drowned Locket", "Notched Whetstone", "Tinder Tin", "Gull-Picked Purse", "Rampart Bill", "Keeper's Mail"]);
+    expect(kit(owned)).toEqual(kit(new Set()));
+    let worn = NOTHING_WORN;
+    for (const item of owned) worn = wearIfFree(worn, item);
+    expect(worn).toEqual({ charms: ["Drowned Locket", "Notched Whetstone", "Tinder Tin"], weapon: "Rampart Bill", armour: "Keeper's Mail" });
+    expect(toggleWorn(worn, "Gull-Picked Purse")).toBe(worn);
+    expect(toggleWorn(worn, "Tinder Tin").charms).toEqual(["Drowned Locket", "Notched Whetstone"]);
+    expect(toggleWorn(worn, "Watch Hanger").weapon).toBe("Watch Hanger");
+    const k = kit(owned, NO_LEVELS, "warrior", worn);
+    expect(k).toMatchObject({ hp: HERO.hp + 20 + 40, flasks: HERO.flasks + 1, reach: 2, weight: 0.3 });
+    // The bill's 7, and strength's two and vigour's five at their shares, two a level.
+    expect(k.attack).toBe(7 + Math.round((2 + 5 * 0.25) * LEVEL_UP.attack) + 2);
+    expect(k.swing).toBeCloseTo(kit(new Set()).swing * 1.2);
+  });
+
+  it("leave a bow or a prayer as it is, whatever weapon is worn", () => {
+    const worn = { charms: [], weapon: "Bearded Axe" };
+    expect(kit(new Set(["Bearded Axe"]), NO_LEVELS, "archer", worn)).toEqual(kit(new Set(), NO_LEVELS, "archer"));
+  });
+
+  it("slow a heavy coat's breath", () => {
+    expect(recover(0, 1, 1, false, 100, 0.3)).toBeCloseTo(STAMINA.regen * (1 - 0.3 * WEIGHT.regen));
   });
 
   it("show each edge once the one before is owned and its boss has fallen", () => {

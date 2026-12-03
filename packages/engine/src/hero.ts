@@ -639,7 +639,31 @@ export interface Kit {
   roll: number;
   /** A felled monster's chance of a trade good, times this. */
   find: number;
+  /** Tiles a blow carries. */
+  reach: number;
+  /** Armour's weight: a roll takes `WEIGHT.roll` times this longer, stamina comes back `WEIGHT.regen` times this slower. */
+  weight: number;
 }
+
+export const WEIGHT = { roll: 1, regen: 0.5 } as const;
+
+/** Where a good is worn, after Kingdom Come: owned and not worn, it does nothing. Charms fill `CHARM_SLOTS`; one weapon, one coat. */
+export type Slot = "charm" | "weapon" | "armour";
+export const CHARM_SLOTS = 3;
+/** A weapon in place of the class's own: its blow before `scales`, its share of the class's swing wait, its reach. */
+export interface Arms {
+  attack: number;
+  swing: number;
+  reach: number;
+  scales: Partial<Record<Attribute, number>>;
+}
+/** What the captain wears, by name; no weapon is the class's own. */
+export interface Worn {
+  charms: readonly string[];
+  weapon?: string;
+  armour?: string;
+}
+export const NOTHING_WORN: Worn = { charms: [] };
 
 export const NO_LEVELS: Levels = { vigour: 0, endurance: 0, strength: 0, agility: 0, intelligence: 0, warmth: 0, luck: 0 };
 /**
@@ -694,22 +718,28 @@ export const ITEMS = {
   // Given by the folk, or sold once their questline goes the hard way; a cost of nothing is never sold.
   "The Forty's Banner": { cost: 0, adds: { hp: 40 }, about: "The banner of Sergeant Corwin's forty, kept dry under the one who ran. Raises the bearer's health. Corwin has found thirty-nine of them. He is still looking for the fortieth." },
   "Ansel's Edge": { cost: 700, adds: { attack: 2 }, about: "The second of two edges Ansel of the Wall paid Brenna for. Every blow bites deeper. He came back for the first one, at last." },
-  "The Thrown Coin": { cost: 0, adds: { greed: 0.25 }, about: "A coin thrown down the Old Well, to see who would come after. More gold from the fallen. Nobody climbs back up the well. That is its rule." },
+  "The Thrown Coin": { cost: 0, slot: "charm", adds: { greed: 0.25 }, about: "A coin thrown down the Old Well, to see who would come after. More gold from the fallen. Nobody climbs back up the well. That is its rule." },
   "Smuggler's Coat": { cost: 400, adds: { hp: 25 }, about: "A smuggler's coat, sold by Jory. Raises the bearer's health. Its last wearer swore he swapped for it deeper in. Nobody deeper in ever swapped a thing." },
   "Sister's Candle": { cost: 600, adds: { flask: 15 }, about: "A candle of the Order, burned down a winter of nights at Mother Ysolde's fire. Each ember heals more. She lit one each night long after the praying stopped." },
   "Hollow Water": { cost: 0, adds: { flasks: 1 }, about: "Water from the lake at the bottom of the world, warm as a hand. One more ember to carry, and it will not go out. The Pilgrims drink nothing else. Old Ferrow would not." },
   "Digger's Torch": { cost: 500, adds: { greed: 0.25 }, about: "A goblin's pit torch, lit forty seasons and never let out. More gold from the fallen. The digging was paid for at last, and gold still follows the light." },
-  "Stilled Bell": { cost: 0, adds: { flask: 15 }, about: "A handbell of the Stilled, rung to quiet the warm ones. Each ember heals more. Rung over an ember, it quiets a wound instead." },
+  "Stilled Bell": { cost: 0, slot: "charm", adds: { flask: 15 }, about: "A handbell of the Stilled, rung to quiet the warm ones. Each ember heals more. Rung over an ember, it quiets a wound instead." },
   "Mum's Bread": { cost: 0, adds: { hp: 20 }, about: "Bread from Penny's mum, baked in an east lane oven that sat cold a long while. Raises the bearer's health. Mostly ash. Eaten anyway." },
   "Salt-Glass Lantern": { cost: 600, adds: { flasks: 1 }, about: "A lantern blown on the salt coast, the glass thick as a thumb. One more ember to carry. It came in on the first ship to put in for three winters." },
   "Hollis's Gaff": { cost: 0, adds: { attack: 3 }, about: "Hollis the Castaway's fishing gaff, its hook filed to an edge. Every blow bites deeper. Lent, not given: the sea wants it back past the Ring." },
-  "Wheel Cog": { cost: 0, adds: { stamina: 20 }, about: "A cog off the lift wheel, worn bright by Old Bamboo's feet. Raises the bearer's stamina. Carried, it seems to keep turning." },
+  "Wheel Cog": { cost: 0, slot: "charm", adds: { stamina: 20 }, about: "A cog off the lift wheel, worn bright by Old Bamboo's feet. Raises the bearer's stamina. Carried, it seems to keep turning." },
+  // Worn, not kept: a weapon in the hand, a coat on the back. Brenna's forge yard.
+  "Watch Hanger": { cost: 350, slot: "weapon", adds: {}, arms: { attack: 5, swing: 0.85, reach: 1, scales: { agility: 1, strength: 0.25 } }, about: "A short sword of the Ward's watch, light in the hand. Quick to swing, and it grows with agility. Brenna found a rack of them in the Garrison, and no hands to go with them." },
+  "Bearded Axe": { cost: 600, slot: "weapon", adds: {}, arms: { attack: 9, swing: 1.25, reach: 1, scales: { strength: 1.25 } }, about: "A woodcutter's axe off the Coppice, the beard ground to an edge. Slow to swing, every blow deep, and it grows with strength. The Keepers still cut with its brothers, and did not ask for this one back." },
+  "Rampart Bill": { cost: 800, slot: "weapon", adds: {}, arms: { attack: 7, swing: 1.2, reach: 2, scales: { strength: 1, vigour: 0.25 } }, about: "A hook on a pole, the watch's weapon on the Ramparts. Strikes a step further off, slow to swing. The wall was held with these, until there was no watch left to hold them." },
+  "Quilted Jack": { cost: 300, slot: "armour", adds: { hp: 15, weight: 0.1 }, about: "Linen stitched thick over wool, a watchman's coat. Raises health, and weighs little. It was cut for a broader man." },
+  "Keeper's Mail": { cost: 900, slot: "armour", adds: { hp: 40, weight: 0.3 }, about: "Iron rings riveted shut at Brenna's anvil, one at a time. Raises health a good deal; rolls come slower, and the breath after them. She made it for a Keeper who never came to fetch it." },
   // The gifts: one picked at a new game's start, come ashore with the captain; never sold.
-  "Drowned Locket": { cost: 0, adds: { hp: 20 }, about: "A locket come ashore, salt in the hinge. Raises the bearer's health. Whose face was in it, the sea kept. It still sits warm against the chest." },
-  "Notched Whetstone": { cost: 0, adds: { attack: 2 }, about: "A whetstone worn hollow by a hand that is not the bearer's. Every blow bites deeper. Whose hand, the sea kept." },
-  "Tinder Tin": { cost: 0, adds: { flasks: 1 }, about: "A tin shut tight before the ship went down, the coal in it kept dry. One more ember to carry. It smells of the sea." },
-  "Gull-Picked Purse": { cost: 0, adds: { greed: 0.25 }, about: "A purse come ashore empty; the gulls had the coins. More gold from the fallen. It has a knack for filling again." },
-} as const satisfies Record<string, { cost: number; adds: Partial<Kit>; needs?: string; about: string }>;
+  "Drowned Locket": { cost: 0, slot: "charm", adds: { hp: 20 }, about: "A locket come ashore, salt in the hinge. Raises the bearer's health. Whose face was in it, the sea kept. It still sits warm against the chest." },
+  "Notched Whetstone": { cost: 0, slot: "charm", adds: { attack: 2 }, about: "A whetstone worn hollow by a hand that is not the bearer's. Every blow bites deeper. Whose hand, the sea kept." },
+  "Tinder Tin": { cost: 0, slot: "charm", adds: { flasks: 1 }, about: "A tin shut tight before the ship went down, the coal in it kept dry. One more ember to carry. It smells of the sea." },
+  "Gull-Picked Purse": { cost: 0, slot: "charm", adds: { greed: 0.25 }, about: "A purse come ashore empty; the gulls had the coins. More gold from the fallen. It has a knack for filling again." },
+} as const satisfies Record<string, { cost: number; adds: Partial<Kit>; needs?: string; slot?: Slot; arms?: Arms; about: string }>;
 export type ItemName = keyof typeof ITEMS;
 /** The gifts a new game offers: one taken ashore, kept for the run. */
 export const GIFTS: readonly ItemName[] = ["Drowned Locket", "Notched Whetstone", "Tinder Tin", "Gull-Picked Purse"];
@@ -737,25 +767,66 @@ export function lootDrop(kind: string, roll: number, find = 1): LootName | undef
   return name && roll < LOOT[name].chance * find ? name : undefined;
 }
 
-/** The player's numbers from their class's attributes, the levels bought on them, and the goods bought. */
-export function kit(bought: ReadonlySet<string>, levels: Levels = NO_LEVELS, cls: HeroClass = "warrior"): Kit {
+/** A good's slot, if it is worn rather than kept. */
+export function slotOf(item: string): Slot | undefined {
+  return (ITEMS[item as ItemName] as { slot?: Slot } | undefined)?.slot;
+}
+
+/** The weapon `cls` fights with: the one worn, if owned and the class holds a blade; else the class's own. */
+function armsOf(cls: HeroClass, worn: Worn, bought: ReadonlySet<string>): Arms {
+  const own = CLASSES[cls];
+  const w = worn.weapon && bought.has(worn.weapon) && own.shield ? (ITEMS[worn.weapon as ItemName] as { arms?: Arms }).arms : undefined;
+  return w ?? { attack: own.weapon, swing: 1, reach: own.reach, scales: own.scales };
+}
+
+/** Whether `item` is on: a kept good always, a charm among the first `CHARM_SLOTS` worn, a weapon or coat if it is the one. */
+function isOn(item: string, worn: Worn): boolean {
+  const slot = slotOf(item);
+  if (slot === "charm") return worn.charms.slice(0, CHARM_SLOTS).includes(item);
+  return !slot || worn[slot] === item;
+}
+
+/** `worn` with `item` put on, or taken off if it was on. A charm goes on only into a free slot; a weapon or coat
+ *  takes the place of the one before. */
+export function toggleWorn(worn: Worn, item: string): Worn {
+  const slot = slotOf(item);
+  if (!slot) return worn;
+  if (slot === "charm") {
+    if (worn.charms.includes(item)) return { ...worn, charms: worn.charms.filter((c) => c !== item) };
+    return worn.charms.length < CHARM_SLOTS ? { ...worn, charms: [...worn.charms, item] } : worn;
+  }
+  return { ...worn, [slot]: worn[slot] === item ? undefined : item };
+}
+
+/** `worn` once `item` is gained: on at once if its slot is free, as a gift is worn ashore. */
+export function wearIfFree(worn: Worn, item: string): Worn {
+  const slot = slotOf(item);
+  if (!slot || (slot !== "charm" && worn[slot]) || isOn(item, worn)) return worn;
+  return toggleWorn(worn, item);
+}
+
+/** The player's numbers from their class's attributes, the levels bought on them, and the goods bought and worn. */
+export function kit(bought: ReadonlySet<string>, levels: Levels = NO_LEVELS, cls: HeroClass = "warrior", worn: Worn = NOTHING_WORN): Kit {
   const at = attributes(cls, levels);
   const worth = (a: Attribute) => Math.min(at[a], SOFT_CAP) + Math.max(0, at[a] - SOFT_CAP) / 2;
-  const scaled = Object.entries(CLASSES[cls].scales).reduce((n, [a, share]) => n + share * worth(a as Attribute), 0);
+  const arms = armsOf(cls, worn, bought);
+  const scaled = Object.entries(arms.scales).reduce((n, [a, share]) => n + share * worth(a as Attribute), 0);
   const k: Kit = {
     hp: BASE.hp + Math.round(worth("vigour") * LEVEL_UP.hp),
-    attack: CLASSES[cls].weapon + Math.round(scaled * LEVEL_UP.attack),
+    attack: arms.attack + Math.round(scaled * LEVEL_UP.attack),
     flasks: HERO.flasks,
     flask: BASE.flask + Math.round(worth("warmth") * LEVEL_UP.flask),
     block: STAMINA.block,
     greed: 1 + worth("luck") * LEVEL_UP.greed,
     stamina: BASE.stamina + Math.round(worth("endurance") * LEVEL_UP.stamina),
-    swing: Math.max(QUICKEST.swing, 1 - worth("agility") * LEVEL_UP.swing),
+    swing: Math.max(QUICKEST.swing, 1 - worth("agility") * LEVEL_UP.swing) * arms.swing,
     roll: Math.max(QUICKEST.roll, Math.round(BASE.roll - worth("agility") * LEVEL_UP.roll)),
     find: 1 + worth("luck") * LEVEL_UP.find,
+    reach: arms.reach,
+    weight: 0,
   };
   for (const [name, item] of Object.entries(ITEMS)) {
-    if (!bought.has(name)) continue;
+    if (!bought.has(name) || !isOn(name, worn)) continue;
     for (const [stat, n] of Object.entries(item.adds) as [keyof Kit, number][]) k[stat] += n;
   }
   return k;
@@ -789,10 +860,10 @@ export function spend(stamina: number, cost: number): number {
   return Math.max(0, stamina - cost);
 }
 
-/** Stamina after `dt` seconds, `idle` seconds since any was last spent, the shield up or not; never past `max`. */
-export function recover(stamina: number, dt: number, idle: number, guarding: boolean, max: number = STAMINA.max): number {
+/** Stamina after `dt` seconds, `idle` seconds since any was last spent, the shield up or not, slowed by armour's `weight`; never past `max`. */
+export function recover(stamina: number, dt: number, idle: number, guarding: boolean, max: number = STAMINA.max, weight = 0): number {
   if (idle < STAMINA.delay) return stamina;
-  return Math.min(max, stamina + STAMINA.regen * dt * (guarding ? STAMINA.guarded : 1));
+  return Math.min(max, stamina + STAMINA.regen * (1 - weight * WEIGHT.regen) * dt * (guarding ? STAMINA.guarded : 1));
 }
 
 /** A blow on the shield: it costs stamina by its weight, `rate` a point, and with too little left the guard breaks and it lands whole. */

@@ -118,6 +118,28 @@
 	}
 }
 
+/* Shut: the open run backwards, a little quicker, the world already moving under it. */
+.pack.shut {
+	pointer-events: none;
+	animation: packOut 160ms ease-in both;
+}
+
+.pack.shut .packSheet {
+	animation: packSink 160ms ease-in both;
+}
+
+@keyframes packOut {
+	to {
+		opacity: 0;
+	}
+}
+
+@keyframes packSink {
+	to {
+		translate: 0 12px;
+	}
+}
+
 /* The pages as folder tabs standing on the head's rule; the open one is the paper's own colour and breaks it. */
 .packTop {
 	display: flex;
@@ -186,6 +208,18 @@
 /* The goods, the picked one large, and the captain's numbers, left to right as The Witcher 3 lays its inventory. */
 .sackBody {
 	grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 320px;
+	grid-template-rows: minmax(0, 1fr) auto;
+}
+
+/* The captain runs down to the foot; the keys sit under the goods and the pick only. */
+.sackBody > .sackStatus {
+	grid-column: 3;
+	grid-row: 1 / span 2;
+}
+
+.sackBody > .sackKeys {
+	grid-column: 1 / 3;
+	grid-row: 2;
 }
 
 /* The tasks down the left, the picked one's story in the middle and the place it leads to on the right, as The Witcher
@@ -317,6 +351,18 @@
 	text-shadow: -1px -1px 0 var(--brown), 1px -1px 0 var(--brown), -1px 1px 0 var(--brown), 1px 1px 0 var(--brown), 0 2px 0 var(--brown);
 }
 
+/* Worn, marked on the icon's other corner as Dark Souls marks what is equipped. */
+.sackWorn {
+	position: absolute;
+	left: 5px;
+	top: 1px;
+	font-family: var(--display), serif;
+	font-weight: 800;
+	font-size: 18px;
+	color: var(--light);
+	text-shadow: -1px -1px 0 var(--brown), 1px -1px 0 var(--brown), -1px 1px 0 var(--brown), 1px 1px 0 var(--brown), 0 2px 0 var(--brown);
+}
+
 .sackRow[aria-pressed="true"] .sackIcon {
 	border-color: var(--goldLine);
 }
@@ -362,6 +408,18 @@
 	margin: -12px -8px -16px -16px;
 	background-repeat: no-repeat;
 	image-rendering: pixelated;
+}
+
+/* The charm slots, filled or empty, as Dark Souls lays its rings beside the character. */
+.sackCharms {
+	display: flex;
+	gap: 8px;
+	padding: 0 4px;
+}
+
+.sackCharms .sackIcon {
+	width: 56px;
+	height: 56px;
 }
 
 .sackStatus {
@@ -461,6 +519,13 @@
 	color: var(--good);
 }
 
+.sackSlot {
+	font-size: 15px;
+	font-weight: 700;
+	font-style: normal;
+	color: var(--bark);
+}
+
 .sackLook {
 	display: grid;
 	place-items: center;
@@ -507,6 +572,12 @@
 		flex: none;
 	}
 
+	.sackBody > .sackStatus,
+	.sackBody > .sackKeys {
+		grid-column: auto;
+		grid-row: auto;
+	}
+
 	.sackGoods {
 		max-height: 45vh;
 	}
@@ -517,6 +588,12 @@
 	.packSheet,
 	.packBody {
 		animation: none;
+	}
+
+	/* Still run, at once, so its end takes the sheet away. */
+	.pack.shut,
+	.pack.shut .packSheet {
+		animation-duration: 1ms;
 	}
 
 	.sackRow,

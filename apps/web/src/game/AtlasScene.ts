@@ -39,6 +39,13 @@ import {
   GIFTS,
   LENT,
   kit,
+  slotOf,
+  toggleWorn,
+  wearIfFree,
+  WEIGHT,
+  type Worn,
+  type Arms,
+  type Slot,
   levelCost,
   heroLevel,
   savedLevels,
@@ -135,6 +142,8 @@ export interface AtlasApi {
   levels: () => LevelView;
   /** Sat at a bonfire: buy a level in `stat`, if the gold is there. */
   levelUp: (stat: keyof Levels) => boolean;
+  /** In the sack: put a charm, weapon or coat on, or take it off. */
+  wear: (item: ItemName) => void;
   /** After the prologue: the gifts on offer, as the sack shows a good. */
   gifts: () => SackItem[];
   /** After the prologue: the class, the gift and the name picked, kept for the run; the hero dressed and numbered for them. */
@@ -327,6 +336,9 @@ export interface SackItem<L extends string = ItemName> {
   about?: string;
   /** A trade good's gold each, at its buyer. */
   worth?: number;
+  /** A good worn rather than kept: where, and whether it is on. */
+  slot?: Slot;
+  worn?: boolean;
 }
 
 /** The sack: the goods kept, and every number of the captain's. */
@@ -798,7 +810,11 @@ function gives(item: ItemName): string {
     swing: (n) => `Swings ${Math.round(-n * 100)}% quicker`,
     roll: (n) => `Rolling costs ${-n} less stamina`,
     find: (n) => `+${Math.round(n * 100)}% trade goods from kills`,
+    reach: (n) => `Reach ${n}`,
+    weight: (n) => `Weight ${Math.round(n * 100)}%`,
   };
+  const arms = (ITEMS[item] as { arms?: Arms }).arms;
+  if (arms) return [`Attack ${arms.attack}`, `swing ${Math.round(arms.swing * 100)}%`, `reach ${arms.reach}`, `grows with ${Object.keys(arms.scales).join(" and ")}`].join(", ");
   return (Object.entries(ITEMS[item].adds) as [keyof Kit, number][]).map(([stat, n]) => words[stat](n)).join(", ");
 }
 /** Each of the captain's numbers, named and in words, as the sack and a good's card show it. */
@@ -813,6 +829,8 @@ const STATS: Record<keyof Kit, { label: string; words: (n: number) => string }> 
   swing: { label: "Swing wait", words: (n) => `${Math.round(n * 100)}%` },
   roll: { label: "Roll cost", words: String },
   find: { label: "Trade goods", words: (n) => `${Math.round(n * 100)}%` },
+  reach: { label: "Reach", words: String },
+  weight: { label: "Weight", words: (n) => `${Math.round(n * 100)}%` },
 };
 const BAND = "greyfall.band";
 const ORDER_WORD: Record<BandOrder, string> = { follow: "Follow me", attack: "Attack my target", hold: "Hold here" };
@@ -907,7 +925,13 @@ function heroClass(): HeroClass {
 }
 /** The captain's numbers from the class, the goods owned and the levels bought. */
 function gearNow(): Kit {
-  return kit(remembered(BOUGHT), levels(), heroClass());
+  return kit(remembered(BOUGHT), levels(), heroClass(), worn());
+}
+/** The charms, weapon and coat on; a save from before them wears the charms it owns. */
+const WORN = "greyfall.worn";
+function worn(): Worn {
+  const was = stored<Worn | null>(WORN, null);
+  return was ?? [...remembered(BOUGHT)].reduce(wearIfFree, { charms: [] } as Worn);
 }
 function levels(): Levels {
   return savedLevels(stored<Record<string, unknown>>(LEVELS, {}));
@@ -1518,8 +1542,9 @@ export class AtlasScene extends Phaser.Scene {
       next: () => (this.reading ? this.read(null) : this.nextPage()),
       sit: (on) => this.sit(on),
       track: (to) => void (this.wayTo = to),
-      levels: () => ({ levels: levels(), cost: levelCost(levels()), gold: this.gold, kit: { ...this.gear, flasks: maxFlasks() }, with: (lv) => ({ ...kit(remembered(BOUGHT), lv, heroClass()), flasks: maxFlasks() }), start: CLASSES[heroClass()].start }),
+      levels: () => ({ levels: levels(), cost: levelCost(levels()), gold: this.gold, kit: { ...this.gear, flasks: maxFlasks() }, with: (lv) => ({ ...kit(remembered(BOUGHT), lv, heroClass(), worn()), flasks: maxFlasks() }), start: CLASSES[heroClass()].start }),
       levelUp: (stat) => this.levelUp(stat),
+      wear: (item) => (store(WORN, toggleWorn(worn(), item)), this.regear()),
       gifts: () => GIFTS.map(sackItem),
       begin: (cls, gift, name) => this.begin(cls, gift, name),
       intro: (hold, fly, done) => this.intro(hold, fly, done),
@@ -2808,6 +2833,7 @@ export class AtlasScene extends Phaser.Scene {
   private gain(item: ItemName): void {
     const bought = remembered(BOUGHT);
     if (bought.has(item)) return;
+    store(WORN, wearIfFree(worn(), item));
     remember(BOUGHT, bought.add(item));
     this.regear();
     const hero = this.hero!;
@@ -2819,6 +2845,7 @@ export class AtlasScene extends Phaser.Scene {
     store(CLASS, cls);
     store(NAME, name);
     remember(BOUGHT, remembered<ItemName>(BOUGHT).add(gift));
+    store(WORN, wearIfFree(worn(), gift));
     this.cls = cls;
     const hero = this.hero;
     if (!hero) return;
@@ -2848,13 +2875,15 @@ export class AtlasScene extends Phaser.Scene {
   private emitSack(): void {
     const bought = remembered(BOUGHT);
     const items = (Object.keys(ITEMS) as ItemName[]).filter((item) => bought.has(item));
+    const on = worn();
+    const isOn = (item: ItemName) => (slotOf(item) === "charm" ? on.charms.includes(item) : on[slotOf(item) as "weapon" | "armour"] === item);
     const stats = (Object.keys(STATS) as (keyof Kit)[]).map((k) => ({ key: k, label: STATS[k].label, now: statWords(k, this.gear) }));
     const lv = levels();
     const level = heroLevel(lv);
     const goods = (Object.entries(held()) as [LootName, number][]).filter(([, n]) => n > 0).map(([loot, n]) => ({ label: loot, icon: ITEM_ICON[loot], count: n, worth: LOOT[loot].worth, gives: `${LOOT[loot].worth} gold each to ${NPCS.find((m) => m.id === LOOT[loot].buyer)?.name}`, about: LOOT[loot].about }));
     const cls = heroClass();
     const attributes = Object.fromEntries(ATTRIBUTES.map((a) => [a, CLASSES[cls].start[a] + lv[a]])) as Levels;
-    this.hooks.onSack?.({ name: stored<string | null>(NAME, null), items: [...items.map(sackItem), ...goods], stats, level, cls, attributes });
+    this.hooks.onSack?.({ name: stored<string | null>(NAME, null), items: [...items.map((i) => ({ ...sackItem(i), ...(slotOf(i) && { slot: slotOf(i), worn: isOn(i) }) })), ...goods], stats, level, cls, attributes });
   }
 
   /** In a talk with someone who hires out: a companion joins, for gold, if there is room. */
@@ -2903,8 +2932,9 @@ export class AtlasScene extends Phaser.Scene {
       const bought = remembered(BOUGHT);
       const goods = this.stock(f).map((item) => {
         const sold = bought.has(item);
-        const after = kit(new Set([...bought, item]), levels(), heroClass());
-        const change = (Object.keys(ITEMS[item].adds) as (keyof Kit)[]).map((k) => ({ label: STATS[k].label, now: statWords(k, this.gear), after: statWords(k, after) }));
+        const after = kit(new Set([...bought, item]), levels(), heroClass(), wearIfFree(worn(), item));
+        const changed: (keyof Kit)[] = slotOf(item) === "weapon" ? ["attack", "swing", "reach"] : (Object.keys(ITEMS[item].adds) as (keyof Kit)[]);
+        const change = changed.map((k) => ({ label: STATS[k].label, now: statWords(k, this.gear), after: statWords(k, after) }));
         return { label: item, note: `${ITEMS[item].cost}`, icon: ITEM_ICON[item], gives: gives(item), sold, about: ITEMS[item].about, afford: !sold && this.gold >= ITEMS[item].cost, change };
       });
       return [...goods, { label: "Back" }];
@@ -3150,7 +3180,8 @@ export class AtlasScene extends Phaser.Scene {
     const back = !dx && !dy;
     if (back) dx = hero.s.flipX ? 1 : -1;
     const len = Math.hypot(dx, dy);
-    const { tiles, ms } = back ? ROLL.back : ROLL;
+    const { tiles } = back ? ROLL.back : ROLL;
+    const ms = (back ? ROLL.back : ROLL).ms * (1 + this.gear.weight * WEIGHT.roll);
     this.stamina = spend(this.stamina, this.gear.roll);
     play(DASH, 0.5);
     this.spentAt = time;
@@ -3259,7 +3290,7 @@ export class AtlasScene extends Phaser.Scene {
       this.stepped += Math.hypot(hero.s.x - x0, hero.s.y - y0);
       if (this.stepped >= 1.1 * CELL) (this.stepped = 0, play(STEP, 0.6));
     }
-    this.stamina = recover(this.stamina, dt / 1000, (time - this.spentAt) / 1000, this.guarding || this.drawAt >= 0, this.gear.stamina);
+    this.stamina = recover(this.stamina, dt / 1000, (time - this.spentAt) / 1000, this.guarding || this.drawAt >= 0, this.gear.stamina, this.gear.weight);
     this.lead(time, dt);
     this.burn(time);
     this.drain(time, dt);
@@ -5342,7 +5373,7 @@ export class AtlasScene extends Phaser.Scene {
     if (hero.dead || this.gone || this.menu || this.board || this.talk || this.guarding || this.drawAt >= 0 || !canAct(this.stamina)) return;
     if (time < hero.busy || time < hero.next) return void (this.queued = true);
     this.queued = false;
-    this.heroSwing(this.aim(CLASSES[this.cls].reach), time);
+    this.heroSwing(this.aim(this.gear.reach), time);
   }
 
   /** The monster within `r` tiles nearest ahead of the hero, in a clear line past arm's length. */
@@ -5488,7 +5519,7 @@ export class AtlasScene extends Phaser.Scene {
     this.lastHit = foe;
     // The blow lands partway through the swing, if the mark is still in reach.
     this.time.delayedCall(HERO.hit * 1000, () => {
-      const { reach } = CLASSES[this.cls];
+      const { reach } = this.gear;
       const near = (f: Foe) => !f.dead && tileDistance(f.at, hero.at) <= reach && Math.hypot(f.s.x - hero.s.x, f.s.y - hero.s.y) <= (reach + 0.6) * CELL;
       if (hero.dead || !near(foe)) return;
       const { pin, mend } = CLASSES[this.cls];

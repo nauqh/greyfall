@@ -217,10 +217,21 @@ then walks back. The engine already has a guard leash.
 - **Gold** drops from enemies where they fall. It also lies in gold stones
   (25 each, taken once) and in chests. Walk up to it to pick it up. Gold is
   the only currency: levels, recruits, sword upgrades.
-- **No gear.** Your sprite is fixed, so there are no weapons or armour to
-  find or wear.
+- **Gear is numbers.** Your sprite is fixed, so what you wear changes only
+  numbers, after Kingdom Come. E in the sack puts a good on or takes it off,
+  and only worn ones count:
+  - **3 charm slots.** The creation gifts are charms, and the Thrown Coin,
+    the Stilled Bell and the Wheel Cog. A charm gained goes on if a slot is
+    free.
+  - **One weapon** (Warrior, Lancer): its attack, swing time, reach and the
+    attributes it grows with replace the class's own. No weapon is the
+    class's own.
+  - **One coat:** health, and a weight that slows a roll (by the weight)
+    and stamina coming back (by half the weight).
 - **Brenna**, in the Chapel Ward's forge yard, puts an edge on your sword,
-  +1 to +5, for gold and ore from the Mine Hills and Brasscrag.
+  +1 to +5, for gold and ore from the Mine Hills and Brasscrag. She sells
+  the Watch Hanger and Quilted Jack, the Rampart Bill once the Rampart Boar
+  falls, and the Bearded Axe and Keeper's Mail once the Stone Warden does.
 
 ### The first slice
 
