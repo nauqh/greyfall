@@ -1309,7 +1309,7 @@ function burg(): AreaMap {
     "TTTT...................................TTTT###############TT.....TTTTTTTTTTTTTTTTTT.......TT",
     "TTT...................................TTTT#################TTT...TTTTTTTTTTTTTTTTTTT......TT",
     "TTT.....T........................TT...TTTT##################.....TTTTTTTTTTTTTTTTTTT......TT",
-    "TT......TTTT...TTTTTTT...TTTTTTTTTT...TTTT##################......TTTTTTTTTTTTTTTTTT.......T",
+    "TT......TTTT.......T........TT........TTTT##################......TTTTTTTTTTTTTTTTTT.......T",
     "TT..TTT.TTTTT..TTTTTTTT..TTTTTTTTTT.........###############T......TTTTTTT...TTTTTTTTT..TT..T",
     "T...TTT.TTT.TTTT...TT.TTTT...TTTTT.........<##..####..#####>.....TTTTT........TTTTTTT..TT..T",
     "TT..TTT...............TTTT......................##...............TTT.............TTT..TTT..T",
@@ -1347,11 +1347,21 @@ function burg(): AreaMap {
   edgeWay(t, { col: 48, row: 61 }, { col: 48, row: 62 });
   edgeWay(t, { col: 52, row: 2 }, { col: 52, row: 1 }, 3);
   edgeWay(t, { col: 6, row: 20 }, { col: 1, row: 20 });
-  // Paved where the Burg lived: Market Row two wide to the water, the Upper Street, Bell Lane and the back lane.
+  // Paved where the Burg lived: Market Row two wide to the water, the Upper Street, the back lane, and a lane at the
+  // doors of every row of houses, so each house opens onto a way.
   for (const c of [48, 49]) t.road([c, 61], [c, 47]);
   t.road([31, 11], [71, 11]);
-  t.lane([5, 14], [44, 14]);
   t.lane([33, 24], [66, 24]);
+  t.lane([5, 17], [44, 17]);
+  t.lane([31, 17], [31, 13]);
+  t.lane([44, 17], [44, 24]);
+  t.lane([32, 20], [44, 20]);
+  t.lane([11, 31], [34, 31]);
+  t.lane([8, 37], [24, 37], [24, 39], [39, 39], [39, 40]);
+  t.lane([45, 42], [63, 42]);
+  t.lane([65, 40], [65, 38], [88, 38]);
+  t.lane([68, 50], [86, 50]);
+  t.lane([11, 51], [34, 51], [34, 55], [37, 55]);
 
   // The Burg Gate, a tower either side of the road, the turned watch on each; lanterns in pairs up Market Row, its
   // houses in a row down each side, the thieves working the street, and the gallows tree on its square.
@@ -1386,8 +1396,8 @@ function burg(): AreaMap {
   who("pawn", 47, 57, { ...blue, act: "meat", when: "warlordDead", to: { col: 47, row: 51 } });
   who("pawn", 50, 50, { ...blue, act: "gold", when: "warlordDead" });
 
-  // The Rookery, the poor quarter's terrace east of the market: its houses along the south rim, the thieves' camp
-  // in its yard, a lane under it to a blind yard.
+  // The Rookery, the poor quarter's terrace east of the market: a row along its lane, another along the south rim
+  // looking down, the thieves' camp in the yard between, a lane under it to a blind yard.
   for (const [c, r, art] of [[60, 55, "house1"], [64, 54, "house2"], [69, 55, "house3"], [72, 56, "house1"], [76, 55, "house2"], [80, 54, "house3"]] as const) prop(art, c, r, home);
   for (const c of [69, 73, 77, 81]) prop(["house3", "house1", "house2"][c % 3]!, c, 49, home);
   t.campfires.push({ col: 72, row: 52 });
@@ -1398,9 +1408,10 @@ function burg(): AreaMap {
   prop("goldStone", 89, 57);
   who("thief", 86, 59, { to: { col: 82, row: 59 } });
 
-  // The Shambles: the butchers' houses along the ledge's creek side, the pen before them where the butchers work among
+  // The Shambles: the butchers' row along the ledge's creek side, its lane at their doors down to the stair, the pen
+  // before them where the butchers work among
   // the flock, the meat carried down to the market, the takings left lying; a lane under the ledge to a blind yard.
-  for (const c of [14, 18, 22, 26, 30]) prop(["house2", "house3", "house1"][c % 3]!, c, 50, home);
+  for (const c of [14, 18, 22, 26, 30, 34]) prop(["house2", "house3", "house1"][c % 3]!, c, 50, home);
   for (const c of [15, 31]) prop("goldStone", c, 53);
   t.fences.push({ col: 20, row: 52, w: 10, h: 4, gate: 4 });
   for (const [c, r] of [[24, 53], [25, 54], [23, 54]] as const) who("sheep", c, r);
@@ -1409,7 +1420,6 @@ function burg(): AreaMap {
     grey(c, r, { act: "knife", flip: left });
   }
   grey(31, 52, { act: "meat", to: { col: 45, row: 48 } });
-  for (const [c, r] of [[17, 54], [33, 55]] as const) prop(["house1", "house3", "house2"][c % 3]!, c, r, home);
   who("skull", 16, 51, { to: { col: 33, row: 51 } });
   prop("goldStone", 7, 57);
   who("skull", 11, 59, { to: { col: 8, row: 57 } });
@@ -1421,13 +1431,13 @@ function burg(): AreaMap {
     { at: { col: 48, row: 47 }, text: "Too deep to wade. Find a bridge." },
   ];
 
-  // The tanneries: the tanners' houses behind their soaking pond by the creek, and the tanners carrying the hides over
-  // the west bridge down to the market that buys nothing.
-  for (const c of [10, 15, 20]) prop(["house3", "house1", "house2"][c % 3]!, c, 36, home);
+  // The tanneries: the tanners' row behind their soaking pond, its lane on to the west bridge, and the tanners carrying
+  // the hides over it down to the market that buys nothing.
+  for (const c of [10, 14, 18, 22]) prop(["house3", "house1", "house2"][c % 3]!, c, 36, home);
   grey(23, 41, { act: "meat", to: { col: 44, row: 47 } });
   grey(24, 38, { act: "meat", to: { col: 44, row: 48 }, flip: true });
   grey(9, 40, { act: "meat", to: { col: 45, row: 47 } });
-  // Under the square, the creekside houses in a row along the bank.
+  // Under the square, the creekside houses in a row along the bank, their lane on to the east bridge.
   for (const c of [46, 50, 54, 58]) prop(["house1", "house2", "house3"][c % 3]!, c, 41, home);
   who("skull", 47, 42, { to: { col: 59, row: 42 } });
   // The mill on the creek's east bend: woodcutters out to the treeline over the houses, their logs onto a pile by each
@@ -1460,9 +1470,10 @@ function burg(): AreaMap {
   for (const c of [47, 57]) prop("sconce", c, 33);
   prop("woodPile", 50, 31.6, pinned);
 
-  // The well lane up to the Well, where the market's dead were thrown.
+  // The well lane down from Bell Lane to the back lane, past the Well, where the market's dead were thrown; its houses
+  // in a row facing the well.
   for (const [c, r] of [[36, 22], [40, 21], [37, 23], [39, 20]] as const) prop("bones", c, r);
-  for (const [c, r] of [[33, 19], [33, 23], [42, 19]] as const) prop("house3", c, r, home);
+  for (const c of [33, 37, 41]) prop("house3", c, 19, home);
   for (const c of [36, 39]) prop("sconce", c, 23);
   prop("goldStone", 35, 26);
   who("skull", 41, 24, { to: { col: 34, row: 24 } });
@@ -1470,10 +1481,10 @@ function burg(): AreaMap {
   // The back lane east to the garrison's stair, the Keepers' houses along it.
   for (const c of [46, 50, 54, 58, 62]) prop(["house2", "house1", "house3"][c % 3]!, c, 22, home);
   who("skull", 56, 23, { to: { col: 64, row: 23 } });
-  // Bell Lane under the Upper Street, its lanterns, the bell's folk's houses along its south side.
+  // Bell Lane under Church Hill, the bell's folk's houses along it, a lantern at each end, a turn up to the Upper Street's stair.
   for (const c of [12, 16, 20, 24, 28]) prop(["house1", "house3", "house2"][c % 3]!, c, 16, home);
-  for (const c of [14, 22, 30]) prop("sconce", c, 14);
-  // Church Lane along the hill's foot, its houses opposite.
+  for (const c of [10, 30]) prop("sconce", c, 16);
+  // Church Lane along the hill's foot, its houses opposite, their doors on it.
   for (const c of [12, 17, 22, 27, 32]) prop(["house3", "house2", "house1"][c % 3]!, c, 30, home);
   // The west alley, the Keep Gate off it, gold in the blind yard at its head.
   who("spear", 8, 24);
