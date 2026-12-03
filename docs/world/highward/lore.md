@@ -37,18 +37,23 @@ place, and what is left doing its work:
 
 - **Market Row**, in at the Burg Gate: where the Burg sold to Lanternport.
   The gallows tree on its square, where the Burg hanged its own once the bell
-  stopped. Thieves keep the stalls now.
+  stopped. At its head by the water, the market square: the Burg's meat,
+  hides and wood still carried in to the stalls and its pigs penned for
+  sale, the taken still buying and selling. Thieves work the crowd.
 - **The Rookery**, the poor quarter on its terrace east of the market, down
   to the east bridge. The thieves camp in its yard.
 - **The Shambles**, the butchers' row on the south bank, walled off from the
-  market and reached over the west bridge. Its gold is still on the blocks.
+  market and reached over the west bridge. The butchers are still at work
+  in the pen before their doors, their takings left lying.
 - **The Creek**: too deep to wade. Two bridges, each held by a man of the
   watch who turned.
-- **The Tanneries**, vats along the north bank. The tanners, the colour gone
-  out of them, still scrape hides, and still carry them down to a market
-  that buys nothing.
-- **The Mill**, the sawmill on the creek's east bend: logs stacked, planks
-  carried up to the garrison that no longer builds.
+- **The Tanneries**, round the soaking pond on the north bank. The tanners,
+  the colour gone out of them, still carry the hides down to a market that
+  buys nothing.
+- **The Mill**, the sawmill on the creek's east bend: woodcutters at the
+  treeline, logs stacked, a house still being raised, planks carried up to
+  the garrison that no longer
+  builds.
 - **The Burg Square**, on its rock over the creek: Hale's square and the
   Burg's one fire. A ladder came down to it from the Ramparts once.
 - **Church Hill**: the Burg's chapel, burned, and the Burg's dead in rows
@@ -74,7 +79,7 @@ row here is cut from the map.
 | The Rookery terrace, raised | The way on east: up the stair at the lane's head, across, and down its stair to the east bridge. The thieves' camp round its fire to clear, gold in the yard. |
 | The Rookery lane, low | Gold in the blind yard at its east end, a thief over it. |
 | The Creek, water | Bars the way north. Each bridge is held by a turned watchman. |
-| The Shambles ledge, raised | Over the west bridge only. Gold on the butchers' blocks; its stair is the one way down to the lane under it. |
+| The Shambles ledge, raised | Over the west bridge only. Gold the butchers left lying; its stair is the one way down to the lane under it. |
 | The Shambles lane, low | Gold in the blind yard at its west end, a skull over it. |
 | The Tanneries, low | Mags in her nook at the well lane's foot, the Burg's one merchant. |
 | The Mill, low | Gold in the corner past the sawyers, a gnoll over it. |

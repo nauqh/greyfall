@@ -1282,59 +1282,59 @@ function burg(): AreaMap {
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT^^^^^TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
     "TTTTT...TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT^^^^^^^^^^^^^TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
     "TT.......TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT^^^^^^^^^^^^^^^TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-    "TT.......TTTTTTTTTTTTTTTTTTTTTTTTT##TTTTTTT^^^^##^^^^^^^^^^###TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "TT.......TTTTTTTTTTTTTTTTTTTTTTTTT##TTTTTTT^^^^##^^^^^^^^^####TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
     "TT........TTTTTTTTTTTTTTTTTTTTTTTT##TTT##TTT########^^^^^^]###TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
     "TTT.......TTTTTTTTTTTTTTTTTTTTT#######T####T##########^^#######TTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
     "TTT........TTTTTTTTTTTTTTTTTTTT##################################TTTTTTTTTTTTTTTTTTTTTTTTTTT",
     "TTTT...TTTTTTTTTTTTTTTTTTTTTT######################################TTTTTTTTTTTTTTTTTTTTTTTTT",
     "TTT....TTTTTTTTTTTTT..TTTTTT#########################################TTTTTTTTTTTTTTTTTTTTTTT",
-    "TTT...TTTT.TTTTTTT.......TTT###########################################TT###TTTTTTTTTT#TTTTT",
+    "TTT...TTTT.TTTTTTT.......TTT.##########################################TT###TTTTTTTTTT#TTTTT",
     "TT....TTTT...TT..........TT.<##.#..#######.###T##TTTT#########################TTTTTTTT#TTTTT",
     "T.....TTTT...TT....................#..####.TTTT##TTTTT########T##################TTTT##TTTTT",
     "T..........................................TTTTTTTTTTTTTT###TTTT########################TTTT",
     "TTT.........TT.......TT...................TTTTTTTTTTTTTTTTTTTTTT#########################TTT",
     "TTT.........TT..T...TT..T.................TTTTTTTTTTTTTTTTTTTT###########################TTT",
-    "T........TTTTTTTTTTTTTTTTTTTT.............TTTTTTTTTTTTTTTTTTTT##########################TTTT",
+    "T.........................................TTTTTTTTTTTTTTTTTTTT##########################TTTT",
     "T........TTT####TT^^^^^T###TT................TTTTTTTTTTTTTTTTT##########################TTTT",
     "T.......TTT####^^^^^^^^^^###TT...............TTTTTTTTT..TTTTTTTT#########################TTT",
-    "TT.....TTT#####^^^^^^^^^^^###T...............T..TTTTT..TT..TTTTTT#######################TTTT",
+    "TT.....TTT######^^^^^^^^^^###T...............T..TTTTT..TT..TTTTTT.#####################.TTTT",
     "TTT....TTT#####[^^##^^^^^####T.....ww.....TTTT..TT.TT..TT..TT.TT.<###############TTT###>.TTT",
     "TTT.....TT############^#^##TT......................................TTT##########TTT........T",
     "TTT.....TT#################TT......................................TTTTT########TTT........T",
     "TT......TTT##################T....................................TTTTTT#####TTTTT.........T",
     "TTT.......T#################TTT.............TTTT.......TTT........TTTTTTTT#TTTTTTT........TT",
-    "TTT.......TT################TTT.............TTTT....TTTTTTTT......TTTTTTTTTTTTTTTT........TT",
+    "TTT.......TT.###############TTT.............TTTT....TTTTTTTT......TTTTTTTTTTTTTTTT........TT",
     "TTT.........<#######...##...TTTT...........TT##TTTTTTT####TT....TTTTTTTTTTTTTTTTTTT......TTT",
-    "TTTT...........###..........TTTT.......TTTTT####T#########TT....TTTTTTTTTTTTTTTTTTT......TTT",
+    "TTTT........................TTTT.......TTTTT####T#########TT....TTTTTTTTTTTTTTTTTTT......TTT",
     "TTTT...................................TTTT###############TT.....TTTTTTTTTTTTTTTTTT.......TT",
     "TTT...................................TTTT#################TTT...TTTTTTTTTTTTTTTTTTT......TT",
-    "TTT.....TTTT...TT...TT...TT...TTTTT...TTTT##################.....TTTTTTTTTTTTTTTTTTT......TT",
+    "TTT.....T........................TT...TTTT##################.....TTTTTTTTTTTTTTTTTTT......TT",
     "TT......TTTT...TTTTTTT...TTTTTTTTTT...TTTT##################......TTTTTTTTTTTTTTTTTT.......T",
-    "TT..TTT.TTTTTTTTTTTTTTTTTTTTTTTTTTT........################T......TTTTTTT...TTTTTTTTT..TT..T",
+    "TT..TTT.TTTTT..TTTTTTTT..TTTTTTTTTT.........###############T......TTTTTTT...TTTTTTTTT..TT..T",
     "T...TTT.TTT.TTTT...TT.TTTT...TTTTT.........<##..####..#####>.....TTTTT........TTTTTTT..TT..T",
     "TT..TTT...............TTTT......................##...............TTT.............TTT..TTT..T",
     "TTTTTT................TTT.......................##...............TTT..................TTTTTT",
     "TTTTT..................T.........................................TT...................TTTTTT",
-    "TTTT...................................................................................TTTTT",
-    "TTTT.......w..w..w..w...................................................................TTTT",
-    "TTTT.......w..w..w..w...................................................................TTTT",
-    "TTT...............................ww.....ww..............................................TTT",
+    "TTTT........wwwwwwww...................................................................TTTTT",
+    "TTTT......wwwwwwwwwwww..................................................................TTTT",
+    "TTTT......wwwwwwwwwwww..................................................................TTTT",
+    "TTT.........wwwwwwww..............ww.....ww..............................................TTT",
     "TTT.....................ww.w.....www.....ww..............................................TTT",
     "TTT..........ww....ww..wwwww.....wwwwwwwwwwwwww...www......w........ww.................wwTTT",
     "TTT...ww....www....wwwwwwwwwwww..wwwwwwwwwwwwwww..wwwww.wwwwwwwww...wwww......www...wwwwwTTT",
     "TTTwwwww..wwwww..wwwwwwwwwwwwwwwwwwwwwwwwwwww..wwwwwwwwwwwwwwwwwwwwwwwww..ww..www...wwwwwTTT",
-    "TTTwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww....TTT.....wwww.##ww##wwwwwwwww####wwwwwww##wwwTTwwwTTT",
-    "TTTwwwwwwwwww##wwwww####www##wwwwwwT....TTT.....ww...########....www####ww##ww###wwwTTTTTTTT",
-    "TTTTTwwTTT#######w#w######w#####wwwT....TTT...........#######....##################TTTTTTTTT",
-    "TTTTTTTTT##########################.....TT............#######....###################TTTTTTTT",
-    "TTTTTTTT###########################.....TT...........########.....###################TTTTTTT",
-    "TTTTTTTT###########################.....TT...........#######>.....###################TTTTTTT",
+    "TTTwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww............wwww.##ww##wwwwwwwww####wwwwwww##wwwTTwwwTTT",
+    "TTTwwwwwwwwww##wwwww####www##wwwwwwT............ww...########....www####ww##ww###wwwTTTTTTTT",
+    "TTTTTwwTTT#######w#w######w#####wwwT..................#######....##################TTTTTTTTT",
+    "TTTTTTTTT##########################...................#######....###################TTTTTTTT",
+    "TTTTTTTT###########################..................#######......###################TTTTTTT",
+    "TTTTTTTT###########################..................#######>.....###################TTTTTTT",
     "TTTTTTTT##########################....TTT............#######...###################......TTTT",
     "TTTTTTTTT#########################....TT............##############################......TTTT",
     "TTTTTTTTTTT#########################....TT..........#############################T......TTTT",
     "TTTTTTTTTTT#########################....TT..........##############################.......TTT",
-    "TTTT..TTT..T###....####....#########..TTTT...........#########....############...........TTT",
-    "TTT........T###....####....####....>..TTT..............###........########..............TTTT",
+    "TTTT..TTT..T###....####....#########>.TTTT...........#########....############...........TTT",
+    "TTT........T###....####....####.......TTT...............##........########..............TTTT",
     "TTT........................####.......TTT..............<##............####................TT",
     "TTT...................................TTT.....................TT..............TT.......T..TT",
     "TTT.....T......TTTT....TT........TT.T..TT...........TTT.......TTTT..........TTTTTTT....TT..T",
@@ -1354,19 +1354,30 @@ function burg(): AreaMap {
   t.lane([33, 24], [66, 24]);
 
   // The Burg Gate, a tower either side of the road, the turned watch on each; lanterns in pairs up Market Row, its
-  // houses in a row down each side, the thieves at the stalls, and the gallows tree on its square.
+  // houses in a row down each side, the thieves working the street, and the gallows tree on its square.
   for (const c of [45, 50]) {
     prop("tower", c, 60, home);
     who("archer", c, 60.25, { ...black, perch: 1.85 });
   }
   for (const r of [52, 55, 58]) for (const c of [47, 50]) prop("sconce", c, r);
-  for (const r of [50, 53, 56]) {
+  for (const r of [53, 56]) {
     prop(["house1", "house3", "house2"][r % 3]!, 45, r, home);
     prop(["house2", "house1", "house3"][r % 3]!, 51, r, home);
   }
-  for (const [c, r, art] of [[47, 51, "meat"], [50, 51, "tools"], [47, 54, "woodPile"], [50, 54, "meat"]] as const) prop(art, c, r, pinned);
   prop("goldStone", 49, 49);
-  prop("deadTree", 53.5, 59.4, { scale: 1.6, fixed: true });
+  // The market square at the street's head by the water, where the Burg brought its goods: each seller behind what
+  // they sell, the meat and hides carried in from the Shambles and the tanneries, the mill's wood, pigs penned for
+  // sale, and buyers going stall to stall with their coin.
+  prop("meat", 42.6, 47.6, pinned);
+  grey(42, 47, { flip: false });
+  prop("woodPile", 42.6, 50.6, pinned);
+  grey(42, 50, { flip: false });
+  t.fences.push({ col: 51, row: 48, w: 4, h: 4, gate: 1 });
+  for (const [c, r] of [[52, 49], [53, 50]] as const) who("pig", c, r);
+  grey(50, 49, { flip: true });
+  grey(44, 49, { act: "gold", to: { col: 50, row: 51 } });
+  grey(50, 47, { act: "gold", to: { col: 44, row: 51 }, flip: true });
+  prop("deadTree", 53, 60.4, { scale: 1.3, fixed: true });
   for (const [c, r] of [[52, 60], [53, 61]] as const) prop("skullSpike", c, r, pinned);
   prop("bones", 51, 61);
   who("thief", 48, 51, { to: { col: 48, row: 56 } });
@@ -1377,24 +1388,29 @@ function burg(): AreaMap {
 
   // The Rookery, the poor quarter's terrace east of the market: its houses along the south rim, the thieves' camp
   // in its yard, a lane under it to a blind yard.
-  for (const [c, r] of [[60, 56], [64, 55], [68, 57], [72, 58], [76, 56], [80, 55]] as const) prop(["house1", "house2", "house3"][c % 3]!, c, r, home);
+  for (const [c, r, art] of [[60, 55, "house1"], [64, 54, "house2"], [69, 55, "house3"], [72, 56, "house1"], [76, 55, "house2"], [80, 54, "house3"]] as const) prop(art, c, r, home);
   for (const c of [69, 73, 77, 81]) prop(["house3", "house1", "house2"][c % 3]!, c, 49, home);
   t.campfires.push({ col: 72, row: 52 });
-  for (const [c, r, art] of [[69, 52, "woodPile"], [75, 51, "meat"], [75, 53, "goldStone"], [70, 54, "tools"]] as const) prop(art, c, r);
-  for (const [c, r] of [[70, 53], [74, 52], [72, 54]] as const) who("thief", c, r, { flip: c > 72 });
+  prop("woodPile", 71, 51.6, pinned);
+  prop("goldStone", 76, 52);
+  for (const [c, r] of [[70, 52], [74, 52], [73, 53]] as const) who("thief", c, r, { flip: c > 72 });
   who("thief", 57, 49, { to: { col: 57, row: 55 } });
   prop("goldStone", 89, 57);
   who("thief", 86, 59, { to: { col: 82, row: 59 } });
 
-  // The Shambles: the butchers' houses along the ledge's creek side, their blocks in a row before them, the gold still
-  // on the blocks, the butchers at them; a lane under the ledge to a blind yard.
+  // The Shambles: the butchers' houses along the ledge's creek side, the pen before them where the butchers work among
+  // the flock, the meat carried down to the market, the takings left lying; a lane under the ledge to a blind yard.
   for (const c of [14, 18, 22, 26, 30]) prop(["house2", "house3", "house1"][c % 3]!, c, 50, home);
-  for (const c of [16, 20, 24, 28, 32]) prop("meat", c, 53);
-  for (const c of [20, 28]) prop("goldStone", c + 1, 53);
-  for (const c of [15, 23, 31]) grey(c, 54, { act: "knife", flip: false });
-  for (const [c, r] of [[17, 55], [21, 57], [25, 55], [29, 57], [33, 56]] as const) prop(["house1", "house3", "house2"][c % 3]!, c, r, home);
-  prop("tools", 35, 54);
-  who("skull", 17, 52, { to: { col: 33, row: 52 } });
+  for (const c of [15, 31]) prop("goldStone", c, 53);
+  t.fences.push({ col: 20, row: 52, w: 10, h: 4, gate: 4 });
+  for (const [c, r] of [[24, 53], [25, 54], [23, 54]] as const) who("sheep", c, r);
+  for (const [c, r, left] of [[21, 53, false], [28, 53, true]] as const) {
+    who("sheep", c + (left ? -1 : 1), r);
+    grey(c, r, { act: "knife", flip: left });
+  }
+  grey(31, 52, { act: "meat", to: { col: 45, row: 48 } });
+  for (const [c, r] of [[17, 54], [33, 55]] as const) prop(["house1", "house3", "house2"][c % 3]!, c, r, home);
+  who("skull", 16, 51, { to: { col: 33, row: 51 } });
   prop("goldStone", 7, 57);
   who("skull", 11, 59, { to: { col: 8, row: 57 } });
 
@@ -1405,39 +1421,44 @@ function burg(): AreaMap {
     { at: { col: 48, row: 47 }, text: "Too deep to wade. Find a bridge." },
   ];
 
-  // The tanneries: the tanners' houses behind, the vats in a row by the creek, a tanner at each, hides on the racks,
-  // and carriers taking them over the west bridge to the Shambles.
+  // The tanneries: the tanners' houses behind their soaking pond by the creek, and the tanners carrying the hides over
+  // the west bridge down to the market that buys nothing.
   for (const c of [10, 15, 20]) prop(["house3", "house1", "house2"][c % 3]!, c, 36, home);
-  for (const c of [12, 15, 18, 21]) grey(c, 40, { act: "knife", flip: false });
-  for (const c of [11, 14, 17, 20, 23]) prop("meat", c, 42);
-  prop("woodPile", 25, 39);
-  grey(24, 41, { act: "meat", to: { col: 39, row: 56 } });
-  grey(26, 38, { act: "meat", to: { col: 38, row: 52 }, flip: true });
-  // Mags the Peddler's nook at the foot of the well lane.
-  for (const [c, r, art] of [[32, 36, "woodPile"], [36, 37, "tools"]] as const) prop(art, c, r);
+  grey(23, 41, { act: "meat", to: { col: 44, row: 47 } });
+  grey(24, 38, { act: "meat", to: { col: 44, row: 48 }, flip: true });
+  grey(9, 40, { act: "meat", to: { col: 45, row: 47 } });
   // Under the square, the creekside houses in a row along the bank.
   for (const c of [46, 50, 54, 58]) prop(["house1", "house2", "house3"][c % 3]!, c, 41, home);
   who("skull", 47, 42, { to: { col: 59, row: 42 } });
-  // The mill on the creek's east bend: the logs stacked by the water, the sawyers at them, the planks carried up to
-  // the garrison; a gnoll over the gold in the corner past it.
+  // The mill on the creek's east bend: woodcutters out to the treeline over the houses, their logs onto a pile by each
+  // end, the yard's carrier taking each full pile to the stack by the water, and its wood carried on: up to the
+  // garrison's woodpile, down to the market, and to the end house the millers are raising, hammers at its walls. A gnoll
+  // over the gold in the corner past it.
   for (const [c, art] of [[72, "house2"], [76, "house1"], [80, "house3"], [84, "house2"]] as const) prop(art, c, 37, home);
-  prop("logStack", 76, 41.3);
-  for (const c of [72, 84]) prop("logPile", c, 41);
-  prop("tools", 82, 39);
-  prop("woodPile", 87, 37);
-  grey(78, 41, { act: "hammer", flip: true });
-  grey(82, 41, { act: "hammer" });
-  grey(79, 40, { act: "wood", to: { col: 84, row: 21 } });
-  grey(85, 39, { act: "wood", to: { col: 80, row: 19 }, flip: true });
+  prop("woodPile", 85.8, 38.4, pinned);
+  grey(83.1, 37.2, { act: "hammer", flip: false });
+  grey(84.9, 37.2, { act: "hammer", flip: true });
+  grey(78, 40, { act: "wood", to: { col: 86, row: 39 } });
+  prop("logStack", 76, 41.3, pinned);
+  for (const c of [72, 84]) prop("logPile", c, 41, pinned);
+  const taken = { color: "black", unless: "warlordDead" } as const;
+  for (const [home, chop, left] of [[{ col: 73, row: 40 }, { col: 75, row: 33 }, true], [{ col: 71, row: 40 }, { col: 70, row: 36 }, true], [{ col: 85, row: 40 }, { col: 78, row: 34 }, false]] as const) {
+    fell(t, home, chop, { ...taken, left });
+    who("pawn", home.col, home.row, { ...black, when: "warlordDead" });
+  }
+  grey(78, 38, { act: "carry" });
+  grey(79, 40, { act: "wood", to: { col: 79, row: 17 } });
+  grey(74, 42, { act: "wood", to: { col: 44, row: 50 }, flip: true });
+  grey(81, 40, { act: "wood", to: { col: 77, row: 17 }, flip: true });
   prop("goldStone", 90, 40);
   who("gnoll", 88, 39, { to: { col: 88, row: 36 } });
 
   // The Burg Square on its rock: the Burg's fire, the watch house, the watch's tower over the creek, a lantern either side.
   t.fires.push({ col: 52, row: 32 });
-  prop("barracks", 53, 29, home);
-  prop("watchtower", 59, 33, pinned);
+  prop("barracks", 53, 30, home);
+  prop("watchtower", 58, 33, pinned);
   for (const c of [47, 57]) prop("sconce", c, 33);
-  for (const [c, r, art] of [[46, 31, "woodPile"], [57, 29, "tools"], [49, 31, "meat"]] as const) prop(art, c, r);
+  prop("woodPile", 50, 31.6, pinned);
 
   // The well lane up to the Well, where the market's dead were thrown.
   for (const [c, r] of [[36, 22], [40, 21], [37, 23], [39, 20]] as const) prop("bones", c, r);
@@ -1469,7 +1490,7 @@ function burg(): AreaMap {
   prop("goldStone", 25, 20);
 
   // The Upper Street: the watch officers' houses in a row under the Crest, lanterns along it.
-  for (const c of [33, 37, 41, 46, 50, 54]) prop(["house2", "house3", "house1"][c % 3]!, c, 9, home);
+  for (const c of [33, 37, 41, 46, 50, 54]) prop(["house2", "house3", "house1"][c % 3]!, c, c === 33 || c === 54 ? 10 : 9, home);
   prop("house1", 65, 10, home);
   for (const c of [43, 58]) prop("sconce", c, 12);
   who("thief", 40, 11, { to: { col: 56, row: 11 } });
@@ -1491,7 +1512,7 @@ function burg(): AreaMap {
   const lancePosts = [[83, 18], [85, 18], [87, 18], [84, 19], [86, 19]] as const;
   lancePosts.forEach(([c, r], i) => who("lancer", c, r, { ...drill, flip: false, to: { col: 82 + i, row: 20 } }));
   who("skullGuard", 78, 19);
-  for (const [c, r, art] of [[78, 16, "woodPile"], [82, 16, "meat"]] as const) prop(art, c, r);
+  prop("woodPile", 78, 16, pinned);
   prop("goldStone", 87, 17);
 
   // The Crest: the Rampart Gate's towers, the turned watch on each.
@@ -1503,7 +1524,7 @@ function burg(): AreaMap {
   const exits: AreaExit[] = [
     { to: "harbour", name: "Burg Gate", kind: "open", at: { col: 48, row: 62 } },
     { to: "ramparts", name: "Rampart Gate", kind: "open", at: { col: 52, row: 1 } },
-    { to: "bullwall", name: "The Ladder", kind: "shortcut", at: { col: 56, row: 32 }, shut: "ladderDown" },
+    { to: "bullwall", name: "The Ladder", kind: "shortcut", at: { col: 58, row: 34 }, shut: "ladderDown" },
     { to: "keep", name: "Keep Gate", kind: "locked", at: { col: 1, row: 20 }, keys: ["minotaur"] },
   ];
   const districts: District[] = [

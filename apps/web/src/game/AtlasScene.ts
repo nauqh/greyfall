@@ -4711,8 +4711,10 @@ export class AtlasScene extends Phaser.Scene {
         else for (const side of [-1, 1]) this.fence(e.at.col + side, e.at.row - 1, 1, 2);
       }
     } else if (e.name.includes("Ladder")) {
-      // A ladder, from the pack's fence: one upright run of it against the wall, rails and rungs.
-      this.fence(e.at.col, e.at.row - 2, 1, 3);
+      // A ladder, from the pack's fence: one upright run of it against the wall, rails and rungs. At a watchtower's door
+      // the tower is the climb, and needs nothing more.
+      const tower = this.local!.props.some((p) => p.art === "watchtower" && footprint(p).some((c) => Math.abs(c.col - e.at.col) <= 1 && c.row === e.at.row - 1));
+      if (!tower) this.fence(e.at.col, e.at.row - 2, 1, 3);
     } else if (missingKeys(e).length) {
       // Locked: the pack's fence across the way until its key is carried, then open like any other.
       this.gatehouse("locked", this.doorway(e));
