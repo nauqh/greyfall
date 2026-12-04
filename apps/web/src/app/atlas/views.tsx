@@ -1,6 +1,6 @@
 "use client";
 
-import { AREAS, NO_LEVELS, levelCost, type AreaId, type Levels, type Voice } from "@greyfall/engine";
+import { AREAS, NO_LEVELS, levelCost, stepsShown, type AreaId, type Levels, type Voice } from "@greyfall/engine";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -23,7 +23,7 @@ import { Pack } from "./Pack";
 import { Shop } from "./Shop";
 import { QuestMap } from "./QuestMap";
 import { trackedTask } from "./Tasks";
-import { StatIcon, type Stat } from "./statIcons";
+import { StatIcon } from "./statIcons";
 import { TravelMap, TravelPane, type Fire } from "./TravelMap";
 import { ARRIVE, CLICK, ERROR, loop, play, SACK } from "../sound";
 
@@ -70,12 +70,6 @@ function markWarned(name: string): void {
   } catch {}
 }
 
-/** A task step's mark, read off its verb: a fight, a key, or the road. */
-function stepIcon(text: string): Stat {
-  if (/^(Get past|Fell)\b/.test(text)) return "attack";
-  if (/^(Take|Carry)\b/.test(text)) return "key";
-  return "walk";
-}
 
 /** One area's own map, the camera kept inside it; its exits cross to the next without leaving the page. */
 export function AreaView({ area: first, devRoute = false }: { area: AreaId; devRoute?: boolean }) {
@@ -778,9 +772,9 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
                 <section className="compassTask">
                   <b>{tracked.task.title}</b>
                   <ul>
-                    {tracked.task.steps.map((s, i) => (
+                    {tracked.task.steps.slice(0, stepsShown(tracked.steps)).map((s, i) => (
                       <li key={s.text} className={tracked.steps[i] ? "done" : i === tracked.steps.indexOf(false) ? "now" : undefined}>
-                        <StatIcon stat={stepIcon(s.text)} />
+                        <StatIcon stat={s.icon ?? "walk"} />
                         <span>{s.text}</span>
                       </li>
                     ))}

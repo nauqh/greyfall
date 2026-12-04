@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { NOTICES, NPCS, TASKS, areaMap, talkKey, taskLog, wayOn, type AreaId } from "../src/index.ts";
+import { NOTICES, NPCS, TASKS, areaMap, stepsShown, talkKey, taskLog, wayOn, type AreaId } from "../src/index.ts";
 
 const ids = (facts: string[]) => taskLog(new Set(facts)).map((s) => `${s.task.id}${s.done ? "+" : ""}`);
 
@@ -73,6 +73,10 @@ describe("taskLog", () => {
     const silk = taskLog(new Set(["troll", "embersGiven", "wellDescended"])).find((s) => s.task.id === "silkKey")!;
     expect(silk.steps).toEqual([true, false]);
     expect(silk.done).toBe(false);
+  });
+
+  it("shows steps only up to the one it is on", () => {
+    expect([stepsShown([false, false]), stepsShown([true, false, false]), stepsShown([true, true])]).toEqual([1, 2, 2]);
   });
 
   it("names only bosses that guard a way", () => {

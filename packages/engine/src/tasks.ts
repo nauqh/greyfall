@@ -24,8 +24,9 @@ export interface Task {
   after?: readonly Fact[];
   /** Done once any one of these holds. */
   done: readonly Fact[];
-  /** What it takes, in order, each ticked off once any of its facts holds. */
-  steps: readonly { text: string; done: readonly Fact[] }[];
+  /** What it takes, in order, each ticked off once any of its facts holds. Said as an aim, never the foe or the place
+   *  ahead of it; `icon` marks a fight or a key, else the road. */
+  steps: readonly { text: string; done: readonly Fact[]; icon?: "attack" | "key" }[];
   /** Off the road to the Grey Warlord: a side road, listed after the road. */
   side?: boolean;
 }
@@ -41,9 +42,9 @@ function contractTask(n: Notice): Task[] {
       to: n.area,
       land: AREAS.find((a) => a.id === n.area)!.land,
       steps: [
-        { text: "Follow its trail", done: [`${n.id}.trail`] },
-        { text: `Kill ${c.quarry}`, done: [`${n.id}.fallen`] },
-        { text: "Collect at the Lane House", done: [`${n.id}.paid`] },
+        { text: "Read the signs it left", done: [`${n.id}.trail`] },
+        { text: `Hunt down ${c.quarry}`, icon: "attack", done: [`${n.id}.fallen`] },
+        { text: "Claim your pay at the Lane House", done: [`${n.id}.paid`] },
       ],
       title: n.title,
       text: n.text,
@@ -60,7 +61,7 @@ export const TASKS: readonly Task[] = [
     id: "ashore",
     to: "harbour",
     land: "Tidewake",
-    steps: [{ text: "Reach Lanternport", done: ["troll", "bullWon"] }],
+    steps: [{ text: "Make it to Lanternport", done: ["troll", "bullWon"] }],
     title: "Ashore",
     text: "The tide brought you up into the sea caves, half-drowned, and Hollis of Lanternport's watch lent you his gaff. How he came into the water himself, he would not say. Lanternport is the one hold that kept its fire, and the road to it runs past the Cinder Troll in the Bull's Ring, then on by boat.",
     more: [
@@ -73,7 +74,7 @@ export const TASKS: readonly Task[] = [
     id: "fire",
     to: "harbour",
     land: "Lanternport",
-    steps: [{ text: "Light the fire with Old Ferrow", done: ["embersGiven"] }],
+    steps: [{ text: "Warm your hands at Ferrow's fire", done: ["embersGiven"] }],
     title: "Ferrow's Fire",
     text: "Old Ferrow meets every boat at Lanternport's pier. The last one off it warmed his hands at Ferrow's fire and went east in the morning, and never came back. Nor did the one before him.",
     more: [
@@ -89,8 +90,8 @@ export const TASKS: readonly Task[] = [
     to: "belfry",
     land: "Highward",
     steps: [
-      { text: "Get past the Rampart Boar on the Bull's Wall", done: ["rampartBull"] },
-      { text: "Get past the Stone Warden in the Belfry", done: ["stoneWarden"] },
+      { text: "Win the top of the Ramparts", icon: "attack", done: ["rampartBull"] },
+      { text: "Clear the way out of the Belfry", icon: "attack", done: ["stoneWarden"] },
     ],
     title: "Highward Climb",
     text: "Highward fell ward by ward from the outside in, and its walls still stand between Lanternport and Emberwood. From the Burg Gate the road climbs the Ramparts and the Chapel Ward to the Belfry, whose Postern lets down into Emberwood.",
@@ -105,7 +106,7 @@ export const TASKS: readonly Task[] = [
     id: "emberKey",
     to: "trollpit",
     land: "Emberwood",
-    steps: [{ text: "Take the Ember Key from the Ember Bull", done: ["minotaur"] }],
+    steps: [{ text: "Recover what the steward ran off with", icon: "key", done: ["minotaur"] }],
     title: "The Ember Key",
     text: "Highward's steward barred the Keep behind him and ran with its key for the Emberwood road. A bull had him for supper, Lanternport says, and has the key still, in the Ember Hollow at the end of the Ash Road.",
     more: [
@@ -120,7 +121,7 @@ export const TASKS: readonly Task[] = [
     id: "hornedKey",
     to: "barrow",
     land: "Kingsrest",
-    steps: [{ text: "Take the Horned Key from the Barrow King", done: ["barrowKing"] }],
+    steps: [{ text: "Bring the Horned Key up out of the barrow", icon: "key", done: ["barrowKing"] }],
     title: "The Horned Key",
     text: "Kingsrest buried the Horned Key in the King's Barrow, and the Barrow King will not lie down on it. Forty spears of Highward's Keep went onto the moor after it once. The road runs over the Old Bridge to Stiltwater, along the Fen Causeway to Stillmere, and up the Barrow Path onto the moor.",
     more: [
@@ -135,8 +136,8 @@ export const TASKS: readonly Task[] = [
     to: "web",
     land: "Graveroad",
     steps: [
-      { text: "Climb down the Old Well", done: ["wellDescended"] },
-      { text: "Take the Silk Key from the Weaver", done: ["weaver"] },
+      { text: "Go down after what Lanternport threw away", done: ["wellDescended"] },
+      { text: "Cut the Silk Key loose", icon: "key", done: ["weaver"] },
     ],
     title: "The Silk Key",
     text: "Lanternport threw the Silk Key down its own Old Well, so that nobody would fetch it. It fell further than anyone knew the well went, and caught in the Weaver's web in Graveroad, they say. Nobody climbs back up the Old Well; that is its rule.",
@@ -152,9 +153,9 @@ export const TASKS: readonly Task[] = [
     to: "greyfall",
     land: "Kingsrest",
     steps: [
-      { text: "Carry the Horned Key", done: ["barrowKing"] },
-      { text: "Carry the Silk Key", done: ["weaver"] },
-      { text: "Pass through the Grey Gate", done: ["greyfallReached"] },
+      { text: "Hold the Horned Key", icon: "key", done: ["barrowKing"] },
+      { text: "Have the Silk Key with it", icon: "key", done: ["weaver"] },
+      { text: "Turn both keys at the Grey Gate", done: ["greyfallReached"] },
     ],
     title: "The Grey Gate",
     text: "Kingsrest barred the road east at the Grey Gate, on the moor's east edge, to keep the taken in. It was made to take two keys, so that no one hold could open it alone: the Horned Key and the Silk Key, turned together.",
@@ -169,7 +170,7 @@ export const TASKS: readonly Task[] = [
     id: "warlord",
     to: "throne",
     land: "Greyfall",
-    steps: [{ text: "Fell the Grey Warlord in the Grey Keep", done: ["warlord"] }],
+    steps: [{ text: "Put out what the taken climb toward", icon: "attack", done: ["warlord"] }],
     title: "The Grey Warlord",
     text: "The Grey falls like ash over Greyfall, and the Grey Warlord sits in the Grey Keep at the top of the Citadel's crag. He was the Citadel's last lord, and he still wears its crown. The taken climb toward him as if he were a fire.",
     more: [
@@ -184,8 +185,8 @@ export const TASKS: readonly Task[] = [
     to: "barrowmoor",
     land: "Kingsrest",
     steps: [
-      { text: "Lift the Moor Gate's bar from the moor", done: ["moorGateOpen"] },
-      { text: "Find Sergeant Corwin in Barrow Field", done: ["corwin.barrows"] },
+      { text: "Open the Moor Gate from the far side", done: ["moorGateOpen"] },
+      { text: "See what became of the Forty", done: ["corwin.barrows"] },
     ],
     title: "The Fortieth Spear",
     text: "Sergeant Corwin took forty spears onto the moor after the Horned Key, and not one came back to the Keep. He drills boys with broom handles now, and keeps the count. Lanternport's Moor Gate is barred from the town's side, and its bar lifts only from the moor.",
@@ -206,8 +207,8 @@ export const TASKS: readonly Task[] = [
     to: "peak",
     land: "Brasscrag",
     steps: [
-      { text: "Lift the Hoist's bar on the Wheel Step", done: ["hoistOpen"] },
-      { text: "Fell Old Bamboo on the Tinker Peak", done: ["oldBamboo", "bambooDead"] },
+      { text: "Unbar the Hoist from above", done: ["hoistOpen"] },
+      { text: "Learn why the wheel stopped", icon: "attack", done: ["oldBamboo", "bambooDead"] },
     ],
     title: "The Stopped Wheel",
     text: "The gnomes' lift on the Tinker Peak stopped the morning its wheel stopped turning, and Old Bamboo, who walked the wheel, never came down off it. Brasscrag climbs to it from the far side of the Ember Hollow.",
@@ -224,7 +225,7 @@ export const TASKS: readonly Task[] = [
     id: "sky",
     to: "sunhall",
     land: "Sunhold",
-    steps: [{ text: "Fell the Sun Sentinel in the Sun Hall", done: ["sunSentinel"] }],
+    steps: [{ text: "Find out who keeps Sunhold's gold", icon: "attack", done: ["sunSentinel"] }],
     title: "The Sky City",
     text: "Sunhold shut its gates in the Cold Year and sent Aurum no aid. Now the lift on the Tinker Peak turns again, and its basket goes up to the sky city.",
     more: [
@@ -240,7 +241,7 @@ export const TASKS: readonly Task[] = [
     id: "watchLift",
     to: "steps",
     land: "Cloudstair",
-    steps: [{ text: "Ride the Watch Lift down into the Keep", done: ["watchLiftOpen"] }],
+    steps: [{ text: "Come home by the Watch Lift", done: ["watchLiftOpen"] }],
     title: "The Watch Lift",
     text: "The Watch Lift served Highward's watch posts on Cloudstair, and it only runs down. From the sky it lets down onto Highward's Keep, a way home that does not go back by the Tinker Peak.",
     more: [
@@ -257,9 +258,9 @@ export const TASKS: readonly Task[] = [
     to: "undercroft",
     land: "Underwell",
     steps: [
-      { text: "Find the sisters in the Drowned Chapel", done: ["sister.first"] },
-      { text: "Give the sister your hand", done: ["monkFreed"] },
-      { text: "Hear Mother Ysolde out in the chapel", done: ["ysoldeDeeper"] },
+      { text: "Search below the Old Well for the sisters", done: ["sister.first"] },
+      { text: "Do as the last sister asks", done: ["monkFreed"] },
+      { text: "Let Ysolde see the one you found", done: ["ysoldeDeeper"] },
     ],
     title: "The Drowned Chapel",
     text: "Mother Ysolde, a Keeper of the Order, lights a candle each night in Lanternport's Upper Town. Her sisters went down to the Drowned Chapel to kneel where the stones were warm, and not one of them has come back up. The chapel lies under the Old Well, in Underwell.",
@@ -277,7 +278,7 @@ export const TASKS: readonly Task[] = [
     id: "warmWater",
     to: "hollow",
     land: "Hearthdeep",
-    steps: [{ text: "Find Mother Ysolde at the Pilgrims' Rest", done: ["ysolde.clear"] }],
+    steps: [{ text: "Follow Ysolde down to the warm water", done: ["ysolde.clear"] }],
     title: "Warm Water",
     text: "Mother Ysolde has gone on down after her sisters, to water she says is warm as a banked hearth. Below Graveroad, the Weaver's web lets down into Hearthdeep.",
     more: [
@@ -294,8 +295,8 @@ export const TASKS: readonly Task[] = [
     to: "deeps",
     land: "Graveroad",
     steps: [
-      { text: "Find Tobin in the Smugglers' Nook", done: ["tobin.nook"] },
-      { text: "Find Tobin at the Robbers' Camp", done: ["tobin.camp"] },
+      { text: "Catch up with Tobin under the well", done: ["tobin.nook"] },
+      { text: "Hear what kept the brother below", done: ["tobin.camp"] },
     ],
     title: "Tobin's Brother",
     text: "Tobin's brother went down the Old Well after a coin he had dropped, and never came up. It must have been a fine coin, Tobin says; his brother never went to that much trouble for anything else. Now Tobin has gone down after him.",
@@ -314,7 +315,7 @@ export const TASKS: readonly Task[] = [
     id: "ansel",
     to: "greyfall",
     land: "Greyfall",
-    steps: [{ text: "Find Ansel on the Ashen Approach", done: ["ansel.out"] }],
+    steps: [{ text: "Look for Ansel out in the Grey", done: ["ansel.out"] }],
     title: "Ansel of the Wall",
     text: "Ansel of the Wall watched the sky city from the Keep for years and never went out. When you came back with the Ember Key, he went looking for the sword under his bed.",
     more: [
@@ -331,7 +332,7 @@ export const TASKS: readonly Task[] = [
     id: "ledger",
     to: "greyfall",
     land: "Greyfall",
-    steps: [{ text: "Find Master Quill in the Counting House", done: ["quill.ledger"] }],
+    steps: [{ text: "Seek out the paymaster's books", done: ["quill.ledger"] }],
     title: "The Last Ledger",
     text: "Tally dug the Citadel's shafts for forty seasons, paid in coal and fire, and the last season was never paid. He came back up for it, and wants the page that says so, from the paymaster's books in the Counting House.",
     more: [
@@ -354,6 +355,11 @@ export function taskLog(facts: ReadonlySet<Fact>): { task: Task; done: boolean; 
   for (const t of TASKS) if (done(t)) all.add(t.id);
   const shown = TASKS.filter((t) => (t.after ?? []).every((f) => all.has(f))).map((task) => ({ task, done: done(task), steps: task.steps.map((s) => s.done.some((f) => all.has(f))), told: [task.text, ...(task.more ?? []).filter((m) => m.after.every((f) => all.has(f))).map((m) => m.text)] }));
   return [...shown.filter((s) => !s.done && !s.task.side), ...shown.filter((s) => !s.done && s.task.side), ...shown.filter((s) => s.done)];
+}
+
+/** How many of a task's steps the log shows: those up to the one it is on, after The Witcher 3's journal. */
+export function stepsShown(steps: readonly boolean[]): number {
+  return steps.indexOf(false) + 1 || steps.length;
 }
 
 /** The way out of `from` that starts the shortest road to `to`, by the ways open now: a shortcut once opened, a lock once
