@@ -90,6 +90,30 @@ pines on the cold edge are left as they were.
   their kin, the prospectors still dig and stack, and keep a goblin post in
   sight of their door.
 
+| Place, level | Why a player goes there |
+| --- | --- |
+| Postern Crag's crown, high | The way in from the Belfry, the wood's first fire, the steward's first note, and the Burn's smoke in view below. |
+| Postern Crag's second ledge, raised | The steward's escort where they fell, and the gold they carried for the road. |
+| Postern Crag's first step, raised | A goblin spear post to clear, and the Ash Walk west off it over the Burn; its two south buttresses carry the stairs down to the shore and the Burn's road. |
+| The Ash Walk, raised deck | The Boughs' way from the crag straight onto the Chief's Mound, over the war camp's floor. |
+| The Burn, low | The wood's big fight between the crag and the gate: huts round the great fire, thieves among them, the hot pools. The road from the Palisade to the East Bridge crosses it. |
+| The Chief's Mound, raised | The war band's plunder: gold round the shaman, the chief's hut, a gnoll over it; its east shoulder is the Ash Walk's landing. |
+| The Palisade, low | The Ember Gate, the shortcut home to Lanternport's square; the woodcutters' note; the gate road north. Goblins camp in threes until the gate opens, then the yard works again. |
+| Old Pines, low | Brother Fenn by the pool, the wood's one keeper; gold behind the bears; the Pine Ford north for the west loop. |
+| The Ember Run, water | Bars the way north; every way across is a choice: the Pine Ford, the Treetop Walk, the Cinder Ford, the East Bridge. |
+| Smoke Bluff, raised | Gnolls to clear off its rim, and the Treetop Walk's south end: the short way onto Warren Hill once the Drawn Plank is down. Its back juts out under the three dens, a stair at each end. |
+| The Treetop Walk, raised deck | The Drawn Plank, dropped from the hill's side, joins the bluff to the warrens for good. |
+| Warren Hill, raised | The warrens to clear, along both rims and the north one over the cutting; the Drawn Plank's lever side; its east shoulder carries the stair down to the Cinder Ford road. |
+| Warren Hill's crest, high | The watch keep's bell, which rolls the Rockpile off the Cinder Ford's bridge; the warren hoard by the keep's door; the shaman at the larder. |
+| The cutting, low | The back way along the coast from Warren Hill to the Ash Road, and the hut where the woodcutter hid with his gold. |
+| Cinder Ford, low | The last rest before the bull: the bonfire in a clearing of its own on the north bank, the old timber landing round it; the Rockpile, once rolled away, the short way to it from the Palisade; a toll post to clear on the south bank. |
+| The Ash Road's foot, clearing | The spear post and its watch fire that guard the road, up the goblins' footpath from the ford; the first horned totems. |
+| The Ash Road, low | The way on, to the Ember Hollow, a lane through the dead stand; halfway up, the steward's end in a clearing off it, his last note and bones by the hut. |
+| The crag road, lane | The east way through the wood from the ford to Crag Foot and the East Bridge, the goblin post its one clearing. |
+| Crag Foot, low | The East Bridge, the east loop from the Burn to the ford; a goblin post to clear in its clearing where the crag road leaves the wood; the prospectors' yard under the rock, the shaft and the heap. |
+| Crag Foot's first step, raised | The prospectors' huts in a row, and the stair on up to the gold; its buttresses step down either side of the shaft into the yard. |
+| Crag Foot's top, high | Gold in the seams by the gnomes' hut and tower. |
+
 How the wood is laid out, district by district, is in [design.md](design.md).
 
 ## Banner

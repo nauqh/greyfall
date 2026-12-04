@@ -4,13 +4,16 @@ How to make a land's area map read as a place rather than a level: the bar, the 
 
 ## The bar
 
-Run `pnpm area <id>` (add `--map` for the grid) before and after. It prints density against Lanternport's, runback from each way out to the nearest bonfire, and foes in resting range of a fire, all in builder coordinates.
+Run `pnpm area <id>` (add `--map` for the grid, `--edges` for where the straight edges are) before and after. It prints density against Lanternport's, straight edges against Lanternport's, runback from each way out to the nearest bonfire, and foes in resting range of a fire, all in builder coordinates.
 
 Lanternport sits near 4 props per 100 land tiles, 100 buildings and 50 folk at work. Greyfall read as empty at 1.7 props and 36 buildings, and was accepted at 3.6 and 65. Density is the symptom; the cause is in the patterns below.
+
+Edges and purpose are the structure, and density passing does not make up for them. A land is done at or under Lanternport's straight edges (about 7 tiles per 100 land, none longer than 6 but a stair or bridge row) and flat edges (about 4, none longer than 12), with every place and every raised level holding a reason to go there. The Highward wards passed density and were rejected as boxes; reworked to 1 to 3 on both, they were taken.
 
 ## The order of work
 
 1. **Lore first.** Give each area of interest one job in the land's `lore.md`: what was done there, and what is left doing it. The map is built to the lore, never the other way.
+   Then a table in the same file: every place, and every raised level or ledge in it, and why a player goes there: the way on, a shortcut that opens back, loot, a keeper or merchant, a camp to clear, a note, a view of the next goal. A level with no row is cut or given one, and the map delivers each row.
 2. **Map.** Each area of interest becomes its own structure (below).
 3. **Folk.** Residents with questlines go on the drawn ground last, once their spots exist.
 
@@ -39,7 +42,7 @@ Lanternport sits near 4 props per 100 land tiles, 100 buildings and 50 folk at w
 
 **Flags change the scene.** `when` and `unless` on a dweller or prop: the drill stops, the pens empty, the lighthouse is lit when the land's boss falls.
 
-**No edge runs straight.** Step each side of a tier in or out a tile in runs of two to four rows, and round a crater or a ring as a wobbling ellipse. Lay each tier on an underlay of the tier below, so a notch drops one height rather than opening a hole to the marsh. Hold straight only the rows a stair or a bridge needs.
+**No edge runs straight.** Step each side of a tier in or out a tile in runs of two to four rows, and round a crater or a ring as a wobbling ellipse. Lay each tier on an underlay of the tier below, so a notch drops one height rather than opening a hole to the marsh. Hold straight only the rows a stair or a bridge needs. One-tile comb teeth (`##..##..##`) along a straight line are not stepping: an edge drifts two or more rows, in bays and bulges, within any ten tiles. Houses on a rim move with the rim, their rows staggered, rather than notches cut between them.
 
 ## Bonfires
 

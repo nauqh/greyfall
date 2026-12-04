@@ -1,7 +1,9 @@
 // An area map's report for whoever is building it: density against Lanternport's, runback from each way out to the
-// nearest bonfire, foes within resting range of a fire, and with --map the grid itself. In builder coordinates.
+// nearest bonfire, foes within resting range of a fire, straight edges, and with --map the grid itself. In builder
+// coordinates.
 //   pnpm area greyfall          the numbers
 //   pnpm area greyfall --map    and the map
+//   pnpm area greyfall --edges  and its longest straight and flat edges
 import { FOES, MAPPED_AREAS, REST_CLEAR, areaMap, cellKey, stepsFrom, tileDistance, useIsland, type AreaId } from "../src/index.ts";
 
 const BUILDINGS = new Set(["archery", "barracks", "castle", "house1", "house2", "house3", "monastery", "tower", "watchtower", "goblinHut", "gnomeHut", "gnomeTower", "fishHut", "goldMine", "cave"]);
@@ -31,6 +33,69 @@ const at = (c: { col: number; row: number }) => `${Math.round(c.col - pad)},${Ma
 const here = density(id);
 const bar = density("harbour");
 console.log(`${id}: ${here.props} props per 100 land tiles (Lanternport ${bar.props}), ${here.buildings} buildings (${bar.buildings}), ${here.working} folk at work (${bar.working}), ${here.trees} wooded tiles (${bar.trees})`);
+
+type Edge = { n: number; at: string };
+/**
+ * Straight edges between two grounds (wood, water, each height), per 100 land tiles. A run is an edge straight for
+ * more than 4 tiles; a flat is one followed for 10 tiles that never leaves a 2-row band, a straight line cut into
+ * one-tile teeth. Stairs and the padding are left out.
+ */
+function edges(a: AreaId) {
+  const m = areaMap(a);
+  const p = m.base === "rock" ? 0 : 3;
+  const g = m.island.rows.slice(p, m.island.rows.length - p).map((l) => [...l.slice(p, l.length - p)].map((ch) => ("T~.#^456".includes(ch) ? ch : null)));
+  const land = g.flat().filter((ch) => ch && ".#^456".includes(ch)).length;
+  const runs: Edge[] = [], flats: Edge[] = [];
+  const scan = (get: (i: number, j: number) => string | null | undefined, len: number, wid: number, across: boolean) => {
+    const where = (i: number, j0: number, j1: number) => (across ? `rows ${i}/${i + 1}, cols ${j0}-${j1}` : `cols ${i}/${i + 1}, rows ${j0}-${j1}`);
+    const cuts: { i: number; key: string }[][] = Array.from({ length: wid }, () => []);
+    for (let i = 0; i < len - 1; i++) {
+      let n = 0, pair = "";
+      for (let j = 0; j <= wid; j++) {
+        const [x, y] = [get(i, j), get(i + 1, j)];
+        const k = x && y && x !== y ? x + y : "";
+        if (k && j < wid) cuts[j]!.push({ i, key: [x, y].sort().join("") });
+        if (k && k === pair) n++;
+        else {
+          if (n > 4) runs.push({ n, at: where(i, j - n, j - 1) });
+          [n, pair] = [k ? 1 : 0, k];
+        }
+      }
+    }
+    // Follow each edge along, a row either way at each step, and mark every 10 tiles of it that keep to a 2-row band.
+    const seen = new Set<string>();
+    for (let j0 = 0; j0 < wid; j0++) {
+      for (const s of cuts[j0]!) {
+        if (seen.has(`${j0}:${s.i}`)) continue;
+        const path = [s.i];
+        for (let j = j0 + 1; j < wid; j++) {
+          const next = cuts[j]!.find((c) => c.key === s.key && Math.abs(c.i - path[path.length - 1]!) <= 1 && !seen.has(`${j}:${c.i}`));
+          if (!next) break;
+          seen.add(`${j}:${next.i}`);
+          path.push(next.i);
+        }
+        const band = (k: number, e: number) => Math.max(...path.slice(k, e)) - Math.min(...path.slice(k, e)) <= 1;
+        for (let k = 0; k + 10 <= path.length; ) {
+          if (!band(k, k + 10)) { k++; continue; }
+          let e = k + 10;
+          while (e < path.length && band(k, e + 1)) e++;
+          flats.push({ n: e - k, at: where(Math.min(...path.slice(k, e)), j0 + k, j0 + e - 1) });
+          k = e;
+        }
+      }
+    }
+  };
+  const W = Math.max(...g.map((l) => l.length));
+  scan((i, j) => g[i]?.[j], g.length, W, true);
+  scan((i, j) => g[j]?.[i], W, g.length, false);
+  const per = (xs: Edge[]) => +((100 * xs.reduce((s, x) => s + x.n, 0)) / land).toFixed(1);
+  const longest = (xs: Edge[]) => xs.reduce((b, x) => (x.n > b.n ? x : b), { n: 0, at: "" });
+  return { runs: per(runs), run: longest(runs), flats: per(flats), flat: longest(flats), all: [...runs, ...flats].sort((x, y) => y.n - x.n) };
+}
+const e = edges(id);
+const eb = edges("harbour");
+console.log(`edges: straight ${e.runs} per 100 land tiles, longest ${e.run.n} (Lanternport ${eb.runs}, ${eb.run.n}); flat ${e.flats}, longest ${e.flat.n} (${eb.flats}, ${eb.flat.n})`);
+if (process.argv.includes("--edges")) for (const x of e.all.slice(0, 20)) console.log(`  ${x.n} at ${x.at}`);
 
 useIsland(m.island);
 const dist = new Map<number, number>();

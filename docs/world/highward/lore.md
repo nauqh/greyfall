@@ -189,6 +189,117 @@ count up from the gate court's.
 | The Forge Yard | the pier, one up | The Old Lift down to Old Town, the shortcut that opens back to the Harbour. |
 | The Cell Row | the lane | The cells, a Keeper mending a door, gold left in a cell and a thief after it; the Sisters' Stair down to the Harbour. |
 
+## The Bull's Wall
+
+The curtain wall from the Ramparts' walk to the Gun Bridge, three paces wide
+over the drop, wandering with the hill it was built on. The garrison kept its
+war boar on it, and fed it on the bastion past its stretch. The boar keeps the
+wall still, and a goblin chief keeps the boar.
+
+- **The Bull's Gate.** The gate tower off the walk's east end, the garrison's
+  door onto the wall. Goblin heads on stakes under it now.
+- **The wall.** Its walk turns with the hill, and the boar's stretch is the
+  level run between two turns. Where the boar has charged the parapet the
+  stones are cracked.
+- **The gun bastions.** The garrison's guns, jutting off the wall at its
+  turns, turned in on the walk by the goblins. The chief calls their shot
+  down.
+- **The boar's bastion.** Where the garrison fed it. Meat and bones still.
+- **The Ladder.** Off the wall's south face over the Burg's square. Someone
+  pulled it up from above.
+- **The Gun Bridge.** The wall's end over the gap to the Chapel Ward, its
+  gatehouse and its tower either side of the way.
+
+| Place | Why go there |
+| --- | --- |
+| The Bull's Gate | The way in off the Ramparts' walk; the note that warns of the parapet. |
+| The Bull's Gate tower | Off the north face: the wall's first turn and the first gun seen from it. |
+| The wall | The boar, the one way on: its charge runs down the lanes, and only a charge into the parapet dazes it. The turns are where a charge meets stone soonest. |
+| The north gun bastion | The first gun and its powder, off the first turn: the ground to stand on while the chief calls the shot. |
+| The first south gun bastion | Its gun and powder off the south apex: a turn to bait a charge into. |
+| The boar's bastion | Off the turn past the boar's stretch: its feed and bones, and a tight bastion to draw a charge into its parapet. |
+| The third gun bastion | The last gun, under the turn before the Ladder. |
+| The Ladder | The shortcut down to the Burg's square, let down once the boar falls. |
+| The Gun Bridge, its gatehouse and tower | The way on to the Chapel Door, opened by the boar's fall. |
+
+## The Keep
+
+The Keep alone held. It is Highward's crown: its hall on its rock over the
+bailey, its wall, and its lift to the watch posts on Cloudstair. The steward
+barred the Keep Gate behind him and went out with the Ember Key; the household
+he left kept on, short of everything but work.
+
+- **The Keep Gate.** The bastion off the bailey's east face, a tower either
+  side of the road, the porters' lodges behind. One of Corwin's boys keeps the
+  north tower and watches the Burg's road.
+- **The Gate Road.** From the gate to the square under the Granary's rock,
+  lanterns in pairs, the stores in a row along the Kitchen Yard's rim.
+- **The Stable Yard.** Sunk by the gate. The garrison's horses went to
+  Kingsrest with the forty; the stalls are empty, and a boy still hauls hay.
+- **The Square.** The Keep's fire under the great oak, the steward's row along
+  its north side. Corwin stands at its west rim over the Drill Yard. Grain goes
+  across it from the Granary to the kitchens.
+- **The Smithy.** Sunk in its pit under the Armoury: the forge and the smith,
+  who puts edges on the boys' blades, which they have never needed. Wood for
+  his fire comes up from the woodlot.
+- **The Armoury.** The arms in their stores, carried down to the barracks one
+  armful at a time. Ansel's stair goes up from it to the wall.
+- **The Granary.** The Keep's stores on their rock over the square, what the
+  Keep held out on.
+- **The Steward's Ledge.** His household on its ledge over the square, his own
+  house the empty one.
+- **The Hall Lane.** North from the square, past the steward's pen of sheep
+  kept against the siege, lanterns in pairs up to the Hall Stair. The Long Lane
+  runs east from it under the hall's court to the Armoury.
+- **The garrison.** On its ledge over the Drill Yard: the butts, the stores
+  and the barracks Corwin keeps, in one line along the rim.
+- **The Chapel Close.** The Keep's chapel on its knoll and its brother at the
+  door. The steward's order is nailed up at the foot of its stair, where the
+  household would read it.
+- **The Drill Yard.** Sunk under the garrison. Corwin drills his boys with
+  broom handles.
+- **The woodlot.** The low lane under the woods, the woodcutters felling at the
+  edge and stacking by their hut.
+- **The Kitchen Yard.** Sunk south of the square: the kitchens in a row, the
+  meat racks, the butcher at the steward's sheep, wood carried in off the lane,
+  and the hall's dinner carried up to an empty hall.
+- **The hall.** The steward's hall on its own rock, a court before it with its
+  buttery and two guards at an empty door.
+- **The wall.** Along the north rim, its towers empty. The West Walk runs from
+  the hall's court to the Watch Lift; the east run is Ansel's, alone, up from
+  the Armoury.
+- **The lookout.** At the wall's east end, over everything east.
+- **The Watch Lift.** The winding tower at the West Walk's end, the lift
+  chained from above.
+
+Each place and each height in it, and why the wanderer goes there. Heights
+count up from the sunk yards'.
+
+| Place | Height | Why go there |
+| --- | --- | --- |
+| The Keep Gate | the bailey, one up | The way in from the Burg's west alley, and the way back out, a boy keeping it. |
+| The Keep Gate | the north bastion, two up | A stair at its outer corner; the boy on the tower and the Burg's road below. |
+| The Keep Gate | the south bastion, two up | Gold behind its tower, up the stair at its outer corner. |
+| The Gate Road | one up | From the gate to the fire; the porters' lodges, the stores, the stairs down to the Stable Yard and the Smithy. |
+| The Stable Yard | sunk | Gold in the corner past the empty stalls; the low lane on to the kitchens. |
+| The Smithy | sunk, its pit | The smith at the anvil, wood carried in; its stair up to the road. |
+| The Square | one up | The Keep's fire; Corwin at its west rim, to hire a lance; every way in the Keep starts here. |
+| The Armoury | one up | Arms carried to the barracks, gold in its corner, and Ansel's stair up to the wall. |
+| The Granary | its rock, two up | Gold among the stores, up the stair off the Granary Lane. |
+| The Steward's Ledge | two up | Gold in his empty house, and the square from above; up the stair off the Hall Lane. |
+| The Hall Lane and the Long Lane | one up | The way from the square to the Hall Stair, the chapel's stair and the Armoury; the steward's pen. |
+| The garrison | its ledge, two up | The barracks, the butts and the drill seen from above; up the stair off the Hall Lane. |
+| The Chapel Close | its knoll, two up | The steward's order at its stair foot, gold by the chapel, the brother at the door. |
+| The Drill Yard | sunk | The boys at drill, down the stair off the square; the low lane on. |
+| The woodlot | sunk | The woodcutters at work, and the lane through to the Kitchen Yard. |
+| The Kitchen Yard | sunk | The cooks and the butcher, gold in its east corner; the lane on to the Stable Yard's stair closes the loop. |
+| The hall's court | two up | The Hall Stair up from the lane; the guards, the buttery, the dinner carried up. |
+| The hall | its rock, three up | The hall itself, and gold behind it, up the stair off the court. |
+| The West Walk | two up | The way from the court along the wall to the Watch Lift, past its tower. |
+| The Watch Lift | three up | The lift's tower: once ridden down from Cloudstair, the road home from the sky. |
+| Ansel's wall | two up | Ansel, alone on the wall, up the Armoury's stair. |
+| The lookout | three up | The note, and the view east. |
+
 ## Banner
 
 Highward blue, a ringing bell. Its watch wore the blue; it fell ward by ward after the bell stopped. The rule is in [../banners.md](../banners.md).

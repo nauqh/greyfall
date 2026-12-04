@@ -40,6 +40,13 @@ Two storeys, cut by one river.
 - **The floor** is the jungle maze: woods everywhere but the lanes `maze()`
   carves, the trees the walls. Steam off the warm ground, goblins in the
   clearings, no way to see far. Every road on it is a goblin path or Highward's old timber road.
+  The lanes bend and the trees stand back from every road, camp and prop by a
+  wandering reach, so no clearing's edge runs ruled; thickets hold the camps
+  apart, between the Palisade and the Burn either side of the road, and
+  between the Palisade and the ford's toll post. The north bank is wood
+  between its places: the ford's camp, the post at the Ash Road's foot, the
+  steward's end, the crag road's post and the prospectors' yard are its
+  clearings, the roads its lanes.
 - **The Boughs** are the goblins' second storey: raised tables of rock and
   timber (landforms at height 2 and 3) standing up out of the steam, the
   warrens and lookouts on them, joined by plank walks (raised `span` decks)
@@ -48,11 +55,12 @@ Two storeys, cut by one river.
   has three of them: Warren Hill and Smoke Bluff, joined by the Treetop Walk
   over the Run, and the Chief's Mound in the Burn, joined by the Ash Walk to
   the Postern Crag's first step.
-- **The Ember Run** crosses the whole map west to east, edge to edge, so the
+- **The Ember Run** meanders across the whole map west to east, edge to edge, so the
   south bank (Lanternport's side) and the north bank (the goblins' and the
   bull's) meet only at its crossings, and every way north picks one: the
   Pine Ford in the west, the Treetop Walk raised over it, the Cinder Ford in
-  the middle, the East Bridge under Crag Foot.
+  the middle, the East Bridge under Crag Foot. Its banks and the sea's shore
+  run in coves and spits, never ruled, but for the Ember Gate's causeway.
 
 No other area has the split: the floor a maze to read, the Boughs a faster
 way to earn.
@@ -132,7 +140,9 @@ bend.
   the second ledge; the steward's first note beside the exit; the bones of his escort on
   the second ledge, a goblin spear post on the first step's west end (spears
   in threes), out of the fire's reach; scorched trees on the ledges. The
-  first step's west end carries the Ash Walk.
+  first step runs out west to meet the Ash Walk, and two buttresses step its
+  south face down to the shore, a bay between them. The escort's gold lies
+  with their bones.
 - **Note:** "Keep Gate barred behind me. The key is on my belt. The wood
   road to the Harbour, then."
 
@@ -152,7 +162,9 @@ bend.
   where the roads come in; torches round the fire,
   thieves among the huts. The road from the Palisade passes the mound's
   north side on to the East Bridge; a second skirts its south foot toward
-  the crag.
+  the crag. The mound's east shoulder and the crag's first step reach for
+  each other, so the Ash Walk between them is short; a cove of the sea comes
+  in under it. Two more huts stand on the Burn's north edge.
 - **Hook:** the mound's crown, for a named goblin chief later.
 
 ### The Palisade (28-58, 54-71), the gate camp
@@ -161,11 +173,15 @@ bend.
   overrun: its fences broken, the woodcutters fled through the gate and the
   town barred it behind them. Goblins camp in it, in threes, as Wren warns.
 - **Why go:** the Ember Gate (to Lanternport), and the gate road north.
-- **Stands there:** the blue watchtower and the lumber house, the
-  woodcutters' huts in a row along the camp's back, stumps and
-  tools where they were dropped, the camp's fire (a campfire); torches and
-  spears in threes. Once the gate is open (`emberGateOpen`) the woodcutters
-  come back to fell and carry, and a lancer stands the gate.
+- **Stands there:** a blue tower either side of the gate road at the Ember
+  Gate, the lumber house and its log stack, the woodcutters' huts in a row
+  along the camp's back, stumps and tools where they were dropped, the
+  camp's fire (a campfire); torches and spears in threes. Wood stands thick
+  on its west (the pines), its east (toward the Burn) and its north (toward
+  the ford's toll post). Once the gate is open (`emberGateOpen`) the yard
+  works again: six fell the camp's edges, carriers bring the logs to the
+  stack, haulers take them down the gate road, menders hammer at the broken
+  fence; a lancer stands the gate.
 - **Note:** "Ran for the gate. They barred it with us still outside. Can't
   blame them."
 
@@ -177,8 +193,9 @@ bend.
 - **Why go:** the hermit, loot in the thicket behind the bears, and the Pine
   Ford north (the west loop).
 - **Stands there:** the hermit's hut by the pool and the hermit (purple,
-  the Order), the oldest pine over the pool; bears, bees, a turtle at the
-  pool; gold in a thicket.
+  the Order), the oldest pine over the pool and younger ones round it and
+  along the bears' side; bears, bees, a turtle at the pool; gold behind the
+  bears, at the stand's north end.
 - **Hook:** the hermit, for an NPC.
 
 ### Smoke Bluff (18-40, 40-53), the gnolls' perch
@@ -189,7 +206,8 @@ bend.
   Palisade onto Warren Hill; the gnolls on it shoot down on the Pine Ford
   road.
 - **Stands there:** gnolls lying along the north rim behind boulders, a
-  goblin spear post round the fire, three dens in a row at the back, the
+  goblin spear post round the fire, three dens in a row at the back, where
+  the bluff juts out under them, the
   Grey's dead trees, a lookout over the walk. Wren stands at its foot once the bull is dead (26, 41).
 
 ### Warren Hill (0-40, 0-34), the goblins' home
@@ -203,7 +221,9 @@ bend.
   woodcutter hid from the goblins with his gold and never came out.
 - **Stands there:** Highward's blue watch keep on the crest, the larder by
   it (pigs, meat racks), the shaman by the crest fire (a campfire); huts in
-  terraces along both rims of the lower height and against the crest's face;
+  terraces along both rims of the lower height, the newest along the north
+  rim over the cutting, and against the crest's face; a shoulder on the east
+  face over the ford road; the woodcutter's hut at the cutting's bend;
   torches, a slinger on the Treetop Walk, a watchtower over the
   walk's end, trophies. Its foot opens east onto the Cinder Ford
   and west onto the Pine Ford.
@@ -214,8 +234,10 @@ bend.
   bull.
 - **Why go:** the bonfire, on the north bank at the foot of the Ash Road;
   every loop comes back here.
-- **Stands there:** the bridge over the Run, the bonfire on the north bank,
-  a goblin post (two huts and spears) watching the crossing from the south,
+- **Stands there:** the bridge over the Run, the bonfire on the north bank
+  in its own clearing, the old timber landing round it (stumps, a stack
+  nobody came back for), a footpath up to the post at the Ash Road's foot,
+  a goblin post (three huts in a row and spears) watching the crossing from the south,
   skulls either side of the bridge's foot.
 
 ### The Ash Road (52-76, 0-25), the way to the bull
@@ -226,7 +248,7 @@ bend.
 - **Stands there:** the road winding through one dead stand, open only along
   it and the cutting (no maze there); horned skull totems in pairs the length of it, a pilgrim
   road to the horned lord at its head; spears on watch with their hut and
-  watch fire, dead trees; halfway
+  watch fire, set back up the road out of the ford fire's reach, dead trees; halfway
   up, the steward's bones and his last note.
 - **Note:** "Goblins on the ford. Round by the north road. Something big
   breathing in the smoke."
@@ -240,7 +262,9 @@ bend.
 - **Stands there:** the gnomes' hut and tower on the rock, gnomes, gold
   stones; the shaft under the rock's south face, its ore heaped in the yard
   and the prospectors walking between them, their huts in a row along the
-  yard's back; a goblin post where the crag road leaves the wood.
+  yard's back; buttresses stepping the rock's south face down either side of
+  the shaft; a goblin post, three huts along the crag road, where it leaves
+  the wood.
 - **Hook:** a gnome prospector at the hut, for an NPC.
 
 ## Exits

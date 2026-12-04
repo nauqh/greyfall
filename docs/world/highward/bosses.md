@@ -4,7 +4,7 @@ Each boss fights in an arena area of its own and holds the way on until it falls
 
 ## The Rampart Boar
 
-- **Where:** the Bull's Wall, the curtain wall alone, three wide over the drop (two once its north lane falls), from the Ramparts' walk to the Chapel Door (area `bullwall`).
+- **Where:** the Bull's Wall, the curtain wall alone, three wide over the drop (two once its north lane falls), wandering with the hill between its gun bastions, from the Ramparts' walk to the Chapel Door (area `bullwall`). It holds the level stretch between two turns.
 - **Who:** The garrison's iron-shod war boar, taken by the Grey at its post: it forgot who fed it but not the wall. Goblins running west for Emberwood came over the wall behind it, and one rides it; goblins know pit pigs. Folk still call it the Rampart Bull.
 - **Guards:** The Ladder down to the Burg's square, and the Chapel Door.
 - **Its fall:** The Ladder drops (`ladderDown`), a loop home through the wards.
