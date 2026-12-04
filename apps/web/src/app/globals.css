@@ -373,7 +373,6 @@ textarea {
 	align-items: center;
 	justify-content: center;
 	height: var(--h);
-	/* Level with the pill: Cinzel already rides its capitals high. */
 	padding: 0;
 	font-family: var(--display), serif;
 	font-weight: 700;
@@ -1765,7 +1764,8 @@ textarea {
 		inset 0 2px 0 #8fdccb,
 		0 2px 0 rgb(0 0 0 / 0.25);
 	color: #fdfaf0;
-	font: 800 13px var(--display), serif;
+	/* A plain bold sans, as a keyboard's own keys and the games' prompts print them. */
+	font: 800 13px ui-sans-serif, system-ui, "Segoe UI", sans-serif;
 	line-height: 1;
 	letter-spacing: 0;
 	text-transform: none;
@@ -1775,11 +1775,6 @@ textarea {
 
 .keyCap.wide {
 	padding-inline: 7px;
-}
-
-/* Cinzel's Q swings its tail past its advance, so the letter sits left to centre the ink. */
-.keyCap.tail {
-	padding-inline: 3px 8px;
 }
 
 .keyHint {

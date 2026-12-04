@@ -15,7 +15,6 @@
     "test:assets": "node scripts/test-assets.mjs"
   },
   "dependencies": {
-    "@fontsource/cinzel": "^5.3.0",
     "@fontsource/eb-garamond": "^5.3.0",
     "@greyfall/engine": "workspace:*",
     "@tanstack/react-query": "^5.103.2",
