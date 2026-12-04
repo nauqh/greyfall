@@ -2416,7 +2416,10 @@ textarea {
 	left: clamp(16px, 4vw, 56px);
 	z-index: 4;
 	display: grid;
-	gap: 2px;
+	grid-template-columns: auto 1fr;
+	column-gap: 14px;
+	row-gap: 2px;
+	align-items: center;
 	max-width: min(520px, calc(100% - 32px));
 	color: #f3ecd8;
 	text-shadow: 0 1px 0 #0b0c0f, 0 0 6px #0b0c0f, 0 0 2px #0b0c0f;
@@ -2424,21 +2427,34 @@ textarea {
 	animation: taskNotice 4200ms linear both;
 }
 
+/* The task's land, hung beside its name as on the task log's rows. */
+.taskNotice .landBanner {
+	grid-row: 1 / span 3;
+	align-self: start;
+	width: 40px;
+	height: 56px;
+	margin: 0;
+	filter: drop-shadow(0 1px 0 #0b0c0f) drop-shadow(0 0 4px #0b0c0f);
+}
+
 .taskNotice small {
-	font: 800 13px var(--display), serif;
+	grid-column: 2;
+	font: 800 14px var(--display), serif;
 	letter-spacing: 0.14em;
 	text-transform: uppercase;
-	color: #c9c0aa;
+	color: #fdfaf0;
 }
 
 .taskNotice b {
+	grid-column: 2;
 	font: 900 clamp(22px, 3vw, 34px) / 1.1 var(--display), serif;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
-	color: #e9c46a;
+	color: #ffd65a;
 }
 
 .taskNotice span {
+	grid-column: 2;
 	font: 700 16px/1.35 var(--book), serif;
 	color: rgb(255 255 255 / 0.8);
 	text-decoration: line-through rgb(255 255 255 / 0.5);

@@ -1,4 +1,4 @@
-import { AREAS, noticeFacts, stepsShown, taskLog, wayOn, type AreaId } from "@greyfall/engine";
+import { AREAS, noticeFacts, stepsShown, taskLog, wayOn, type AreaId, type Task } from "@greyfall/engine";
 import { useEffect, useRef, useState } from "react";
 
 import { useTick } from "../sound";
@@ -40,6 +40,7 @@ export function trackedTask(saved: string | null): ReturnType<typeof taskLog>[nu
 export interface TaskNote {
   head: "New task" | "Task updated" | "Task done";
   title: string;
+  land: Task["land"];
   /** The step just ticked off. */
   step?: string;
 }
@@ -58,11 +59,11 @@ export function useTaskNotes(on: boolean): [TaskNote | undefined, () => void] {
     const told: TaskNote[] = [];
     for (const { task, done, steps } of log) {
       const before = was.get(task.id);
-      if (!before) told.push({ head: done ? "Task done" : "New task", title: task.title });
-      else if (done && !before.done) told.push({ head: "Task done", title: task.title });
+      if (!before) told.push({ head: done ? "Task done" : "New task", title: task.title, land: task.land });
+      else if (done && !before.done) told.push({ head: "Task done", title: task.title, land: task.land });
       else if (!done) {
         const ticked = task.steps.filter((_, i) => steps[i] && !before.steps[i]).at(-1);
-        if (ticked) told.push({ head: "Task updated", title: task.title, step: ticked.text });
+        if (ticked) told.push({ head: "Task updated", title: task.title, land: task.land, step: ticked.text });
       }
     }
     // A task done before the ones it opens.

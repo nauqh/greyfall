@@ -24,7 +24,7 @@ import { Shop } from "./Shop";
 import { QuestMap } from "./QuestMap";
 import { trackedTask, useTaskNotes } from "./Tasks";
 import { StatIcon } from "./statIcons";
-import { TravelMap, TravelPane, type Fire } from "./TravelMap";
+import { LandBanner, TravelMap, TravelPane, type Fire } from "./TravelMap";
 import { ARRIVE, CLICK, ERROR, loop, play, SACK } from "../sound";
 
 const PAUSE_TABS = ["Controls", "Sound", "Game"] as const;
@@ -763,6 +763,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
           )}
           {vitals && note && (
             <div key={`${note.head}${note.title}${note.step}`} className="taskNotice" role="status" onAnimationEnd={(e) => e.target === e.currentTarget && noted()}>
+              <LandBanner land={note.land} />
               <small>{note.head}</small>
               <b>{note.title}</b>
               {note.step && <span>{note.step}</span>}
