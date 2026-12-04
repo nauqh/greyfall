@@ -8,7 +8,7 @@ import { CLASS_ROWS } from "./Creation";
 import { ItemIcon } from "./ItemIcon";
 import { STATS } from "./LevelUp";
 import { KeyHints } from "./SidePanel";
-import { StatIcon, type Stat } from "./statIcons";
+import { RankIcon, StatIcon, type Stat } from "./statIcons";
 import "./sack.css";
 
 export const typing = (t: EventTarget | null): boolean =>
@@ -185,7 +185,7 @@ export function SackPage({ sack, onWear }: { sack: SackView; onWear: (item: Item
             {sack.standing.map((h) => (
               <div key={h.name} title={h.off ? `${Math.round(h.off * 100)}% off ${h.name}'s prices` : `A stranger in ${h.name}`}>
                 <dt>
-                  <StatIcon stat="gold" size={20} mono />
+                  <RankIcon rank={h.level} size={20} />
                   {h.name}
                 </dt>
                 <dd>{h.rank}</dd>

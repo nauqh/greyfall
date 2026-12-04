@@ -376,7 +376,7 @@ export interface SackView {
   /** Each attribute as it stands: the class's start and the levels bought on it. */
   attributes: Levels;
   /** Each hold's standing: its name, its rank's word, the share off its merchants' prices, points to the next rank. */
-  standing: { name: string; rank: string; off: number; next: number | null }[];
+  standing: { name: string; rank: string; level: number; off: number; next: number | null }[];
 }
 
 /** After the Souls games' merchants: a name over a short list, one option picked; a good says what it gives. */
@@ -394,7 +394,7 @@ export interface MenuView {
   /** What they called out as the captain came near. */
   greet: string;
   /** The merchant's hold's standing and what it takes off their prices, once it is more than a stranger's. */
-  standing?: string;
+  standing?: { rank: number; text: string };
   options: { label: string; note?: string; icon?: ShopIcon; gives?: string; sold?: boolean; about?: string; afford?: boolean; change?: StatLine[]; held?: string }[];
   pick: number;
   /** Gold carried. */
@@ -2943,7 +2943,7 @@ export class AtlasScene extends Phaser.Scene {
     const goods = (Object.entries(held()) as [LootName, number][]).filter(([, n]) => n > 0).map(([loot, n]) => ({ label: loot, icon: ITEM_ICON[loot], count: n, worth: LOOT[loot].worth, gives: `${LOOT[loot].worth} gold each to ${NPCS.find((m) => m.id === LOOT[loot].buyer)?.name}`, about: LOOT[loot].about }));
     const cls = heroClass();
     const attributes = Object.fromEntries(ATTRIBUTES.map((a) => [a, CLASSES[cls].start[a] + lv[a]])) as Levels;
-    const standing = standings(this.deeds()).map((h) => ({ name: h.name, rank: RANKS[h.rank]!, off: OFF[h.rank]!, next: h.next }));
+    const standing = standings(this.deeds()).map((h) => ({ name: h.name, rank: RANKS[h.rank]!, level: h.rank, off: OFF[h.rank]!, next: h.next }));
     this.hooks.onSack?.({ name: stored<string | null>(NAME, null), items: [...items.map((i) => ({ ...sackItem(i), ...(slotOf(i) && { slot: slotOf(i), worn: isOn(i) }) })), ...goods], stats, level, cls, attributes, standing });
   }
 
@@ -3175,10 +3175,10 @@ export class AtlasScene extends Phaser.Scene {
     return greeting(npc, rankIn(standings(this.deeds()), npc.shop?.hold));
   }
 
-  /** A merchant's hold's standing in words, as the shop shows it: none at Stranger or for one with no hold. */
-  private standingWord(hold: Hold | undefined): string | undefined {
+  /** A merchant's hold's standing, as the shop shows it: none at Stranger or for one with no hold. */
+  private standingWord(hold: Hold | undefined): { rank: number; text: string } | undefined {
     const rank = rankIn(standings(this.deeds()), hold);
-    return hold && rank ? `${RANKS[rank]} in ${HOLDS[hold]}: ${Math.round(OFF[rank]! * 100)}% off` : undefined;
+    return hold && rank ? { rank, text: `${RANKS[rank]} in ${HOLDS[hold]}: ${Math.round(OFF[rank]! * 100)}% off` } : undefined;
   }
 
   /** A hold's standing risen since last told: the banner says so, once. `quiet` records it without a word. */

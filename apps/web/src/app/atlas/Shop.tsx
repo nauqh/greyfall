@@ -5,6 +5,7 @@ import { packUrl } from "../../game/art";
 import { useTick } from "../sound";
 import { ItemIcon } from "./ItemIcon";
 import { KeyHints } from "./SidePanel";
+import { RankIcon } from "./statIcons";
 import "./panel.css";
 import "./shop.css";
 
@@ -43,7 +44,12 @@ export function Shop({ menu, api }: { menu: MenuView; api: RefObject<AtlasApi | 
           <div className="shopWho">
             <span className="shopKicker">{menu.sell ? "Sell" : menu.shop ? "Purchase" : menu.role}</span>
             <span className="shopName">{menu.name}</span>
-            {menu.standing && !menu.sell && <span className="shopStanding">{menu.standing}</span>}
+            {menu.standing && !menu.sell && (
+              <span className="shopStanding">
+                <RankIcon rank={menu.standing.rank} size={16} />
+                {menu.standing.text}
+              </span>
+            )}
           </div>
           <span className="shopPurse" aria-label={`${menu.gold} gold held`}>
             <img src={packUrl(ICON.gold)} alt="" width={18} height={18} />

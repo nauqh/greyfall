@@ -38,3 +38,23 @@ export function StatIcon({ stat, size = 24, mono = false }: { stat: Stat; size?:
     </svg>
   );
 }
+
+// Our own: a hold's shield, bare for a stranger, one chevron for Known, two for Trusted, a crown for Honoured, cut out
+// of the shield so it reads in one colour.
+const SHIELD = "M256 28 448 92v148c0 130-86 210-192 248C150 450 64 370 64 240V92z";
+const chevron = (y: number) => `M136 ${y + 70}L256 ${y}l120 70v56L256 ${y + 56}l-120 70z`;
+const RANK_MARKS = [
+  `${SHIELD}M256 88 392 134v106c0 94-60 156-136 188-76-32-136-94-136-188V134z`,
+  `${SHIELD}${chevron(196)}`,
+  `${SHIELD}${chevron(140)}${chevron(256)}`,
+  `${SHIELD}M156 318V202l60 50 40-74 40 74 60-50v116zM156 342h200v40H156z`,
+] as const;
+
+/** A standing's mark, by its rank: 0 Stranger to 3 Honoured. */
+export function RankIcon({ rank, size = 24 }: { rank: number; size?: number }) {
+  return (
+    <svg className="statIcon" viewBox="0 0 512 512" width={size} height={size} fill="currentColor" fillRule="evenodd" aria-hidden="true">
+      <path d={RANK_MARKS[Math.max(0, Math.min(3, rank))]} />
+    </svg>
+  );
+}

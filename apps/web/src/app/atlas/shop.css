@@ -74,6 +74,9 @@
 
 /* The hold's standing under the name: what it takes off the prices, in the ink of a rise. */
 .shopStanding {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
 	font-weight: 700;
 	font-size: 13px;
 	color: var(--good);
