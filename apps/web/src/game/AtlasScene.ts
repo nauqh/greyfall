@@ -1240,6 +1240,7 @@ export class AtlasScene extends Phaser.Scene {
   private wayTo: AreaId | null = null;
   private wayKey = "";
   private wayAt: Cell | null = null;
+  private wayExit: Exit | null = null;
   private dev = false;
   private free = false;
   private devGod = false;
@@ -2711,8 +2712,8 @@ export class AtlasScene extends Phaser.Scene {
     this.close = at ? (keep ? "folk" : "fire") : null;
   }
 
-  /** Where the compass points for the tracked task: the way out that starts its road, or its keeper once there. Worked
-   *  out again only when the area, the task or the flags change. */
+  /** Where the compass points for the tracked task: the way out that starts its road, its guard while that way is
+   *  barred, or its keeper once there. The way out is worked out again only when the area, the task or the flags change. */
   private wayGoal(): Cell | null {
     const local = this.local;
     if (!local || !this.wayTo) return null;
@@ -2721,9 +2722,12 @@ export class AtlasScene extends Phaser.Scene {
     const key = `${local.area}|${this.wayTo}|${this.flags.size}`;
     if (key !== this.wayKey) {
       this.wayKey = key;
-      const exit = wayOn(local.area, this.wayTo, new Set([...this.flags, ...remembered<string>(SLAIN)]));
-      this.wayAt = exit?.at ?? (local.area === this.wayTo ? (local.bosses[0] ?? null) : null);
+      this.wayExit = wayOn(local.area, this.wayTo, new Set([...this.flags, ...remembered<string>(SLAIN)]));
+      this.wayAt = this.wayExit?.at ?? (local.area === this.wayTo ? (local.bosses[0] ?? null) : null);
     }
+    const guard = this.wayExit?.guard;
+    // An arena boss that drops in is not among the foes until its room is entered: its place, until then.
+    if (guard && barred(this.wayExit!)) return this.foes.find((f) => f.kind === guard && !f.dead && this.isBoss(f))?.at ?? local.bosses[0] ?? this.wayAt;
     return this.wayAt;
   }
 
