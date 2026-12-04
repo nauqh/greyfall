@@ -142,6 +142,7 @@ import { BUILDINGS, packUrl } from "./art";
 import { DPR, startGame } from "./boot";
 import { CELL, buildMap, loadGroundColours, trailTiles } from "./islandMap";
 import { ITEM_ICON } from "./itemIcons";
+import { runDeath, runEnter, runFelled, runKill, runOff, runTick } from "./runlog";
 import { STRAT_COLS, STRAT_ROWS, at, climbsStair, findPath, isForest, isLand, isSlope, isWalkable, level, stairLean } from "./stratMap";
 import { DEPTH, addDecor, cloudCover, loadTerrain, prepareTerrain, standing } from "./terrain";
 import { HAND } from "./ui";
@@ -1346,6 +1347,8 @@ export class AtlasScene extends Phaser.Scene {
     this.gone = false;
     this.district = { name: "", next: "", since: 0, shown: new Set<string>() };
     this.dev = !!data.dev;
+    if (this.dev || !data.area) runOff();
+    else runEnter(data.area, this.gold, heroLevel(levels()));
     this.free = false;
     this.devKey = "";
     this.devText = [];
@@ -2436,6 +2439,7 @@ export class AtlasScene extends Phaser.Scene {
     if (b !== this.hero) {
       if (this.isBoss(b as Foe)) this.perish(b as Foe);
       else this.tweens.add({ targets: b.s, alpha: 0, duration: 500, onComplete: () => b.s.destroy() });
+      runKill();
       this.tally((b as Foe).kind, (b as Foe).contract);
       this.learn((b as Foe).kind);
       const gold = (b as Foe).stats?.gold;
@@ -2448,6 +2452,7 @@ export class AtlasScene extends Phaser.Scene {
     }
     const hero = this.hero!;
     this.flag("died");
+    runDeath((by as Foe | undefined)?.kind ?? "unknown");
     this.gone = true;
     // All the gold carried stays where the captain fell; whatever was left at the last death is gone.
     store(LOST, this.gold > 0 ? { area: this.local!.area, col: hero.at.col, row: hero.at.row, gold: this.gold } : null);
@@ -4287,6 +4292,7 @@ export class AtlasScene extends Phaser.Scene {
   private felled(boss: Foe): void {
     const kind = boss.kind;
     remember(SLAIN, remembered(SLAIN).add(kind));
+    runFelled(kind);
     this.heedStanding();
     if (this.local?.arena?.boss === kind) this.liftFog();
     const flask = BOSS_FLASK.has(kind);
@@ -6143,6 +6149,7 @@ export class AtlasScene extends Phaser.Scene {
       if (!this.free) {
         // A long stall (a tab in the background) is not a long stride.
         this.fight(time, Math.min(delta, 100));
+        runTick(Math.min(delta, 100));
         this.mind();
         // Done with a merchant, menu and talk both over: the camera draws back out.
         if (this.close === "folk" && !this.menu && !this.talk) this.closeUp(null);

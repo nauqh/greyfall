@@ -71,6 +71,7 @@ planning phase lasts 30s and ends early once both players are ready.
 | Atlas | `/atlas` | The focus: the Souls action RPG in Aurum |
 | Play | `/map` | The real-time war against the AI |
 | Versus | `/versus` | Auto chess, solo (`/battle`) or online over a room code |
+| Run log | `/atlas/run` | The current Atlas run, area by area: time, deaths, gold and level on arrival, for tuning |
 
 The Atlas controls are in [ATLAS.md](ATLAS.md). The war uses left click to
 select and right click to order; **H** opens the field guide.
