@@ -358,11 +358,11 @@
 	cursor: none !important;
 }
 
-/* The pause menu in the middle, after Dark Souls' system menu: the pages in a row between their keys, each setting's
-   name on the left and its value on the right. */
+/* The pause menu in the middle, drawn as the field menu is: one flat sheet over the world, blurred, not darkened. */
 .pauseDock {
 	align-items: center;
-	background: rgb(7 10 16 / 0.55);
+	backdrop-filter: blur(2px);
+	padding: 16px;
 }
 
 /* The pause menu's inks and sheet, shared with the map's bonfire list and every bonfire screen. */
@@ -372,37 +372,24 @@
 	--text: var(--bark);
 }
 
-/* Fixed, so the panel does not jump as the pages change. */
+/* Fixed, so the panel does not jump as the pages change. The field menu's paper: flat, grained, unframed. */
 .pausePanel {
-	translate: 0 -32px;
 	width: min(680px, calc(100vw - 32px));
 	height: min(640px, calc(100vh - 96px));
+	gap: 16px;
+	border: 0;
+	background: var(--grain), var(--paperRaised);
+	filter: drop-shadow(0 12px 24px rgb(0 0 0 / 0.3));
 }
 
-/* One rule under the head is enough: the tabs, rows and keys go without their own. */
-/* Folder tabs on the sheet's top edge: the open one in the paper's own colour, over the edge, so it runs on into it. */
-.pausePanel .setModes {
-	justify-content: flex-start;
-	align-items: flex-end;
-	gap: 4px;
-	/* Down over the panel's gap and the sheet's top edge. */
-	margin-bottom: -12px;
-	padding: 0;
-	border-bottom: 0;
+/* The tab row is the head, as in the field menu; its band runs to the frame over the panel's own padding. */
+.pausePanel .panelHead {
+	display: none;
 }
 
-.pausePanel .setMode {
-	position: relative;
-	padding: 6px 18px;
-	border: 2px solid var(--frame);
-	border-bottom: 0;
-	border-radius: 6px 6px 0 0;
-	background: color-mix(in srgb, var(--accent) 10%, transparent);
-}
-
-.pausePanel .setMode.on {
-	z-index: 1;
-	background: var(--paper);
+.pausePanel .packTop {
+	--padY: 22px;
+	--padX: 22px;
 }
 
 .pausePanel .setRow {
@@ -437,19 +424,12 @@
 	outline: 0;
 }
 
-.pausePanel .panelHead {
-	background: none;
-}
-
 .pauseSheet {
 	flex: 1;
 	min-height: 0;
 	display: flex;
 	flex-direction: column;
-	padding: 14px 16px;
-	border: 2px solid var(--frame);
-	/* Square under the first tab, so its side runs straight down into the sheet's. */
-	border-radius: 0 6px 6px;
+	padding: 4px 8px;
 }
 
 .pausePanel .panelOptions {
@@ -497,7 +477,8 @@
 	min-height: 0;
 	overflow-y: auto;
 	columns: 2;
-	column-gap: 24px;
+	column-gap: 32px;
+	column-rule: 1px solid color-mix(in srgb, var(--goldLine) 70%, transparent);
 }
 
 .pauseBinds .setGroup {
@@ -505,7 +486,11 @@
 }
 
 .pauseBinds .setRow {
-	min-height: 26px;
+	min-height: 32px;
+}
+
+.pauseBinds .setRow dd {
+	gap: 4px;
 }
 
 .pauseBinds .setRow dt {

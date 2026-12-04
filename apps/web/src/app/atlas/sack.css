@@ -98,9 +98,6 @@
 	font-weight: 700;
 	font-size: 15px;
 	font-variant-numeric: tabular-nums;
-	/* Paper grain, drawn so it tiles at any size: brown noise at a few percent. */
-	--grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .29 0 0 0 0 .2 0 0 0 0 .13 .16 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-	border: 2px solid var(--brown);
 	border-radius: 4px;
 	/* One flat ground: the pane's parchment darkens to its rim, which at this size takes half the screen. */
 	background: var(--grain), var(--paperRaised);
@@ -268,6 +265,14 @@
 	flex-direction: column;
 	min-height: 0;
 	padding: 8px;
+}
+
+/* Between columns, a gold hairline down the middle of the gap, fading at both ends so it parts them without boxing them. */
+.packBody > .sackSheet + .sackSheet {
+	margin-left: -8px;
+	padding-left: 16px;
+	border-left: 1px solid;
+	border-image: linear-gradient(transparent, var(--goldLine) 12% 88%, transparent) 1;
 }
 
 /* The goods one to a row, as Dark Souls lists them: the picture in its own frame, the name over what it gives. Past a

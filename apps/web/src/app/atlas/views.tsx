@@ -388,7 +388,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   };
   const pauseMenu = [
     { label: "Leave to the title", go: () => exit.leave(() => router.push("/")) },
-    { label: "New game", go: () => setWipe({ create: false }) },
+    { label: "New game", go: () => newGame(false) },
   ];
   // A paper card's yes or no, by key, the mouse hidden: A/D picks, E chooses, Esc says no. Caught first, so the
   // captain does not walk or act behind it.
@@ -581,15 +581,24 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
               onPick={setPaused}
               onChoose={(i) => pauseMenu[i]!.go()}
               // One strip for every page: A/D turn the page, or the level once one is picked.
-              foot={<KeyHints className="panelKeys" keys="A/D change   W/S move   E choose   Esc resume" />}
+              foot={<KeyHints className="panelKeys" keys="W/S move   E choose   Esc resume" />}
             >
-              <div className="setModes" role="tablist" aria-label="Settings">
-                {PAUSE_TABS.map((t, i) => (
-                  <button key={t} type="button" role="tab" aria-selected={i === pauseTab} className={`setMode${i === pauseTab ? " on" : ""}`} onClick={() => turnPause(i)}>
-                    {t}
-                  </button>
-                ))}
-              </div>
+              {/* The field menu's head: the pages in a row between their keys, the open one on the ribbon. */}
+              <header className="packTop">
+                <div className="packTabs" role="tablist" aria-label="Settings">
+                  <kbd className="keyCap" aria-hidden>
+                    A
+                  </kbd>
+                  {PAUSE_TABS.map((t, i) => (
+                    <button key={t} type="button" role="tab" aria-selected={i === pauseTab} className={`packTab${i === pauseTab ? " on" : ""}`} onClick={() => turnPause(i)}>
+                      {t}
+                    </button>
+                  ))}
+                  <kbd className="keyCap" aria-hidden>
+                    D
+                  </kbd>
+                </div>
+              </header>
               <div className="pauseSheet">
                 {PAUSE_TABS[pauseTab] === "Sound" && <SoundPane pick={pausePanel} onPick={setPaused} />}
                 {PAUSE_TABS[pauseTab] === "Controls" && (
@@ -603,7 +612,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
                               <dt>{b.action}</dt>
                               <dd>
                                 {b.keys.map((k) => (
-                                  <kbd key={k} className="setCap">
+                                  <kbd key={k} className={k.length > 1 ? "keyCap wide" : "keyCap"}>
                                     {k}
                                   </kbd>
                                 ))}

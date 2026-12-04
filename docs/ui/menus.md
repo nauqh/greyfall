@@ -10,16 +10,17 @@ it shows.
 
 ## Layout
 
-- **One panel, centred**, a little above the middle (`translate: 0 -32px`),
-  fixed height so it does not jump between pages. Built on `SidePanel` with a
-  `className`: one parchment surface to a 2px `--brown` edge and nothing else
-  round it: no outline, no rule under the head, no kicker over the name.
-- **Folder tabs**, left-aligned flush with the sheet, rounded at the top, on
-  the sheet's top edge. The open tab is the paper's own colour (`#eee1c6`) and
-  runs on into the sheet with no line between.
-- **One framed sheet** holds the page: the only border in the panel. Line
-  colour is opaque (`--frame: #ae8e6c`), never a translucent mix: overlapping
-  translucent lines darken at the seam.
+- **One panel, centred** on the screen both ways, fixed height so it does not jump between pages. Built on `SidePanel` with a
+  `className`, on the field menu's paper: flat `--paperRaised` under the
+  shared `--grain`, no frame, no outline, a soft drop shadow, the world behind
+  blurred and never darkened. No head: the tab row is the head.
+- **Tabs** as the field menu's (`.packTop` in `atlas/sack.css`): the pages
+  named in one centred row on a darker band of the paper, A and D key caps at
+  its ends, the open page on `ribbonBlue.png`, the rest faded ink.
+- **No framed sheet**: the page stands straight on the paper. Where two
+  columns meet, a gold hairline parts them. Line colour is opaque
+  (`--frame: #ae8e6c`), never a translucent mix: overlapping translucent lines
+  darken at the seam.
 - **Rows** as Dark Souls sets a setting: name right-aligned on the left, value
   on the right, no rule between rows. The picked row's name gets an ember glow
   rising to its end (`.setRow.picked dt`), never a box.
@@ -77,8 +78,8 @@ colour that is truly the screen's own carries an `/* own colour: why */` note.
   are its footer (`.panelKeys`, through `SidePanel`'s or `TravelPane`'s
   `foot`): inside the paper, left-aligned, in the panel's ink under one rule.
   The pause menu keeps one strip for every page. Creation inks its keys on the
-  sheet, the Lane House board outlines them along the wood's foot. No key caps
-  on the tab bar.
+  sheet, the Lane House board outlines them along the wood's foot. The page
+  keys (A/D) are the key caps at the tab row's ends, not repeated in the foot.
 - **The keys**: A/D change (the page, or the picked level), W/S move, E choose,
   Esc back or resume. A talk that ends on deeds takes the same keys over the
   world, under its last page: W/S pick, E choose, Esc leave it undecided
