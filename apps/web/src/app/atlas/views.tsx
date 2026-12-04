@@ -322,7 +322,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   const newGame = (create: boolean): void =>
     exit.leave(() => {
       try {
-        for (const k of ["band", "bought", "class", "flags", "gold", "heard", "hero", "keys", "kindled", "levels", "lost", "loot", "met", "notices", "prologue", "rest", "sackOpened", "slain", "taken", "thrown", "tracked", "worn"]) localStorage.removeItem(`greyfall.${k}`);
+        for (const k of ["band", "bestiary", "bought", "class", "flags", "gold", "heard", "hero", "keys", "kindled", "levels", "lost", "loot", "met", "notices", "prologue", "rest", "sackOpened", "slain", "taken", "thrown", "tracked", "worn"]) localStorage.removeItem(`greyfall.${k}`);
       } catch {}
       window.location.assign(`${base}/landing?rest${create ? "&create" : ""}`);
     });

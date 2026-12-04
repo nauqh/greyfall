@@ -671,8 +671,9 @@ export interface Kit {
 
 export const WEIGHT = { roll: 1, regen: 0.5 } as const;
 
-/** Where a good is worn, after Kingdom Come: owned and not worn, it does nothing. Charms fill `CHARM_SLOTS`; one weapon, one coat. */
-export type Slot = "charm" | "weapon" | "armour";
+/** Where a good is worn, after Kingdom Come: owned and not worn, it does nothing. Charms fill `CHARM_SLOTS`; one weapon,
+ *  one coat, one oil on the blade. */
+export type Slot = "charm" | "weapon" | "armour" | "oil";
 export const CHARM_SLOTS = 3;
 /** A weapon in place of the class's own: its blow before `scales`, its share of the class's swing wait, its reach. */
 export interface Arms {
@@ -686,6 +687,13 @@ export interface Worn {
   charms: readonly string[];
   weapon?: string;
   armour?: string;
+  oil?: string;
+}
+/** A blade oil, after The Witcher's: kept once bought, rubbed on in the sack, and while on, `share` more of every blow
+ *  lands on a monster of `family` (the bestiary's). */
+export interface Bane {
+  family: string;
+  share: number;
 }
 export const NOTHING_WORN: Worn = { charms: [] };
 
@@ -763,7 +771,11 @@ export const ITEMS = {
   "Notched Whetstone": { cost: 0, slot: "charm", adds: { attack: 2 }, about: "A whetstone worn hollow by a hand that is not the bearer's. Every blow bites deeper. Whose hand, the sea kept." },
   "Tinder Tin": { cost: 0, slot: "charm", adds: { flasks: 1 }, about: "A tin shut tight before the ship went down, the coal in it kept dry. One more ember to carry. It smells of the sea." },
   "Gull-Picked Purse": { cost: 0, slot: "charm", adds: { greed: 0.25 }, about: "A purse come ashore empty; the gulls had the coins. More gold from the fallen. It has a knack for filling again." },
-} as const satisfies Record<string, { cost: number; adds: Partial<Kit>; needs?: string; slot?: Slot; arms?: Arms; about: string }>;
+  "Pitch Oil": { cost: 250, slot: "oil", adds: {}, bane: { family: "goblin", share: 0.3 }, about: "Pitch boiled thin and worked into the edge. Bites deeper into goblins. They grease their hides against the cold, and pitch cuts grease." },
+  "Hunter's Oil": { cost: 300, slot: "oil", adds: {}, bane: { family: "beast", share: 0.3 }, about: "Bear fat and pine smoke, a trapper's oil. Bites deeper into beasts. The trappers stopped coming down for it three winters ago." },
+  "Grave Oil": { cost: 350, slot: "oil", adds: {}, bane: { family: "dead", share: 0.3 }, about: "The oil the barrow-diggers rubbed into their spades. Bites deeper into the dead. Jory says the diggers never needed it twice." },
+  "Salt Oil": { cost: 400, slot: "oil", adds: {}, bane: { family: "taken", share: 0.3 }, about: "Brine boiled down to an oil, white at the rim. Bites deeper into the Grey's own. Salt holds against the Grey; nobody in Lanternport can say why." },
+} as const satisfies Record<string, { cost: number; adds: Partial<Kit>; needs?: string; slot?: Slot; arms?: Arms; bane?: Bane; about: string }>;
 export type ItemName = keyof typeof ITEMS;
 /** The gifts a new game offers: one taken ashore, kept for the run. */
 export const GIFTS: readonly ItemName[] = ["Drowned Locket", "Notched Whetstone", "Tinder Tin", "Gull-Picked Purse"];
@@ -794,6 +806,11 @@ export function lootDrop(kind: string, roll: number, find = 1): LootName | undef
 /** A good's slot, if it is worn rather than kept. */
 export function slotOf(item: string): Slot | undefined {
   return (ITEMS[item as ItemName] as { slot?: Slot } | undefined)?.slot;
+}
+
+/** The oil on the blade, if it is owned. */
+export function baneOf(worn: Worn, bought: ReadonlySet<string>): Bane | undefined {
+  return worn.oil && bought.has(worn.oil) ? (ITEMS[worn.oil as ItemName] as { bane?: Bane }).bane : undefined;
 }
 
 /** The weapon `cls` fights with: the one worn, if owned and the class holds a blade; else the class's own. */

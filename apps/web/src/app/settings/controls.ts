@@ -34,6 +34,7 @@ export const CONTROLS: Mode[] = [
           { action: "Interact, talk, rest, read", keys: ["E"] },
           { action: "Open the sack", keys: ["Tab"] },
           { action: "Open the tasks", keys: ["J"] },
+          { action: "Open the bestiary", keys: ["B"] },
           { action: "Show or hide the HUD", keys: ["H"] },
           { action: "Pause and settings", keys: ["Esc"] },
         ],

@@ -209,6 +209,14 @@ A keeper of a way out of a land, fought in its own arena.
 A note pinned up in the Lane House in Lanternport, read at its door: a foe, how many of it, where, and the gold paid at the door once that many have fallen. Nothing is taken up or tracked; read it, go, come back.
 _Avoid_: quest, bounty, task, job
 
+**Bestiary**:
+The field menu's third page (B), after The Witcher 3's: a page for each kind felled, its numbers learned once three have fallen (a keeper of a way, once), and its family. `packages/engine/src/bestiary.ts`.
+_Avoid_: monster book, codex, encyclopedia
+
+**Oil**:
+A good rubbed on the blade from the sack, one at a time: kept once bought, it lands 30% more of every blow on one family (Pitch Oil goblins, Hunter's Oil beasts, Grave Oil the dead, Salt Oil the Grey's own). Each is sold by one merchant.
+_Avoid_: potion, poison, buff
+
 **Contract**:
 A notice taken at the Lane House (E), after The Witcher's: a trail of marks then shows on the ground in its land, each read with E and showing the next, and the last puts the one beast at its den. The note says what it learned once paid. The first is the Northwood Bear, whose hide turns a plain swing; a charged blow (K held) lands whole (`NOTICES` in `packages/engine/src/notices.ts`).
 _Avoid_: quest, hunt, job

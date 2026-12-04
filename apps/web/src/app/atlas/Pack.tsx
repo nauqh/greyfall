@@ -1,16 +1,17 @@
-import { GIFTS, TASKS, taskLog, type AreaId, type ItemName } from "@greyfall/engine";
+import { BEASTS, GIFTS, TASKS, taskLog, type AreaId, type ItemName } from "@greyfall/engine";
 import { useEffect, useRef, useState } from "react";
 
 import type { SackView } from "../../game/AtlasScene";
+import { BestiaryPage, kills } from "./Bestiary";
 import { SackPage, typing } from "./Sack";
 import { StatIcon } from "./statIcons";
 import { facts, TasksPage } from "./Tasks";
 import "./sack.css";
 
-const PAGES = ["Sack", "Tasks"] as const;
+const PAGES = ["Sack", "Tasks", "Bestiary"] as const;
 type Page = (typeof PAGES)[number];
 /** Each page's own key, as Kingdom Come: Deliverance II opens its one menu at the inventory on I and the journal on J. */
-const KEY: Record<string, Page> = { tab: "Sack", j: "Tasks" };
+const KEY: Record<string, Page> = { tab: "Sack", j: "Tasks", b: "Bestiary" };
 /** The columns that tell of the pick, which R/F scroll: with no mouse to wheel them, a long one would hide its foot. */
 const READ = ".sackNote, .sackStatus, .taskPlace";
 /** Set once the sack has been opened; until then, from the first good past the gift (Hollis's gaff), the field keeps telling the player Tab opens it. */
@@ -23,7 +24,7 @@ const OPENED = "greyfall.sackOpened";
  */
 export function Pack({ sack, gold, area, tracked, tasks, onOpen, onTrack, onWear }: { sack: SackView; gold: number; area: AreaId; tracked: string | null; tasks: boolean; onOpen: (open: boolean) => void; onTrack: (id: string) => void; onWear: (item: ItemName) => void }) {
   const [page, setPage] = useState<Page | null>(null);
-  const pages = tasks ? PAGES : PAGES.slice(0, 1);
+  const pages: readonly Page[] = tasks ? PAGES : PAGES.filter((p) => p !== "Tasks");
   const [opened, setOpened] = useState(() => {
     try {
       return localStorage.getItem(OPENED) === "1";
@@ -104,13 +105,17 @@ export function Pack({ sack, gold, area, tracked, tasks, onOpen, onTrack, onWear
                   <StatIcon stat="gold" />
                   <b>{gold}</b>
                 </span>
-              ) : (
+              ) : view === "Tasks" ? (
                 <span className="packAside">
                   <b>{log.filter((s) => s.done).length}</b> of {TASKS.length} done
                 </span>
+              ) : (
+                <span className="packAside">
+                  <b>{Object.keys(BEASTS).filter((k) => kills()[k]).length}</b> of {Object.keys(BEASTS).length} felled
+                </span>
               )}
             </header>
-            {view === "Sack" ? <SackPage sack={sack} onWear={page ? onWear : () => {}} /> : <TasksPage area={area} tracked={tracked} onTrack={onTrack} />}
+            {view === "Sack" ? <SackPage sack={sack} onWear={page ? onWear : () => {}} /> : view === "Tasks" ? <TasksPage area={area} tracked={tracked} onTrack={onTrack} /> : <BestiaryPage />}
           </div>
         </div>
       )}

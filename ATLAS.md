@@ -234,6 +234,14 @@ then walks back. The engine already has a guard leash.
     class's own.
   - **One coat:** health, and a weight that slows a roll (by the weight)
     and stamina coming back (by half the weight).
+  - **One oil on the blade**, after The Witcher's: kept once bought, it
+    lands 30% more of every blow (yours, not the band's) on one family.
+    Pitch Oil (goblins) from Brenna, Hunter's Oil (beasts) from Mags, Grave
+    Oil (the dead) from Jory, Salt Oil (the Grey's own) from Nim.
+- **The bestiary** (B, the field menu's third page) has a page for each
+  kind felled: what it is at once, its numbers (health, blow, wind-up, parry
+  window, what it shrugs off) once three have fallen, a keeper of a way once.
+  Its family names the oil to carry (`packages/engine/src/bestiary.ts`).
 - **Brenna**, in the Chapel Ward's forge yard, puts an edge on your sword,
   +1 to +5, for gold and ore from the Mine Hills and Brasscrag. She sells
   the Watch Hanger and Quilted Jack, the Rampart Bill once the Rampart Boar

@@ -35,15 +35,19 @@ The sack and the tasks are one screen (`atlas/Pack.tsx`, styles in
 `atlas/sack.css`), after The Witcher 3 and Kingdom Come: Deliverance II: one
 sheet over the paused, blurred world, the pages as folder tabs on its head.
 Each page has its own key, as KCD2 opens its menu at the inventory on I and the
-journal on J: Tab opens at the sack, J at the tasks; the open page's key or Esc
-shuts it, the other key turns to the other page, A/D turn pages, and R/F
+journal on J: Tab opens at the sack, J at the tasks, B at the bestiary; the open
+page's key or Esc shuts it, another page's key turns to it, A/D turn pages, and R/F
 scroll the columns that tell of the pick, there being no mouse to wheel them. The sack's
 columns run goods (kept, then trade goods with what they fetch, as KCD2 sorts
 its inventory), the picked good large, then the captain: figure, class,
 attributes and numbers, as both games keep the character beside the goods. The
 tasks run list, the picked task's story and steps, then where it leads: the
 place, its land, its blurb and the road there, as The Witcher 3's journal names
-a quest's region. A new page here is a tab, not another drawer.
+a quest's region. The bestiary runs the kinds felled (the pack's portrait, the
+family, the count), the picked one's page (what it is, then its numbers once
+felled three times, a keeper of a way once), and its family with the oil that
+bites it, as The Witcher 3's bestiary sits beside its journal. A new page here
+is a tab, not another drawer.
 
 ## Colours
 
@@ -94,6 +98,7 @@ The chapel has a shop and stands near enough to everything:
 | Tracked task | `pnpm shot atlas/dev/chapel out.png --no-dev` |
 | Field menu, tasks | `pnpm shot atlas/harbour out.png 20000 --keys j` (a fresh save) |
 | Field menu, sack | `pnpm shot atlas/harbour out.png 20000 --keys j,d` |
+| Field menu, bestiary | `pnpm shot atlas/harbour out.png 20000 --keys b` (empty on a fresh save) |
 | Questline board (dev) | `pnpm shot atlas/dev/harbour out.png --keys j` |
 
 The board's wood and ribbon load late: give it the 4000ms wait. Leave `--scale` at

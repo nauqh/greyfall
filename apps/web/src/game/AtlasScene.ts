@@ -77,6 +77,12 @@ import {
   swingWait,
   HEAVY,
   canHeavy,
+  baneOf,
+  bites,
+  bestiaryPage,
+  FAMILIES,
+  type Bane,
+  type Family,
   heavyBlow,
   heavyWait,
   nextTalk,
@@ -820,6 +826,10 @@ function gives(item: ItemName): string {
     reach: (n) => `Reach ${n}`,
     weight: (n) => `Weight ${Math.round(n * 100)}%`,
   };
+  const bane = (ITEMS[item] as { bane?: Bane }).bane;
+  // Mid-sentence: "the dead", "the Grey's", "goblins".
+  const on = (f: string): string => (f.startsWith("The ") ? `the ${f.slice(4)}` : f[0]!.toLowerCase() + f.slice(1));
+  if (bane) return `+${Math.round(bane.share * 100)}% on every blow to ${on(FAMILIES[bane.family as Family])}`;
   const arms = (ITEMS[item] as { arms?: Arms }).arms;
   if (arms) return [`Attack ${arms.attack}`, `swing ${Math.round(arms.swing * 100)}%`, `reach ${arms.reach}`, `grows with ${Object.keys(arms.scales).join(" and ")}`].join(", ");
   return (Object.entries(ITEMS[item].adds) as [keyof Kit, number][]).map(([stat, n]) => words[stat](n)).join(", ");
@@ -883,6 +893,8 @@ function restPoint(): { area: AreaId; col: number; row: number } | null {
 const GOLD = "greyfall.gold";
 /** Each notice's foes felled so far, or "paid" once its gold is taken. */
 const NOTICED = "greyfall.notices";
+/** Each kind felled, how many times: the bestiary's pages. */
+const BESTIARY = "greyfall.bestiary";
 const noticed = (): Record<string, number | "paid"> => stored(NOTICED, {});
 /** A contract's clues read since it was taken, kept beside its tally; absent until it is taken. */
 const readKey = (n: Notice): string => `${n.id}.read`;
@@ -2310,6 +2322,9 @@ export class AtlasScene extends Phaser.Scene {
     }
     const riposte = from === this.hero && !!foe && now < (foe.riposte ?? 0);
     if (riposte) (foe!.riposte = 0), this.float(to.s.x, to.s.y - to.lift - 70, "Riposte", "#ffe080");
+    const bane = from === this.hero && foe && !open ? baneOf(worn(), remembered(BOUGHT)) : undefined;
+    const oiled = !!foe && bites(bane, foe.kind);
+    if (oiled) attack = Math.round(attack * (1 + bane!.share));
     const whole = blocked ? throughGuard(attack) : riposte ? Math.round(attack * PARRY.riposte) : attack;
     const bite = foe?.stats.hide !== undefined && !heavy && !open ? foe.stats.hide : 1;
     const dealt = stone * bite < 1 ? Math.max(1, Math.round(whole * stone * bite)) : whole;
@@ -2320,7 +2335,7 @@ export class AtlasScene extends Phaser.Scene {
     if (blocked || to === this.hero || from === this.hero) play(blocked ? BLOCK : to === this.hero ? HURT : HIT, 0.6);
     to.s.setTintFill(blocked ? 0x9cc4e8 : 0xffffff);
     this.time.delayedCall(90, () => untint(to.s));
-    const color = blocked ? "#9cc4e8" : to === this.hero ? "#ff8a7a" : "#fdfaf0";
+    const color = blocked ? "#9cc4e8" : to === this.hero ? "#ff8a7a" : oiled ? "#ffd27a" : "#fdfaf0";
     const n = this.add.text(to.s.x, to.s.y - to.lift - 10, `${dealt}`, { fontFamily: FONT, fontSize: "28px", fontStyle: "bold", color, stroke: "#1c2634", strokeThickness: 6 }).setOrigin(0.5).setDepth(DEPTH.fx + 1);
     this.tweens.add({ targets: n, y: n.y - 40, alpha: 0, duration: 700, ease: "Sine.easeOut", onComplete: () => n.destroy() });
     // Burns count for no stagger: it is earned blade in hand.
@@ -2394,6 +2409,7 @@ export class AtlasScene extends Phaser.Scene {
       if (this.isBoss(b as Foe)) this.perish(b as Foe);
       else this.tweens.add({ targets: b.s, alpha: 0, duration: 500, onComplete: () => b.s.destroy() });
       this.tally((b as Foe).kind, (b as Foe).contract);
+      this.learn((b as Foe).kind);
       const gold = (b as Foe).stats?.gold;
       if (gold) this.dropGold(b.at, Math.round(gold * this.gear.greed));
       const loot = lootDrop((b as Foe).kind, Math.random(), this.gear.find);
@@ -3120,6 +3136,18 @@ export class AtlasScene extends Phaser.Scene {
     if ((done[readKey(clue.notice)] as number) !== clue.i) return;
     store(NOTICED, { ...done, [readKey(clue.notice)]: clue.i + 1 });
     this.placeContracts();
+  }
+
+  /** A kind felled, counted in the bestiary: told on its first fall, and again on the one its numbers are learned on. */
+  private learn(kind: string): void {
+    const kills = stored<Record<string, number>>(BESTIARY, {});
+    const n = (kills[kind] ?? 0) + 1;
+    store(BESTIARY, { ...kills, [kind]: n });
+    const was = bestiaryPage(kind, n - 1);
+    const now = bestiaryPage(kind, n);
+    const hero = this.hero;
+    if (!now || !hero || (was && was.known === now.known)) return;
+    this.float(hero.s.x, hero.s.y - hero.lift - 60, now.known ? `Bestiary: ${now.name} learned` : `Bestiary: ${now.name}`, "#e8d8a8", 2200);
   }
 
   /** A foe felled: counted against every unpaid notice for its kind in this area. */

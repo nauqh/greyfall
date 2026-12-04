@@ -38,7 +38,7 @@ const ORDER: SackView["stats"][number]["key"][] = ["hp", "stamina", "attack", "r
 const STEP: Record<string, number> = { w: -1, arrowup: -1, s: 1, arrowdown: 1 };
 
 /** What a worn good's slot is called, as the note under it says. */
-const SLOT_WORD = { charm: "Charm", weapon: "Weapon", armour: "Armour" } as const;
+const SLOT_WORD = { charm: "Charm", weapon: "Weapon", armour: "Armour", oil: "Oil" } as const;
 
 /** The sack's page of the field menu, after a Souls inventory: the goods down one sheet, what the picked one is beside
  *  them, the captain's numbers on the right as The Witcher 3 keeps its stats. W/S or the arrows pick a good; E puts a
@@ -141,7 +141,7 @@ export function SackPage({ sack, onWear }: { sack: SackView; onWear: (item: Item
             <small>{good.gives}</small>
             {good.slot && (
               <em className="sackSlot">
-                {SLOT_WORD[good.slot]}, {good.worn ? "worn" : good.slot === "charm" && charms >= CHARM_SLOTS ? `${CHARM_SLOTS} charms already worn` : "not worn"}
+                {SLOT_WORD[good.slot]}, {good.slot === "oil" ? (good.worn ? "on the blade" : "not on the blade") : good.worn ? "worn" : good.slot === "charm" && charms >= CHARM_SLOTS ? `${CHARM_SLOTS} charms already worn` : "not worn"}
               </em>
             )}
             {good.about && <p>{good.about}</p>}
@@ -193,7 +193,7 @@ export function SackPage({ sack, onWear }: { sack: SackView; onWear: (item: Item
             ))}
           </dl>
         </section>
-        <KeyHints className="sackKeys" keys={`A/D page   W/S pick${good?.slot ? `   E ${good.worn ? "take off" : "wear"}` : ""}   R/F scroll   Esc close`} />
+        <KeyHints className="sackKeys" keys={`A/D page   W/S pick${good?.slot ? `   E ${good.slot === "oil" ? (good.worn ? "wipe off" : "rub on") : good.worn ? "take off" : "wear"}` : ""}   R/F scroll   Esc close`} />
       </div>
     </>
   );

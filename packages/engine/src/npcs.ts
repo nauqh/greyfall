@@ -239,7 +239,7 @@ export const NPCS: readonly Npc[] = [
     act: "hammer",
     // Each edge a little later, as Andre's titanite and Elden Ring's bell bearings: the better one once a boss falls.
     shop: {
-      stock: [{ item: "Brenna's Edge" }, { item: "Keener Edge", after: "stoneWarden" }, { item: "Grey-Iron Edge", after: "minotaur" }, { item: "Banded Shield" }, { item: "Watch Hanger" }, { item: "Quilted Jack" }, { item: "Rampart Bill", after: "rampartBull" }, { item: "Bearded Axe", after: "stoneWarden" }, { item: "Keeper's Mail", after: "stoneWarden" }, { item: "Ansel's Edge", flag: "anselAhead" }, { item: "Digger's Torch", flag: "warlordDead" }],
+      stock: [{ item: "Brenna's Edge" }, { item: "Keener Edge", after: "stoneWarden" }, { item: "Grey-Iron Edge", after: "minotaur" }, { item: "Banded Shield" }, { item: "Watch Hanger" }, { item: "Quilted Jack" }, { item: "Rampart Bill", after: "rampartBull" }, { item: "Bearded Axe", after: "stoneWarden" }, { item: "Keeper's Mail", after: "stoneWarden" }, { item: "Ansel's Edge", flag: "anselAhead" }, { item: "Digger's Torch", flag: "warlordDead" }, { item: "Pitch Oil" }],
       poor: "Gold first, love. Then sparks.",
       sold: "That's done. I don't make the same thing twice, I'm a smith, not a mill.",
     },
@@ -562,7 +562,7 @@ export const NPCS: readonly Npc[] = [
     kind: "pawn",
     act: "gold",
     shop: {
-      stock: [{ item: "Smuggler's Coat" }, { item: "Sister's Candle", flag: "ysoldeDeeper" }],
+      stock: [{ item: "Smuggler's Coat" }, { item: "Sister's Candle", flag: "ysoldeDeeper" }, { item: "Grave Oil" }],
       poor: "Ha! Come back heavier, friend. No hard feelings.",
       sold: "Gone. Things go, down here. Funny, that.",
     },
@@ -1068,7 +1068,7 @@ export const NPCS: readonly Npc[] = [
     color: "yellow",
     // Everything that is not a blade; the deeper fire only once the bull that lay on it is gone, the ship's lantern once the Warlord is.
     shop: {
-      stock: [{ item: "Ember Shard" }, { item: "Smoked Haunch" }, { item: "Pine Resin" }, { item: "Prospector's Purse" }, { item: "Kindled Shard", after: "minotaur" }, { item: "Salt-Glass Lantern", flag: "warlordDead" }],
+      stock: [{ item: "Ember Shard" }, { item: "Smoked Haunch" }, { item: "Pine Resin" }, { item: "Prospector's Purse" }, { item: "Kindled Shard", after: "minotaur" }, { item: "Salt-Glass Lantern", flag: "warlordDead" }, { item: "Hunter's Oil" }],
       poor: "Hehe. Thy purse is light, dearie. Come back richer.",
       sold: "That was the only one, dearie. Kee hee.",
     },
@@ -1167,7 +1167,7 @@ export const NPCS: readonly Npc[] = [
     at: { col: 47, row: 63 },
     kind: "gnome",
     shop: {
-      stock: [{ item: "Gnome Powder" }, { item: "Tinker's Buckler" }],
+      stock: [{ item: "Gnome Powder" }, { item: "Tinker's Buckler" }, { item: "Salt Oil" }],
       poor: "Gold first. Fuses after.",
       sold: "One of each. Gnome work takes a winter.",
     },
