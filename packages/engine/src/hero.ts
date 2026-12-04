@@ -618,11 +618,11 @@ export function swingWait(step: number, cls: HeroClass = "warrior", swing = 1): 
 }
 
 /**
- * A heavy blow, after Hollow Knight's charged nail: K held `charge` seconds, then let go, `blow` times a swing landing
- * `hit` seconds in, costing `stamina`, then `wait` times the finisher's recovery. It breaks any wind-up but a boss's,
- * poise or none, and counts `stagger` blows toward a reel.
+ * A heavy blow, after the Souls games' charged heavy: K held `charge` seconds, then let go within `hold` more, `blow`
+ * times a swing landing `hit` seconds in, costing `stamina`, then `wait` times the finisher's recovery. Held past `hold`,
+ * the charge is spent unswung. It breaks any wind-up but a boss's, poise or none, and counts `stagger` blows toward a reel.
  */
-export const HEAVY = { charge: 0.6, blow: 2, hit: 0.2, stamina: 30, wait: 1.5, stagger: 2 } as const;
+export const HEAVY = { charge: 0.6, hold: 1, blow: 2, hit: 0.2, stamina: 30, wait: 1.5, stagger: 2 } as const;
 
 /** Only a class with a blade in hand and a shield on the arm swings heavy; a bow draws and a prayer is cast instead. */
 export function canHeavy(cls: HeroClass): boolean {

@@ -715,6 +715,9 @@ const COMPANION_ATTACK: Record<CompanionKind, { key: string; file: string }> = {
   archer: { key: "blue_Archer/Archer_Shoot.png", file: "Units/Blue Units/Archer/Archer_Shoot.png" },
   monk: { key: "blue_Monk/Heal.png", file: "Units/Blue Units/Monk/Heal.png" },
 };
+/** The frame of a blade's attack sheet with the blade drawn back, held while a heavy blow charges: the Warrior's sword
+ *  up behind the head, the Lancer's spear pulled back. */
+const RAISED: Partial<Record<HeroClass, number>> = { warrior: 1, lancer: 2 };
 /** The captain, drawn from the knights' sheets, by class. */
 const HERO_ART: Record<HeroClass, { look: Dweller; attack: { key: string; file: string }; attack2: { key: string; file: string }; guard?: { key: string; file: string }; parry?: { key: string; file: string } }> = {
   warrior: {
@@ -1108,8 +1111,8 @@ export class AtlasScene extends Phaser.Scene {
   private drawAt = -1;
   /** The right button held in play, a fire arrow in hand: aiming. */
   private fireHeld = false;
-  /** K held by a blade: when it went down, and the gold pulse once it has held long enough to strike heavy. */
-  private charge: { at: number; glow: Phaser.Tweens.Tween | null } | null = null;
+  /** K held by a blade: when it went down, the bar over the hero, and whether it is full. */
+  private charge: { at: number; bar: Phaser.GameObjects.Graphics; full: boolean } | null = null;
   /** Where the fire arrow will land, while it is aimed and until it is loosed. */
   private fireAim: Cell | null = null;
   /** Where the aimed mark is drawn: it glides to `fireAim` rather than jump a cell at a time. */
@@ -1553,16 +1556,18 @@ export class AtlasScene extends Phaser.Scene {
       k?.on("keydown-K", (e: KeyboardEvent) => {
         if (e.repeat || this.fireHeld) return;
         if (CLASSES[this.cls].draw) return void ((this.bowHeld = true), (this.queued = true));
-        this.attack(this.time.now);
-        if (canHeavy(this.cls)) this.startCharge(this.time.now);
+        if (!canHeavy(this.cls)) return this.attack(this.time.now);
+        this.startCharge(this.time.now);
       });
       k?.on("keyup-K", () => {
         this.bowHeld = false;
+        if (!this.charge) return;
         if (this.endCharge()) this.heavy(this.time.now);
+        else this.attack(this.time.now);
       });
-      k?.on("keydown-O", () => (CLASSES[this.cls].fire ? (this.fireHeld = true) : (this.shieldUp = true)));
+      k?.on("keydown-O", () => (CLASSES[this.cls].fire ? (this.fireHeld = true) : ((this.shieldUp = true), this.dropCharge())));
       k?.on("keyup-O", () => (this.shieldUp = this.fireHeld = false));
-      k?.on("keydown-P", (e: KeyboardEvent) => !e.repeat && this.parry(this.time.now));
+      k?.on("keydown-P", (e: KeyboardEvent) => !e.repeat && (this.dropCharge(), this.parry(this.time.now)));
       for (const [n, w] of this.folkHere()) this.addFolk(n, w);
       // Arriving, the area's own name is shown; only the quarters walked into after are.
       this.district.name = districtOf(local, near.col, near.row)?.name ?? "";
@@ -2354,7 +2359,7 @@ export class AtlasScene extends Phaser.Scene {
     if (bite < 1) this.float(to.s.x, to.s.y - to.lift - 70, "Glanced off", "#c8c2b8");
     to.hp = struck(to.hp, dealt);
     if (to === this.hero && this.drawAt >= 0) (this.drawAt = -1), (to.busy = Math.max(to.busy, now + 400));
-    if (to === this.hero && !blocked) this.endCharge();
+    if (to === this.hero && !blocked) this.dropCharge();
     if (blocked || to === this.hero || from === this.hero) play(blocked ? BLOCK : to === this.hero ? HURT : HIT, 0.6);
     to.s.setTintFill(blocked ? 0x9cc4e8 : 0xffffff);
     this.time.delayedCall(90, () => untint(to.s));
@@ -3314,7 +3319,7 @@ export class AtlasScene extends Phaser.Scene {
    */
   private steer(dt: number): boolean {
     const hero = this.hero!;
-    if (!this.keys || hero.dead || this.menu || this.board) return false;
+    if (!this.keys || hero.dead || this.menu || this.board || this.charge) return false;
     const [dx, pushed] = this.keyDir();
     const dy = this.time.now - this.ePickAt < 220 ? 0 : pushed;
     if (!dx && !dy) return false;
@@ -3395,7 +3400,7 @@ export class AtlasScene extends Phaser.Scene {
     this.spentAt = time;
     this.queued = false;
     this.drawAt = -1;
-    this.endCharge();
+    this.dropCharge();
     this.roll = { until: time + ms, dx: dx / len, dy: dy / len, speed: (tiles * CELL) / (ms / 1000), trail: 0, back };
     Object.assign(hero, { way: [], busy: time + ms + ROLL.recover });
     if (!back) hero.s.setFlipX(dx < 0);
@@ -3495,7 +3500,8 @@ export class AtlasScene extends Phaser.Scene {
         // Walked by the keys this frame.
       } else if (time < hero.busy) {
         // Mid-swing: it holds still.
-      } else this.advance(hero, dt);
+      } else if (this.charge) this.drawCharge(time);
+      else this.advance(hero, dt);
       this.stepped += Math.hypot(hero.s.x - x0, hero.s.y - y0);
       if (this.stepped >= 1.1 * CELL) (this.stepped = 0, play(STEP, 0.6));
     }
@@ -5738,25 +5744,60 @@ export class AtlasScene extends Phaser.Scene {
     });
   }
 
-  /** K gone down with a blade: held through `HEAVY.charge`, the hero glows gold, pulsing, ready to strike heavy. */
+  /** K gone down with a blade, after the Souls games' charged attack: no swing yet, the blade raised and held, the hero
+   *  planted, a bar over them filling through `HEAVY.charge`. Full, it stays full through `HEAVY.hold`, the time to let
+   *  go; held past that, the charge is spent and the blade comes down unswung. Not ready to swing (mid-swing, mid-roll),
+   *  the press is kept for a plain swing as before. */
   private startCharge(time: number): void {
-    const c = (this.charge = { at: time, glow: null as Phaser.Tweens.Tween | null });
+    const hero = this.hero!;
+    if (hero.dead || this.gone || this.menu || this.board || this.talk || this.guarding || !this.playing || !canAct(this.stamina)) return;
+    if (time < hero.busy || time < hero.next) return void (this.queued = true);
+    this.dropCharge();
+    hero.way = [];
+    const foe = this.aim(this.gear.reach);
+    if (foe && Math.abs(foe.s.x - hero.s.x) > 4) hero.s.setFlipX(foe.s.x < hero.s.x);
+    const art = HERO_ART[this.cls].attack.key;
+    hero.s.anims.stop();
+    hero.s.setTexture(art, RAISED[this.cls] ?? 0);
+    const c = (this.charge = { at: time, bar: this.add.graphics().setDepth(DEPTH.fx), full: false as boolean });
+    this.drawCharge(time);
     this.time.delayedCall(HEAVY.charge * 1000, () => {
-      const hero = this.hero;
-      if (this.charge !== c || !hero || hero.dead) return;
-      hero.s.setTint(0xffd070);
-      c.glow = this.tweens.add({ targets: hero.s, alpha: 0.7, duration: 160, yoyo: true, repeat: -1 });
+      if (this.charge !== c || hero.dead) return;
+      c.full = true;
       play(LIT, 0.4);
     });
+    // Held too long, the charge is spent: the blade comes down, and nothing is struck.
+    this.time.delayedCall((HEAVY.charge + HEAVY.hold) * 1000, () => this.charge === c && this.dropCharge());
   }
 
-  /** The charge dropped: true if it was full. A blow taken, a roll or a raised shield drops it too. */
+  /** The charge bar over the hero's head, where a monster's health sits, in one colour throughout: it fills, then stays
+   *  full while the blow can be let go. */
+  private drawCharge(time: number): void {
+    const c = this.charge;
+    const hero = this.hero;
+    if (!c || !hero) return;
+    const k = Math.min(1, (time - c.at) / (HEAVY.charge * 1000));
+    const [w, h] = [56, 7];
+    const [x, y] = [hero.s.x - w / 2, hero.s.y - hero.lift - 4];
+    c.bar.clear().fillStyle(0x1c2634, 0.85).fillRect(x - 2, y - 2, w + 4, h + 4);
+    c.bar.fillStyle(0xe07a2a).fillRect(x, y, w * k, h);
+  }
+
+  /** K let go: true if the charge was full. The bar goes; the hero comes out of the held blade. */
   private endCharge(): boolean {
     const c = this.charge;
     if (!c) return false;
     this.charge = null;
-    if (c.glow) c.glow.stop(), this.hero && (this.hero.s.setAlpha(1), untint(this.hero.s));
-    return !!c.glow;
+    c.bar.destroy();
+    return c.full;
+  }
+
+  /** The charge given up: a blow taken, a roll, the shield raised or a parry. The blade comes down unswung. */
+  private dropCharge(): void {
+    if (!this.charge) return;
+    this.endCharge();
+    const hero = this.hero;
+    if (hero && !hero.dead) this.play(hero.s, hero.idle);
   }
 
   /** A charged K let go: twice the weight, breaking a poised wind-up. */
@@ -5770,6 +5811,7 @@ export class AtlasScene extends Phaser.Scene {
     this.stamina = spend(this.stamina, HEAVY.stamina);
     this.spentAt = time;
     this.swing(hero, foe, heavyWait(this.cls, this.gear.swing), time, HERO_ART[this.cls].attack.key);
+    hero.s.play({ key: `${HERO_ART[this.cls].attack.key}_once`, startFrame: RAISED[this.cls] ?? 0 });
     play(SWING, 0.8);
     hero.busy = time + (HEAVY.hit + 0.3) * 1000;
     this.time.delayedCall(HEAVY.hit * 1000, () => {
