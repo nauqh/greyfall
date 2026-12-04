@@ -217,6 +217,10 @@ _Avoid_: monster book, codex, encyclopedia
 A good rubbed on the blade from the sack, one at a time: kept once bought, it lands 30% more of every blow on one family (Pitch Oil goblins, Hunter's Oil beasts, Grave Oil the dead, Salt Oil the Grey's own). Each is sold by one merchant.
 _Avoid_: potion, poison, buff
 
+**Deed**:
+What the wanderer does at the end of a few talks, after The Witcher's choices: two acts, never words (Ansel's *Step aside* or *Stand in his road*, Quill's *Carry it to Tally* or *Feed it to the stove*, Tobin's *Leave him to his counting* or *Walk him back up*). Each sets a world flag the questlines follow. `Talk.deeds` in `packages/engine/src/npcs.ts`; the forks are in `docs/world/questline.md`.
+_Avoid_: dialogue option, choice, reply
+
 **Standing**:
 What a hold's folk make of the wanderer, after Kingdom Come: Stranger, Known, Trusted, Honoured, read afresh from what has been done for them (keepers felled, gates opened, forks that ended well, notices paid), so it only rises. Lanternport (Brenna, Mags) and Tinker Town (Nim) sell 5, 10 and 20% cheaper by it and greet warmer; Jory sells the same to anyone. `packages/engine/src/standing.ts`.
 _Avoid_: reputation, karma, fame, renown

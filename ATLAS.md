@@ -245,8 +245,9 @@ then walks back. The engine already has a guard leash.
 - **Standing** in a hold rises with what is done for it, after Kingdom
   Come: Stranger, Known, Trusted, Honoured. Lanternport weighs its keepers
   felled (the Rampart Boar, the Stone Warden, the Ember Bull, the
-  Warlord), its gates opened, the fortieth spear found, Ysolde home and
-  every notice paid; Tinker Town the Hoist, Old Bamboo and Moss's lift. Its
+  Warlord), its gates opened, the fortieth spear found, Ysolde home,
+  Tobin walked back up, Ansel turned back to his wall, and every notice
+  paid; Tinker Town the Hoist, Old Bamboo and Moss's lift. Its
   merchants sell 5, 10 and 20% cheaper by rank and greet warmer; a rise is
   told on the banner, and the sack keeps each hold's under Standing.
 - **The bestiary** (B, the field menu's third page) has a page for each

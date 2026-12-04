@@ -29,6 +29,8 @@ const DEEDS: Record<Hold, Readonly<Record<string, number>>> = {
     watchLiftOpen: 3,
     "corwin.forty": 8, // the fortieth of the garrison found
     "ysolde.ash": 6, // Mother Ysolde home in the Upper Town
+    tobinHome: 5, // Tobin back at the Old Well's rope
+    anselHeld: 4, // Ansel back on the Keep's wall
     warlord: 15,
   },
   tinker: {

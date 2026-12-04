@@ -18,7 +18,7 @@ const docs = readdirSync(world, { withFileTypes: true })
   .map((d) => readFileSync(join(world, d.name, "questline.md"), "utf8"))
   .join("\n");
 const said = NPCS.flatMap((n) =>
-  [n.greet, n.part, ...[n.talks, ...(n.later ?? []).map((s) => s.talks ?? [])].flat().flatMap((t) => t.lines)]
+  [n.greet, n.part, ...(n.greets ?? []), ...[n.talks, ...(n.later ?? []).map((s) => s.talks ?? [])].flat().flatMap((t) => [...t.lines, ...(t.deeds ?? []).flatMap((d) => [d.label, ...d.lines])])]
     .filter(Boolean)
     .map((line) => ({ id: n.id, line })),
 );

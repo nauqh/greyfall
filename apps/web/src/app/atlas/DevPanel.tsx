@@ -39,6 +39,10 @@ const FLAGS = Object.keys({
   pennyFollows: 1,
   wageOwed: 1,
   ledgerSaved: 1,
+  anselHeld: 1,
+  ledgerBurned: 1,
+  tobinHome: 1,
+  tobinStays: 1,
 } satisfies Record<WorldFlag, 1>) as WorldFlag[];
 const KINDS = Object.keys(FOES);
 const TIERS = (["sky", "surface", "below"] as const).map((tier) => ({

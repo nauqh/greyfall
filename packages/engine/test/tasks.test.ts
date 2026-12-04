@@ -34,6 +34,20 @@ describe("taskLog", () => {
     expect(facts.filter((f) => f.includes(".") && !talks.has(f) && !board(f))).toEqual([]);
   });
 
+  it("tells which deed was done, and only that one", () => {
+    const told = (id: string, facts: string[]) => taskLog(new Set(facts)).find((s) => s.task.id === id)!.told.join(" ");
+    const base = ["troll", "minotaur", "anselRoused", "ansel.out"];
+    expect(told("ansel", [...base, "anselHeld"])).toMatch(/stood in his road/);
+    expect(told("ansel", [...base, "anselHeld"])).not.toMatch(/stood aside/);
+    expect(told("ansel", [...base, "anselAhead"])).toMatch(/stood aside/);
+    const ledger = ["troll", "wageOwed", "quill.ledger"];
+    expect(told("ledger", [...ledger, "ledgerBurned"])).toMatch(/fed it to his stove/);
+    expect(told("ledger", [...ledger, "ledgerSaved"])).toMatch(/carried it out/);
+    const below = ["troll", "wellDescended", "tobinDown", "tobin.stay"];
+    expect(told("brother", [...below, "tobinHome"])).toMatch(/came back up with you/);
+    expect(told("brother", [...below, "tobinStays"])).toMatch(/stayed below/);
+  });
+
   it("logs a contract once taken, a clue a paragraph, and closes it once paid", () => {
     const bear = (facts: string[]) => taskLog(new Set(facts)).find((s) => s.task.id === "northwoodBear");
     expect(bear([])).toBeUndefined();

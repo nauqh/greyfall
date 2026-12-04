@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { footprint } from "../src/atlas.ts";
 import { GIFTS, ITEMS, areaMap, findPath, isWalkable, onOffer, useIsland } from "../src/index.ts";
-import { NPCS, nextTalk, talkKey, whereabouts, type Npc, type WorldFlag } from "../src/npcs.ts";
+import { NPCS, chosenDeed, nextTalk, talkKey, whereabouts, type Npc, type WorldFlag } from "../src/npcs.ts";
 
 const ferrow = NPCS.find((n) => n.id === "ferrow")!;
 const heardAll = (ids: string[]): Set<string> => new Set(ids.map((id) => `ferrow.${id}`));
@@ -155,7 +155,7 @@ describe("the questline", () => {
   });
 
   it("sets each quest flag from a talk that can be reached", () => {
-    const set = new Map(NPCS.flatMap((n) => stations(n).flatMap((s) => (s.talks ?? []).filter((t) => t.sets).map((t) => [t.sets!, talkKey(n, t)] as const))));
+    const set = new Map(NPCS.flatMap((n) => stations(n).flatMap((s) => (s.talks ?? []).flatMap((t) => [t.sets, ...(t.deeds ?? []).map((d) => d.sets)].filter((f) => f !== undefined).map((f) => [f, talkKey(n, t)] as const)))));
     expect(Object.fromEntries(set)).toEqual({
       tobinDown: "tobin.below",
       tobinDeeper: "tobin.deeper",
@@ -168,6 +168,50 @@ describe("the questline", () => {
       pennyFollows: "penny.crows",
       wageOwed: "tally.wage",
       ledgerSaved: "quill.ledger",
+      ledgerBurned: "quill.ledger",
+      anselHeld: "ansel.ahead",
+      tobinStays: "tobin.stay",
+      tobinHome: "tobin.stay",
     });
+  });
+});
+
+describe("a deed at a talk's end", () => {
+  const talks = NPCS.flatMap((n) => stations(n).flatMap((s) => (s.talks ?? []).map((t) => ({ n, t }))));
+  const choices = talks.filter(({ t }) => t.deeds);
+
+  it("offers two or three acts, each its own flag, and sets nothing on its own", () => {
+    expect(choices.map(({ n, t }) => talkKey(n, t)).sort()).toEqual(["ansel.ahead", "quill.ledger", "tobin.stay"]);
+    for (const { t } of choices) {
+      expect(t.deeds!.length).toBeGreaterThanOrEqual(2);
+      expect(t.deeds!.length).toBeLessThanOrEqual(3);
+      expect(t.sets).toBeUndefined();
+      expect(new Set(t.deeds!.map((d) => d.sets)).size).toBe(t.deeds!.length);
+      for (const d of t.deeds!) expect(d.lines.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("names an act, never words the wanderer says", () => {
+    for (const { t } of choices) for (const d of t.deeds!) expect(d.label).not.toMatch(/["'?]|^(Say|Tell|Ask)/);
+  });
+
+  it("is read back off the flags once done", () => {
+    const ahead = npc("ansel").later![0]!.talks!.find((t) => t.id === "ahead")!;
+    expect(chosenDeed(ahead, flags("anselRoused"))).toBeUndefined();
+    expect(chosenDeed(ahead, flags("anselRoused", "anselHeld"))?.id).toBe("road");
+  });
+
+  it("moves each one on its own way", () => {
+    expect(whereabouts(npc("ansel"), flags("anselRoused", "anselHeld"))?.area).toBe("keep");
+    expect(whereabouts(npc("ansel"), flags("anselRoused", "anselAhead"))).toMatchObject({ area: "greyfall", dead: true });
+    expect(whereabouts(npc("ansel"), flags("anselRoused", "anselHeld", "warlordDead"))?.talks.map((t) => t.id)).toEqual(["without", "wall"]);
+    expect(whereabouts(npc("quill"), flags("ledgerBurned"))?.talks[0]!.id).toBe("warm");
+    expect(whereabouts(npc("quill"), flags("ledgerSaved", "warlordDead"))?.talks[0]!.id).toBe("thawed");
+    expect(whereabouts(npc("quill"), flags("ledgerBurned", "warlordDead"))?.talks[0]!.id).toBe("thaw");
+    expect(whereabouts(npc("tally"), flags("ledgerBurned"))?.talks[0]!.id).toBe("smoke");
+    expect(whereabouts(npc("tally"), flags("ledgerBurned", "warlordDead"))).toBeNull();
+    expect(whereabouts(npc("tally"), flags("ledgerSaved", "warlordDead"))?.talks[0]!.id).toBe("ledger");
+    expect(whereabouts(npc("tobin"), flags("tobinDown", "tobinDeeper", "tobinHome"))?.area).toBe("harbour");
+    expect(whereabouts(npc("tobin"), flags("tobinDown", "tobinDeeper", "tobinStays"))?.area).toBe("deeps");
   });
 });

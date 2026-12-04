@@ -12,7 +12,7 @@ Folk from elsewhere who turn up here; their lines are in their own land.
 
 Greets you: *"Ha! Walk soft, friend."* Walked away from: *"Mind your purse, friend. Ha ha!"*
 
-Sells: Smuggler's Coat; Sister's Candle (once **ysoldeDeeper**).
+Sells, the same to anyone: Smuggler's Coat; Sister's Candle (once **ysoldeDeeper**); Grave Oil.
 
 ### Home: Graveroad, Robbers' Camp (8, 68)
 

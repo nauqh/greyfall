@@ -79,6 +79,8 @@ import {
   canHeavy,
   baneOf,
   bites,
+  chosenDeed,
+  type Deed,
   standings,
   rankIn,
   price,
@@ -334,6 +336,8 @@ export interface Say {
   /** More pages follow. */
   more: boolean;
   voice?: Voice;
+  /** The talk ends here on a choice: what the wanderer can do, and the one picked. */
+  deeds?: { labels: string[]; pick: number };
 }
 
 /** A good's picture in a menu: the top left of its 32 px cell in the icon sheet. */
@@ -1188,7 +1192,7 @@ export class AtlasScene extends Phaser.Scene {
   private cinema = false;
   /** MET, read once an area is entered. */
   private met = new Set<string>();
-  private talk: { folk: Folk; lines: readonly string[]; key: string; sets?: WorldFlag; gives?: ItemName; throws?: ItemName; lights?: boolean; page: number } | null = null;
+  private talk: { folk: Folk; lines: readonly string[]; key: string; sets?: WorldFlag; gives?: ItemName; throws?: ItemName; lights?: boolean; page: number; deeds?: readonly Deed[]; pick: number } | null = null;
   /** The flags as the area was entered: who stands where, and what they say, holds until the captain leaves and comes back. */
   private seen = new Set<WorldFlag>();
   private nearName: string | null = null;
@@ -1609,12 +1613,14 @@ export class AtlasScene extends Phaser.Scene {
       },
       select: (id) => this.select(id),
       choose: (i) => {
+        if (this.choosing()) return this.doDeed(i);
         if (this.board) return this.chooseNotice(i);
         if (!this.menu) return;
         this.menu.pick = i;
         this.choose();
       },
       hover: (i) => {
+        if (this.choosing()) return void (this.talk!.pick !== i && ((this.talk!.pick = i), this.say()));
         if (this.board) return void ((this.board.pick = i), this.showBoard());
         if (!this.menu || this.menu.pick === i) return;
         this.menu.pick = i;
@@ -3241,6 +3247,8 @@ export class AtlasScene extends Phaser.Scene {
 
   /** Esc in a menu: out of the goods to the menu, or out of the menu. */
   private back(): void {
+    // Over a talk's deeds, Esc leaves it undecided: nothing done, and the whole talk waits for the next time.
+    if (this.choosing()) return void ((this.talk = null), this.say());
     if (this.board) return this.closeBoard();
     const m = this.menu;
     if (!m) return;
@@ -3250,6 +3258,7 @@ export class AtlasScene extends Phaser.Scene {
   }
 
   private movePick(d: number, across = false, repeat = false): void {
+    if (this.choosing()) return void (!across && !repeat && !this.hooks.typing?.() && this.pickDeed(d));
     if (this.board) {
       this.board.pick = stepNotice(this.board.pick, NOTICES.length, across ? d : 0, across ? 0 : d);
       return this.showBoard();
@@ -3319,7 +3328,10 @@ export class AtlasScene extends Phaser.Scene {
   private keyDir(): [number, number] {
     const k = this.keys;
     if (!k || this.menu || this.board) return [0, 0];
-    return [(k.right.isDown || k.d.isDown ? 1 : 0) - (k.left.isDown || k.a.isDown ? 1 : 0), (k.down.isDown || k.s.isDown ? 1 : 0) - (k.up.isDown || k.w.isDown ? 1 : 0)];
+    const across = (k.right.isDown || k.d.isDown ? 1 : 0) - (k.left.isDown || k.a.isDown ? 1 : 0);
+    // Over a talk's deeds, W/S pick one; A/D still walk, and walking off leaves the choice for another time.
+    if (this.choosing()) return [across, 0];
+    return [across, (k.down.isDown || k.s.isDown ? 1 : 0) - (k.up.isDown || k.w.isDown ? 1 : 0)];
   }
 
   /** Moves the hero `px` the way (dx, dy) points, each axis on its own so it slides along what blocks. */
@@ -5816,7 +5828,10 @@ export class AtlasScene extends Phaser.Scene {
     hero.s.setFlipX(f.s.x < hero.s.x);
     const t = nextTalk(f.npc, this.heard, this.seen);
     this.stood = hero.at;
-    this.talk = { folk: f, lines: t.lines, key: talkKey(f.npc, t), sets: t.sets, gives: t.gives, throws: t.throws, lights: t.lights, page: 0 };
+    const done = chosenDeed(t, this.flags);
+    this.talk = done
+      ? { folk: f, lines: done.lines, key: talkKey(f.npc, t), page: 0, pick: 0 }
+      : { folk: f, lines: t.lines, key: talkKey(f.npc, t), sets: t.sets, gives: t.gives, throws: t.throws, lights: t.lights, page: 0, deeds: t.deeds, pick: 0 };
     this.say();
   }
 
@@ -5837,13 +5852,43 @@ export class AtlasScene extends Phaser.Scene {
 
   private say(): void {
     const t = this.talk;
-    this.hooks.onSay?.(t ? { name: t.folk.npc.name, text: t.lines[t.page]!, more: t.page < t.lines.length - 1, voice: t.folk.npc.voice } : null);
+    const choosing = t && this.choosing();
+    this.hooks.onSay?.(t ? { name: t.folk.npc.name, text: t.lines[t.page]!, more: t.page < t.lines.length - 1, voice: t.folk.npc.voice, ...(choosing && { deeds: { labels: t.deeds!.map((d) => d.label), pick: t.pick } }) } : null);
+  }
+
+  /** On its last page, a talk that ends on deeds waits for one. */
+  private choosing(): boolean {
+    const t = this.talk;
+    return !!t?.deeds && t.page === t.lines.length - 1;
+  }
+
+  /** A deed done at a talk's end: the talk heard, its flag and gifts as a talk's own, then their answer to it. */
+  private doDeed(i: number): void {
+    const t = this.talk!;
+    const deed = t.deeds![i]!;
+    const first = !this.heard.has(t.key);
+    this.heard.add(t.key);
+    remember(HEARD, this.heard);
+    play(CONFIRM);
+    this.flag(deed.sets);
+    if (first && t.gives) this.gain(t.gives);
+    Object.assign(t, { lines: deed.lines, page: 0, deeds: undefined, sets: undefined, gives: undefined, throws: undefined, lights: undefined });
+    this.say();
+  }
+
+  /** W/S over a talk's deeds. */
+  private pickDeed(d: number): void {
+    const t = this.talk!;
+    t.pick = (t.pick + d + t.deeds!.length) % t.deeds!.length;
+    play(CLICK);
+    this.say();
   }
 
   /** On to the next page; past the last, the talk is heard and done. */
   private nextPage(): void {
     const t = this.talk;
     if (!t || this.hooks.typing?.()) return;
+    if (this.choosing()) return this.doDeed(t.pick);
     if (++t.page >= t.lines.length) {
       const first = !this.heard.has(t.key);
       this.heard.add(t.key);

@@ -6,7 +6,9 @@ Who lives here, and every line they say. How talks, flags and moving on work is 
 
 Greets you: *"Mind the fuses."* Walked away from: *"Tick, tick. Off you go."*
 
-Sells: Gnome Powder; Tinker's Buckler.
+As Tinker Town's standing rises, greets you instead: Known *"You again. Mind the fuses."* Trusted *"The town says you're useful. Rare. Mind the fuses."* Honoured *"Tinker Town owes you. Gnome price, then. Don't spread it."*
+
+Sells, cheaper by Tinker Town's standing: Gnome Powder; Tinker's Buckler; Salt Oil.
 
 ### Home: Brasscrag, Tinker Town, by the fire (47, 63)
 

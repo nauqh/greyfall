@@ -644,7 +644,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
           </button>
         ) : say ? (
           // A talk, after the Souls games: one page at a time across the foot of the screen, unnamed; the name is over their head.
-          <Talk key={say.text} text={say.text} voice={say.voice} whole={say.whole} skip={typing} next={() => api.current?.next()} />
+          <Talk key={say.text} text={say.text} voice={say.voice} whole={say.whole} skip={typing} next={() => api.current?.next()} deeds={say.deeds} hover={(i) => api.current?.hover(i)} choose={(i) => api.current?.choose(i)} />
         ) : (
           near &&
           !menu &&
@@ -895,8 +895,28 @@ function beat(text: string, i: number, v: Voice): number {
   return v.letter * (0.6 + Math.random() * 0.8);
 }
 
-/** A talk page typed out, there being no voice to speak it; the first E or click lays the rest down at once. */
-function Talk({ text, voice = PLAIN, whole, skip, next }: { text: string; voice?: Voice; whole?: boolean; skip: React.RefObject<(() => boolean) | null>; next: () => void }) {
+/** A talk page typed out, there being no voice to speak it; the first E or click lays the rest down at once. On a last
+ *  page that ends on deeds, they come up under it once it is all down, in the talk's own outlined words, the picked one
+ *  lit as a menu's picked row is. */
+function Talk({
+  text,
+  voice = PLAIN,
+  whole,
+  skip,
+  next,
+  deeds,
+  hover,
+  choose,
+}: {
+  text: string;
+  voice?: Voice;
+  whole?: boolean;
+  skip: React.RefObject<(() => boolean) | null>;
+  next: () => void;
+  deeds?: Say["deeds"];
+  hover: (i: number) => void;
+  choose: (i: number) => void;
+}) {
   const [shown, setShown] = useState(() => (whole || matchMedia("(prefers-reduced-motion: reduce)").matches ? text.length : 0));
   const done = shown >= text.length;
   useEffect(() => {
@@ -910,8 +930,8 @@ function Talk({ text, voice = PLAIN, whole, skip, next }: { text: string; voice?
       skip.current = null;
     };
   }, [done, skip, text]);
-  return (
-    <button type="button" className="talk" onClick={next}>
+  const words = (
+    <>
       <span className="talkSay" aria-live="polite">
         {text}
       </span>
@@ -919,6 +939,33 @@ function Talk({ text, voice = PLAIN, whole, skip, next }: { text: string; voice?
         {text.slice(0, shown)}
         <span className="talkRest">{text.slice(shown)}</span>
       </span>
+    </>
+  );
+  if (deeds)
+    return (
+      <div className="talk choosing" onClick={done ? undefined : next}>
+        {words}
+        <div className="talkDeeds" role="menu" aria-label="What you do" style={done ? undefined : { visibility: "hidden" }}>
+          {deeds.labels.map((label, i) => (
+            <button
+              key={label}
+              type="button"
+              role="menuitem"
+              className={`talkDeed${i === deeds.pick ? " picked" : ""}`}
+              onMouseEnter={() => hover(i)}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => choose(i)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <KeyHints className="talkKeys" keys="W/S pick   E choose   Esc leave" />
+      </div>
+    );
+  return (
+    <button type="button" className="talk" onClick={next}>
+      {words}
       <span className="talkNext" aria-hidden="true" style={done ? undefined : { visibility: "hidden" }}>
         E
       </span>

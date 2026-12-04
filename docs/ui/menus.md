@@ -77,7 +77,9 @@ colour that is truly the screen's own carries an `/* own colour: why */` note.
   sheet, the Lane House board outlines them along the wood's foot. No key caps
   on the tab bar.
 - **The keys**: A/D change (the page, or the picked level), W/S move, E choose,
-  Esc back or resume. Tabs start with the pick on the tab bar; S steps down
+  Esc back or resume. A talk that ends on deeds takes the same keys over the
+  world, under its last page: W/S pick, E choose, Esc leave it undecided
+  (`talkDeeds` in `globals.css`), the picked deed lit by an ember from beneath. Tabs start with the pick on the tab bar; S steps down
   into the page. Arrow keys mirror WASD except on a focused slider.
   Creation backs on Q (Esc in the name field, where Q is a letter), and Q on
   its first step leaves to the title.

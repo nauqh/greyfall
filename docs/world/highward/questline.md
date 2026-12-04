@@ -6,7 +6,9 @@ Who lives here, and every line they say. How talks, flags and moving on work is 
 
 Greets you: *"Mind the sparks, love."* Walked away from: *"Come back with gold, y' hear?"*
 
-Sells: Brenna's Edge; Keener Edge (once the Stone Warden falls); Grey-Iron Edge (once the Ember Bull falls); Banded Shield; Ansel's Edge (once **anselAhead**); Digger's Torch (once **warlordDead**).
+As Lanternport's standing rises, greets you instead: Known *"Back, are y'? Mind the sparks, love."* Trusted *"The Ward talks well of you, love. Mind the sparks."* Honoured *"There's my best customer. The good iron for you, love, and the good price."*
+
+Sells, cheaper by Lanternport's standing: Brenna's Edge; Keener Edge (once the Stone Warden falls); Grey-Iron Edge (once the Ember Bull falls); Banded Shield; Watch Hanger; Quilted Jack; Rampart Bill (once the Rampart Boar falls); Bearded Axe and Keeper's Mail (once the Stone Warden falls); Ansel's Edge (once **anselAhead**); Digger's Torch (once **warlordDead**); Pitch Oil.
 
 ### Home: The Chapel Ward, the Forge Yard (73, 29)
 
@@ -110,9 +112,20 @@ Greets you: *"Look up."* Walked away from: *"Go on. I'll keep watch. It's all I'
   1. Don't look at me like that. I said I'd come out, didn't I?
   2. I'd forgotten the smell of the Grey. Cold ash and old iron.
   3. Talk to me again and I'll go on up. So don't. Not unless you mean it.
-- **ahead** (heard to the end, sets **anselAhead**)
+- **ahead** (ends on a deed)
   1. The Warlord's Hall is up past the High City. I'll go first, this time.
   2. I've decided to stop running from it. Let me have this one. You've had every other fight on the road here.
+  - *Step aside* (sets **anselAhead**)
+    1. Thank you. ...Don't follow too close. I'd hate to be watched.
+  - *Stand in his road* (sets **anselHeld**)
+    1. You'd stop me? You, of all of them?
+    2. ...Fine. I'll go back to my wall and watch the road for you instead. Don't make me sorry for it.
+
+### At The Keep, on the hall's terrace (43, 11), once **anselRoused** and **anselHeld**
+
+- **held**
+  1. Back on the wall, as you wanted. Still watching the sky city. Someone ought to.
+  2. Go on up to his hall. I'll be here when you come down. That much I can do.
 
 ### At The Keep, on the hall's terrace (43, 11), once **anselRoused** and **warlordDead**
 
@@ -132,7 +145,9 @@ Says nothing.
 
 Greets you: *"Hehe. A live one."* Walked away from: *"Come back with coin, dearie. As is thy wont, no?"*
 
-Sells: Ember Shard; Smoked Haunch; Pine Resin; Prospector's Purse; Kindled Shard (once the Ember Bull falls); Salt-Glass Lantern (once **warlordDead**).
+As Lanternport's standing rises, greets you instead: Known *"Hehe. Thou again, dearie."* Trusted *"Kee hee. The Burg speaks well of thee, dearie."* Honoured *"Hehe. For thee, dearie, the good shelf, and a kinder price."*
+
+Sells, cheaper by Lanternport's standing: Ember Shard; Smoked Haunch; Pine Resin; Prospector's Purse; Kindled Shard (once the Ember Bull falls); Salt-Glass Lantern (once **warlordDead**); Hunter's Oil.
 
 ### Home: The Lower Burg, Market Row, in a nook under the wall (37, 39)
 

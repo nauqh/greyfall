@@ -30,6 +30,10 @@
 	--onPickedNote: #ecd6b4;
 	--goodOnPicked: #c7f0a8;
 	--outline: #1c2634;
+	/* A deed not picked under a talk: the talk's cream, dimmed. */
+	--talkDeed: #c9bda4;
+	/* The ember under the picked deed, bright enough to read on the darkest ground. */
+	--talkGlow: #e07a2a;
 	--sea: #47aba9;
 }
 
@@ -1644,6 +1648,52 @@ textarea {
 	overflow: hidden;
 	clip-path: inset(50%);
 	white-space: nowrap;
+}
+
+/* A talk that ends on deeds: the acts under its last page, in its outlined words, the picked one lit from beneath as
+   a menu's picked row is (docs/ui/menus.md), never boxed. */
+.talk.choosing {
+	cursor: default;
+}
+
+.talkDeeds {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	margin-top: 6px;
+}
+
+.talkDeed {
+	padding: 2px 22px;
+	border: 0;
+	background: none;
+	color: var(--talkDeed);
+	font-family: var(--book), serif;
+	font-size: clamp(16px, 1.9vw, 21px);
+	font-weight: 800;
+	-webkit-text-stroke: 5px var(--outline);
+	paint-order: stroke fill;
+	cursor: pointer;
+	transition: color 120ms ease-out;
+}
+
+.talkDeed.picked {
+	color: #fdfaf0;
+	background: radial-gradient(ellipse 62% 85% at 50% 72%, var(--talkGlow), color-mix(in srgb, var(--talkGlow) 45%, transparent) 55%, transparent 80%) no-repeat;
+}
+
+.talkKeys {
+	display: inline-flex;
+	gap: 14px;
+	margin-top: 4px;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: #fdfaf0;
+	-webkit-text-stroke: 4px var(--outline);
+	paint-order: stroke fill;
 }
 
 .talkNext {

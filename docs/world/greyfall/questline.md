@@ -20,6 +20,12 @@ Greets you: *"Not one step down. Not one."* Walked away from: *"Count's not done
   1. Men say we goblins dug that hole. We did, every shovel of it. Men ask why. Go ask who paid.
   2. Not one step down. Count's not done.
 
+### At Greyfall, the Pits, at the Crater's lip (39, 52), once **ledgerBurned**
+
+- **smoke**
+  1. Smoke off the Counting House. Paper smoke. Tally knows paper smoke.
+  2. Not one step down. Count's not done. Count's never done, now.
+
 ### Gone, once **warlordDead**
 
 He goes home with nothing; Brenna sells his torch.
@@ -49,10 +55,21 @@ Greets you: *"Close the door. The draught."* Walked away from: *"The door, pleas
 - **cold**
   1. The taken come to my window some nights, drawn to the stove's light.
   2. They don't knock. They used to queue for their pay just like that. How very orderly.
-- **ledger** (once, after meeting, when **wageOwed**; heard to the end, sets **ledgerSaved**)
+- **ledger** (once, after meeting, when **wageOwed**; ends on a deed)
   1. A goblin wants his page, after all this? Then he wants the last season, and that one I kept back.
   2. It is the season of the Deep Cut. I could not bring myself to burn that one. Nor to read it.
-  3. Take it to him. He was owed. They were all owed. Every account has its consequence, it seems.
+  3. There. It's in your hands now. He was owed, and it would keep my stove three nights. I'll not choose for you.
+  - *Carry it to Tally* (sets **ledgerSaved**)
+    1. Then go. He was owed. They were all owed. Every account has its consequence, it seems.
+  - *Feed it to the stove* (sets **ledgerBurned**)
+    1. ...Oh. Oh, that's warm.
+    2. Three nights, I said. I'm a paymaster. I'm rarely wrong about sums. Close the door behind you.
+
+### At Greyfall, the Counting House (65, 18), once **ledgerBurned**
+
+- **warm**
+  1. Three nights warm. I'd forgotten what my fingers were for.
+  2. The goblin stood at my window last night, in the smoke. He didn't knock either.
 
 ### At Greyfall, the Counting House (65, 18), once **warlordDead**
 
@@ -60,6 +77,16 @@ Greets you: *"Close the door. The draught."* Walked away from: *"The door, pleas
   1. Oh, you're back, then. The stove's gone out, and my ink hasn't frozen in the pot. First time in years.
   2. The last ledger went in on the coldest night. I'm sorry for that one.
   3. All that's left of the Cut's accounts is what the goblins remember, and the hole itself. Hmph. Some paymaster I was.
+- **bell** (heard to the end the first time, gives *Stilled Bell*)
+  1. One of the Stilled left this on my sill, the night before the thaw. A bell, for ringing the warm ones quiet.
+  2. I have no use for quiet now. My ink is thawing. Take it, and close the door behind you.
+
+### At Greyfall, the Counting House (65, 18), once **warlordDead** and **ledgerSaved**
+
+- **thawed**
+  1. Oh, you're back, then. The stove's gone out, and my ink hasn't frozen in the pot. First time in years.
+  2. The Cut's ledger went out of my door in your hands. I hear the goblin laughed. I'd not have called it a funny book.
+  3. All that's left of the Cut's accounts is what the goblins remember, and one page. Hmph. Some paymaster I was.
 - **bell** (heard to the end the first time, gives *Stilled Bell*)
   1. One of the Stilled left this on my sill, the night before the thaw. A bell, for ringing the warm ones quiet.
   2. I have no use for quiet now. My ink is thawing. Take it, and close the door behind you.

@@ -8,11 +8,12 @@ The Grey is the cold that came up the Citadel's Deep Cut when the Hearth under A
 
 ## How it works
 
-After Dark Souls: no choices, the wanderer never speaks. The one help is the task log (below), which shows the road to the Grey Warlord.
+After Dark Souls, the wanderer never speaks. After The Witcher, a few talks end on a choice all the same: not words, but deeds (below). The one help is the task log (below), which shows the road to the Grey Warlord.
 
 - **Talks.** Each talk to someone plays their next conversation, a few short pages; once all are heard the last one repeats. A remark marked "once ... when" plays once, after the first talk there, when its flag has happened.
 - **Moving on.** Where someone stands depends on world flags. Each NPC has a home and a list of later stations; the last station whose flags have all happened wins. A station with no place means they are gone for good; a dead one lies there and says nothing.
 - **Flags from talks.** Some talks set a flag when heard to the end: that is what moves a questline on.
+- **Deeds.** Three talks end, on their last page, on two acts the wanderer can do (W/S to pick, E to do it): never a line to say, always a thing done, such as *Step aside* or *Feed it to the stove*. The deed done is the talk heard: its flag happens, any gift comes as from any talk, and they answer it. Esc (B on a pad) leaves the choice undecided, as walking off does: nothing is done, and the whole talk waits for the next time. A talk already decided is never offered again; talked to after, they give their answer once more. Under the deeds, W/S only pick; A/D still walk.
 - **Gifts.** Some talks give an item when heard to the end the first time, free. Where a questline can end two ways, the same item reaches the wanderer either way: given by the one who lived, or sold by a merchant after the loss.
 - **Stock.** A merchant's line can wait on a boss falling or on a world flag.
 - **When they move.** Placement is worked out on entering an area, so someone moves between your visits, never in front of you.
@@ -36,19 +37,22 @@ After Dark Souls: no choices, the wanderer never speaks. The one help is the tas
 | warlordDead | the Grey Warlord (kind `warlord`) slain, raised on entering any area |
 | shellDead | the Shell Below (kind `shellBelow`) slain, raised on entering any area |
 | monkFreed | hearing the Drowned Sister's second talk to its end; the Monk joins the band at once |
-| tobinDown, tobinDeeper, ysoldeDeeper, sistersStair, anselRoused, anselAhead, watchmanOut, pennyFollows, wageOwed, ledgerSaved | hearing a talk to its end (marked below) |
+| tobinDown, tobinDeeper, ysoldeDeeper, sistersStair, anselRoused, watchmanOut, pennyFollows, wageOwed | hearing a talk to its end (marked below) |
+| anselAhead, anselHeld | Ansel's `ahead` talk: *Step aside*, or *Stand in his road* |
+| ledgerSaved, ledgerBurned | Quill's `ledger` talk: *Carry it to Tally*, or *Feed it to the stove* |
+| tobinStays, tobinHome | Tobin's `stay` talk: *Leave him to his counting*, or *Walk him back up* |
 
 ## At a glance
 
 | Who | Moved on by | Turns up | Ends |
 | --- | --- | --- | --- |
-| Tobin | his remark on the well, then a talk | Underwell, Smugglers' Nook; then Graveroad, Robbers' Camp | Stays below counting what his brother steals; gives the Thrown Coin |
+| Tobin | his remark on the well, then a talk | Underwell, Smugglers' Nook; then Graveroad, Robbers' Camp | Left to his counting: stays below. Walked back up: home at the Old Well's rope. The Thrown Coin either way |
 | Mother Ysolde | the sister freed, then a talk | Underwell, the Drowned Chapel; then Hearthdeep, Pilgrims' Rest | Shell Below alive: kneels over her sisters for good, gives Hollow Water, and Jory sells her candle. Shell Below dead: walks home to the Upper Town and gives the Sister's Candle |
 | A Drowned Sister | her second talk | Underwell, the Drowned Chapel | Freed, walks with the wanderer as the Monk |
-| Ansel of the Wall | his remark on the Ember Key | Greyfall, the Ashen Approach | Hear him out twice and he goes ahead and dies in Greyfall's High City, and Brenna sells his edge; kill the Warlord first and he is back on the wall and gives Ansel's Edge |
+| Ansel of the Wall | his remark on the Ember Key | Greyfall, the Ashen Approach | Stood aside for: he goes ahead and dies in Greyfall's High City, and Brenna sells his edge. Stood in the road of, or the Warlord killed before his talk: back on the wall, and gives Ansel's Edge once the Warlord falls |
 | Penny | her crows talk, then reaching Greyfall | Greyfall, Gallows Yard, penned with her mum | Talked to: freed in the Yard when the Warlord falls. Never talked to: stays hidden, her mum walks home. Mum's Bread either way |
-| Tally | his wage talk, then the Last Ledger | Greyfall, the Pits, at the Crater's lip | Ledger saved: reads it, laughs, gives the Digger's Torch. Warlord dead first: goes home unpaid, and Brenna sells the torch |
-| Master Quill | Tally's wage talk | Greyfall, the High City, the Counting House | Asked after Tally's talk: gives up the Last Ledger. Warlord dead first: the last page already burned. Gives the Stilled Bell in the thaw |
+| Tally | his wage talk, then the Last Ledger | Greyfall, the Pits, at the Crater's lip | Ledger carried to him: reads it, laughs, gives the Digger's Torch. Ledger burned, or the Warlord dead first: goes home unpaid, and Brenna sells the torch |
+| Master Quill | Tally's wage talk | Greyfall, the High City, the Counting House | Asked after Tally's talk: puts the Last Ledger in the wanderer's hands, to carry or to feed his stove. Warlord dead first: the last page already burned. Gives the Stilled Bell in the thaw |
 | Sergeant Corwin | the Barrow King dead | Kingsrest, Barrow Field, digging out his forty | Watchman heard out: finds the fortieth and gives the Forty's Banner. Otherwise: stops at thirty-nine |
 | The Moor Watchman | his remark on the open Moor Gate | Kingsrest, Gibbet Hill, watching the lights | Lies dead in Barrow Field once the King is dead, the fortieth of Corwin's spears |
 | Wren | the Ember Key | Emberwood, at Smoke Bluff's foot | Stays, shooting; remarks on Penny gone |
@@ -61,12 +65,14 @@ After Dark Souls: no choices, the wanderer never speaks. The one help is the tas
 
 ## Forks
 
-Each turns on one thing the wanderer does, never on a choice in a menu.
+Each turns on one thing the wanderer does. Three are deeds, chosen at a talk's end; the rest turn on what is done or left undone in the world.
 
 | Fork | The player's action | Outcomes |
 | --- | --- | --- |
 | The Fortieth Spear | hear the Watchman out after opening the Moor Gate, or don't | forty and the Forty's Banner, or thirty-nine and nothing |
-| Ansel | hear his `ahead` talk in Greyfall, or kill the Warlord first | dead and Ansel's Edge from Brenna for gold, or alive and the Edge free |
+| Ansel | at his `ahead` talk in Greyfall, *Step aside* or *Stand in his road*; or kill the Warlord first | dead and Ansel's Edge from Brenna for gold, or alive on his wall and the Edge free |
+| The Last Ledger | at Quill's `ledger` talk, *Carry it to Tally* or *Feed it to the stove* | Tally paid, laughing, and his torch free; or Quill warm three nights, Tally unpaid, and the torch from Brenna for gold |
+| Tobin's Brother | at Tobin's `stay` talk, *Leave him to his counting* or *Walk him back up* | Tobin below with his brother; or home at the Old Well, past its rule, and Lanternport's standing the higher. The Thrown Coin either way |
 | The Clear Water | kill the Shell Below, or leave it | Ysolde home and the Sister's Candle free; or Ysolde kneeling, her Hollow Water, and the Candle from Jory for gold. Hear her kneel, then kill it, and both are had |
 | The Loud Walker | talk Penny through her crows, or don't | penned in the Gallows Yard then freed, or safe at home; Mum's Bread either way |
 
@@ -96,6 +102,8 @@ Side roads:
 | The Drowned Chapel | Underwell | Ferrow's Fire, `ysolde.first` | `ysoldeDeeper` | the sisters (`sister.first`); the sister's hand (`monkFreed`); Ysolde in the chapel (`ysoldeDeeper`) |
 | Warm Water | Hearthdeep | The Drowned Chapel | `ysolde.kneel` or `ysolde.ash` | Ysolde at the Pilgrims' Rest (`ysolde.clear`) |
 | Tobin's Brother | Graveroad | `wellDescended`, `tobinDown` | `tobin.stay` | Tobin in the Smugglers' Nook (`tobin.nook`); at the Robbers' Camp (`tobin.camp`) |
+| Ansel of the Wall | Greyfall | `anselRoused` | `anselAhead`, `anselHeld` or `warlordDead` | Ansel on the Ashen Approach (`ansel.out`) |
+| The Last Ledger | Greyfall | `wageOwed` | `tally.ledger`, `ledgerBurned` or `warlordDead` | Master Quill in the Counting House (`quill.ledger`) |
 | The Northwood Bear (a contract) | Lanternport | taken at the Lane House (`northwoodBear.taken`) | `northwoodBear.paid` | its trail (`northwoodBear.trail`); the bear (`northwoodBear.fallen`); the gold at the Lane House (`northwoodBear.paid`) |
 
 Contracts sit in the same log as the folk's roads, after The Witcher 3: each taken one is a side road built from its notice (`contractTask` in `tasks.ts`), its facts the board's own (`noticeFacts` in `notices.ts`), one paragraph added for each clue read. Tracked, the compass points at the next clue, then the beast, then the Lane House door.

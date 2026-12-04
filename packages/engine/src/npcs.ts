@@ -41,6 +41,12 @@ export type WorldFlag =
   | "ysoldeDeeper"
   | "anselRoused"
   | "anselAhead"
+  // Chosen at the end of a talk (a deed): Ansel turned back to his wall, the Cut's ledger fed to Quill's stove, Tobin
+  // walked back up to Lanternport or left with his brother.
+  | "anselHeld"
+  | "ledgerBurned"
+  | "tobinHome"
+  | "tobinStays"
   | "watchmanOut"
   | "pennyFollows"
   | "wageOwed"
@@ -59,6 +65,18 @@ export interface Talk {
   /** Heard to the end the first time, they walk the wanderer to the area's cold bonfire and have them light it. */
   lights?: boolean;
   /** One page each. */
+  lines: readonly string[];
+  /** Ends on a choice, after The Witcher's: the wanderer never speaks, but does one of these. Picked, the talk is heard,
+   *  the deed's flag happens, and they answer it. Without deeds, `sets` happens on its own. */
+  deeds?: readonly Deed[];
+}
+
+/** One thing the wanderer can do at a talk's end: `label` names the act, never words said. */
+export interface Deed {
+  id: string;
+  label: string;
+  sets: WorldFlag;
+  /** Their answer to it, a page each. */
   lines: readonly string[];
 }
 
@@ -550,10 +568,31 @@ export const NPCS: readonly Npc[] = [
             id: "stay",
             gives: "The Thrown Coin",
             lines: [
-              "I'm staying. Someone has to count what he steals.",
+              "Someone has to count what he steals. I could stay and do it.",
               "Here. The coin. I found it at the bottom, the day I came down. He never once looked for it.",
-              "Quick hands run in the family, turns out. Stay safe, you hear?",
+              "Or I could go back up and tell them I found him. Nobody climbs back up. That's the rule. But you d-did, didn't you?",
             ],
+            deeds: [
+              { id: "count", label: "Leave him to his counting", sets: "tobinStays", lines: ["Right. I'll count, then. Quick hands run in the family, turns out. Stay safe, you hear?"] },
+              {
+                id: "up",
+                label: "Walk him back up",
+                sets: "tobinHome",
+                lines: ["Up, then. Past the rule. Don't let go of my sleeve.", "He'll not look for me either. I'll tell them that, up top."],
+              },
+            ],
+          },
+        ],
+      },
+      // Walked back up past the well's rule: home at its rope in Lanternport.
+      {
+        when: ["tobinHome"],
+        area: "harbour",
+        at: { col: 44, row: 53 },
+        talks: [
+          {
+            id: "home",
+            lines: ["Oh, it's you. Back at the rope, see. I lean on it myself now.", "They asked if he's coming up. I said he's counting. Nobody asked what."],
           },
         ],
       },
@@ -877,8 +916,20 @@ export const NPCS: readonly Npc[] = [
         ],
       },
     ],
-    // Paid only if Quill gives up the ledger before the Warlord falls; after, it is ash, and Brenna sells his torch.
+    // Paid only if the ledger is carried to him before the Warlord falls; fed to Quill's stove, or left until after, it
+    // is ash, and Brenna sells his torch.
     later: [
+      {
+        when: ["ledgerBurned"],
+        area: "greyfall",
+        at: { col: 39, row: 52 },
+        talks: [
+          {
+            id: "smoke",
+            lines: ["Smoke off the Counting House. Paper smoke. Tally knows paper smoke.", "Not one step down. Count's not done. Count's never done, now."],
+          },
+        ],
+      },
       { when: ["warlordDead"] },
       {
         when: ["ledgerSaved"],
@@ -936,15 +987,34 @@ export const NPCS: readonly Npc[] = [
       {
         id: "ledger",
         when: "wageOwed",
-        sets: "ledgerSaved",
         lines: [
           "A goblin wants his page, after all this? Then he wants the last season, and that one I kept back.",
           "It is the season of the Deep Cut. I could not bring myself to burn that one. Nor to read it.",
-          "Take it to him. He was owed. They were all owed. Every account has its consequence, it seems.",
+          "There. It's in your hands now. He was owed, and it would keep my stove three nights. I'll not choose for you.",
+        ],
+        deeds: [
+          { id: "carry", label: "Carry it to Tally", sets: "ledgerSaved", lines: ["Then go. He was owed. They were all owed. Every account has its consequence, it seems."] },
+          {
+            id: "stove",
+            label: "Feed it to the stove",
+            sets: "ledgerBurned",
+            lines: ["...Oh. Oh, that's warm.", "Three nights, I said. I'm a paymaster. I'm rarely wrong about sums. Close the door behind you."],
+          },
         ],
       },
     ],
     later: [
+      {
+        when: ["ledgerBurned"],
+        area: "greyfall",
+        at: { col: 65, row: 18 },
+        talks: [
+          {
+            id: "warm",
+            lines: ["Three nights warm. I'd forgotten what my fingers were for.", "The goblin stood at my window last night, in the smoke. He didn't knock either."],
+          },
+        ],
+      },
       {
         when: ["warlordDead"],
         area: "greyfall",
@@ -956,6 +1026,30 @@ export const NPCS: readonly Npc[] = [
               "Oh, you're back, then. The stove's gone out, and my ink hasn't frozen in the pot. First time in years.",
               "The last ledger went in on the coldest night. I'm sorry for that one.",
               "All that's left of the Cut's accounts is what the goblins remember, and the hole itself. Hmph. Some paymaster I was.",
+            ],
+          },
+          {
+            id: "bell",
+            gives: "Stilled Bell",
+            lines: [
+              "One of the Stilled left this on my sill, the night before the thaw. A bell, for ringing the warm ones quiet.",
+              "I have no use for quiet now. My ink is thawing. Take it, and close the door behind you.",
+            ],
+          },
+        ],
+      },
+      // The thaw once the Cut's ledger went to Tally rather than the stove.
+      {
+        when: ["warlordDead", "ledgerSaved"],
+        area: "greyfall",
+        at: { col: 65, row: 18 },
+        talks: [
+          {
+            id: "thawed",
+            lines: [
+              "Oh, you're back, then. The stove's gone out, and my ink hasn't frozen in the pot. First time in years.",
+              "The Cut's ledger went out of my door in your hands. I hear the goblin laughed. I'd not have called it a funny book.",
+              "All that's left of the Cut's accounts is what the goblins remember, and one page. Hmph. Some paymaster I was.",
             ],
           },
           {
@@ -1031,11 +1125,31 @@ export const NPCS: readonly Npc[] = [
           },
           {
             id: "ahead",
-            sets: "anselAhead",
             lines: [
               "The Warlord's Hall is up past the High City. I'll go first, this time.",
               "I've decided to stop running from it. Let me have this one. You've had every other fight on the road here.",
             ],
+            deeds: [
+              { id: "aside", label: "Step aside", sets: "anselAhead", lines: ["Thank you. ...Don't follow too close. I'd hate to be watched."] },
+              {
+                id: "road",
+                label: "Stand in his road",
+                sets: "anselHeld",
+                lines: ["You'd stop me? You, of all of them?", "...Fine. I'll go back to my wall and watch the road for you instead. Don't make me sorry for it."],
+              },
+            ],
+          },
+        ],
+      },
+      // Turned back on the Ashen Approach: home on the Keep's wall before the Warlord falls.
+      {
+        when: ["anselRoused", "anselHeld"],
+        area: "keep",
+        at: { col: 43, row: 11 },
+        talks: [
+          {
+            id: "held",
+            lines: ["Back on the wall, as you wanted. Still watching the sky city. Someone ought to.", "Go on up to his hall. I'll be here when you come down. That much I can do."],
           },
         ],
       },
@@ -1278,6 +1392,11 @@ export function nextTalk(npc: Npc, heard: ReadonlySet<string>, flags: ReadonlySe
     if (news) return news;
   }
   return plain.find(unheard) ?? plain.at(-1)!;
+}
+
+/** The deed already done at the end of `talk`, read off the flags; none while it waits on a choice. */
+export function chosenDeed(talk: Talk, flags: ReadonlySet<WorldFlag>): Deed | undefined {
+  return talk.deeds?.find((d) => flags.has(d.sets));
 }
 
 /** Where a dweller stands given what has happened, or null once they have moved on. */

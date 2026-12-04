@@ -163,10 +163,21 @@ Greets you: *"Don't lean on the rope."* Walked away from: *"...Right. Off you go
   1. I found him. He runs this camp, thin as ever, and smiling like he'd been expecting me.
   2. He says the coin was never dropped. He threw it, to see who'd come after.
   3. And I came after it, d-didn't I?
-- **stay** (heard to the end the first time, gives *The Thrown Coin*)
-  1. I'm staying. Someone has to count what he steals.
+- **stay** (ends on a deed; the first time, gives *The Thrown Coin* either way)
+  1. Someone has to count what he steals. I could stay and do it.
   2. Here. The coin. I found it at the bottom, the day I came down. He never once looked for it.
-  3. Quick hands run in the family, turns out. Stay safe, you hear?
+  3. Or I could go back up and tell them I found him. Nobody climbs back up. That's the rule. But you d-did, didn't you?
+  - *Leave him to his counting* (sets **tobinStays**)
+    1. Right. I'll count, then. Quick hands run in the family, turns out. Stay safe, you hear?
+  - *Walk him back up* (sets **tobinHome**)
+    1. Up, then. Past the rule. Don't let go of my sleeve.
+    2. He'll not look for me either. I'll tell them that, up top.
+
+### Home again: Lanternport, by the Old Well (44, 53), once **tobinHome**
+
+- **home**
+  1. Oh, it's you. Back at the rope, see. I lean on it myself now.
+  2. They asked if he's coming up. I said he's counting. Nobody asked what.
 
 ## Mother Ysolde
 
