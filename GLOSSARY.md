@@ -184,11 +184,11 @@ Who the hero came ashore as, picked at a new game's start: Warrior (with a shiel
 _Avoid_: job, role, archetype
 
 **The band**:
-The hero's companions, up to three at once.
+The hero's companion: one at a time, a person met in the world, never a hired hand.
 _Avoid_: party, squad
 
 **Companion**:
-One member of the band: Lancer, Archer or Monk.
+The one walking with the hero: Sergeant Corwin (Lancer), Wren (Archer) or the Drowned Sister (Monk), each for a stretch of their own questline.
 _Avoid_: follower, ally, hireling
 
 **Bonfire**:
@@ -199,7 +199,7 @@ _Avoid_: checkpoint
 Sitting at a bonfire.
 
 **Gold**:
-The only currency: levels, recruits, sword upgrades. Carried gold stays where the hero fell.
+The only currency: levels, goods, sword upgrades. Carried gold stays where the hero fell.
 _Avoid_: souls, coins, money
 
 **Boss**:
