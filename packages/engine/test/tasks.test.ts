@@ -9,21 +9,22 @@ describe("taskLog", () => {
     expect(ids([])).toEqual(["ashore"]);
   });
 
-  it("sends the wanderer to Ferrow's fire once ashore, by either way off the Landing", () => {
-    expect(ids(["troll"])).toEqual(["fire", "ashore+"]);
-    expect(ids(["bullWon"])).toEqual(ids(["troll"]));
+  it("sends the wanderer to Ferrow's fire once in Lanternport, not as the Ring is left", () => {
+    expect(ids(["troll"])).toEqual(["ashore"]);
+    expect(ids(["bullWon"])).toEqual(["ashore"]);
+    expect(ids(["troll", "lanternportReached"])).toEqual(["fire", "ashore+"]);
   });
 
   it("opens the lands from the fire", () => {
-    expect(ids(["troll", "embersGiven"])).toEqual(["highward", "emberKey", "hornedKey", "silkKey", "ashore+", "fire+"]);
+    expect(ids(["lanternportReached", "embersGiven"])).toEqual(["highward", "emberKey", "hornedKey", "silkKey", "ashore+", "fire+"]);
   });
 
   it("lists the side roads after the road", () => {
-    expect(ids(["troll", "embersGiven", "minotaur", "wellDescended", "tobinDown"])).toEqual(["highward", "hornedKey", "silkKey", "wheel", "brother", "ashore+", "fire+", "emberKey+"]);
+    expect(ids(["lanternportReached", "embersGiven", "minotaur", "wellDescended", "tobinDown"])).toEqual(["highward", "hornedKey", "silkKey", "wheel", "brother", "ashore+", "fire+", "emberKey+"]);
   });
 
   it("opens a side road on a talk heard", () => {
-    expect(ids(["troll", "embersGiven", "ysolde.first"])).toContain("chapel");
+    expect(ids(["lanternportReached", "embersGiven", "ysolde.first"])).toContain("chapel");
   });
 
   it("names only talks there are", () => {
@@ -36,14 +37,14 @@ describe("taskLog", () => {
 
   it("tells which deed was done, and only that one", () => {
     const told = (id: string, facts: string[]) => taskLog(new Set(facts)).find((s) => s.task.id === id)!.told.join(" ");
-    const base = ["troll", "minotaur", "anselRoused", "ansel.out"];
+    const base = ["lanternportReached", "minotaur", "anselRoused", "ansel.out"];
     expect(told("ansel", [...base, "anselHeld"])).toMatch(/stood in his road/);
     expect(told("ansel", [...base, "anselHeld"])).not.toMatch(/stood aside/);
     expect(told("ansel", [...base, "anselAhead"])).toMatch(/stood aside/);
-    const ledger = ["troll", "wageOwed", "quill.ledger"];
+    const ledger = ["lanternportReached", "wageOwed", "quill.ledger"];
     expect(told("ledger", [...ledger, "ledgerBurned"])).toMatch(/fed it to his stove/);
     expect(told("ledger", [...ledger, "ledgerSaved"])).toMatch(/carried it out/);
-    const below = ["troll", "wellDescended", "tobinDown", "tobin.stay"];
+    const below = ["lanternportReached", "wellDescended", "tobinDown", "tobin.stay"];
     expect(told("brother", [...below, "tobinHome"])).toMatch(/came back up with you/);
     expect(told("brother", [...below, "tobinStays"])).toMatch(/stayed below/);
   });
@@ -60,17 +61,17 @@ describe("taskLog", () => {
 
   it("tells a task as far as it has got", () => {
     const told = (facts: string[]) => taskLog(new Set(facts)).find((s) => s.task.id === "brother")!.told.length;
-    expect(told(["troll", "wellDescended", "tobinDown"])).toBe(1);
-    expect(told(["troll", "wellDescended", "tobinDown", "tobin.nook", "tobinDeeper"])).toBe(3);
+    expect(told(["lanternportReached", "wellDescended", "tobinDown"])).toBe(1);
+    expect(told(["lanternportReached", "wellDescended", "tobinDown", "tobin.nook", "tobinDeeper"])).toBe(3);
   });
 
   it("asks for the Grey Gate only with both keys", () => {
-    expect(ids(["troll", "barrowKing"])).not.toContain("greyGate");
-    expect(ids(["troll", "barrowKing", "weaver"])).toContain("greyGate");
+    expect(ids(["lanternportReached", "barrowKing"])).not.toContain("greyGate");
+    expect(ids(["lanternportReached", "barrowKing", "weaver"])).toContain("greyGate");
   });
 
   it("ticks each step off on its own", () => {
-    const silk = taskLog(new Set(["troll", "embersGiven", "wellDescended"])).find((s) => s.task.id === "silkKey")!;
+    const silk = taskLog(new Set(["lanternportReached", "embersGiven", "wellDescended"])).find((s) => s.task.id === "silkKey")!;
     expect(silk.steps).toEqual([true, false]);
     expect(silk.done).toBe(false);
   });

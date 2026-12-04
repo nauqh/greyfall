@@ -24,6 +24,7 @@ After Dark Souls, the wanderer never speaks. After The Witcher, a few talks end 
 | --- | --- |
 | died | dying |
 | bullWon | falling to the Cinder Troll in the Bull's Ring, which washes the wanderer up at Lanternport's fire |
+| lanternportReached | arriving anywhere past the Bull's Ring, which is Lanternport first: by the boat, or washed up at its fire |
 | embersGiven | lighting Lanternport's fire, which Ferrow walks you to: the embers carried from then on, none before but a gift's |
 | wellDescended | arriving in Underwell |
 | moorGateOpen | coming into Lanternport through the Moor Gate |
@@ -82,7 +83,7 @@ A pane on J (`apps/web/src/app/atlas/Tasks.tsx`); the list is kept in `../../pac
 
 | Task | Land | After | Done | Steps |
 | --- | --- | --- | --- | --- |
-| Ashore | Tidewake | | `troll` slain, or `bullWon` | make it to Lanternport |
+| Ashore | Tidewake | | `lanternportReached` | make it to Lanternport (`lanternportReached`) |
 | Ferrow's Fire | Lanternport | Ashore | `embersGiven` | warm your hands at Ferrow's fire (`embersGiven`) |
 | Highward Climb | Highward | Ferrow's Fire | `stoneWarden` slain | top of the Ramparts (`rampartBull`); the way out of the Belfry (`stoneWarden`) |
 | The Ember Key | Emberwood | Ferrow's Fire | `minotaur` slain | what the steward ran off with (`minotaur`) |

@@ -61,14 +61,14 @@ export const TASKS: readonly Task[] = [
     id: "ashore",
     to: "harbour",
     land: "Tidewake",
-    steps: [{ text: "Make it to Lanternport", done: ["troll", "bullWon"] }],
+    steps: [{ text: "Make it to Lanternport", done: ["lanternportReached"] }],
     title: "Ashore",
     text: "The tide brought you up into the sea caves, half-drowned, and Hollis of Lanternport's watch lent you his gaff. How he came into the water himself, he would not say. Lanternport is the one hold that kept its fire, and the road to it runs past the Cinder Troll in the Bull's Ring, then on by boat.",
     more: [
       { after: ["troll"], text: "The Cinder Troll fell in the Ring, and the boat took you on to Lanternport's pier." },
       { after: ["bullWon"], text: "The Cinder Troll put you down in the Ring, and you woke beside Lanternport's fire all the same, with no boat under you." },
     ],
-    done: ["troll", "bullWon"],
+    done: ["lanternportReached"],
   },
   {
     id: "fire",

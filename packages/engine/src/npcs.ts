@@ -14,6 +14,8 @@ export type WorldFlag =
   | "bullWon"
   // The Harbour's fire lit: Ferrow's embers carried from then on.
   | "embersGiven"
+  // Off the Landing and past the Ring: by the boat, or washed up at the Harbour fire.
+  | "lanternportReached"
   | "wellDescended"
   | "monkFreed"
   | "moorGateOpen"

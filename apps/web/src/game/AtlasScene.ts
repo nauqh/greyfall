@@ -1334,6 +1334,8 @@ export class AtlasScene extends Phaser.Scene {
     if (data.area === "keep" && data.from === "steps") this.flag("watchLiftOpen");
     if (data.area === "harbour" && data.from === "barrowmoor") this.flag("moorGateOpen");
     if (data.area === "greyfall") this.flag("greyfallReached");
+    // Every way past the Ring lands at Lanternport first, so any area past it proves it reached.
+    if (data.area && data.area !== "landing" && data.area !== "ring") this.flag("lanternportReached");
     for (const k of remembered<string>(SLAIN)) if (BOSS_FLAG[k]) this.flag(BOSS_FLAG[k]);
     // A save from before Ferrow gave the embers: lit the Harbour's fire, so carries them.
     if ([...remembered<string>(KINDLED)].some((k) => k.startsWith("harbour:"))) this.flag("embersGiven");
