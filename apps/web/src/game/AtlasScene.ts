@@ -4634,7 +4634,7 @@ export class AtlasScene extends Phaser.Scene {
         // Trees on the high ground, two tiles back from its rim: the engine leaves it open, so they are only dressing, and
         // a strip too narrow for that is a way across, kept clear.
         const byLift = this.map.lifts.some((l) => [l.up, l.down].some((e) => e.tier === tier.id && Math.abs(e.at.col - c) <= 1 && Math.abs(e.at.row - r) <= 2));
-        if (level(c, r) >= 2 && isWalkable(c, r) && !isSlope(c, r) && tier.base !== "rock" && !byLift) {
+        if (level(c, r) >= 2 && isWalkable(c, r) && !isSlope(c, r) && tier.base !== "rock" && !byLift && !roads.has(r * STRAT_COLS + c)) {
           // A worked wood's groves come to a tile off the rim, or its ledges would stand bare.
           const back = groves(c, r) ? 1 : 2;
           let rim = false;

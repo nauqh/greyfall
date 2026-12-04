@@ -1030,7 +1030,7 @@ function chapel(): AreaMap {
   edgeWay(t, { col: 4, row: 30 }, { col: 1, row: 30 });
   edgeWay(t, { col: 33, row: 56 }, { col: 33, row: 58 });
   t.road([4, 30], [16, 30]);
-  for (const c of [33, 34]) t.road([c + 4, 39], [c, 43], [c, 55]);
+  t.road([37, 39], [33, 43], [33, 55]);
 
   // The Cloister Gate: a tower each side, a lantern at each foot, the stakes for the taken that got up again, and the
   // Lay House where the taken were laid out. The skull guard keeps the bastion stair.
@@ -1254,7 +1254,7 @@ function ramparts(): AreaMap {
   t.road([10, 48], [10, 23], [11, 22]);
   t.road([12, 20], [16, 17], [19, 15], [18, 14], [14, 10], [18, 8], [82, 8]);
   t.road([19, 16], [49, 16], [53, 13]);
-  t.road([10, 39], [57, 39], [60, 36], [64, 31], [64, 15]);
+  t.road([10, 38], [57, 38], [60, 36], [64, 31], [64, 15]);
   t.road([38, 38], [38, 29], [42, 25], [43, 22]);
   t.road([57, 22], [58, 22], [59, 25]);
 
@@ -1269,24 +1269,20 @@ function ramparts(): AreaMap {
   who("slingshot", 8, 41);
   prop("barracks", 5, 38, wall);
   for (const [c, r] of [[14, 37], [16, 38], [13, 39]] as const) prop("skullSpike", c, r);
-  prop("woodPile", 8, 37);
   who("skull", 6, 39, { to: { col: 15, row: 40 } });
   // The West Lane up to the Upper Ward: the garrison's pound, empty but for what the dead left.
   t.fences.push({ col: 12, row: 26, w: 4, h: 4 });
   prop("bones", 13, 27);
-  prop("woodPile", 8, 31);
   prop("deadTree", 13, 23, { scale: 0.8 });
   who("spear", 9, 28, { to: { col: 9, row: 33 } });
   // The gate tower's top: a slinger over the stair, its guns over the road in.
   prop("tower", 9, 9, wall);
   who("slingshot", 13, 11);
   for (const [c, r] of [[6, 13], [11, 13]] as const) prop("cannon", c, r, pinned);
-  prop("woodPile", 15, 6);
-  // A row of houses, each a different front from its neighbours; a burned one left as its timbers and its dead.
+  // A row of houses, each a different front from its neighbours; a burned one gone, its plot left empty.
   const row = (cols: readonly number[], r: number, burned: readonly number[] = []): void =>
     cols.forEach((c, i) => {
-      if (!burned.includes(c)) return prop(`house${((i * 2 + r) % 3) + 1}`, c, r, wall);
-      prop("woodPile", c, r);
+      if (!burned.includes(c)) prop(`house${((i * 2 + r) % 3) + 1}`, c, r, wall);
     });
   // Its foot: the gatekeepers' houses.
   row([6, 9], 18);
@@ -1298,7 +1294,6 @@ function ramparts(): AreaMap {
   for (const [c, flip] of [[27, false], [43, true]] as const) taken("pawn", c, 15, { act: "meat", flip });
   for (const [c, r] of [[24, 17], [37, 15]] as const) who("torch", c, r, { to: { col: c + 6, row: r } });
   who("thief", 45, 18, { to: { col: 45, row: 15 } });
-  prop("meat", 33, 17);
   prop("goldStone", 50, 14);
   // The garrison in one line along its rim: the barracks, the stores, the butts, a gun at the end; the paymaster's
   // taken at the pay table by the stores, counting out a wage to nobody.
@@ -1313,7 +1308,6 @@ function ramparts(): AreaMap {
   const posts = [[44, 25], [46, 24], [49, 24], [53, 24], [56, 25], [58, 27]] as const;
   marks.forEach(([c, r], i) => taken("lancer", posts[i]![0], posts[i]![1], { act: "drill", to: { col: c, row: r } }));
   who("gnoll", 42, 27, { to: { col: 42, row: 24 } });
-  prop("woodPile", 41, 22);
   // The Muster: the great elm on its square, dead, and the dead who were left standing in their rank under it.
   prop("deadTree", 38, 31, { scale: 1.6, fixed: true });
   for (const c of [33, 35, 41, 43]) who("skull", c, 33);
@@ -1327,10 +1321,9 @@ function ramparts(): AreaMap {
   for (const [c, r, art] of [[27, 42, "tools"], [30, 43, "woodPile"], [31, 42, "tools"]] as const) prop(art, c, r, pinned);
   prop("goldStone", 29, 44);
   for (const [c, r, flip] of [[27, 43, false], [29, 42, true], [30, 42, false]] as const) taken("pawn", c, r, { act: "hammer", flip });
-  taken("pawn", 33, 40, { act: "hammer" });
   who("skull", 22, 40, { to: { col: 31, row: 40 } });
   t.campfires.push({ col: 52, row: 42 });
-  for (const [c, r, art] of [[49, 41, "meat"], [55, 41, "woodPile"], [50, 44, "goldStone"]] as const) prop(art, c, r);
+  prop("goldStone", 50, 44);
   for (const [c, r] of [[50, 42], [54, 43], [53, 40]] as const) who("thief", c, r, { flip: c > 52 });
   // The Woodyard in the trees behind the ward: the taken fell at the wood's edge and stack it by their huts, and two
   // carry it on to the garrison's stores. A tree stands where the axe's blade lands, as fell() measures it.
@@ -1341,7 +1334,7 @@ function ramparts(): AreaMap {
     taken("pawn", home[0], home[1], { act: "fell", to: { col: chop[0], row: chop[1] }, flip: left });
   }
   for (const [c, r] of [[52, 25], [55, 27]] as const) taken("pawn", c, r, { act: "fetch", to: { col: 65, row: 30 }, flip: true });
-  for (const [c, r, art] of [[60, 30, "stump"], [61, 17, "stump"], [66, 15, "stump"], [60, 24, "woodPile"]] as const) prop(art, c, r);
+  for (const [c, r, art] of [[60, 30, "stump"], [61, 17, "stump"], [66, 15, "stump"]] as const) prop(art, c, r);
   who("gnoll", 61, 35, { to: { col: 61, row: 39 } });
   prop("goldStone", 66, 15);
   // The wall walk: a tower on each bastion with its taken archer and its gun; the goblins who took the walk, and kept
@@ -1355,7 +1348,6 @@ function ramparts(): AreaMap {
   who("torch", 33, 8, { to: { col: 38, row: 8 } });
   for (const [c, r] of [[46, 7], [77, 8]] as const) prop("bones", c, r);
   prop("goldStone", 46, 4);
-  prop("meat", 61, 4);
   prop("skullSpike", 64, 9);
   // The rest before the Bull's Gate, on the end of the walk the goblins kept off: the gate's tower, its guns turned
   // in on the walk, a lantern either side of the way through.
@@ -1435,7 +1427,7 @@ function burg(): AreaMap {
     "T........TTT####TT^^^^^T###TT................TTTTTTTTTTTTTTTTT##########################TTTT",
     "T.......TTT####^^^^^^^^^^###TT...............TTTTTTTTT..TTTTTTTT#########################TTT",
     "TT.....TTT######^^^^^^^^^^###T...............T..TTTTT..TT..TTTTTT.#####################.TTTT",
-    "TTT....TTT#####[^^##^^^^^####T.....ww.....TTTT..TT.TT..TT..TT.TT.<###############TTT###>.TTT",
+    "TTT....TTT#####[^^##^^^^^####T.....ww......TTT..TT.TT..TT..TT.TT.<###############TTT###>.TTT",
     "TTT.....TT############^#^##TT......................................TTT##########TTT........T",
     "TTT.....TT#################TT......................................TTTTT########TTT........T",
     "TT......TTT##################T....................................TTTTTT#####TTTTT.........T",
@@ -1484,9 +1476,9 @@ function burg(): AreaMap {
   edgeWay(t, { col: 48, row: 61 }, { col: 48, row: 62 });
   edgeWay(t, { col: 52, row: 2 }, { col: 52, row: 1 }, 3);
   edgeWay(t, { col: 6, row: 20 }, { col: 1, row: 20 });
-  // Paved where the Burg lived: Market Row two wide to the water, the Upper Street, the back lane, and a lane at the
+  // Paved where the Burg lived: Market Row to the water, the Upper Street, the back lane, and a lane at the
   // doors of every row of houses, so each house opens onto a way.
-  for (const c of [48, 49]) t.road([c, 61], [c, 47]);
+  t.road([48, 61], [48, 47]);
   t.road([31, 11], [71, 11]);
   t.lane([33, 24], [66, 24]);
   t.lane([5, 17], [44, 17]);
@@ -1846,18 +1838,17 @@ function harbour(): AreaMap {
   t.road([1, 42], [58, 42]);
   // East of the deck it starts at the foot of the landing's stair, never under its head.
   t.road([64, 42], [72, 42]);
-  t.road([71, 42], [71, 46]);
+  t.road([71, 42], [71, 50]);
   t.track([26, 42], [33, 41], [34, 30], [28, 4], [26, 1]);
   t.track([26, 42], [27, 54], [27, 66], [3, 66]);
   t.track([15, 66], [15, 61]);
-  // The citadel's terraces go unpaved: only the east ring's town keeps its streets, the alley two tiles wide between its
-  // two rows of houses.
+  // The citadel's terraces go unpaved: only the east ring's town keeps its streets, the alley between its two rows of
+  // houses.
   t.road([73, 10], [73, 29]);
-  t.road([74, 10], [74, 29]);
-  // The village's shore street, two wide and straight from the fire square down between its houses, round the inlet's
+  // The village's shore street, straight from the fire square down between its houses, round the inlet's
   // head and along the burned east lane to the Shore Road off Lantern Point's tip. The track out to the mine, and the
   // climb up the Graves to the Moor Gate, stay grass.
-  for (const c of [71, 72]) t.road([c, 50], [c, 70]);
+  t.road([71, 50], [71, 70]);
   t.road([71, 70], [77, 70], [77, 73], [95, 73], [95, 78]);
   t.track([76, 46], [86, 46], [86, 34]);
   t.track([95, 73], [96, 71], [97, 66], [97, 64]);
@@ -2010,10 +2001,6 @@ function harbour(): AreaMap {
     for (const r of [12, 15, 18, 23, 26, 29])
       if (c === 70 && r === 12) prop("barracks", c, r, { ...blue, fixed: true });
       else prop(["house1", "house2", "house3"][(r + c) % 3]!, c, r, c === 76 ? { ...blue, fixed: true } : blue);
-  // One row deep each side of the alley, level with the stair it heads for: low to the west, high to the east, each
-  // stopping a tile short of it.
-  t.lane([70, 21], [72, 21]);
-  t.lane([75, 20], [77, 20]);
   prop("goldStone", 76, 21);
   // The ring's east lip pushed out under the right-hand row, stepping as it goes.
   for (const [r, c] of [[14, 78], [15, 77], [17, 78]] as const) t.block(2, c, r, 1, 1);
@@ -2306,9 +2293,8 @@ function harbour(): AreaMap {
   t.block(1, 40, 54, 1, 1);
   t.stair(2, 40, 54, "R");
 
-  // The fire square at the island's east foot, the hub: the Harbour's bonfire on its paving, a lancer,
+  // The fire square at the island's east foot, the hub: a lancer,
   // the shore street leaving it south.
-  for (const r of [46, 48, 50]) t.road([66, r], [75, r]);
   t.fences.push({ col: 79, row: 47, w: 4, h: 3 });
   t.grove(80.5, 48, 0.8, 0.6, 1);
   who("lancer", 69, 45, blue);
@@ -2902,7 +2888,7 @@ function crags(): AreaMap {
   t.road([2, 46], [20, 46], [36, 56], [45, 57]);
   t.road([36, 56], [36, 63], [70, 63], [98, 57]);
   t.road([20, 46], [20, 26]);
-  for (const c of [50, 51]) t.road([c, 61], [c, 47], [54, 45]);
+  t.road([50, 61], [50, 47], [54, 45]);
   t.bridge({ col: 6, row: 46 }, { col: 1, row: 46 }, 3);
   const pinned = { fixed: true } as const;
 
@@ -3238,14 +3224,14 @@ function greyfall(): AreaMap {
 
   // Roads: in at the Grey Gate over the rot to the Lower City's stair; along the Lower City; round the Pits' east ramp
   // down the Gallows avenue; the old farm road north to the chapel. On the heights, the gate avenue up off the bastion
-  // to the Hall, the cross street under the Hall, and Lords' Row, two wide, from the Counting House down the west ward.
+  // to the Hall, the cross street under the Hall, and Lords' Row from the Counting House down the west ward.
   t.road([1, 44], [24, 44], [40, 44], [48, 47]);
   t.road([50, 48], [103, 48]);
   t.road([47, 57], [54, 60], [100, 60]);
   t.road([30, 44], [30, 20], [36, 16]);
-  for (const c of [82, 83]) t.road([c, 22], [c, 43]);
+  t.road([82, 22], [82, 43]);
   t.road([57, 25], [98, 25]);
-  for (const c of [61, 62]) t.road([c, 15], [c, 38]);
+  t.road([61, 15], [61, 38]);
   t.bridge({ col: 6, row: 44 }, { col: 1, row: 44 }, 3);
   t.bridge({ col: 30, row: 44 }, { col: 34, row: 44 }, 3);
 

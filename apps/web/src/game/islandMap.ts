@@ -159,17 +159,52 @@ function roadTiles(): Set<number> {
   return trailTiles([...walk({ col: 53, row: 10 }), ...walk({ col: 7, row: 27 })]);
 }
 
-/** A walk as a track a row wider, never on a stair nor under a `solid` base ("col,row"); on lowland only unless
- *  `raised`, as a town's streets climb. */
-export function trailTiles(walk: readonly (Cell & { narrow?: boolean })[], raised = false, solid: ReadonlySet<string> = new Set()): Set<number> {
+/** Shorter pieces left once the edges and stairs are cut out read as stray paint, so they go too. */
+const MIN_ROAD = 6;
+/** How many tiles a road keeps from water, a drop, a stair or the map's edge. */
+const EDGE_GAP = 1;
+
+/** A walk as a one-tile track, only where it has open ground of its own height all round: never by a shore, a cliff,
+ *  a stair, the map's edge or under a `solid` base ("col,row"); on lowland only unless `raised`, as a town's streets climb. */
+export function trailTiles(walk: readonly Cell[], raised = false, solid: ReadonlySet<string> = new Set()): Set<number> {
+  const ground = (c: number, r: number, lv: number): boolean => c > 0 && r > 0 && c < STRAT_COLS - 1 && r < STRAT_ROWS - 1 && isLand(c, r) && level(c, r) === lv && !isSlope(c, r);
+  // Trees and buildings beside a road are fine; only water, a drop, a stair or the map's edge are not.
+  const inner = (c: number, r: number, lv: number): boolean => {
+    if (!isOpen({ col: c, row: r }) || solid.has(`${c},${r}`)) return false;
+    for (let dr = -EDGE_GAP; dr <= EDGE_GAP; dr++) for (let dc = -EDGE_GAP; dc <= EDGE_GAP; dc++) if (!ground(c + dc, r + dr, lv)) return false;
+    return true;
+  };
+  const kept = new Set<number>();
+  for (const { col, row } of walk) {
+    const lv = level(col, row);
+    if (lv >= 1 && (raised || lv === 1) && inner(col, row, lv)) kept.add(row * STRAT_COLS + col);
+  }
+  // A diagonal step gets a corner, so a one-tile road runs joined rather than as loose dots.
+  for (const k of [...kept]) {
+    const [c, r] = [k % STRAT_COLS, Math.floor(k / STRAT_COLS)];
+    for (const dc of [-1, 1]) {
+      const d = (r + 1) * STRAT_COLS + c + dc;
+      if (kept.has(d) && !kept.has(d - dc) && !kept.has(k + dc)) {
+        if (inner(c + dc, r, level(c, r))) kept.add(k + dc);
+        else if (inner(c, r + 1, level(c, r))) kept.add(d - dc);
+      }
+    }
+  }
   const out = new Set<number>();
-  for (const c of walk) {
-    const lv = level(c.col, c.row);
-    if (lv < 1 || (!raised && lv !== 1) || isSlope(c.col, c.row) || solid.has(`${c.col},${c.row}`)) continue;
-    out.add(c.row * STRAT_COLS + c.col);
-    if (c.narrow) continue;
-    const wider = { col: c.col, row: c.row + 1 };
-    if (isOpen(wider) && level(wider.col, wider.row) === lv && !isSlope(wider.col, wider.row) && !solid.has(`${wider.col},${wider.row}`)) out.add(wider.row * STRAT_COLS + wider.col);
+  const seen = new Set<number>();
+  for (const start of kept) {
+    if (seen.has(start)) continue;
+    const piece = [start];
+    seen.add(start);
+    for (let i = 0; i < piece.length; i++) {
+      const k = piece[i]!;
+      for (const n of [k - 1, k + 1, k - STRAT_COLS, k + STRAT_COLS]) {
+        if (kept.has(n) && !seen.has(n) && Math.abs((n % STRAT_COLS) - (k % STRAT_COLS)) <= 1) (seen.add(n), piece.push(n));
+      }
+    }
+    // A lone straight run reads painted on: a road keeps only pieces that turn or branch somewhere.
+    const straight = new Set(piece.map((k) => k % STRAT_COLS)).size === 1 || new Set(piece.map((k) => Math.floor(k / STRAT_COLS))).size === 1;
+    if (piece.length >= MIN_ROAD && !straight) for (const k of piece) out.add(k);
   }
   return out;
 }
