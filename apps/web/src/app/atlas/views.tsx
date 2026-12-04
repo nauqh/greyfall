@@ -1,6 +1,6 @@
 "use client";
 
-import { AREAS, NO_LEVELS, levelCost, stepsShown, type AreaId, type Levels, type Voice } from "@greyfall/engine";
+import { AREAS, NO_LEVELS, heading, levelCost, stepsShown, type AreaId, type Levels, type Voice } from "@greyfall/engine";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -153,7 +153,8 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   const api = useRef<AtlasApi | null>(null);
   // Read fresh each render: the HUD redraws often enough to catch a task done. Told to the scene again on each crossing.
   const tracked = vitals ? trackedTask(trackSaved) : null;
-  useEffect(() => api.current?.track(tracked?.task.to ?? null), [tracked?.task.to, area, !!vitals]);
+  const heads = tracked ? heading(tracked) : null;
+  useEffect(() => api.current?.track(heads), [heads, area, !!vitals]);
   const [note, noted] = useTaskNotes(!!vitals);
   // The needle's turn kept unwrapped, so crossing north turns it the short way round, not back through south.
   const needle = useRef(0);
@@ -317,7 +318,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   const newGame = (create: boolean): void =>
     exit.leave(() => {
       try {
-        for (const k of ["band", "bestiary", "standing", "bought", "class", "flags", "gold", "heard", "hero", "keys", "kindled", "levels", "lost", "loot", "met", "notices", "prologue", "rest", "run", "sackOpened", "slain", "taken", "thrown", "tracked", "worn"]) localStorage.removeItem(`greyfall.${k}`);
+        for (const k of ["band", "bestiary", "standing", "bought", "class", "flags", "gold", "heard", "hero", "keys", "kindled", "levels", "lost", "loot", "met", "notices", "prologue", "rest", "run", "sackOpened", "slain", "taken", "thrown", "tracked", "visited", "worn"]) localStorage.removeItem(`greyfall.${k}`);
       } catch {}
       window.location.assign(`${base}/landing?rest${create ? "&create" : ""}`);
     });

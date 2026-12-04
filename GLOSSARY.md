@@ -264,11 +264,19 @@ A talk that plays once, after the first talk there, when its flag has happened.
 A thing that has happened in the world, such as a boss slain or a gate opened.
 
 **Questline**:
-One person's run of talks and stations, moved on by flags. The task log tracks some as side roads, never which way a fork goes.
+One person's run of talks and stations, moved on by flags. The quest log tracks some as side roads, never which way a fork goes.
 
-**Task log**:
-A pane opened with J, after The Witcher 3's journal: the road to the Grey Warlord and the side roads off it, each task told as far as it has got and saying where to go. A task shows once the world has got that far and is crossed out once done. E on a task tracks it: a compass on the HUD points at the way out that starts its road, with the task told whole under it.
-_Avoid_: quest log, journal
+**Quest**:
+One entry in the quest log: a road to the Grey Warlord or a side road off it, told as far as it has got, with its tasks under it. Shows once the world has got that far and is crossed out once done. `Task` in `packages/engine/src/tasks.ts`.
+_Avoid_: mission, job
+
+**Task**:
+One act a quest asks, after The Witcher 3's objectives, said as an aim ("Recover what the steward ran off with") and ticked off once its facts hold. The log and the HUD show a quest's tasks only up to the one it is on. A quest's `steps` in code.
+_Avoid_: step, objective, point
+
+**Quest log**:
+A pane opened with J, after The Witcher 3's journal: every quest shown so far, each saying where its task on hand leads. E on a quest tracks it: a compass on the HUD points at the way out that starts its road, with the quest told whole under it. "Quest" and "task" are the log's own words, for the menu and the HUD; the folk and the quests' own text never say them.
+_Avoid_: task log, journal
 
 **Station**:
 Where someone stands once its flags have happened. A station with no place means they are gone for good.

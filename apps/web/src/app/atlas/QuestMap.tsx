@@ -11,7 +11,7 @@ import { LandBanner } from "./TravelMap";
 import "./questmap.css";
 
 /** The task a fact comes from: the one whose id it is, or whose "done" or a step's it is in. */
-const source = (f: Fact): Task | undefined => TASKS.find((t) => t.id === f || t.done.includes(f) || t.steps.some((s) => s.done.includes(f)));
+const source = (f: Fact): Task | undefined => TASKS.find((t) => t.id === f || !!t.done?.includes(f) || t.steps.some((s) => s.done.includes(f)));
 const needs = (t: Task): Task[] => [...new Set((t.after ?? []).map(source).filter((s): s is Task => !!s && s !== t))];
 const depth = (t: Task): number => Math.max(-1, ...needs(t).map(depth)) + 1;
 // The road's tasks head each column, its side roads under them; W/S steps down one column, then the next.
@@ -183,7 +183,7 @@ export function QuestMap({ area, tracked, onOpen }: { area: AreaId; tracked: str
             <dt>Shows after</dt>
             <dd>{t.after ? ticks(t.after) : "the start"}</dd>
             <dt>Done on any</dt>
-            <dd>{ticks(t.done)}</dd>
+            <dd>{t.done ? ticks(t.done) : "every step"}</dd>
             {needs(t).length > 0 && (
               <>
                 <dt>Follows</dt>

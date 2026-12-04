@@ -196,6 +196,6 @@ export { NPCS, TALK_RANGE, nextTalk, talkKey, whereabouts, chosenDeed, type Deed
 export { HOLDS, RANKS, OFF, standings, holdOf, rankIn, price, greeting, type Hold, type Standing } from "./standing.ts";
 export { FAMILIES, BEASTS, KNOWN, statsOf, oilFor, bestiaryPage, bestiary, bites, type Family, type BestiaryPage } from "./bestiary.ts";
 export { NOTICES, LANE_HOUSE, stepNotice, noticeState, clueShown, beastOut, noticeFacts, type Notice, type Contract, type NoticeState } from "./notices.ts";
-export { TASKS, stepsShown, taskLog, wayOn, type Fact, type Task } from "./tasks.ts";
+export { TASKS, heading, stepsShown, taskLog, wayOn, type Fact, type Task } from "./tasks.ts";
 export { COMPANIONS, companionOf, companionPlan, foeTarget, mendTarget, willWalk, type BandOrder, type CompanionKind, type CompanionStats, type Plan as BandPlan } from "./band.ts";
 export { PROLOGUE } from "./prologue.ts";

@@ -8,7 +8,7 @@ The Grey is the cold that came up the Citadel's Deep Cut when the Hearth under A
 
 ## How it works
 
-After Dark Souls, the wanderer never speaks. After The Witcher, a few talks end on a choice all the same: not words, but deeds (below). The one help is the task log (below), which shows the road to the Grey Warlord.
+After Dark Souls, the wanderer never speaks. After The Witcher, a few talks end on a choice all the same: not words, but deeds (below). The one help is the quest log (below), which shows the road to the Grey Warlord.
 
 - **Talks.** Each talk to someone plays their next conversation, a few short pages; once all are heard the last one repeats. A remark marked "once ... when" plays once, after the first talk there, when its flag has happened.
 - **Moving on.** Where someone stands depends on world flags. Each NPC has a home and a list of later stations; the last station whose flags have all happened wins. A station with no place means they are gone for good; a dead one lies there and says nothing.
@@ -24,6 +24,7 @@ After Dark Souls, the wanderer never speaks. After The Witcher, a few talks end 
 | --- | --- |
 | died | dying |
 | bullWon | falling to the Cinder Troll in the Bull's Ring, which washes the wanderer up at Lanternport's fire |
+| `<area>Reached` | entering that area (`burgReached`), kept apart from the flags for the quest log; `greyfallReached` and `lanternportReached` are flags as well |
 | lanternportReached | arriving anywhere past the Bull's Ring, which is Lanternport first: by the boat, or washed up at its fire |
 | embersGiven | lighting Lanternport's fire, which Ferrow walks you to: the embers carried from then on, none before but a gift's |
 | wellDescended | arriving in Underwell |
@@ -77,34 +78,31 @@ Each turns on one thing the wanderer does. Three are deeds, chosen at a talk's e
 | The Clear Water | kill the Shell Below, or leave it | Ysolde home and the Sister's Candle free; or Ysolde kneeling, her Hollow Water, and the Candle from Jory for gold. Hear her kneel, then kill it, and both are had |
 | The Loud Walker | talk Penny through her crows, or don't | penned in the Gallows Yard then freed, or safe at home; Mum's Bread either way |
 
-## The task log
+## The quest log
 
-A pane on J (`apps/web/src/app/atlas/Tasks.tsx`); the list is kept in `../../packages/engine/src/tasks.ts`. Each task names an area to head for: the pane gives the first step of the road from where the wanderer stands ("From the Chapel Ward, take the Bell Stair"). A compass on the HUD, top right, with the tracked task under it whole (its road, the first step from here, its steps ticked), points at that way out, or at the keeper once in the area: E in the pane tracks the picked one, and until one is picked the first open task is tracked (`wayOn` routes over the ways open now). Each task shows once its "after" has happened and is crossed out once any "done" has; a done task's id counts for the tasks after it. It reads world flags, the kinds of bosses slain, and talks heard to their end as `npc.talk`. The road to the Warlord is listed first, the side roads under it: a side road opens on meeting someone or reaching their land. Steps are said as aims, after Kingdom Come: Deliverance II and The Witcher 3 ("Recover what the steward ran off with"), never naming the foe, the place ahead or which way a fork goes; each opens with its own verb, and the log shows them only up to the one it is on. Each task is told after The Witcher 3's journal: an opening, then paragraphs added as its facts happen, the outcome last. Each tells one person's or one place's story in the past tense, says who said what (folk may be wrong; the log only reports them), never names which way a fork will go, and leaves one question open. On the dev route J opens a board of every task instead (`QuestMap.tsx`), each whole entry shown with the facts that tell each paragraph, ticked or crossed.
+A pane on J (`apps/web/src/app/atlas/Tasks.tsx`); the list is kept in `../../packages/engine/src/tasks.ts`, where a quest is a `Task` and its tasks are its `steps`. Each quest is a few tasks in order, after The Witcher 3's objectives: one act each, the next shown once the one before is done. Each task names an area to head for, or takes its quest's: the pane gives the first step of the road from where the wanderer stands ("From the Chapel Ward, take the Bell Stair"). A compass on the HUD, top right, with the tracked quest under it whole (its road, the first step from here, its tasks ticked), points at that way out, or at the keeper once in the area: E in the pane tracks the picked one, and until one is picked the first open quest is tracked (`wayOn` routes over the ways open now). Each quest shows once its "after" has happened and is crossed out once any "done" has, or, with no "done", once every task is; a done quest's id counts for the quests after it. It reads world flags, the kinds of bosses slain, talks heard to their end as `npc.talk`, and places reached as `<area>Reached` (`burgReached`), kept from every area entered and, for a save from before that, every area with a bonfire rested at. A task that is only a place counts as reached once a later task of its quest is done, since there is no getting past it otherwise. The HUD tells a quest as it moves, after The Witcher 3's corner notice: "New quest", "Quest updated" with the task just done, and "Quest completed". The road to the Warlord is listed first, the side roads under it: a side road opens on meeting someone or reaching their land. Tasks are said as aims, after Kingdom Come: Deliverance II and The Witcher 3 ("Recover what the steward ran off with"), never naming the foe, the place ahead or which way a fork goes; each opens with its own verb, and the log shows them only up to the one it is on. Each quest is told after The Witcher 3's journal: an opening, then paragraphs added as its facts happen, the outcome last. Each tells one person's or one place's story in the past tense, says who said what (folk may be wrong; the log only reports them), never names which way a fork will go, and leaves one question open. On the dev route J opens a board of every quest instead (`QuestMap.tsx`), each whole entry shown with the facts that tell each paragraph, ticked or crossed.
 
-| Task | Land | After | Done | Steps |
+| Quest | Land | After | Done | Tasks |
 | --- | --- | --- | --- | --- |
-| Ashore | Tidewake | | `lanternportReached` | make it to Lanternport (`lanternportReached`) |
-| Ferrow's Fire | Lanternport | Ashore | `embersGiven` | warm your hands at Ferrow's fire (`embersGiven`) |
-| Highward Climb | Highward | Ferrow's Fire | `stoneWarden` slain | top of the Ramparts (`rampartBull`); the way out of the Belfry (`stoneWarden`) |
-| The Ember Key | Emberwood | Ferrow's Fire | `minotaur` slain | what the steward ran off with (`minotaur`) |
-| The Horned Key | Kingsrest | Ferrow's Fire | `barrowKing` slain | the Horned Key up out of the barrow (`barrowKing`) |
-| The Silk Key | Graveroad | Ferrow's Fire | `weaver` slain | down after what Lanternport threw away (`wellDescended`); cut the Silk Key loose (`weaver`) |
-| The Grey Gate | Kingsrest | `barrowKing` and `weaver` slain | `greyfallReached` | the Horned Key; the Silk Key; turn both at the Gate (`greyfallReached`) |
-| The Grey Warlord | Greyfall | `greyfallReached` | `warlord` slain | put out what the taken climb toward (`warlord`) |
+| Ashore | Tidewake | | `embersGiven` | hear out the castaway (`hollis.first`); leave the shore (`troll` slain, or `bullWon`); make it to Lanternport (`lanternportReached`); warm your hands at Ferrow's fire (`embersGiven`) |
+| Highward Climb | Highward | Ashore | `stoneWarden` slain | in under the walls (`burgReached`); sit with the last of the Watch (`hale.first`); top of the Ramparts (`rampartBull`); on toward the silent bell (`chapelReached`); the way out of the Belfry (`stoneWarden`) |
+| The Ember Key | Emberwood | Ashore | every task | down into the wood (`emberwoodReached`); the road the steward took (`trollpitReached`); what the steward ran off with (`minotaur`); what the key was cut for (`keepReached`) |
+| The Horned Key | Kingsrest | Ashore | `barrowKing` slain | over the water (`saltreachReached`); the causeway (`fenReached`); onto the moor (`barrowmoorReached`); the Horned Key up out of the barrow (`barrowKing`) |
+| The Silk Key | Graveroad | Ashore | `weaver` slain | down after what Lanternport threw away (`wellDescended`); deeper than the cisterns (`deepsReached`); cut the Silk Key loose (`weaver`) |
+| The Grey Warlord | Greyfall | `barrowKing` and `weaver` slain | `warlord` slain | turn both keys at the Grey Gate (`greyfallReached`); trail the taken (`throneReached`); put out what they climb toward (`warlord`) |
 
 Side roads:
 
-| Task | Land | After | Done | Steps |
+| Quest | Land | After | Done | Tasks |
 | --- | --- | --- | --- | --- |
-| The Fortieth Spear | Kingsrest | `minotaur` slain, `corwin.first` | `corwin.last` or `corwin.forty` | the Moor Gate from the far side (`moorGateOpen`); what became of the Forty (`corwin.barrows`) |
-| The Stopped Wheel | Brasscrag | `minotaur` slain | `oldBamboo` slain | unbar the Hoist from above (`hoistOpen`); why the wheel stopped (`oldBamboo`) |
-| The Sky City | Sunhold | The Stopped Wheel | `sunSentinel` slain | who keeps Sunhold's gold (`sunSentinel`) |
-| The Watch Lift | Cloudstair | The Stopped Wheel | `watchLiftOpen` | home by the Watch Lift (`watchLiftOpen`) |
-| The Drowned Chapel | Underwell | Ferrow's Fire, `ysolde.first` | `ysoldeDeeper` | the sisters below the Old Well (`sister.first`); as the last sister asks (`monkFreed`); Ysolde sees the one found (`ysoldeDeeper`) |
-| Warm Water | Hearthdeep | The Drowned Chapel | `ysolde.kneel` or `ysolde.ash` | follow Ysolde down to the warm water (`ysolde.clear`) |
-| Tobin's Brother | Graveroad | `wellDescended`, `tobinDown` | `tobin.stay` | catch up with Tobin (`tobin.nook`); what kept the brother below (`tobin.camp`) |
-| Ansel of the Wall | Greyfall | `anselRoused` | `anselAhead`, `anselHeld` or `warlordDead` | Ansel out in the Grey (`ansel.out`) |
-| The Last Ledger | Greyfall | `wageOwed` | `tally.ledger`, `ledgerBurned` or `warlordDead` | the paymaster's books (`quill.ledger`) |
+| The Fortieth Spear | Kingsrest | `minotaur` slain, `corwin.first` | `corwin.last` or `corwin.forty` | the Moor Gate's bar from the far side (`moorGateOpen`); tell its watchman (`watchmanOut`); what became of the Forty (`corwin.barrows`); the count (`corwin.count`); the last of the digging (`corwin.last` or `corwin.forty`) |
+| The Stopped Wheel | Brasscrag | `minotaur` slain | `moss.coat` | ask after the lift (`moss.first`); unbar the Hoist from above (`hoistOpen`); why the wheel stopped (`oldBamboo`); word to the one who waits (`moss.coat`) |
+| The Sky City | Sunhold | `bambooDead` | every task | ride the basket up (`gildedReached`); who keeps Sunhold's gold (`sunSentinel`); home by the Watch Lift (`watchLiftOpen`) |
+| The Drowned Chapel | Underwell | Ashore, `ysolde.first` | `ysolde.kneel` or `ysolde.ash` | the sisters below the Old Well (`sister.first`); as the last sister asks (`monkFreed`); Ysolde sees the one found (`ysoldeDeeper`); follow her down to the warm water (`ysolde.clear`); stay with her till it is settled (`ysolde.kneel` or `ysolde.ash`) |
+| Tobin's Brother | Graveroad | `wellDescended`, `tobinDown` | `tobin.stay` | catch up with Tobin (`tobin.nook`); what kept the brother below (`tobin.camp`); where Tobin goes from here (`tobin.stay`) |
+| Ansel of the Wall | Greyfall | `anselRoused` | `anselAhead`, `anselHeld` or `warlordDead` | Ansel out in the Grey (`ansel.out`); what he asks of you (`anselAhead` or `anselHeld`) |
+| The Last Ledger | Greyfall | `wageOwed` | `tally.ledger`, `ledgerBurned` or `warlordDead` | the paymaster (`quill.first`); the season never paid (`quill.ledger`); Tally's account (`tally.ledger` or `ledgerBurned`) |
+| The Gallows Yard | Greyfall | `pennyFollows` | `penny.free` or `penny.mum` | where Penny went (`penny.penned`); the ropes on the yard (`warlordDead`); Penny once it is over (`penny.free` or `penny.mum`) |
 | The Northwood Bear (a contract) | Lanternport | taken at the Lane House (`northwoodBear.taken`) | `northwoodBear.paid` | its trail (`northwoodBear.trail`); the bear (`northwoodBear.fallen`); the gold at the Lane House (`northwoodBear.paid`) |
 
 Contracts sit in the same log as the folk's roads, after The Witcher 3: each taken one is a side road built from its notice (`contractTask` in `tasks.ts`), its facts the board's own (`noticeFacts` in `notices.ts`), one paragraph added for each clue read. Tracked, the compass points at the next clue, then the beast, then the Lane House door.

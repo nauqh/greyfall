@@ -32,7 +32,7 @@ it shows.
 
 ## Field menu
 
-The sack and the tasks are one screen (`atlas/Pack.tsx`, styles in
+The sack and the quests are one screen (`atlas/Pack.tsx`, styles in
 `atlas/sack.css`), after The Witcher 3 and Kingdom Come: Deliverance II: one
 sheet over the paused, blurred world. The pages are named in one row across its
 head, as both games do, with the page keys A and D at its ends; the open page rides
@@ -45,9 +45,9 @@ its inventory), then the captain in the middle as both games stand theirs betwee
 goods and numbers: name, class and level over the figure, weapon, armour and oil
 down its left, the charms down its right, and the picked good under it; then
 attributes, standing in each hold and numbers. The
-tasks run list, the picked task's story and steps, then where it leads: the
-place, its land, its blurb and the road there, as The Witcher 3's journal names
-a quest's region. The bestiary runs the kinds felled (the pack's portrait, the
+quests run list, the picked quest's story and tasks, then where its task on hand
+leads: the place, its land, its blurb and the road there, as The Witcher 3's
+journal names a quest's region. The bestiary runs the kinds felled (the pack's portrait, the
 family, the count), the picked one's page (what it is, then its numbers once
 felled three times, a keeper of a way once), and its family with the oil that
 bites it, as The Witcher 3's bestiary sits beside its journal. A new page here
@@ -101,8 +101,8 @@ The chapel has a shop and stands near enough to everything:
 | Lane House board | `pnpm shot atlas/dev/chapel out.png 4000 --click "Notice board"` |
 | Bonfire rest | `pnpm shot atlas/dev/chapel out.png --click Rest` |
 | Pause menu | `pnpm shot atlas/dev/chapel out.png --keys Escape` |
-| Tracked task | `pnpm shot atlas/dev/chapel out.png --no-dev` |
-| Field menu, tasks | `pnpm shot atlas/harbour out.png 20000 --keys Tab,d` (a fresh save) |
+| Tracked quest | `pnpm shot atlas/dev/chapel out.png --no-dev` |
+| Field menu, quests | `pnpm shot atlas/harbour out.png 20000 --keys Tab,d` (a fresh save) |
 | Field menu, sack | `pnpm shot atlas/harbour out.png 20000 --keys Tab` |
 | Field menu, bestiary | `pnpm shot atlas/harbour out.png 20000 --keys Tab,a` (empty on a fresh save) |
 | Questline board (dev) | `pnpm shot atlas/dev/harbour out.png --keys j` |

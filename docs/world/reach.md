@@ -431,6 +431,8 @@ Taken from Dark Souls (1) and Skyrim.
     Voices.
 12. **No outside words in player text.** No "feudal", "tutorial", "boss",
     "quest", "NPC", "zombie", "undead", "hollow" (as a state), "magic".
+    "Quest" and "task" are the quest log's own words, on its menu tab and
+    the HUD's notices only, never in a line or a quest's own text.
 13. **Claim only what we can draw.** Every people, beast and building put on
     screen must exist in `apps/web/public/tiny-swords`. The Hearth itself,
     the old kings and the gnome-kings are only ever spoken of.

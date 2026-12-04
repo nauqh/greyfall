@@ -903,6 +903,8 @@ const HEARD = "greyfall.heard";
 const REST = "greyfall.rest";
 /** Every bonfire rested at, `area:col,row`, the places the map can travel to. */
 const KINDLED = "greyfall.kindled";
+/** Every area entered, for the quest log's places reached; a save from before it counts its bonfires' areas. */
+const VISITED = "greyfall.visited";
 /** The bonfire last rested at; none yet, and the captain wakes at the Landing's entry, by the boat. */
 function restPoint(): { area: AreaId; col: number; row: number } | null {
   try {
@@ -1336,6 +1338,7 @@ export class AtlasScene extends Phaser.Scene {
     if (data.area === "greyfall") this.flag("greyfallReached");
     // Every way past the Ring lands at Lanternport first, so any area past it proves it reached.
     if (data.area && data.area !== "landing" && data.area !== "ring") this.flag("lanternportReached");
+    if (data.area) remember(VISITED, new Set([...remembered<string>(VISITED), ...[...remembered<string>(KINDLED)].map((k) => k.split(":")[0]!), data.area]));
     for (const k of remembered<string>(SLAIN)) if (BOSS_FLAG[k]) this.flag(BOSS_FLAG[k]);
     // A save from before Ferrow gave the embers: lit the Harbour's fire, so carries them.
     if ([...remembered<string>(KINDLED)].some((k) => k.startsWith("harbour:"))) this.flag("embersGiven");

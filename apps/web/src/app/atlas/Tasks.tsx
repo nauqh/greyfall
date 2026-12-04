@@ -1,4 +1,4 @@
-import { AREAS, noticeFacts, stepsShown, taskLog, wayOn, type AreaId, type Task } from "@greyfall/engine";
+import { AREAS, heading, noticeFacts, stepsShown, taskLog, wayOn, type AreaId, type Task } from "@greyfall/engine";
 import { useEffect, useRef, useState } from "react";
 
 import { useTick } from "../sound";
@@ -7,12 +7,13 @@ import { KeyHints } from "./SidePanel";
 import { LandBanner } from "./TravelMap";
 import "./sack.css";
 
-/** What the task log reads: the world flags, the bosses slain and the talks heard, as the scene keeps them. */
+/** What the quest log reads: the world flags, the bosses slain, the talks heard and the places reached (`harbourReached`),
+ *  as the scene keeps them. */
 export function facts(): Set<string> {
   const kept = (key: string): string[] => JSON.parse(localStorage.getItem(key) ?? "[]");
   try {
     const board = JSON.parse(localStorage.getItem("greyfall.notices") ?? "{}");
-    return new Set<string>([...kept("greyfall.flags"), ...kept("greyfall.slain"), ...kept("greyfall.heard"), ...noticeFacts(board)]);
+    return new Set<string>([...kept("greyfall.flags"), ...kept("greyfall.slain"), ...kept("greyfall.heard"), ...kept("greyfall.visited").map((a) => `${a}Reached`), ...noticeFacts(board)]);
   } catch {
     return new Set();
   }
@@ -38,7 +39,7 @@ export function trackedTask(saved: string | null): ReturnType<typeof taskLog>[nu
 }
 
 export interface TaskNote {
-  head: "New task" | "Task updated" | "Task done";
+  head: "New quest" | "Quest updated" | "Quest completed";
   title: string;
   land: Task["land"];
   /** The step just ticked off. */
@@ -59,15 +60,15 @@ export function useTaskNotes(on: boolean): [TaskNote | undefined, () => void] {
     const told: TaskNote[] = [];
     for (const { task, done, steps } of log) {
       const before = was.get(task.id);
-      if (!before) told.push({ head: done ? "Task done" : "New task", title: task.title, land: task.land });
-      else if (done && !before.done) told.push({ head: "Task done", title: task.title, land: task.land });
+      if (!before) told.push({ head: done ? "Quest completed" : "New quest", title: task.title, land: task.land });
+      else if (done && !before.done) told.push({ head: "Quest completed", title: task.title, land: task.land });
       else if (!done) {
         const ticked = task.steps.filter((_, i) => steps[i] && !before.steps[i]).at(-1);
-        if (ticked) told.push({ head: "Task updated", title: task.title, land: task.land, step: ticked.text });
+        if (ticked) told.push({ head: "Quest updated", title: task.title, land: task.land, step: ticked.text });
       }
     }
     // A task done before the ones it opens.
-    const order = ["Task done", "Task updated", "New task"];
+    const order = ["Quest completed", "Quest updated", "New quest"];
     told.sort((a, b) => order.indexOf(a.head) - order.indexOf(b.head));
     if (told.length) setNotes((n) => [...n, ...told]);
   });
@@ -84,8 +85,8 @@ export function TasksPage({ area, tracked, onTrack }: { area: AreaId; tracked: s
   const log = taskLog(facts());
   const at = Math.min(pick, log.length - 1);
   const picked = log[at];
-  const way = picked && !picked.done ? picked.task.to : null;
-  const where = picked && AREAS.find((a) => a.id === picked.task.to)!;
+  const way = picked && !picked.done ? heading(picked) : null;
+  const where = picked && AREAS.find((a) => a.id === (way ?? picked.task.to))!;
   const track = useRef(onTrack);
   track.current = onTrack;
   const following = !!picked && picked.task.id === tracked;
@@ -106,7 +107,7 @@ export function TasksPage({ area, tracked, onTrack }: { area: AreaId; tracked: s
   return (
     <>
       <div className="packBody tasks">
-        <section className="sackSheet taskList" aria-label="Tasks">
+        <section className="sackSheet taskList" aria-label="Quests">
           {log.map(({ task, done, steps }, i) => (
             <div key={task.id}>
               {(i === 0 || done !== log[i - 1]!.done || (!done && !!task.side !== !!log[i - 1]!.task.side)) && <h3>{done ? "Done" : task.side ? "Side roads" : "The road"}</h3>}

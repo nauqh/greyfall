@@ -8,7 +8,7 @@ import { StatIcon } from "./statIcons";
 import { facts, TasksPage } from "./Tasks";
 import "./sack.css";
 
-const PAGES = ["Sack", "Tasks", "Bestiary"] as const;
+const PAGES = ["Sack", "Quests", "Bestiary"] as const;
 type Page = (typeof PAGES)[number];
 /** Set once the sack has been opened; until then, from the first good past the gift (Hollis's gaff), the field keeps telling the player Tab opens it. */
 const OPENED = "greyfall.sackOpened";
@@ -20,7 +20,7 @@ const OPENED = "greyfall.sackOpened";
  */
 export function Pack({ sack, gold, area, tracked, tasks, onOpen, onTrack, onWear }: { sack: SackView; gold: number; area: AreaId; tracked: string | null; tasks: boolean; onOpen: (open: boolean) => void; onTrack: (id: string) => void; onWear: (item: ItemName) => void }) {
   const [page, setPage] = useState<Page | null>(null);
-  const pages: readonly Page[] = tasks ? PAGES : PAGES.filter((p) => p !== "Tasks");
+  const pages: readonly Page[] = tasks ? PAGES : PAGES.filter((p) => p !== "Quests");
   const [opened, setOpened] = useState(() => {
     try {
       return localStorage.getItem(OPENED) === "1";
@@ -67,7 +67,7 @@ export function Pack({ sack, gold, area, tracked, tasks, onOpen, onTrack, onWear
   const [shown, setShown] = useState<Page | null>(null);
   useEffect(() => void (page && setShown(page)), [page]);
   const view = page ?? shown;
-  const log = view === "Tasks" ? taskLog(facts()) : [];
+  const log = view === "Quests" ? taskLog(facts()) : [];
   return (
     <>
       {/* Keeps focus off the buttons, so Space rolls rather than pressing them. */}
@@ -97,7 +97,7 @@ export function Pack({ sack, gold, area, tracked, tasks, onOpen, onTrack, onWear
                   <StatIcon stat="gold" />
                   <b>{gold}</b>
                 </span>
-              ) : view === "Tasks" ? (
+              ) : view === "Quests" ? (
                 <span className="packAside">
                   <b>{log.filter((s) => s.done).length}</b> of {TASKS.length} done
                 </span>
@@ -107,7 +107,7 @@ export function Pack({ sack, gold, area, tracked, tasks, onOpen, onTrack, onWear
                 </span>
               )}
             </header>
-            {view === "Sack" ? <SackPage sack={sack} area={area} onWear={page ? onWear : () => {}} /> : view === "Tasks" ? <TasksPage area={area} tracked={tracked} onTrack={onTrack} /> : <BestiaryPage />}
+            {view === "Sack" ? <SackPage sack={sack} area={area} onWear={page ? onWear : () => {}} /> : view === "Quests" ? <TasksPage area={area} tracked={tracked} onTrack={onTrack} /> : <BestiaryPage />}
           </div>
         </div>
       )}

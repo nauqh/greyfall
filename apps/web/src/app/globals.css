@@ -2427,7 +2427,7 @@ textarea {
 	animation: taskNotice 4200ms linear both;
 }
 
-/* The task's land, hung beside its name as on the task log's rows. */
+/* The quest's land, hung beside its name as on the quest log's rows. */
 .taskNotice .landBanner {
 	grid-row: 1 / span 3;
 	align-self: start;

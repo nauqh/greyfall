@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { NOTICES, NPCS, TASKS, areaMap, stepsShown, talkKey, taskLog, wayOn, type AreaId } from "../src/index.ts";
+import { MAPPED_AREAS, NOTICES, NPCS, TASKS, areaMap, heading, stepsShown, talkKey, taskLog, wayOn, type AreaId } from "../src/index.ts";
 
 const ids = (facts: string[]) => taskLog(new Set(facts)).map((s) => `${s.task.id}${s.done ? "+" : ""}`);
 
@@ -9,18 +9,19 @@ describe("taskLog", () => {
     expect(ids([])).toEqual(["ashore"]);
   });
 
-  it("sends the wanderer to Ferrow's fire once in Lanternport, not as the Ring is left", () => {
-    expect(ids(["troll"])).toEqual(["ashore"]);
-    expect(ids(["bullWon"])).toEqual(["ashore"]);
-    expect(ids(["troll", "lanternportReached"])).toEqual(["fire", "ashore+"]);
+  it("ticks Lanternport off once there, not as the Ring is left, and ends ashore at Ferrow's fire", () => {
+    const ashore = (facts: string[]) => taskLog(new Set(facts)).find((s) => s.task.id === "ashore")!;
+    expect(ashore(["hollis.first", "troll"]).steps).toEqual([true, true, false, false]);
+    expect(ashore(["bullWon", "lanternportReached"]).steps).toEqual([false, true, true, false]);
+    expect(ids(["troll", "lanternportReached"])).toEqual(["ashore"]);
   });
 
   it("opens the lands from the fire", () => {
-    expect(ids(["lanternportReached", "embersGiven"])).toEqual(["highward", "emberKey", "hornedKey", "silkKey", "ashore+", "fire+"]);
+    expect(ids(["lanternportReached", "embersGiven"])).toEqual(["highward", "emberKey", "hornedKey", "silkKey", "ashore+"]);
   });
 
   it("lists the side roads after the road", () => {
-    expect(ids(["lanternportReached", "embersGiven", "minotaur", "wellDescended", "tobinDown"])).toEqual(["highward", "hornedKey", "silkKey", "wheel", "brother", "ashore+", "fire+", "emberKey+"]);
+    expect(ids(["lanternportReached", "embersGiven", "minotaur", "wellDescended", "tobinDown"])).toEqual(["highward", "emberKey", "hornedKey", "silkKey", "wheel", "brother", "ashore+"]);
   });
 
   it("opens a side road on a talk heard", () => {
@@ -29,7 +30,7 @@ describe("taskLog", () => {
 
   it("names only talks there are", () => {
     const talks = new Set(NPCS.flatMap((n) => [...n.talks, ...(n.later ?? []).flatMap((s) => s.talks ?? [])].map((t) => talkKey(n, t))));
-    const facts = TASKS.flatMap((t) => [...(t.after ?? []), ...t.done, ...t.steps.flatMap((s) => s.done), ...(t.more ?? []).flatMap((m) => m.after)]);
+    const facts = TASKS.flatMap((t) => [...(t.after ?? []), ...(t.done ?? []), ...t.steps.flatMap((s) => s.done), ...(t.more ?? []).flatMap((m) => m.after)]);
     // A contract's facts are the board's (`noticeFacts`), named after its notice.
     const board = (f: string) => NOTICES.some((n) => n.contract && f.startsWith(`${n.id}.`));
     expect(facts.filter((f) => f.includes(".") && !talks.has(f) && !board(f))).toEqual([]);
@@ -66,14 +67,36 @@ describe("taskLog", () => {
   });
 
   it("asks for the Grey Gate only with both keys", () => {
-    expect(ids(["lanternportReached", "barrowKing"])).not.toContain("greyGate");
-    expect(ids(["lanternportReached", "barrowKing", "weaver"])).toContain("greyGate");
+    expect(ids(["lanternportReached", "barrowKing"])).not.toContain("warlord");
+    expect(ids(["lanternportReached", "barrowKing", "weaver"])).toContain("warlord");
   });
 
   it("ticks each step off on its own", () => {
     const silk = taskLog(new Set(["lanternportReached", "embersGiven", "wellDescended"])).find((s) => s.task.id === "silkKey")!;
-    expect(silk.steps).toEqual([true, false]);
+    expect(silk.steps).toEqual([true, false, false]);
     expect(silk.done).toBe(false);
+  });
+
+  it("counts a place on the road reached once a later step is done, and nothing else", () => {
+    const of = (id: string, facts: string[]) => taskLog(new Set(["embersGiven", ...facts])).find((s) => s.task.id === id)!;
+    expect(of("emberKey", ["minotaur"]).steps).toEqual([true, true, true, false]);
+    expect(of("highward", ["rampartBull"]).steps).toEqual([true, false, true, false, false]);
+  });
+
+  it("is done once every step is, when it names no end of its own", () => {
+    const ember = (facts: string[]) => taskLog(new Set(["embersGiven", ...facts])).find((s) => s.task.id === "emberKey")!;
+    expect(ember(["minotaur"]).done).toBe(false);
+    expect(ember(["minotaur", "keepReached"]).done).toBe(true);
+  });
+
+  it("heads the compass for the step it is on", () => {
+    const silk = (facts: string[]) => heading(taskLog(new Set(["embersGiven", ...facts])).find((s) => s.task.id === "silkKey")!);
+    expect([silk([]), silk(["wellDescended"]), silk(["wellDescended", "deepsReached"])]).toEqual(["undercroft", "deeps", "web"]);
+  });
+
+  it("names only places there are", () => {
+    const places = TASKS.flatMap((t) => t.steps.flatMap((s) => s.done)).filter((f) => f.endsWith("Reached") && f !== "lanternportReached");
+    expect(places.filter((f) => !MAPPED_AREAS.includes(f.slice(0, -"Reached".length) as AreaId))).toEqual([]);
   });
 
   it("shows steps only up to the one it is on", () => {
