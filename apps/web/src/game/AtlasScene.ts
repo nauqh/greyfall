@@ -9,7 +9,6 @@ import {
   AREAS,
   AREA_CODE,
   ATTRIBUTES,
-  BAND_SIZE,
   COMPANIONS,
   LANE_HOUSE,
   NOTICES,
@@ -19,10 +18,11 @@ import {
   beastOut,
   type NoticeState,
   type Notice,
+  companionOf,
   companionPlan,
   foeTarget,
-  hire,
   mendTarget,
+  willWalk,
   TIERS,
   MAPPED_AREAS,
   areaMap,
@@ -411,7 +411,7 @@ export interface LevelView {
 
 export interface BandView {
   order: BandOrder;
-  members: { kind: CompanionKind; hp: number; max: number }[];
+  members: { kind: CompanionKind; name: string; hp: number; max: number }[];
 }
 
 /** A sheet: its file, frame width (and height, when not square), and the ground's height in the frame, 0 to 1. */
@@ -794,14 +794,10 @@ interface Companion extends Body {
   kind: CompanionKind;
   post: Cell;
 }
-const COMPANION_NAME: Record<CompanionKind, string> = { lancer: "Lancer", archer: "Archer", monk: "Monk" };
-/** Who hires out which companion, by the dweller's id. */
-const RECRUITER: Record<string, CompanionKind> = { corwin: "lancer", wren: "archer" };
-/** What they say turning a hire down: short of gold, or the band already full. */
-const REFUSE: Record<string, { poor: string; full: string }> = {
-  corwin: { poor: "Lances cost gold. Seventy-five.", full: "Three at your back already. I've none to spare." },
-  wren: { poor: "Bows aren't free. Sixty gold, then we'll talk.", full: "You've a crowd already. Mine stay here." },
-};
+function companionName(kind: CompanionKind): string {
+  const n = NPCS.find((n) => n.id === COMPANIONS[kind].who)!;
+  return n.short ?? n.name;
+}
 /** The goods bought, by name. */
 const BOUGHT = "greyfall.bought";
 const SWORDS = packUrl("UI Elements/UI Elements/Swords/Swords.png");
@@ -1496,7 +1492,7 @@ export class AtlasScene extends Phaser.Scene {
       this.hooks.onFlasks?.(this.flasks);
       this.hooks.onGold?.(this.gold);
       this.emitSack();
-      stored<CompanionKind[]>(BAND, []).forEach((kind, i) => this.addCompanion(kind, this.hooks.carry?.band[i]));
+      this.walking().forEach((kind, i) => this.addCompanion(kind, this.hooks.carry?.band[i]));
       this.emitBand();
       this.fogGate();
       this.lockGates();
@@ -2610,7 +2606,7 @@ export class AtlasScene extends Phaser.Scene {
     this.restore();
     for (const d of this.local!.dwellers) if (FOES[d.kind] && !this.slain(d)) this.addFoe(d);
     this.placeContracts();
-    stored<CompanionKind[]>(BAND, []).forEach((kind) => this.addCompanion(kind));
+    this.walking().forEach((kind) => this.addCompanion(kind));
     this.emitBand();
     this.hooks.onRest?.(this.local!.area);
   }
@@ -2837,7 +2833,7 @@ export class AtlasScene extends Phaser.Scene {
   }
 
   private emitBand(): void {
-    this.hooks.onBand?.({ order: this.bandOrder, members: this.band.map((c) => ({ kind: c.kind, hp: c.dead ? 0 : c.hp, max: c.max })) });
+    this.hooks.onBand?.({ order: this.bandOrder, members: this.band.map((c) => ({ kind: c.kind, name: companionName(c.kind), hp: c.dead ? 0 : c.hp, max: c.max })) });
   }
 
   /** The goods a merchant shows now. */
@@ -2916,22 +2912,48 @@ export class AtlasScene extends Phaser.Scene {
     this.hooks.onSack?.({ name: stored<string | null>(NAME, null), items: [...items.map((i) => ({ ...sackItem(i), ...(slotOf(i) && { slot: slotOf(i), worn: isOn(i) }) })), ...goods], stats, level, cls, attributes });
   }
 
-  /** In a talk with someone who hires out: a companion joins, for gold, if there is room. */
-  private hireHere(): void {
-    const kind = this.menu && RECRUITER[this.menu.folk.npc.id];
-    if (!kind) return;
+  /** Who walks with the captain: the one companion stored, while their questline still lets them (older saves kept three). */
+  private walking(): CompanionKind[] {
+    return stored<CompanionKind[]>(BAND, []).filter((k) => willWalk(k, this.flags)).slice(-1);
+  }
+
+  /** The companion `npc` would walk as, if asked now. */
+  private walker(npc: Npc): CompanionKind | undefined {
+    const kind = companionOf(npc.id);
+    return kind && willWalk(kind, this.flags) && !this.walking().includes(kind) ? kind : undefined;
+  }
+
+  /** `kind` walks with the captain, or no one does: whoever walked before goes home, and stands there if it is here. */
+  private walkWith(kind: CompanionKind | null): void {
     const hero = this.hero!;
-    const h = hire(this.gold, this.band.map((c) => c.kind), kind);
-    if (!h) {
-      const f = this.menu!.folk;
-      return this.callOut(f, this.band.length >= BAND_SIZE ? REFUSE[f.npc.id]!.full : REFUSE[f.npc.id]!.poor);
+    const left = this.band.map((c) => c.kind);
+    for (const c of this.band) {
+      c.dead = true;
+      this.tweens.killTweensOf(c.s);
+      c.s.destroy();
+      c.bar.destroy();
     }
-    this.setGold(h.gold);
-    store(BAND, h.band);
-    this.addCompanion(kind);
+    this.band = [];
+    store(BAND, kind ? [kind] : []);
+    for (const f of this.folk.filter((f) => kind && f.npc.id === COMPANIONS[kind].who)) {
+      f.s.destroy();
+      f.tag.destroy();
+      f.bubble?.destroy();
+      this.folk.splice(this.folk.indexOf(f), 1);
+    }
+    for (const [n, w] of this.folkHere()) if (left.some((k) => COMPANIONS[k].who === n.id)) this.addFolk(n, w);
+    if (kind) this.addCompanion(kind);
     this.emitBand();
-    this.float(hero.s.x, hero.s.y - hero.lift - 30, `${COMPANION_NAME[kind]} joined`, "#9cc4e8");
-    this.showMenu();
+    const word = kind ? `${companionName(kind)} walks with you` : left.map((k) => `${companionName(k)} goes on alone`).join(", ");
+    if (word) this.float(hero.s.x, hero.s.y - hero.lift - 30, word, "#9cc4e8", 1800);
+  }
+
+  /** At a companion's Take along: they walk with the captain. */
+  private joinHere(): void {
+    const kind = this.menu && this.walker(this.menu.folk.npc);
+    if (!kind) return;
+    this.walkWith(kind);
+    this.closeMenu(false);
   }
 
   /** The trade goods carried that `f` buys. */
@@ -2972,10 +2994,8 @@ export class AtlasScene extends Phaser.Scene {
     const talk = { label: "Talk", note: "Hear them out" };
     const leave = { label: "Leave", note: "Go on your way" };
     if (f.npc.shop) return [talk, { label: "Shop", note: "See the goods" }, ...(this.wares(f).length ? [{ label: "Sell", note: "Trade goods for gold" }] : []), leave];
-    const kind = RECRUITER[f.npc.id]!;
-    const cost = COMPANIONS[kind].cost;
-    const room = this.band.length < BAND_SIZE;
-    return [talk, { label: `Hire ${kind === "lancer" ? "a Lancer" : "an Archer"}`, note: room ? `${cost} gold, ${this.band.length} of ${BAND_SIZE} in the band` : "The band is full" }, leave];
+    const now = this.band[0];
+    return [talk, { label: "Take along", note: now ? `${companionName(now.kind)} goes home` : "Walks with you" }, leave];
   }
 
   private showMenu(): void {
@@ -2984,7 +3004,7 @@ export class AtlasScene extends Phaser.Scene {
       m
         ? {
             name: m.folk.npc.name,
-            role: m.folk.npc.shop ? "Merchant" : "Hires out",
+            role: m.folk.npc.shop ? "Merchant" : "Companion",
             greet: m.folk.npc.greet,
             options: this.menuOptions(m.folk),
             pick: m.pick,
@@ -3165,7 +3185,7 @@ export class AtlasScene extends Phaser.Scene {
     this.showMenu();
   }
 
-  /** E in a menu: talk (and back to the menu after), hire, or leave. */
+  /** E in a menu: talk (and back to the menu after), take along, or leave. */
   private choose(): void {
     const m = this.menu!;
     const last = m.pick === this.menuOptions(m.folk).length - 1;
@@ -3188,7 +3208,7 @@ export class AtlasScene extends Phaser.Scene {
     else if (m.folk.npc.shop) {
       this.menu = { folk: m.folk, pick: 0, ...(this.menuOptions(m.folk)[m.pick]!.label === "Sell" ? { selling: true } : { shopping: true }) };
       this.showMenu();
-    } else this.hireHere();
+    } else this.joinHere();
   }
 
   /** A word or a number over a body: up and gone. */
@@ -5314,21 +5334,18 @@ export class AtlasScene extends Phaser.Scene {
   private flag(f: WorldFlag): void {
     this.flags.add(f);
     remember(FLAGS, this.flags);
-    // Freed, the sister walks with the captain for good, past the band's three if need be.
-    const band = stored<CompanionKind[]>(BAND, []);
-    if (f === "monkFreed" && !band.includes("monk") && this.hero) {
-      store(BAND, [...band, "monk"]);
-      this.addCompanion("monk");
-      this.emitBand();
-      this.float(this.hero.s.x, this.hero.s.y - this.hero.lift - 30, "Monk joined", "#9cc4e8");
-    }
+    if (!this.hero) return;
+    // Freed, the sister walks with the captain in place of whoever did; a questline moving on takes its companion off.
+    if (f === "monkFreed") this.walkWith("monk");
+    else if (this.band.some((c) => !willWalk(c.kind, this.flags))) this.walkWith(null);
   }
 
   /** The folk in this area as it was entered, with where each stands. */
   private folkHere(): [Npc, Whereabouts][] {
     return NPCS.flatMap((n): [Npc, Whereabouts][] => {
       const w = whereabouts(n, this.seen);
-      return w && w.area === this.local!.area ? [[n, w]] : [];
+      const along = this.walking().some((k) => COMPANIONS[k].who === n.id);
+      return w && !along && w.area === this.local!.area ? [[n, w]] : [];
     });
   }
 
@@ -5459,7 +5476,7 @@ export class AtlasScene extends Phaser.Scene {
     if ("unbar" in t) return this.unbar(t.unbar);
     if ("horn" in t) return this.pullLever(t.horn);
     if ("loot" in t) return this.pickUp(t.loot);
-    return RECRUITER[t.folk.npc.id] || t.folk.npc.shop ? this.openMenu(t.folk) : this.talkTo(t.folk);
+    return this.walker(t.folk.npc) || t.folk.npc.shop ? this.openMenu(t.folk) : this.talkTo(t.folk);
   }
 
   /** A swing the way the hero faces: at the monster in reach nearest ahead, else the air. */
@@ -5756,7 +5773,7 @@ export class AtlasScene extends Phaser.Scene {
       this.say();
       if (first && t.lights) return this.guide(t.folk);
       // Talked out, a merchant's menu comes back, as in the Souls games; not over a good just thrown, to be gone for.
-      if (!thrown && (RECRUITER[t.folk.npc.id] || t.folk.npc.shop)) this.openMenu(t.folk);
+      if (!thrown && (this.walker(t.folk.npc) || t.folk.npc.shop) && this.folk.includes(t.folk)) this.openMenu(t.folk);
       return;
     }
     this.say();
@@ -5909,7 +5926,7 @@ export class AtlasScene extends Phaser.Scene {
     this.closeMenu(false);
     this.talk = null;
     this.read(null);
-    if (RECRUITER[id] || f.npc.shop) this.openMenu(f);
+    if (this.walker(f.npc) || f.npc.shop) this.openMenu(f);
     else this.talkTo(f);
   }
 

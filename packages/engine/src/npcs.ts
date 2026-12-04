@@ -273,14 +273,14 @@ export const NPCS: readonly Npc[] = [
         lines: [
           "You're not one of mine. No, mine are all gone, and I'd know their walk anywhere.",
           "I am Corwin, Sergeant of the Keep. I took forty spears onto the moor once. Forty.",
-          "Now I drill boys with broom handles and call it a garrison. Want a lance at your side? Pay, and I'll find you one who still stands.",
+          "Now I drill boys with broom handles and call it a garrison. Going out past the Moor Gate? Then I'll walk with you, as far as the barrows. Someone owes the forty that much.",
         ],
       },
       { id: "drill", lines: ["Point forward. Feet back.", "If they're charging you, you've already done it wrong. Remember that, and you might live."] },
       {
         id: "died",
         when: "died",
-        lines: ["You fell. Don't tell me where.", "Bring back the lances I lend you still breathing. I've names enough to carve as it is."],
+        lines: ["You fell. Don't tell me where.", "Next time I'll be at your side. I've names enough to carve as it is."],
       },
       {
         id: "warlord",
@@ -337,7 +337,7 @@ export const NPCS: readonly Npc[] = [
         lines: [
           "You walk loud, you know. Oh, that's fine. An archer likes a loud friend up front.",
           "I'm Wren, of the butts. I keep the targets, and the bows.",
-          "Put gold on the barrel, and I'll send you someone who doesn't miss. ...Much. What do you say?",
+          "Take me along, and you'll have someone behind you who doesn't miss. ...Much. The targets won't mind. They never do, do they?",
         ],
       },
       {
@@ -491,7 +491,7 @@ export const NPCS: readonly Npc[] = [
         lines: [
           "Something else lives down there, something with wings. You hear them b-beating before you see them.",
           "A sword's no use on a thing that won't come down to meet it.",
-          "Wren hires out bows. Take one, if you go. Please.",
+          "Wren at the butts doesn't miss. Take her along, if you go. Please.",
         ],
       },
       {
@@ -679,7 +679,8 @@ export const NPCS: readonly Npc[] = [
     ],
   },
   {
-    // A sister of the Order, kept below by what she prayed to: freed, she walks with the wanderer as the Monk.
+    // A sister of the Order, kept below by what she prayed to: freed, she walks with the wanderer as the Monk, and waits
+    // where she was found when sent home.
     id: "sister",
     name: "A Drowned Sister",
     short: "Sister",
@@ -708,7 +709,14 @@ export const NPCS: readonly Npc[] = [
         ],
       },
     ],
-    later: [{ when: ["monkFreed"] }],
+    later: [
+      {
+        when: ["monkFreed"],
+        area: "undercroft",
+        at: { col: 51, row: 55 },
+        talks: [{ id: "waiting", lines: ["Ahh, you came back down. I kept to the warm stones, the few there are.", "Hold out your hand again, and I'll walk with you."] }],
+      },
+    ],
   },
   {
     id: "watchman",

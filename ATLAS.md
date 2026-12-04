@@ -15,8 +15,8 @@ on it. The numbers are starting values, to be tuned once it is playable.
 
 ### The pitch
 
-You come ashore at Lanternport with no name and no lord. With a band of up
-to three companions you push out through Aurum, take the boss keys, open
+You come ashore at Lanternport with no name and no lord. With one companion
+at a time at your side you push out through Aurum, take the boss keys, open
 the Grey Gate, and put an end to the thing the Grey made of the Citadel's
 last lord. Every road loops back to the bonfire in Lanternport square.
 
@@ -132,19 +132,24 @@ seven reads its three as Vigour, Strength and Endurance.
 
 ### The band
 
-Up to three companions at once, all Tiny Swords units already drawn in blue.
+One companion at a time, a person met in the world, drawn in blue. Each
+walks with you for a stretch of their own questline and then goes their own
+way; none is hired, and none is tied to another of the folk.
 
 A new game from the New game button on an area map clears the save. You
 come ashore alone.
 
-| Companion | Role | Behaviour | How you get one |
+| Companion | Role | Behaviour | Walks with you |
 | --- | --- | --- | --- |
-| Lancer | Tank | Charges your target and draws aggro | Hire from Sergeant Corwin at the barracks, 75 gold: E beside him opens Talk / Hire / Leave |
-| Archer | Ranged | Keeps 5 tiles back and shoots | Hire from Wren at the archery range, 60 gold, the same way |
-| Monk | Healer | Heals whoever is lowest below 60% within 4 tiles for 30, 8 s cooldown; never fights | Joins free, for good, once the Drowned Sister in the Drowned Chapel (Underwell) is heard out, even past a full band |
-| Pawn | Utility | Carries more loot, picks up gold, repairs bridges | Recruit in Old Town, cheap |
-| Gnome | Special | Throws bombs | Won after Old Bamboo (Brasscrag) |
+| Sergeant Corwin (Lancer) | Tank | Charges your target and draws aggro | From the Keep, E beside him, Take along; until the Barrow King is dead (`hornedKey`), when he stays in Barrow Field to dig out his forty |
+| Wren (Archer) | Ranged | Keeps 5 tiles back and shoots | From the Lanternport butts, the same way; until the bull is dead (`trollKey`), when she stays shooting at Smoke Bluff's foot |
+| A Drowned Sister (Monk) | Healer | Heals whoever is lowest below 60% within 4 tiles for 30, 8 s cooldown; never fights | Joins as soon as she is freed in the Drowned Chapel (Underwell); sent home, she waits there to be asked again |
 
+- Taking one along sends whoever walked with you home, to where their
+  questline has them stand. The menu's note says who.
+- When a companion's questline moves them on, they leave your side at once
+  and are found at their new spot the next time you enter it.
+- Who walks with whom is `band.ts` (`COMPANIONS`, `willWalk`).
 - A companion who falls stays down until the next bonfire rest. On Hardcore,
   a fallen companion is gone for good.
 - Companions use the engine's own combat rules for stats, targeting and
@@ -305,7 +310,10 @@ Defaults in brackets, used until decided.
 
 1. Fallen companions: back at the next bonfire, or gone for good outside
    Hardcore? [Back at the bonfire]
-2. After the Warlord: a single campaign, or New Game+? [Single campaign]
+2. More companions past the first three (a Pawn who carries, a gnome who
+   throws bombs): who are they, and where does each one's walk end? [None
+   until written]
+3. After the Warlord: a single campaign, or New Game+? [Single campaign]
 
 ## Summary
 
@@ -978,7 +986,7 @@ across crossings.
 ## Not done yet
 
 - The hero walks, fights, rolls, rests at bonfires, burns embers, picks
-  up gold and leads a band hired in Lanternport. The Ember Bull drops
+  up gold and walks with one companion at a time. The Ember Bull drops
   the Ember Key, which opens the Keep Gate.
 - Ten bosses can be killed: the Cinder Troll, Rampart Boar, Stone
   Warden, Ember Bull, Barrow King, Weaver, Shell Below, Old Bamboo, the

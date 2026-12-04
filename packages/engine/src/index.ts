@@ -195,5 +195,5 @@ export { FOES, GOLD_STONE, REST_CLEAR, HERO, CLASSES, type HeroClass, PACE, BOSS
 export { NPCS, TALK_RANGE, nextTalk, talkKey, whereabouts, type Npc, type Station, type Talk, type Voice, type Whereabouts, type WorldFlag } from "./npcs.ts";
 export { NOTICES, LANE_HOUSE, stepNotice, noticeState, clueShown, beastOut, noticeFacts, type Notice, type Contract, type NoticeState } from "./notices.ts";
 export { TASKS, taskLog, wayOn, type Fact, type Task } from "./tasks.ts";
-export { BAND_SIZE, COMPANIONS, companionPlan, foeTarget, hire, mendTarget, type BandOrder, type CompanionKind, type CompanionStats, type Plan as BandPlan } from "./band.ts";
+export { COMPANIONS, companionOf, companionPlan, foeTarget, mendTarget, willWalk, type BandOrder, type CompanionKind, type CompanionStats, type Plan as BandPlan } from "./band.ts";
 export { PROLOGUE } from "./prologue.ts";

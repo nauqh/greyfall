@@ -63,7 +63,7 @@ Greets you: *"Oh, you walk loud."* Walked away from: *"Keep your head down!"*
 - **first**
   1. You walk loud, you know. Oh, that's fine. An archer likes a loud friend up front.
   2. I'm Wren, of the butts. I keep the targets, and the bows.
-  3. Put gold on the barrel, and I'll send you someone who doesn't miss. ...Much. What do you say?
+  3. Take me along, and you'll have someone behind you who doesn't miss. ...Much. The targets won't mind. They never do, do they?
 - **goblins**
   1. The goblins camp behind the Northwood, and they always go about in threes. Joyous little bunch.
   2. Shoot the one with the torch first. Spears are slow, and torches are rude.
@@ -138,7 +138,7 @@ Greets you: *"Don't lean on the rope."* Walked away from: *"...Right. Off you go
 - **wings**
   1. Something else lives down there, something with wings. You hear them b-beating before you see them.
   2. A sword's no use on a thing that won't come down to meet it.
-  3. Wren hires out bows. Take one, if you go. Please.
+  3. Wren at the butts doesn't miss. Take her along, if you go. Please.
 - **chewed** (once, after meeting, when **died**)
   1. Oh, you look ch-chewed on.
   2. If it had wings, your steel won't reach it. Wren's bows will.

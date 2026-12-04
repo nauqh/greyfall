@@ -803,7 +803,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
               </div>
               {band.members.map((m, i) => (
                 <div key={i} className={`bandMember${m.hp === 0 ? " down" : ""}`}>
-                  <span>{m.kind === "lancer" ? "Lancer" : m.kind === "archer" ? "Archer" : "Monk"}</span>
+                  <span>{m.name}</span>
                   <span className="bandBar">
                     <span style={{ width: `${(100 * m.hp) / m.max}%` }} />
                   </span>

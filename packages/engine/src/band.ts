@@ -1,7 +1,8 @@
-// The captain's band: up to three companions hired for gold, who follow, take the captain's target, or hold a spot.
-// The scene moves them; what each does next, and who a monster goes for, come from here.
+// The captain's band: one companion at a time, a person met in the world, who follows, takes the captain's target, or
+// holds a spot. The scene moves them; what each does next, and who a monster goes for, come from here.
 
 import { tileDistance, type Cell } from "./island.ts";
+import type { WorldFlag } from "./npcs.ts";
 
 export type CompanionKind = "lancer" | "archer" | "monk";
 export type BandOrder = "follow" | "attack" | "hold";
@@ -15,17 +16,35 @@ export interface CompanionStats {
   speed: number;
   /** Tiles it strikes from: a lance beside, a bow from afar. */
   range: number;
-  /** Gold to hire. */
-  cost: number;
+  /** The dweller who walks as this companion, by id. */
+  who: string;
+  /** What must have happened before they will walk with the captain. */
+  from?: WorldFlag;
+  /** Once this happens their own questline takes them off, and they walk with the captain no more. */
+  until?: WorldFlag;
 }
 
-/** `ATLAS.md`'s band: the Lancer a tank who draws the monsters, the Archer shooting from five tiles back. */
+/**
+ * `ATLAS.md`'s band: Corwin a tank who draws the monsters as far as the barrows his forty never came back from, Wren
+ * shooting from five tiles back until the bull is dead, the Drowned Sister mending once she is freed.
+ */
 export const COMPANIONS: Record<CompanionKind, CompanionStats> = {
-  lancer: { hp: 120, attack: 9, every: 2.0, speed: 2.8, range: 1, cost: 75 },
-  archer: { hp: 70, attack: 7, every: 2.2, speed: 2.8, range: 5, cost: 60 },
-  // Never hired, never strikes: freed from the Drowned Chapel, she mends instead, `attack` the health given back.
-  monk: { hp: 60, attack: 30, every: 8, speed: 2.8, range: 4, cost: 0 },
+  lancer: { hp: 120, attack: 9, every: 2.0, speed: 2.8, range: 1, who: "corwin", until: "hornedKey" },
+  archer: { hp: 70, attack: 7, every: 2.2, speed: 2.8, range: 5, who: "wren", until: "trollKey" },
+  // Never strikes: she mends instead, `attack` the health given back.
+  monk: { hp: 60, attack: 30, every: 8, speed: 2.8, range: 4, who: "sister", from: "monkFreed" },
 };
+
+/** The companion a dweller walks as, if any. */
+export function companionOf(npc: string): CompanionKind | undefined {
+  return (Object.keys(COMPANIONS) as CompanionKind[]).find((k) => COMPANIONS[k].who === npc);
+}
+
+/** Whether `kind` will walk with the captain, as their questline stands. */
+export function willWalk(kind: CompanionKind, flags: ReadonlySet<WorldFlag>): boolean {
+  const { from, until } = COMPANIONS[kind];
+  return (!from || flags.has(from)) && (!until || !flags.has(until));
+}
 
 /** Below this share of their health, the Monk mends someone. */
 const MEND_BELOW = 0.6;
@@ -40,17 +59,9 @@ export function mendTarget(me: Cell, range: number, bodies: readonly { at: Cell;
   return best;
 }
 
-export const BAND_SIZE = 3;
 /** On follow, a companion defends the captain against monsters this near them, and keeps this close. */
 const GUARD = 4;
 const CLOSE = 2;
-
-/** A hire, if there is room in the band and gold enough. */
-export function hire(gold: number, band: readonly CompanionKind[], kind: CompanionKind): { gold: number; band: CompanionKind[] } | null {
-  const cost = COMPANIONS[kind].cost;
-  if (band.length >= BAND_SIZE || gold < cost) return null;
-  return { gold: gold - cost, band: [...band, kind] };
-}
 
 export type Plan = { do: "strike"; foe: number } | { do: "close"; foe: number } | { do: "go"; to: Cell } | { do: "stay" };
 

@@ -1,17 +1,21 @@
 import { describe, expect, it } from "vitest";
 
-import { BAND_SIZE, COMPANIONS, companionPlan, foeTarget, hire, mendTarget } from "../src/band.ts";
+import { companionOf, companionPlan, foeTarget, mendTarget, willWalk } from "../src/band.ts";
 
 const at = (col: number, row: number) => ({ col, row });
 
-describe("hiring", () => {
-  it("takes the gold and adds to the band", () => {
-    expect(hire(100, [], "lancer")).toEqual({ gold: 100 - COMPANIONS.lancer.cost, band: ["lancer"] });
+describe("who walks with the captain", () => {
+  it("is a person, until their own questline takes them off", () => {
+    expect(companionOf("corwin")).toBe("lancer");
+    expect(companionOf("brenna")).toBeUndefined();
+    expect(willWalk("lancer", new Set())).toBe(true);
+    expect(willWalk("lancer", new Set(["hornedKey"]))).toBe(false);
+    expect(willWalk("archer", new Set(["trollKey"]))).toBe(false);
   });
 
-  it("refuses without the gold or the room", () => {
-    expect(hire(COMPANIONS.archer.cost - 1, [], "archer")).toBeNull();
-    expect(hire(999, Array(BAND_SIZE).fill("archer"), "lancer")).toBeNull();
+  it("only once freed, for the sister", () => {
+    expect(willWalk("monk", new Set())).toBe(false);
+    expect(willWalk("monk", new Set(["monkFreed"]))).toBe(true);
   });
 });
 

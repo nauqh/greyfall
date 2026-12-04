@@ -121,10 +121,10 @@ describe("the questline", () => {
     expect(onOffer(jory, new Set(), new Set(), flags("ysoldeDeeper")).map((s) => s.item)).toContain("Sister's Candle");
   });
 
-  it("frees the drowned sister on her second talk, and she is gone after", () => {
+  it("frees the drowned sister on her second talk, and she waits in the chapel after", () => {
     const sister = npc("sister");
     expect(nextTalk(sister, new Set(["sister.first"]), flags()).sets).toBe("monkFreed");
-    expect(whereabouts(sister, flags("monkFreed"))).toBeNull();
+    expect(whereabouts(sister, flags("monkFreed"))?.talks.map((t) => t.id)).toEqual(["waiting"]);
   });
 
   it("keeps the merchants to selling: one talk, never moved, and Mags's lantern on sale once the Warlord falls", () => {

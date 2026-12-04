@@ -24,13 +24,13 @@ Greets you: *"Halt. You're not one of mine."* Walked away from: *"Dismissed."*
 - **first**
   1. You're not one of mine. No, mine are all gone, and I'd know their walk anywhere.
   2. I am Corwin, Sergeant of the Keep. I took forty spears onto the moor once. Forty.
-  3. Now I drill boys with broom handles and call it a garrison. Want a lance at your side? Pay, and I'll find you one who still stands.
+  3. Now I drill boys with broom handles and call it a garrison. Going out past the Moor Gate? Then I'll walk with you, as far as the barrows. Someone owes the forty that much.
 - **drill**
   1. Point forward. Feet back.
   2. If they're charging you, you've already done it wrong. Remember that, and you might live.
 - **died** (once, after meeting, when **died**)
   1. You fell. Don't tell me where.
-  2. Bring back the lances I lend you still breathing. I've names enough to carve as it is.
+  2. Next time I'll be at your side. I've names enough to carve as it is.
 - **warlord** (once, after meeting, when **warlordDead**)
   1. The Warlord's down, then. Forty spears, and not one of them here to see it.
   2. I'll carve their names into the Keep gate, every one. Leave me to it, soldier.

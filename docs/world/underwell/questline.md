@@ -23,4 +23,8 @@ Greets you: *"...Mother?"* Walked away from: *"Don't go far..."*
   2. Then I am not entirely alone, just yet.
   3. I'll walk with you, if you'll have me. I've forgotten the way up, but you came down it, so you must know.
 
-### Gone, once **monkFreed**
+### Walks with you, once **monkFreed**; sent home, waits at the Drowned Chapel (51, 55)
+
+- **waiting**
+  1. Ahh, you came back down. I kept to the warm stones, the few there are.
+  2. Hold out your hand again, and I'll walk with you.

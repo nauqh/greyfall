@@ -1,6 +1,6 @@
 "use client";
 
-import { AREAS, ATTRIBUTES, FOES, LANDS, MAPPED_AREAS, areaMap, type AreaId, type Levels, type WorldFlag } from "@greyfall/engine";
+import { AREAS, ATTRIBUTES, FOES, LANDS, MAPPED_AREAS, areaMap, companionOf, type AreaId, type Levels, type WorldFlag } from "@greyfall/engine";
 import { useMemo, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 
 import type { AtlasApi, DevState } from "../../game/AtlasScene";
@@ -337,7 +337,7 @@ function Hero({ s, set }: { s: DevState; set: AtlasApi["devSet"] }) {
 }
 
 function Screens({ s, api, onScreen }: { s: DevState; api: RefObject<AtlasApi | null>; onScreen: (screen: DevScreen) => void }) {
-  const shops = s.npcs.filter((n) => n.shop);
+  const shops = s.npcs.filter((n) => n.shop || companionOf(n.id));
   const button = (label: string, go: () => void, note?: string) => (
     <button key={label} type="button" className="devScreen" onClick={go}>
       {label}
@@ -354,9 +354,9 @@ function Screens({ s, api, onScreen }: { s: DevState; api: RefObject<AtlasApi | 
           {button("Travel map", () => onScreen("map"))}
         </div>
       </Section>
-      <Section title="Shops" count={shops.length}>
+      <Section title="Shops and companions" count={shops.length}>
         {shops.length === 0 ? (
-          <p className="devHint">No merchant in this area.</p>
+          <p className="devHint">No merchant or companion in this area.</p>
         ) : (
           <div className="devScreens">{shops.map((n) => button(n.name, () => api.current?.devTalk(n.id)))}</div>
         )}

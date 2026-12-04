@@ -160,7 +160,7 @@ function choiceIcon(label: string): string {
   if (label === "Talk") return ICON.talk;
   if (label === "Shop") return ICON.shop;
   if (label === "Sell") return ICON.gold;
-  if (label.startsWith("Hire")) return ICON.hire;
+  if (label === "Take along") return ICON.hire;
   return ICON.leave;
 }
 
