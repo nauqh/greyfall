@@ -44,8 +44,10 @@ against one over a room code. The design is in
 
 ## Current state
 
-The Atlas is the focus. Tidewake and Lanternport are playable; the campaign is
-built area by area: Emberwood and the Ember Bull are the next slice.
+The Atlas is the focus, and the whole of it is built: all 27 areas, Tidewake to
+the Grey Keep, with every boss in place and the folk's questlines, forks and
+contracts. The numbers are still the starting values. Next is tuning them from
+a full run, logged area by area at `/atlas/run`.
 
 The real-time war is playable solo against the red AI. Versus is auto chess:
 three AI clans solo, or one against one online joined by a room code. Each
@@ -53,16 +55,15 @@ planning phase lasts 30s and ends early once both players are ready.
 
 ## Goals
 
-- Finish the Atlas first slice: Lanternport, Emberwood, the Ember Bull, the
-  Ember Key.
-- Then the rest of Aurum: Kingsrest, Brasscrag, Greyfall.
+- Play the Atlas from the shore to the Grey Warlord and tune it from the run:
+  deaths, time, gold and level in each area.
 - Balance the war and give the AI real-time play of its own.
 - Lockstep multiplayer on the island. The engine already takes commands
   between ticks, so this adds networking without touching the rules.
 - Server-authoritative matches, with fog filtered per player and saved games.
 - Launch as a Discord Activity with Discord sign-in, shareable replays and a
   leaderboard.
-- A minimap, sound and polish.
+- A minimap for the Atlas, and polish.
 
 ## Play
 
