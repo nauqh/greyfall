@@ -1,61 +1,21 @@
 "use client";
 
-import { AREAS, ATTRIBUTES, FOES, LANDS, MAPPED_AREAS, areaMap, companionOf, type AreaId, type Levels, type WorldFlag } from "@greyfall/engine";
-import { useMemo, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { AREAS, ATTRIBUTES, LANDS, MAPPED_AREAS, companionOf, type AreaId, type Levels } from "@greyfall/engine";
+import { useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 
 import type { AtlasApi, DevState } from "../../game/AtlasScene";
 import { CLASS_ROWS } from "./Creation";
 import "./dev.css";
 
-// A record, so a flag added to WorldFlag fails the typecheck until it is listed here.
-const FLAGS = Object.keys({
-  died: 1,
-  bullWon: 1,
-  embersGiven: 1,
-  wellDescended: 1,
-  monkFreed: 1,
-  moorGateOpen: 1,
-  watchLiftOpen: 1,
-  trollKey: 1,
-  hornedKey: 1,
-  greyfallReached: 1,
-  warlordDead: 1,
-  ladderDown: 1,
-  oldLiftDown: 1,
-  emberGateOpen: 1,
-  sistersStair: 1,
-  coffinStairOpen: 1,
-  drawnPlankDown: 1,
-  rockpileDown: 1,
-  hoistOpen: 1,
-  bambooDead: 1,
-  shellDead: 1,
-  tobinDown: 1,
-  tobinDeeper: 1,
-  ysoldeDeeper: 1,
-  anselRoused: 1,
-  anselAhead: 1,
-  watchmanOut: 1,
-  pennyFollows: 1,
-  wageOwed: 1,
-  ledgerSaved: 1,
-  anselHeld: 1,
-  ledgerBurned: 1,
-  tobinHome: 1,
-  tobinStays: 1,
-} satisfies Record<WorldFlag, 1>) as WorldFlag[];
-const KINDS = Object.keys(FOES);
 const TIERS = (["sky", "surface", "below"] as const).map((tier) => ({
   tier,
   lands: LANDS.map((land) => ({ land, areas: AREAS.filter((a) => a.land === land && a.tier === tier && MAPPED_AREAS.includes(a.id)) })).filter((l) => l.areas.length > 0),
 })).filter((t) => t.lands.length > 0);
 const TIER = { sky: "Sky", surface: "Surface", below: "Below" };
-const TABS = ["Go", "World", "Hero", "Screens"] as const;
+const TABS = ["Go", "Hero", "Screens"] as const;
 type Tab = (typeof TABS)[number];
 const TAB_KEY = "greyfall.devTab";
 export type DevScreen = "rest" | "level" | "travel" | "map" | "settings" | "create" | "prologue";
-
-const flip = <T,>(list: readonly T[], v: T): T[] => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
 /** Typing in a field stays in the field: the page's and the scene's keys listen on the window. */
 const keep = (e: KeyboardEvent): void => {
@@ -82,25 +42,6 @@ function Num({ value, min = 0, label, set }: { value: number; min?: number; labe
   );
 }
 
-function Checks<T extends string>({ title, all, on, set }: { title: string; all: readonly T[]; on: readonly T[]; set: (next: T[]) => void }) {
-  if (all.length === 0) return null;
-  return (
-    <section className="devSection">
-      <h3>
-        {title} <b>{on.filter((v) => all.includes(v)).length}</b>
-      </h3>
-      <div className="devGrid">
-        {all.map((v) => (
-          <label key={v} className="devCheck">
-            <input type="checkbox" checked={on.includes(v)} onChange={() => set(flip(on, v))} />
-            {v}
-          </label>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 function Section({ title, count, children }: { title: string; count?: number; children: ReactNode }) {
   return (
     <section className="devSection">
@@ -112,7 +53,7 @@ function Section({ title, count, children }: { title: string; count?: number; ch
   );
 }
 
-/** Dev mode's panel, in four tabs: where to go, the world's save, the hero, and the screens to open. It hides with the HUD. */
+/** Dev mode's panel, in three tabs: where to go, the hero, and the screens to open. It hides with the HUD. */
 export function DevPanel({
   state: s,
   api,
@@ -154,7 +95,6 @@ export function DevPanel({
       </nav>
       <div className="devBody">
         {tab === "Go" && <Go s={s} api={api} onArea={onArea} />}
-        {tab === "World" && <World s={s} set={set} />}
         {tab === "Hero" && <Hero s={s} set={set} />}
         {tab === "Screens" && <Screens s={s} api={api} onScreen={onScreen} />}
       </div>
@@ -240,39 +180,6 @@ function Go({ s, api, onArea }: { s: DevState; api: RefObject<AtlasApi | null>; 
           </div>
         ))}
       </Section>
-    </>
-  );
-}
-
-function World({ s, set }: { s: DevState; set: AtlasApi["devSet"] }) {
-  const [find, setFind] = useState("");
-  // Keys are kept by the kind of boss that drops them; these are the ones a gate or lock asks for.
-  const keys = useMemo(() => {
-    const asked = MAPPED_AREAS.flatMap((a) => {
-      const m = areaMap(a);
-      return [...m.exits.flatMap((e) => e.keys ?? []), ...(m.locks ?? []).map((l) => l.key)];
-    });
-    return [...new Set(asked.filter((k): k is string => !!k))];
-  }, []);
-  const q = find.trim().toLowerCase();
-  const match = (v: string): boolean => v.toLowerCase().includes(q);
-  return (
-    <>
-      <input className="devFind" type="search" placeholder="Find a flag, key or boss" value={find} onChange={(e) => setFind(e.target.value)} aria-label="Find" />
-      <Checks title="Flags" all={FLAGS.filter(match)} on={s.flags} set={(flags) => set({ flags })} />
-      <Checks title="Keys" all={keys.filter(match)} on={s.keys} set={(keys) => set({ keys })} />
-      <Checks title="Slain" all={KINDS.filter(match)} on={s.slain} set={(slain) => set({ slain })} />
-      <button
-        type="button"
-        className="devBtn devWide"
-        onClick={() => {
-          // AtlasScene's KINDLED; the scene draws its fires once, so a reload shows them cold.
-          localStorage.removeItem("greyfall.kindled");
-          location.reload();
-        }}
-      >
-        Unlight every fire
-      </button>
     </>
   );
 }
