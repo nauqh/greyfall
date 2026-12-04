@@ -98,10 +98,12 @@
 	font-weight: 700;
 	font-size: 15px;
 	font-variant-numeric: tabular-nums;
+	/* Paper grain, drawn so it tiles at any size: brown noise at a few percent. */
+	--grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .29 0 0 0 0 .2 0 0 0 0 .13 .16 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 	border: 2px solid var(--brown);
 	border-radius: 4px;
-	/* Flat paper: the pane's parchment darkens to its rim, which at this size takes half the screen. */
-	background: var(--paperRaised);
+	/* One flat ground: the pane's parchment darkens to its rim, which at this size takes half the screen. */
+	background: var(--grain), var(--paperRaised);
 	filter: drop-shadow(0 12px 24px rgb(0 0 0 / 0.3));
 	animation: packRise 260ms ease-out both;
 }
@@ -140,45 +142,77 @@
 	}
 }
 
-/* The pages as folder tabs standing on the head's rule; the open one is the paper's own colour and breaks it. */
+/* The pages named in one row across the head, as The Witcher 3 and KCD2 do, the page keys at its ends; the open one
+   rides the titles' ribbon and the rest stand as faded ink. The row sits on its own darker band of the paper, edge to
+   edge, as KCD2's head is a bar apart, rather than ruled from the page. */
 .packTop {
-	display: flex;
-	align-items: flex-end;
-	gap: 16px;
-	border-bottom: 2px solid var(--frame);
+	--padY: clamp(12px, 3vh, 24px);
+	--padX: clamp(16px, 2vw, 28px);
+	display: grid;
+	grid-template-columns: 1fr auto 1fr;
+	align-items: center;
+	margin: calc(-1 * var(--padY)) calc(-1 * var(--padX)) 0;
+	padding: calc(var(--padY) - 4px) var(--padX) 10px;
+	border-radius: 2px 2px 0 0;
+	background: color-mix(in srgb, var(--frame) 22%, transparent);
 }
 
 .packTabs {
+	grid-column: 2;
 	display: flex;
-	gap: 4px;
-	margin-bottom: -2px;
+	align-items: center;
+	gap: 6px;
+}
+
+.packTabs .keyCap:first-child {
+	margin-right: 10px;
+}
+
+.packTabs .keyCap:last-child {
+	margin-left: 10px;
 }
 
 .packTab {
-	padding: 6px 22px 4px;
-	border: 2px solid var(--frame);
-	border-radius: 6px 6px 0 0;
-	background: color-mix(in srgb, var(--frame) 18%, transparent);
+	display: flex;
+	align-items: center;
+	height: 48px;
+	padding: 0 14px;
+	border: 0 solid transparent;
+	background: none;
 	color: var(--mute);
 	font-family: var(--display), serif;
 	font-weight: 900;
-	font-size: 22px;
-	letter-spacing: 0.02em;
+	font-size: 20px;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	white-space: nowrap;
 	cursor: pointer;
 }
 
-.packTab.on {
-	border-bottom-color: var(--paperRaised);
-	background: var(--paperRaised);
+.packTab:not(.on):hover {
 	color: var(--brown);
 }
 
+.packTab.on {
+	/* The cloth's face sits a little under the middle of the art, its tails hang below: the word drops onto the face,
+	   the ribbon rises so cloth and tails together sit level with the other names. */
+	padding: 4px 6px 0;
+	translate: 0 -2px;
+	border-width: 0 48px;
+	border-image: url("/tiny-swords/ui/ribbonBlue.png") 0 128 fill / 0 48px stretch;
+	image-rendering: pixelated;
+	color: var(--cream);
+	-webkit-text-stroke: 4px var(--brown);
+	paint-order: stroke fill;
+	text-shadow: 0 2px 0 var(--brown);
+}
+
 .packAside {
+	grid-column: 3;
+	justify-self: end;
 	display: flex;
 	align-items: center;
 	gap: 8px;
-	margin-left: auto;
-	padding-bottom: 8px;
 	font-family: var(--display), serif;
 	font-weight: 800;
 	font-size: 15px;
@@ -207,7 +241,7 @@
 
 /* The goods, the picked one large, and the captain's numbers, left to right as The Witcher 3 lays its inventory. */
 .sackBody {
-	grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 320px;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 340px;
 	grid-template-rows: minmax(0, 1fr) auto;
 }
 
@@ -228,14 +262,12 @@
 	grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 300px;
 }
 
-/* A framed sheet, as every page of the menus sits in one. */
+/* A column straight on the sheet: the sheet's own frame is the only one. */
 .sackSheet {
 	display: flex;
 	flex-direction: column;
 	min-height: 0;
 	padding: 8px;
-	border: 2px solid var(--frame);
-	border-radius: 6px;
 }
 
 /* The goods one to a row, as Dark Souls lists them: the picture in its own frame, the name over what it gives. Past a
@@ -367,8 +399,8 @@
 	border-color: var(--goldLine);
 }
 
-/* Nothing to pick, no good to tell of: the empty sheet takes the good's column too. */
-.sackSheet:has(.sackEmpty) {
+/* Nothing felled, no page to tell of: the empty sheet takes the page's columns too. */
+.tasks > .sackSheet:has(.sackEmpty) {
 	grid-column: span 2;
 }
 
@@ -376,55 +408,113 @@
 	margin: auto;
 	max-width: 30ch;
 	text-align: center;
+	font-size: 16px;
+	font-style: italic;
 	color: var(--mute);
+}
+
+/* Gold rules over and under, so an empty page reads as left blank on purpose. */
+.sackEmpty::before,
+.sackEmpty::after {
+	content: "";
+	display: block;
+	width: 120px;
+	height: 1px;
+	margin: 14px auto;
+	background: linear-gradient(90deg, transparent, var(--goldLine), transparent);
 }
 
 /* The status sheet: who heads it, then each number on its own line beside its icon. */
 /* The captain as they stand in the field, after The Witcher 3's and Kingdom Come's figure beside the numbers. */
+/* The captain in the middle, as The Witcher 3 and Kingdom Come stand theirs between the goods and the numbers: the
+   name over the figure, the weapon, coat and oil down its left and the charms down its right. */
+.sackCaptain {
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+}
+
 .sackWho {
 	display: grid;
-	grid-template-columns: auto 1fr auto;
-	align-items: center;
-	gap: 8px;
-	padding: 0 6px 8px;
-	border-bottom: 1px solid var(--frame);
+	justify-items: center;
+	gap: 2px;
+	padding-top: 4px;
 	font-family: var(--display), serif;
-	font-weight: 800;
-	font-size: 16px;
+	font-weight: 900;
+	font-size: 22px;
+	color: var(--brown);
 }
 
 .sackWho small {
-	display: block;
-	font-family: var(--book), serif;
+	font-family: var(--display), serif;
+	font-weight: 800;
 	font-size: 13px;
-	letter-spacing: 0.08em;
+	letter-spacing: 0.12em;
 	text-transform: uppercase;
-	color: var(--mute);
+	color: var(--gold);
+}
+
+/* The standing of the hold underfoot, under the captain's name, as Kingdom Come shows a town's regard where it applies. */
+.sackHold {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin-top: 6px;
+	font-family: var(--book), serif;
+	font-weight: 700;
+	font-size: 15px;
+	color: var(--bark);
+}
+
+.sackDoll {
+	display: grid;
+	grid-template: repeat(3, auto) / auto 192px auto;
+	grid-auto-flow: column;
+	align-items: center;
+	column-gap: 16px;
+	row-gap: 6px;
 }
 
 .sackFigure {
-	width: 96px;
-	height: 96px;
-	margin: -12px -8px -16px -16px;
+	grid-row: 1 / 4;
+	width: 192px;
+	height: 192px;
 	background-repeat: no-repeat;
 	image-rendering: pixelated;
+	/* The frame is mostly air around the captain: grown, the figure fills the space between the slots. */
+	scale: 1.6;
 }
 
-/* The charm slots, filled or empty, as Dark Souls lays its rings beside the character. */
-.sackCharms {
-	display: flex;
-	gap: 8px;
-	padding: 0 4px;
+
+
+.sackGear {
+	display: grid;
+	justify-items: center;
+	gap: 2px;
+	margin: 0;
 }
 
-.sackCharms .sackIcon {
+.sackGear .sackIcon {
+	grid-row: auto;
 	width: 56px;
 	height: 56px;
 }
 
+.sackGear figcaption {
+	font-family: var(--display), serif;
+	font-weight: 800;
+	font-size: 11px;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	color: var(--mute);
+}
+
+
+
+
+
 .sackStatus {
-	overflow-y: auto;
-	scrollbar-width: none;
+	overflow: hidden;
 }
 
 .sackStatus .sackStats {
@@ -453,13 +543,6 @@
 	background: color-mix(in srgb, var(--frame) 12%, transparent);
 }
 
-.sackWho b {
-	font-size: 13px;
-	letter-spacing: 0.12em;
-	text-transform: uppercase;
-	color: var(--gold);
-	white-space: nowrap;
-}
 
 .sackStats {
 	display: flex;
@@ -526,12 +609,32 @@
 	color: var(--bark);
 }
 
+/* The picked good at the goods' foot, its picture beside its name. */
+.sackPick {
+	display: grid;
+	grid-template-columns: auto 1fr;
+	align-content: start;
+	column-gap: 16px;
+	row-gap: 4px;
+	flex: none;
+	max-height: 45%;
+	margin-top: 8px;
+	padding: 12px 4px 0;
+	border-top: 1px solid var(--goldLine);
+}
+
+.sackPick p {
+	grid-column: 1 / -1;
+	margin-top: 6px;
+}
+
 .sackLook {
+	grid-row: span 3;
+	align-self: start;
 	display: grid;
 	place-items: center;
-	width: 128px;
+	width: 88px;
 	aspect-ratio: 1;
-	margin-bottom: 8px;
 	border: 2px solid var(--frame);
 	border-radius: 4px;
 	background: radial-gradient(circle, var(--paperRaised), color-mix(in srgb, var(--frame) 35%, var(--paper)));
@@ -617,7 +720,8 @@
 .taskPlace h3 {
 	margin: 12px 4px 6px;
 	padding-bottom: 4px;
-	border-bottom: 1px solid var(--goldLine);
+	border-bottom: 1px solid;
+	border-image: linear-gradient(90deg, var(--goldLine), transparent) 1;
 	font-family: var(--display), serif;
 	font-weight: 800;
 	font-size: 12px;
@@ -629,10 +733,11 @@
 /* What the trade goods fetch, all told, at the right of their head. */
 .sackGoods h3 {
 	display: flex;
-	justify-content: space-between;
+	align-items: center;
 }
 
 .sackGoods h3 span {
+	margin-left: auto;
 	letter-spacing: 0.08em;
 	color: var(--mute);
 }
@@ -876,7 +981,6 @@
 	background: var(--rust);
 }
 
-.beastLearn,
-.beastNone {
+.beastLearn {
 	color: var(--mute);
 }

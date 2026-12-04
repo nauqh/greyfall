@@ -10,17 +10,13 @@ import "./sack.css";
 
 const PAGES = ["Sack", "Tasks", "Bestiary"] as const;
 type Page = (typeof PAGES)[number];
-/** Each page's own key, as Kingdom Come: Deliverance II opens its one menu at the inventory on I and the journal on J. */
-const KEY: Record<string, Page> = { tab: "Sack", j: "Tasks", b: "Bestiary" };
-/** The columns that tell of the pick, which R/F scroll: with no mouse to wheel them, a long one would hide its foot. */
-const READ = ".sackNote, .sackStatus, .taskPlace";
 /** Set once the sack has been opened; until then, from the first good past the gift (Hollis's gaff), the field keeps telling the player Tab opens it. */
 const OPENED = "greyfall.sackOpened";
 
 /**
  * The field menu, after The Witcher 3 and Kingdom Come: Deliverance II: one screen over the paused world, the sack and
- * the tasks as folder tabs on it. Tab or J opens it at its page and shuts it from there, the other key turns to the
- * other page, A/D turn pages, Esc shuts it. Without `tasks` (the dev route keeps its questline board on J) it is the sack alone.
+ * the tasks as folder tabs on it. Tab opens it at the sack and shuts it, A/D turn pages, Esc shuts it. Without `tasks`
+ * (the dev route keeps its questline board on J) it is the sack alone.
  */
 export function Pack({ sack, gold, area, tracked, tasks, onOpen, onTrack, onWear }: { sack: SackView; gold: number; area: AreaId; tracked: string | null; tasks: boolean; onOpen: (open: boolean) => void; onTrack: (id: string) => void; onWear: (item: ItemName) => void }) {
   const [page, setPage] = useState<Page | null>(null);
@@ -53,16 +49,10 @@ export function Pack({ sack, gold, area, tracked, tasks, onOpen, onTrack, onWear
     const key = (e: KeyboardEvent): void => {
       if (typing(e.target) || e.ctrlKey || e.altKey || e.metaKey) return;
       const k = e.key.toLowerCase();
-      // Held, it keeps scrolling, so the repeat is let through here only.
-      if (page && (k === "r" || k === "f")) {
-        for (const el of document.querySelectorAll<HTMLElement>(`.pack :is(${READ})`)) el.scrollBy({ top: k === "r" ? -120 : 120, behavior: "smooth" });
-        return;
-      }
       if (e.repeat) return;
-      const to = KEY[k];
-      if (to && pages.includes(to)) {
+      if (k === "tab") {
         e.preventDefault();
-        setPage((p) => (p === to ? null : to));
+        setPage((p) => (p ? null : "Sack"));
       } else if (page === null) return;
       else if (k === "escape") setPage(null);
       else if (k === "a" || k === "d" || k === "arrowleft" || k === "arrowright") {
@@ -94,11 +84,13 @@ export function Pack({ sack, gold, area, tracked, tasks, onOpen, onTrack, onWear
           <div className="packSheet">
             <header className="packTop">
               <div className="packTabs" role="tablist" aria-label="Menu">
+                {pages.length > 1 && <kbd className="keyCap" aria-hidden>A</kbd>}
                 {pages.map((p) => (
                   <button key={p} type="button" role="tab" aria-selected={p === view} className={`packTab${p === view ? " on" : ""}`} onMouseDown={(e) => e.preventDefault()} onClick={() => setPage(p)}>
                     {p}
                   </button>
                 ))}
+                {pages.length > 1 && <kbd className="keyCap" aria-hidden>D</kbd>}
               </div>
               {view === "Sack" ? (
                 <span className="packAside">
@@ -115,7 +107,7 @@ export function Pack({ sack, gold, area, tracked, tasks, onOpen, onTrack, onWear
                 </span>
               )}
             </header>
-            {view === "Sack" ? <SackPage sack={sack} onWear={page ? onWear : () => {}} /> : view === "Tasks" ? <TasksPage area={area} tracked={tracked} onTrack={onTrack} /> : <BestiaryPage />}
+            {view === "Sack" ? <SackPage sack={sack} area={area} onWear={page ? onWear : () => {}} /> : view === "Tasks" ? <TasksPage area={area} tracked={tracked} onTrack={onTrack} /> : <BestiaryPage />}
           </div>
         </div>
       )}

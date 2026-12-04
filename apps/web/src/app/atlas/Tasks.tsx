@@ -126,7 +126,7 @@ export function TasksPage({ area, tracked, onTrack }: { area: AreaId; tracked: s
           </section>
         )}
       </div>
-      <KeyHints className="sackKeys" keys={trackable === null ? "A/D page   W/S pick   R/F scroll   Esc close" : `A/D page   W/S pick   R/F scroll   E ${following ? "unfollow" : "follow"}   Esc close`} />
+      <KeyHints className="sackKeys" keys={trackable === null ? "W/S pick   Esc close" : `W/S pick   E ${following ? "unfollow" : "follow"}   Esc close`} />
     </>
   );
 }

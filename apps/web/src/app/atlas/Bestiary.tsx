@@ -88,7 +88,6 @@ export function BestiaryPage() {
       <div className="packBody tasks">
         <section className="sackSheet taskList" aria-label="Bestiary">
           <h3>Felled</h3>
-          {pages.length === 0 && <p className="beastNone">Nothing felled yet. Each kind gets a page the first time one falls.</p>}
           {pages.map((b, i) => (
             <button
               key={b.kind}
@@ -107,6 +106,11 @@ export function BestiaryPage() {
             </button>
           ))}
         </section>
+        {pages.length === 0 && (
+          <section className="sackSheet">
+            <p className="sackEmpty">Nothing felled yet. Each kind gets a page the first time one falls.</p>
+          </section>
+        )}
         {p && (
           <section className="sackSheet sackNote taskNote" aria-live="polite">
             <header>
@@ -139,7 +143,7 @@ export function BestiaryPage() {
           </section>
         )}
       </div>
-      <KeyHints className="sackKeys" keys="A/D page   W/S pick   R/F scroll   Esc close" />
+      <KeyHints className="sackKeys" keys="W/S pick   Esc close" />
     </>
   );
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { NOTICES, NPCS, RANKS, greeting, price, rankIn, standings } from "../src/index.ts";
+import { NOTICES, NPCS, RANKS, greeting, holdOf, price, rankIn, standings } from "../src/index.ts";
 
 const of = (facts: string[]) => standings(new Set(facts));
 
@@ -53,5 +53,11 @@ describe("a merchant of a hold", () => {
       expect(greeting(m, 0)).toBe(m.greet);
       expect(greeting(m, 3)).toBe(m.greets![2]);
     }
+  });
+
+  it("puts each merchant in their own hold's lands, and the wilds in none", () => {
+    for (const m of NPCS.filter((n) => n.shop?.hold)) expect(holdOf(m.area)).toBe(m.shop!.hold);
+    expect(holdOf("harbour")).toBe("lanternport");
+    expect(holdOf("deeps")).toBeUndefined();
   });
 });

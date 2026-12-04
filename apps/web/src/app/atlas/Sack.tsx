@@ -1,4 +1,4 @@
-import { CHARM_SLOTS, type ItemName } from "@greyfall/engine";
+import { CHARM_SLOTS, holdOf, type AreaId, type ItemName } from "@greyfall/engine";
 import { useEffect, useRef, useState } from "react";
 
 import type { SackView } from "../../game/AtlasScene";
@@ -40,10 +40,10 @@ const STEP: Record<string, number> = { w: -1, arrowup: -1, s: 1, arrowdown: 1 };
 /** What a worn good's slot is called, as the note under it says. */
 const SLOT_WORD = { charm: "Charm", weapon: "Weapon", armour: "Armour", oil: "Oil" } as const;
 
-/** The sack's page of the field menu, after a Souls inventory: the goods down one sheet, what the picked one is beside
- *  them, the captain's numbers on the right as The Witcher 3 keeps its stats. W/S or the arrows pick a good; E puts a
+/** The sack's page of the field menu, after The Witcher 3 and Kingdom Come: the goods down the left, the picked good at their
+ *  foot as Kingdom Come tells of its pick, the captain in the middle with what they wear about them, their numbers on the right. W/S or the arrows pick a good; E puts a
  *  charm, weapon or coat on or takes it off, as Kingdom Come equips from its inventory. */
-export function SackPage({ sack, onWear }: { sack: SackView; onWear: (item: ItemName) => void }) {
+export function SackPage({ sack, area, onWear }: { sack: SackView; area: AreaId; onWear: (item: ItemName) => void }) {
   const [pick, setPick] = useState(0);
   const pickRef = useRef(pick);
   pickRef.current = pick;
@@ -81,6 +81,17 @@ export function SackPage({ sack, onWear }: { sack: SackView; onWear: (item: Item
   const stats = ORDER.flatMap((k) => sack.stats.filter((s) => s.key === k));
   const worn = sack.items.filter((s) => s.slot === "charm" && s.worn);
   const charms = worn.length;
+  // Only the hold the captain stands in, as its folk's word is the one that counts here; none out in the wilds.
+  const hold = sack.standing.find((h) => h.hold === holdOf(area));
+  const gear = (["weapon", "armour", "oil"] as const).map((k) => [k, sack.items.find((s) => s.slot === k && s.worn)] as const);
+  const slot = (label: string, s: SackView["items"][number] | undefined, key: string) => (
+    <figure key={key} className="sackGear">
+      <span className="sackIcon" title={s?.label ?? "Empty"}>
+        {s && <ItemIcon icon={s.icon} size={48} />}
+      </span>
+      <figcaption>{label}</figcaption>
+    </figure>
+  );
   const name = sack.name ?? "The Wanderer";
   const cls = CLASS_ROWS.find((c) => c.cls === sack.cls) ?? CLASS_ROWS[0]!;
   // Kept goods come first in the list, then the trade goods, each under its own head as Kingdom Come sorts its inventory.
@@ -131,43 +142,46 @@ export function SackPage({ sack, onWear }: { sack: SackView; onWear: (item: Item
           ) : (
             <p className="sackEmpty">Empty. Merchants sell goods you keep for good, and the folk give some.</p>
           )}
+          {good && (
+            <div className="sackNote sackPick" aria-live="polite">
+              <span className="sackLook">
+                <ItemIcon icon={good.icon} size={72} />
+              </span>
+              <b>{good.label}</b>
+              <small>{good.gives}</small>
+              {good.slot && (
+                <em className="sackSlot">
+                  {SLOT_WORD[good.slot]}, {good.slot === "oil" ? (good.worn ? "on the blade" : "not on the blade") : good.worn ? "worn" : good.slot === "charm" && charms >= CHARM_SLOTS ? `${CHARM_SLOTS} charms already worn` : "not worn"}
+                </em>
+              )}
+              {good.about && <p>{good.about}</p>}
+            </div>
+          )}
         </section>
-        {good && (
-          <section className="sackSheet sackNote" aria-live="polite">
-            <span className="sackLook">
-              <ItemIcon icon={good.icon} size={96} />
-            </span>
-            <b>{good.label}</b>
-            <small>{good.gives}</small>
-            {good.slot && (
-              <em className="sackSlot">
-                {SLOT_WORD[good.slot]}, {good.slot === "oil" ? (good.worn ? "on the blade" : "not on the blade") : good.worn ? "worn" : good.slot === "charm" && charms >= CHARM_SLOTS ? `${CHARM_SLOTS} charms already worn` : "not worn"}
-              </em>
+        <section className="sackSheet sackCaptain" aria-label="Captain">
+          <header className="sackWho">
+            {name}
+            <small>
+              {cls.name}, level {sack.level}
+            </small>
+            {hold && (
+              <span className="sackHold" title={hold.off ? `${Math.round(hold.off * 100)}% off ${hold.name}'s prices` : `A stranger in ${hold.name}`}>
+                <RankIcon rank={hold.level} size={20} />
+                {hold.rank} in {hold.name}
+              </span>
             )}
-            {good.about && <p>{good.about}</p>}
-          </section>
-        )}
-        <section className="sackSheet sackStatus" aria-label="Status">
-          <div className="sackWho">
+          </header>
+          <div className="sackDoll">
+            {gear.map(([k, s]) => slot(SLOT_WORD[k], s, k))}
             <span
               className="sackFigure"
               aria-hidden="true"
-              style={{ backgroundImage: `url("${packUrl(cls.idle)}")`, backgroundSize: `${(cls.frames * cls.frame) / 2}px ${cls.frame / 2}px` }}
+              style={{ backgroundImage: `url("${packUrl(cls.idle)}")`, backgroundSize: `${cls.frames * 192}px 192px` }}
             />
-            <span>
-              {name}
-              <small>{cls.name}</small>
-            </span>
-            <b>Level {sack.level}</b>
+            {Array.from({ length: CHARM_SLOTS }, (_, i) => slot("Charm", worn[i], `charm${i}`))}
           </div>
-          <h3>Charms</h3>
-          <div className="sackCharms">
-            {Array.from({ length: CHARM_SLOTS }, (_, i) => worn[i]).map((c, i) => (
-              <span key={c?.label ?? `empty${i}`} className="sackIcon" title={c?.label ?? "Empty"}>
-                {c && <ItemIcon icon={c.icon} size={48} />}
-              </span>
-            ))}
-          </div>
+        </section>
+        <section className="sackSheet sackStatus" aria-label="Status">
           <h3>Attributes</h3>
           <dl className="sackStats">
             {STATS.map((s) => (
@@ -177,18 +191,6 @@ export function SackPage({ sack, onWear }: { sack: SackView; onWear: (item: Item
                   {s.name}
                 </dt>
                 <dd>{sack.attributes[s.stat]}</dd>
-              </div>
-            ))}
-          </dl>
-          <h3>Standing</h3>
-          <dl className="sackStats">
-            {sack.standing.map((h) => (
-              <div key={h.name} title={h.off ? `${Math.round(h.off * 100)}% off ${h.name}'s prices` : `A stranger in ${h.name}`}>
-                <dt>
-                  <RankIcon rank={h.level} size={20} />
-                  {h.name}
-                </dt>
-                <dd>{h.rank}</dd>
               </div>
             ))}
           </dl>
@@ -205,7 +207,7 @@ export function SackPage({ sack, onWear }: { sack: SackView; onWear: (item: Item
             ))}
           </dl>
         </section>
-        <KeyHints className="sackKeys" keys={`A/D page   W/S pick${good?.slot ? `   E ${good.slot === "oil" ? (good.worn ? "wipe off" : "rub on") : good.worn ? "take off" : "wear"}` : ""}   R/F scroll   Esc close`} />
+        <KeyHints className="sackKeys" keys={`W/S pick${good?.slot ? `   E ${good.slot === "oil" ? (good.worn ? "wipe off" : "rub on") : good.worn ? "take off" : "wear"}` : ""}   Esc close`} />
       </div>
     </>
   );

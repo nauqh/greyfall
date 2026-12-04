@@ -380,7 +380,7 @@ export interface SackView {
   /** Each attribute as it stands: the class's start and the levels bought on it. */
   attributes: Levels;
   /** Each hold's standing: its name, its rank's word, the share off its merchants' prices, points to the next rank. */
-  standing: { name: string; rank: string; level: number; off: number; next: number | null }[];
+  standing: { hold: Hold; name: string; rank: string; level: number; off: number; next: number | null }[];
 }
 
 /** After the Souls games' merchants: a name over a short list, one option picked; a good says what it gives. */
@@ -694,7 +694,7 @@ const HOVER = 0.28;
 const FIRE: Sheet = { file: "Effects/Fire/Fire.png", frame: 128, anchor: 0.8 };
 const FENCE = "Enemy Pack/Extra/Wooden Fence/Wooden Fence_64x64 tile.png";
 
-const FONT = '"Cinzel", serif';
+const FONT = '"EB Garamond", serif';
 const BOOK = '"EB Garamond", serif';
 
 /** The area a sea tile takes its light from: the nearest within this many tiles. */
@@ -2954,7 +2954,7 @@ export class AtlasScene extends Phaser.Scene {
     const goods = (Object.entries(held()) as [LootName, number][]).filter(([, n]) => n > 0).map(([loot, n]) => ({ label: loot, icon: ITEM_ICON[loot], count: n, worth: LOOT[loot].worth, gives: `${LOOT[loot].worth} gold each to ${NPCS.find((m) => m.id === LOOT[loot].buyer)?.name}`, about: LOOT[loot].about }));
     const cls = heroClass();
     const attributes = Object.fromEntries(ATTRIBUTES.map((a) => [a, CLASSES[cls].start[a] + lv[a]])) as Levels;
-    const standing = standings(this.deeds()).map((h) => ({ name: h.name, rank: RANKS[h.rank]!, level: h.rank, off: OFF[h.rank]!, next: h.next }));
+    const standing = standings(this.deeds()).map((h) => ({ hold: h.hold, name: h.name, rank: RANKS[h.rank]!, level: h.rank, off: OFF[h.rank]!, next: h.next }));
     this.hooks.onSack?.({ name: stored<string | null>(NAME, null), items: [...items.map((i) => ({ ...sackItem(i), ...(slotOf(i) && { slot: slotOf(i), worn: isOn(i) }) })), ...goods], stats, level, cls, attributes, standing });
   }
 

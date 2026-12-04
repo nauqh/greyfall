@@ -33,14 +33,17 @@ it shows.
 
 The sack and the tasks are one screen (`atlas/Pack.tsx`, styles in
 `atlas/sack.css`), after The Witcher 3 and Kingdom Come: Deliverance II: one
-sheet over the paused, blurred world, the pages as folder tabs on its head.
-Each page has its own key, as KCD2 opens its menu at the inventory on I and the
-journal on J: Tab opens at the sack, J at the tasks, B at the bestiary; the open
-page's key or Esc shuts it, another page's key turns to it, A/D turn pages, and R/F
-scroll the columns that tell of the pick, there being no mouse to wheel them. The sack's
+sheet over the paused, blurred world. The pages are named in one row across its
+head, as both games do, with the page keys A and D at its ends; the open page rides
+the titles' blue ribbon, the rest are faded ink. The columns stand straight on the
+sheet, unframed: its frame is the only one.
+Tab opens it at the sack and Tab or Esc shuts it from any page; the pages are
+tabs, so A/D turn them. The sack's
 columns run goods (kept, then trade goods with what they fetch, as KCD2 sorts
-its inventory), the picked good large, then the captain: figure, class,
-attributes, standing in each hold and numbers, as both games keep the character beside the goods. The
+its inventory), then the captain in the middle as both games stand theirs between
+goods and numbers: name, class and level over the figure, weapon, armour and oil
+down its left, the charms down its right, and the picked good under it; then
+attributes, standing in each hold and numbers. The
 tasks run list, the picked task's story and steps, then where it leads: the
 place, its land, its blurb and the road there, as The Witcher 3's journal names
 a quest's region. The bestiary runs the kinds felled (the pack's portrait, the
@@ -98,9 +101,9 @@ The chapel has a shop and stands near enough to everything:
 | Bonfire rest | `pnpm shot atlas/dev/chapel out.png --click Rest` |
 | Pause menu | `pnpm shot atlas/dev/chapel out.png --keys Escape` |
 | Tracked task | `pnpm shot atlas/dev/chapel out.png --no-dev` |
-| Field menu, tasks | `pnpm shot atlas/harbour out.png 20000 --keys j` (a fresh save) |
-| Field menu, sack | `pnpm shot atlas/harbour out.png 20000 --keys j,d` |
-| Field menu, bestiary | `pnpm shot atlas/harbour out.png 20000 --keys b` (empty on a fresh save) |
+| Field menu, tasks | `pnpm shot atlas/harbour out.png 20000 --keys Tab,d` (a fresh save) |
+| Field menu, sack | `pnpm shot atlas/harbour out.png 20000 --keys Tab` |
+| Field menu, bestiary | `pnpm shot atlas/harbour out.png 20000 --keys Tab,a` (empty on a fresh save) |
 | Questline board (dev) | `pnpm shot atlas/dev/harbour out.png --keys j` |
 
 The board's wood and ribbon load late: give it the 4000ms wait. Leave `--scale` at
