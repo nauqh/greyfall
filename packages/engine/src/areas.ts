@@ -1314,26 +1314,28 @@ function ramparts(): AreaMap {
   who("skullGuard", 38, 34);
   for (const c of [36, 40]) prop("skullSpike", c, 27);
   prop("goldStone", 33, 29);
-  // Anvil Row: houses either side of the row, the armoury's yard on its south side, the taken armourers hammering at
-  // the anvils; the Shambles at its east end, where the thieves have their fire and their loot.
+  // Anvil Row: houses either side of the row, the taken still hammering at the north side's walls as if mending them;
+  // the Shambles at its east end, where the thieves have their fire and their loot.
   row([21, 24, 27, 30, 46, 49, 52, 55], 37, [52]);
   row([20, 23, 34, 37, 40, 43, 46], 43);
-  for (const [c, r, art] of [[27, 42, "tools"], [30, 43, "woodPile"], [31, 42, "tools"]] as const) prop(art, c, r, pinned);
   prop("goldStone", 29, 44);
-  for (const [c, r, flip] of [[27, 43, false], [29, 42, true], [30, 42, false]] as const) taken("pawn", c, r, { act: "hammer", flip });
+  for (const [c, flip] of [[32, true], [44, false], [51, true]] as const) taken("pawn", c, 37, { act: "hammer", flip });
   who("skull", 22, 40, { to: { col: 31, row: 40 } });
   t.campfires.push({ col: 52, row: 42 });
   prop("goldStone", 50, 44);
   for (const [c, r] of [[50, 42], [54, 43], [53, 40]] as const) who("thief", c, r, { flip: c > 52 });
-  // The Woodyard in the trees behind the ward: the taken fell at the wood's edge and stack it by their huts, and two
-  // carry it on to the garrison's stores. A tree stands where the axe's blade lands, as fell() measures it.
+  // The Woodyard in the trees behind the ward: the taken fell at the wood's edge and stack it by their huts, and the
+  // carrier at the west hut hauls each full pile to the stack in the pen below, fenced close round it as Lanternport's
+  // is. A tree stands where the axe's blade lands, as fell() measures it.
   for (const [c, r] of [[61, 26], [71, 26]] as const) prop("house1", c, r, wall);
   for (const [c, r] of [[64, 28], [68, 29]] as const) prop("logPile", c, r, pinned);
   for (const [home, chop, left] of [[[63, 29], [63, 16], false], [[66, 28], [66, 19], true], [[69, 30], [71, 29], false]] as const) {
     prop("tree", chop[0] + (left ? -0.375 : 1.375), chop[1] + 0.6, pinned);
     taken("pawn", home[0], home[1], { act: "fell", to: { col: chop[0], row: chop[1] }, flip: left });
   }
-  for (const [c, r] of [[52, 25], [55, 27]] as const) taken("pawn", c, r, { act: "fetch", to: { col: 65, row: 30 }, flip: true });
+  t.fences.push({ col: 56, row: 31, w: 5, h: 3, gate: 2, gateW: 1 });
+  prop("logStack", 59, 32.3);
+  taken("pawn", 61, 27, { act: "carry" });
   for (const [c, r, art] of [[60, 30, "stump"], [61, 17, "stump"], [66, 15, "stump"]] as const) prop(art, c, r);
   who("gnoll", 61, 35, { to: { col: 61, row: 39 } });
   prop("goldStone", 66, 15);
