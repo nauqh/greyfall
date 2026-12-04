@@ -72,6 +72,13 @@
 	color: var(--gold);
 }
 
+/* The hold's standing under the name: what it takes off the prices, in the ink of a rise. */
+.shopStanding {
+	font-weight: 700;
+	font-size: 13px;
+	color: var(--good);
+}
+
 .shop .panelHeading {
 	margin-bottom: 6px;
 }

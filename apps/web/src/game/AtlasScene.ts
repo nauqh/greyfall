@@ -79,6 +79,15 @@ import {
   canHeavy,
   baneOf,
   bites,
+  standings,
+  rankIn,
+  price,
+  greeting,
+  noticeFacts,
+  RANKS,
+  OFF,
+  HOLDS,
+  type Hold,
   bestiaryPage,
   FAMILIES,
   type Bane,
@@ -366,6 +375,8 @@ export interface SackView {
   cls: HeroClass;
   /** Each attribute as it stands: the class's start and the levels bought on it. */
   attributes: Levels;
+  /** Each hold's standing: its name, its rank's word, the share off its merchants' prices, points to the next rank. */
+  standing: { name: string; rank: string; off: number; next: number | null }[];
 }
 
 /** After the Souls games' merchants: a name over a short list, one option picked; a good says what it gives. */
@@ -382,6 +393,8 @@ export interface MenuView {
   role: string;
   /** What they called out as the captain came near. */
   greet: string;
+  /** The merchant's hold's standing and what it takes off their prices, once it is more than a stranger's. */
+  standing?: string;
   options: { label: string; note?: string; icon?: ShopIcon; gives?: string; sold?: boolean; about?: string; afford?: boolean; change?: StatLine[]; held?: string }[];
   pick: number;
   /** Gold carried. */
@@ -893,6 +906,8 @@ function restPoint(): { area: AreaId; col: number; row: number } | null {
 const GOLD = "greyfall.gold";
 /** Each notice's foes felled so far, or "paid" once its gold is taken. */
 const NOTICED = "greyfall.notices";
+/** Each hold's rank as last told, so a rise is told once. */
+const STANDING = "greyfall.standing";
 /** Each kind felled, how many times: the bestiary's pages. */
 const BESTIARY = "greyfall.bestiary";
 const noticed = (): Record<string, number | "paid"> => stored(NOTICED, {});
@@ -1293,6 +1308,8 @@ export class AtlasScene extends Phaser.Scene {
     this.heard = remembered(HEARD);
     this.met = remembered(MET);
     this.flags = remembered(FLAGS);
+    // A save from before standing starts where its deeds already put it, with no word of a rise.
+    if (stored<Record<string, number> | null>(STANDING, null) === null) this.heedStanding(true);
     this.cls = heroClass();
     renameGoods();
     // Ashore anywhere past the Ring, whatever was lent on the Landing is gone: by the boat, or washed up off the troll.
@@ -2863,8 +2880,9 @@ export class AtlasScene extends Phaser.Scene {
     const shop = f.npc.shop!;
     const bought = remembered(BOUGHT);
     if (bought.has(item)) return (play(ERROR), this.callOut(f, shop.sold));
-    if (this.gold < ITEMS[item].cost) return (play(ERROR), this.callOut(f, shop.poor));
-    this.setGold(this.gold - ITEMS[item].cost);
+    const cost = this.priceAt(f, item);
+    if (this.gold < cost) return (play(ERROR), this.callOut(f, shop.poor));
+    this.setGold(this.gold - cost);
     play(COINS);
     this.gain(item);
     this.menu!.pick = this.stock(f).indexOf(item);
@@ -2925,7 +2943,8 @@ export class AtlasScene extends Phaser.Scene {
     const goods = (Object.entries(held()) as [LootName, number][]).filter(([, n]) => n > 0).map(([loot, n]) => ({ label: loot, icon: ITEM_ICON[loot], count: n, worth: LOOT[loot].worth, gives: `${LOOT[loot].worth} gold each to ${NPCS.find((m) => m.id === LOOT[loot].buyer)?.name}`, about: LOOT[loot].about }));
     const cls = heroClass();
     const attributes = Object.fromEntries(ATTRIBUTES.map((a) => [a, CLASSES[cls].start[a] + lv[a]])) as Levels;
-    this.hooks.onSack?.({ name: stored<string | null>(NAME, null), items: [...items.map((i) => ({ ...sackItem(i), ...(slotOf(i) && { slot: slotOf(i), worn: isOn(i) }) })), ...goods], stats, level, cls, attributes });
+    const standing = standings(this.deeds()).map((h) => ({ name: h.name, rank: RANKS[h.rank]!, off: OFF[h.rank]!, next: h.next }));
+    this.hooks.onSack?.({ name: stored<string | null>(NAME, null), items: [...items.map((i) => ({ ...sackItem(i), ...(slotOf(i) && { slot: slotOf(i), worn: isOn(i) }) })), ...goods], stats, level, cls, attributes, standing });
   }
 
   /** Who walks with the captain: the one companion stored, while their questline still lets them (older saves kept three). */
@@ -3003,7 +3022,8 @@ export class AtlasScene extends Phaser.Scene {
         const after = kit(new Set([...bought, item]), levels(), heroClass(), wearIfFree(worn(), item));
         const changed: (keyof Kit)[] = slotOf(item) === "weapon" ? ["attack", "swing", "reach"] : (Object.keys(ITEMS[item].adds) as (keyof Kit)[]);
         const change = changed.map((k) => ({ label: STATS[k].label, now: statWords(k, this.gear), after: statWords(k, after) }));
-        return { label: item, note: `${ITEMS[item].cost}`, icon: ITEM_ICON[item], gives: gives(item), sold, about: ITEMS[item].about, afford: !sold && this.gold >= ITEMS[item].cost, change };
+        const cost = this.priceAt(f, item);
+        return { label: item, note: `${cost}`, icon: ITEM_ICON[item], gives: gives(item), sold, about: ITEMS[item].about, afford: !sold && this.gold >= cost, change };
       });
       return [...goods, { label: "Back" }];
     }
@@ -3021,7 +3041,8 @@ export class AtlasScene extends Phaser.Scene {
         ? {
             name: m.folk.npc.name,
             role: m.folk.npc.shop ? "Merchant" : "Companion",
-            greet: m.folk.npc.greet,
+            greet: this.greetOf(m.folk.npc),
+            standing: this.standingWord(m.folk.npc.shop?.hold),
             options: this.menuOptions(m.folk),
             pick: m.pick,
             shop: m.shopping || m.selling,
@@ -3078,6 +3099,7 @@ export class AtlasScene extends Phaser.Scene {
     }
     if (stateOf(n, done) !== "fallen") return this.showBoard();
     store(NOTICED, { ...done, [n.id]: "paid" });
+    this.heedStanding();
     this.setGold(this.gold + n.reward);
     play(LEATHER);
     this.showBoard();
@@ -3136,6 +3158,38 @@ export class AtlasScene extends Phaser.Scene {
     if ((done[readKey(clue.notice)] as number) !== clue.i) return;
     store(NOTICED, { ...done, [readKey(clue.notice)]: clue.i + 1 });
     this.placeContracts();
+  }
+
+  /** Everything done that a hold weighs: the flags, the keepers felled, the talks heard, the notices paid. */
+  private deeds(): Set<string> {
+    return new Set<string>([...this.flags, ...remembered<string>(SLAIN), ...this.heard, ...noticeFacts(noticed())]);
+  }
+
+  /** A good's price at this merchant, by their hold's standing. */
+  private priceAt(f: Folk, item: ItemName): number {
+    return price(ITEMS[item].cost, rankIn(standings(this.deeds()), f.npc.shop?.hold));
+  }
+
+  /** What a merchant calls out, by their hold's standing. */
+  private greetOf(npc: Npc): string {
+    return greeting(npc, rankIn(standings(this.deeds()), npc.shop?.hold));
+  }
+
+  /** A merchant's hold's standing in words, as the shop shows it: none at Stranger or for one with no hold. */
+  private standingWord(hold: Hold | undefined): string | undefined {
+    const rank = rankIn(standings(this.deeds()), hold);
+    return hold && rank ? `${RANKS[rank]} in ${HOLDS[hold]}: ${Math.round(OFF[rank]! * 100)}% off` : undefined;
+  }
+
+  /** A hold's standing risen since last told: the banner says so, once. `quiet` records it without a word. */
+  private heedStanding(quiet = false): void {
+    const told = stored<Record<string, number>>(STANDING, {});
+    const now = standings(this.deeds());
+    store(STANDING, Object.fromEntries(now.map((h) => [h.hold, h.rank])));
+    if (quiet) return;
+    const risen = now.filter((h) => h.rank > (told[h.hold] ?? 0));
+    for (const h of risen) this.herald(`${RANKS[h.rank]} in ${h.name}`, 1500);
+    if (risen.length) this.emitSack();
   }
 
   /** A kind felled, counted in the bestiary: told on its first fall, and again on the one its numbers are learned on. */
@@ -4215,6 +4269,7 @@ export class AtlasScene extends Phaser.Scene {
   private felled(boss: Foe): void {
     const kind = boss.kind;
     remember(SLAIN, remembered(SLAIN).add(kind));
+    this.heedStanding();
     if (this.local?.arena?.boss === kind) this.liftFog();
     const flask = BOSS_FLASK.has(kind);
     if (flask) {
@@ -5362,6 +5417,7 @@ export class AtlasScene extends Phaser.Scene {
   private flag(f: WorldFlag): void {
     this.flags.add(f);
     remember(FLAGS, this.flags);
+    this.heedStanding();
     if (!this.hero) return;
     // Freed, the sister walks with the captain in place of whoever did; a questline moving on takes its companion off.
     if (f === "monkFreed") this.walkWith("monk");
@@ -5792,6 +5848,7 @@ export class AtlasScene extends Phaser.Scene {
       const first = !this.heard.has(t.key);
       this.heard.add(t.key);
       remember(HEARD, this.heard);
+      this.heedStanding();
       // A talk heard to its end can move someone on: they are elsewhere the next time this area is entered.
       if (t.sets) this.flag(t.sets);
       if (first && t.gives) this.gain(t.gives);
@@ -5814,7 +5871,7 @@ export class AtlasScene extends Phaser.Scene {
       if (f.leading) continue;
       const d = tileDistance(f.at, hero.at);
       if (d <= TALK_RANGE && !hero.dead) {
-        if (!f.near && this.talk?.folk !== f) this.callOut(f, f.npc.greet);
+        if (!f.near && this.talk?.folk !== f) this.callOut(f, this.greetOf(f.npc));
         f.near = true;
         f.s.setFlipX(hero.s.x < f.s.x);
       } else if (d > TALK_RANGE + 1) f.near = false;

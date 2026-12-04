@@ -5,6 +5,7 @@
 import type { AreaId } from "./atlas.ts";
 import type { ItemName, Stock } from "./hero.ts";
 import type { Cell } from "./island.ts";
+import type { Hold } from "./standing.ts";
 
 /** What the world remembers that folk remark on, and that moves them on. */
 export type WorldFlag =
@@ -102,10 +103,13 @@ export interface Npc {
   /** Blue, Highward's, unless they are from elsewhere. */
   color?: "blue" | "red" | "yellow" | "purple" | "black";
   flip?: boolean;
-  /** A merchant's goods, and what they say turning a sale down: short of gold, or already sold. */
-  shop?: { stock: readonly Stock[]; poor: string; sold: string };
+  /** A merchant's goods, and what they say turning a sale down: short of gold, or already sold. `hold`: whose standing
+   *  sets their prices; none for one who sells the same to anyone. */
+  shop?: { stock: readonly Stock[]; poor: string; sold: string; hold?: Hold };
   /** Called out as the wanderer comes near. */
   greet: string;
+  /** Called out instead once their hold's standing is Known, Trusted, Honoured. */
+  greets?: readonly [string, string, string];
   /** Called after a wanderer who walks off mid-talk. */
   part: string;
   /** How their talk types out, there being no voice to hear: left out, an even, unremarkable pace. */
@@ -242,8 +246,10 @@ export const NPCS: readonly Npc[] = [
       stock: [{ item: "Brenna's Edge" }, { item: "Keener Edge", after: "stoneWarden" }, { item: "Grey-Iron Edge", after: "minotaur" }, { item: "Banded Shield" }, { item: "Watch Hanger" }, { item: "Quilted Jack" }, { item: "Rampart Bill", after: "rampartBull" }, { item: "Bearded Axe", after: "stoneWarden" }, { item: "Keeper's Mail", after: "stoneWarden" }, { item: "Ansel's Edge", flag: "anselAhead" }, { item: "Digger's Torch", flag: "warlordDead" }, { item: "Pitch Oil" }],
       poor: "Gold first, love. Then sparks.",
       sold: "That's done. I don't make the same thing twice, I'm a smith, not a mill.",
+      hold: "lanternport",
     },
     greet: "Mind the sparks, love.",
+    greets: ["Back, are y'? Mind the sparks, love.", "The Ward talks well of you, love. Mind the sparks.", "There's my best customer. The good iron for you, love, and the good price."],
     part: "Come back with gold, y' hear?",
     voice: { letter: 26, stop: 300, comma: 130 },
     talks: [
@@ -1071,8 +1077,10 @@ export const NPCS: readonly Npc[] = [
       stock: [{ item: "Ember Shard" }, { item: "Smoked Haunch" }, { item: "Pine Resin" }, { item: "Prospector's Purse" }, { item: "Kindled Shard", after: "minotaur" }, { item: "Salt-Glass Lantern", flag: "warlordDead" }, { item: "Hunter's Oil" }],
       poor: "Hehe. Thy purse is light, dearie. Come back richer.",
       sold: "That was the only one, dearie. Kee hee.",
+      hold: "lanternport",
     },
     greet: "Hehe. A live one.",
+    greets: ["Hehe. Thou again, dearie.", "Kee hee. The Burg speaks well of thee, dearie.", "Hehe. For thee, dearie, the good shelf, and a kinder price."],
     part: "Come back with coin, dearie. As is thy wont, no?",
     voice: { letter: 28, stop: 360, comma: 150 },
     talks: [
@@ -1170,8 +1178,10 @@ export const NPCS: readonly Npc[] = [
       stock: [{ item: "Gnome Powder" }, { item: "Tinker's Buckler" }, { item: "Salt Oil" }],
       poor: "Gold first. Fuses after.",
       sold: "One of each. Gnome work takes a winter.",
+      hold: "tinker",
     },
     greet: "Mind the fuses.",
+    greets: ["You again. Mind the fuses.", "The town says you're useful. Rare. Mind the fuses.", "Tinker Town owes you. Gnome price, then. Don't spread it."],
     part: "Tick, tick. Off you go.",
     voice: { letter: 22, stop: 320, comma: 110 },
     talks: [

@@ -40,7 +40,7 @@ page's key or Esc shuts it, another page's key turns to it, A/D turn pages, and 
 scroll the columns that tell of the pick, there being no mouse to wheel them. The sack's
 columns run goods (kept, then trade goods with what they fetch, as KCD2 sorts
 its inventory), the picked good large, then the captain: figure, class,
-attributes and numbers, as both games keep the character beside the goods. The
+attributes, standing in each hold and numbers, as both games keep the character beside the goods. The
 tasks run list, the picked task's story and steps, then where it leads: the
 place, its land, its blurb and the road there, as The Witcher 3's journal names
 a quest's region. The bestiary runs the kinds felled (the pack's portrait, the

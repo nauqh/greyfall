@@ -43,6 +43,7 @@ export function Shop({ menu, api }: { menu: MenuView; api: RefObject<AtlasApi | 
           <div className="shopWho">
             <span className="shopKicker">{menu.sell ? "Sell" : menu.shop ? "Purchase" : menu.role}</span>
             <span className="shopName">{menu.name}</span>
+            {menu.standing && !menu.sell && <span className="shopStanding">{menu.standing}</span>}
           </div>
           <span className="shopPurse" aria-label={`${menu.gold} gold held`}>
             <img src={packUrl(ICON.gold)} alt="" width={18} height={18} />

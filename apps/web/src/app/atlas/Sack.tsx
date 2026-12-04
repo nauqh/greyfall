@@ -180,6 +180,18 @@ export function SackPage({ sack, onWear }: { sack: SackView; onWear: (item: Item
               </div>
             ))}
           </dl>
+          <h3>Standing</h3>
+          <dl className="sackStats">
+            {sack.standing.map((h) => (
+              <div key={h.name} title={h.off ? `${Math.round(h.off * 100)}% off ${h.name}'s prices` : `A stranger in ${h.name}`}>
+                <dt>
+                  <StatIcon stat="gold" size={20} mono />
+                  {h.name}
+                </dt>
+                <dd>{h.rank}</dd>
+              </div>
+            ))}
+          </dl>
           <h3>Status</h3>
           <dl className="sackStats">
             {stats.map((s) => (

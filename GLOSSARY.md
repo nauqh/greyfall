@@ -217,6 +217,10 @@ _Avoid_: monster book, codex, encyclopedia
 A good rubbed on the blade from the sack, one at a time: kept once bought, it lands 30% more of every blow on one family (Pitch Oil goblins, Hunter's Oil beasts, Grave Oil the dead, Salt Oil the Grey's own). Each is sold by one merchant.
 _Avoid_: potion, poison, buff
 
+**Standing**:
+What a hold's folk make of the wanderer, after Kingdom Come: Stranger, Known, Trusted, Honoured, read afresh from what has been done for them (keepers felled, gates opened, forks that ended well, notices paid), so it only rises. Lanternport (Brenna, Mags) and Tinker Town (Nim) sell 5, 10 and 20% cheaper by it and greet warmer; Jory sells the same to anyone. `packages/engine/src/standing.ts`.
+_Avoid_: reputation, karma, fame, renown
+
 **Contract**:
 A notice taken at the Lane House (E), after The Witcher's: a trail of marks then shows on the ground in its land, each read with E and showing the next, and the last puts the one beast at its den. The note says what it learned once paid. The first is the Northwood Bear, whose hide turns a plain swing; a charged blow (K held) lands whole (`NOTICES` in `packages/engine/src/notices.ts`).
 _Avoid_: quest, hunt, job

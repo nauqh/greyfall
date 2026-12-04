@@ -238,6 +238,13 @@ then walks back. The engine already has a guard leash.
     lands 30% more of every blow (yours, not the band's) on one family.
     Pitch Oil (goblins) from Brenna, Hunter's Oil (beasts) from Mags, Grave
     Oil (the dead) from Jory, Salt Oil (the Grey's own) from Nim.
+- **Standing** in a hold rises with what is done for it, after Kingdom
+  Come: Stranger, Known, Trusted, Honoured. Lanternport weighs its keepers
+  felled (the Rampart Boar, the Stone Warden, the Ember Bull, the
+  Warlord), its gates opened, the fortieth spear found, Ysolde home and
+  every notice paid; Tinker Town the Hoist, Old Bamboo and Moss's lift. Its
+  merchants sell 5, 10 and 20% cheaper by rank and greet warmer; a rise is
+  told on the banner, and the sack keeps each hold's under Standing.
 - **The bestiary** (B, the field menu's third page) has a page for each
   kind felled: what it is at once, its numbers (health, blow, wind-up, parry
   window, what it shrugs off) once three have fallen, a keeper of a way once.
