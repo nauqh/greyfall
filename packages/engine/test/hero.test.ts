@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { BOSS_KITS, bossAim, vary, CLASSES, FOES, GIFTS, HERO, LENT, ITEMS, LOOT, lootDrop, NPCS, LEVEL_UP, NO_LEVELS, SOFT_CAP, savedLevels, heroLevel, swingWait, HEAVY, canHeavy, heavyBlow, heavyWait, drawn, drawnBlow, type Levels, kit, levelCost, onOffer, NOTHING_WORN, toggleWorn, wearIfFree, WEIGHT, STAMINA, PARRY, parries, block, canAct, recover, spend, clearLine, clearShot, comboStep, drink, findPath, canReach, foeIntent, routeToward, smoothPath, struck, throughGuard, useIsland } from "../src/index.ts";
+import { AREA_WEIGHT, weighed, BOSS_KITS, bossAim, vary, CLASSES, FOES, GIFTS, HERO, LENT, ITEMS, LOOT, lootDrop, NPCS, LEVEL_UP, NO_LEVELS, SOFT_CAP, savedLevels, heroLevel, swingWait, HEAVY, canHeavy, heavyBlow, heavyWait, drawn, drawnBlow, type Levels, kit, levelCost, onOffer, NOTHING_WORN, toggleWorn, wearIfFree, WEIGHT, STAMINA, PARRY, parries, block, canAct, recover, spend, clearLine, clearShot, comboStep, drink, findPath, canReach, foeIntent, routeToward, smoothPath, struck, throughGuard, useIsland } from "../src/index.ts";
 
 const goblin = FOES.torch!;
 const home = { col: 10, row: 10 };
@@ -203,6 +203,17 @@ describe("the hero's walking", () => {
     useIsland(island(ground));
     const way = routeToward({ col: 2, row: 2 }, { col: 2, row: 0 });
     expect(way.at(-1)).toEqual({ col: 2, row: 1 });
+  });
+});
+
+describe("a land's weight", () => {
+  it("makes the rank and file harder the further they stand from the shore, and leaves a boss's kind alone", () => {
+    expect(weighed("spear", FOES.spear!, "landing")).toBe(FOES.spear);
+    const far = weighed("gnoll", FOES.gnoll!, "greyfall");
+    expect([far.hp, far.attack, far.gold]).toEqual([81, 16, 22]);
+    expect(weighed("troll", FOES.troll!, "greyfall")).toBe(FOES.troll);
+    const road = ["landing", "burg", "ramparts", "emberwood", "barrowmoor", "deeps", "greyfall"] as const;
+    expect(road.map((a) => AREA_WEIGHT[a]!)).toEqual(road.map((a) => AREA_WEIGHT[a]!).sort((x, y) => x - y));
   });
 });
 

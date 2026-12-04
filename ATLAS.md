@@ -222,6 +222,12 @@ lizards and shamans do not flinch, but a charged blow (K held) breaks theirs too
 Camps sit in the maze rooms. An enemy chases up to 10 tiles from its post,
 then walks back. The engine already has a guard leash.
 
+The further a land lies from the shore, the harder its rank and file: their
+health, blow and gold are weighed by the land, 1 on Tidewake and in
+Lanternport up to 1.8 in Greyfall, so they keep pace with the levels bought on
+the way. Bosses keep their own numbers (`AREA_WEIGHT` in
+`packages/engine/src/hero.ts`).
+
 ### Loot and gold
 
 - **Gold** drops from enemies where they fall. It also lies in gold stones

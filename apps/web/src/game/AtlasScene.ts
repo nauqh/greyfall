@@ -52,6 +52,7 @@ import {
   type Arms,
   type Slot,
   levelCost,
+  weighed,
   heroLevel,
   savedLevels,
   type Levels,
@@ -2131,7 +2132,7 @@ export class AtlasScene extends Phaser.Scene {
   }
 
   /** A monster at its post: it waits there until it notices the hero. */
-  private addFoe(d: Dweller, landed = false, stats: FoeStats = FOES[d.kind]!): void {
+  private addFoe(d: Dweller, landed = false, stats: FoeStats = this.local ? weighed(d.kind, FOES[d.kind]!, this.local.area) : FOES[d.kind]!): void {
     const kit = d.kind === this.local?.arena?.boss ? BOSS_KITS[d.kind] : undefined;
     if (!landed && kit?.drops) {
       this.aloft = d;

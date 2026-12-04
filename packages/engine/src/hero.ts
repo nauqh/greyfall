@@ -2,6 +2,7 @@
 // fight runs on. The scene moves the sprites; what a monster does next and what a blow takes off come from here.
 
 import { canStep, cellKey, stepsFrom, tileDistance, type Cell } from "./island.ts";
+import type { AreaId } from "./atlas.ts";
 import type { WorldFlag } from "./npcs.ts";
 
 /** The player: a Warrior in blue, nameless here. */
@@ -126,6 +127,34 @@ export const FOES: Partial<Record<string, FoeStats>> = {
   // Old Bamboo's cubs, called down to fight beside him: not taken, they run at the first blow.
   pandaCub: { flees: true, hp: 30, attack: 6, every: 2.2, windup: 0.6, parry: 0.16, aggro: 7, leash: 14, speed: 2.4, gold: 4 },
 };
+
+/** How much harder the rank and file stand the further the land lies from the shore, so they keep pace with the levels
+ *  bought on the way. A boss's arena is not listed: bosses climb on their own numbers. */
+export const AREA_WEIGHT: Partial<Record<AreaId, number>> = {
+  landing: 1,
+  harbour: 1,
+  burg: 1.1,
+  ramparts: 1.15,
+  chapel: 1.2,
+  emberwood: 1.3,
+  saltreach: 1.35,
+  crags: 1.4,
+  barrowmoor: 1.45,
+  undercroft: 1.45,
+  deeps: 1.55,
+  fen: 1.55,
+  keep: 1.6,
+  steps: 1.6,
+  hollow: 1.65,
+  gilded: 1.7,
+  greyfall: 1.8,
+};
+
+/** A monster's numbers where it stands: health, blow and gold weighed by its land; a boss's kind never. */
+export function weighed(kind: string, stats: FoeStats, area: AreaId): FoeStats {
+  const w = BOSS_KITS[kind] ? 1 : (AREA_WEIGHT[area] ?? 1);
+  return w === 1 ? stats : { ...stats, hp: Math.round(stats.hp * w), attack: Math.round(stats.attack * w), gold: Math.round(stats.gold * w) };
+}
 
 /**
  * A boss's blow, warned on the ground for `windup` seconds before it lands, where `shape` says:
