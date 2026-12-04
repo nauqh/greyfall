@@ -1155,14 +1155,16 @@ function chapel(): AreaMap {
     { to: "belfry", name: "The Bell Stair", kind: "open", at: { col: 27, row: 6 } },
     { to: "harbour", name: "The Sisters' Stair", kind: "open", at: { col: 33, row: 58 }, opens: "sistersStair" },
   ];
+  // One shade by height, olive in the gate and the cells to gold on the chapel terrace, so the climb reads.
+  const ramp = [4, 3, 2, 1, 1];
   const districts: District[] = [
-    { name: "The Cloister Gate", at: { col: 9, row: 30 }, levels: [1], palette: [4], dress: "greyfall", decor: 1.5 },
-    { name: "The Garth", at: { col: 8, row: 15 }, levels: [1, 2, 3], palette: [4, 3], dress: "barrowmoor", decor: 1.5 },
-    { name: "The Cloister", at: { col: 35, row: 26 }, levels: [1, 2], palette: [3], dress: "harbour", decor: 1 },
-    { name: "The Chapel", at: { col: 40, row: 10 }, levels: [3, 4], palette: [2], dress: "harbour", decor: 1 },
-    { name: "The Coppice", at: { col: 74, row: 9 }, levels: [3, 4], palette: [3], dress: "harbour", decor: 1.5 },
-    { name: "The Forge Yard", at: { col: 68, row: 28 }, levels: [2, 3, 4, 5], palette: [3], dress: "harbour", decor: 1.5 },
-    { name: "The Cell Row", at: { col: 33, row: 45 }, levels: [1], palette: [4], dress: "harbour", decor: 1.5 },
+    { name: "The Cloister Gate", at: { col: 9, row: 30 }, levels: [1], palette: ramp, dress: "greyfall", decor: 1.5 },
+    { name: "The Garth", at: { col: 8, row: 15 }, levels: [1, 2, 3], palette: ramp, dress: "barrowmoor", decor: 1.5 },
+    { name: "The Cloister", at: { col: 35, row: 26 }, levels: [1, 2], palette: ramp, dress: "harbour", decor: 1 },
+    { name: "The Chapel", at: { col: 40, row: 10 }, levels: [3, 4], palette: ramp, dress: "harbour", decor: 1 },
+    { name: "The Coppice", at: { col: 74, row: 9 }, levels: [3, 4], palette: ramp, dress: "harbour", decor: 1.5 },
+    { name: "The Forge Yard", at: { col: 68, row: 28 }, levels: [2, 3, 4, 5], palette: ramp, dress: "harbour", decor: 1.5 },
+    { name: "The Cell Row", at: { col: 33, row: 45 }, levels: [1], palette: ramp, dress: "harbour", decor: 1.5 },
   ];
   const tier = lowStreets(t.finish({ chapel: 0.02 }, [{ col: 6, row: 30 }]));
   return { ...tier, area: "chapel", entry: { col: 6, row: 30 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], streets: true, notes };

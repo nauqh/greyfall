@@ -367,6 +367,7 @@ export const AREAS: readonly AtlasArea[] = [
     palette: [5, 5, 5],
     mood: 0xf2ece4,
     rise: 5,
+    ownGround: true,
     label: { col: 76, row: 30 },
   },
   {
