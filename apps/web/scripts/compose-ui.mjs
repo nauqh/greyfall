@@ -114,6 +114,12 @@ for (const [name, spec] of Object.entries(art.PANELS)) {
   if (up !== name && art.PANELS[up]) shiftUp(png, alphaTop(png) - alphaTop(nineSlice(art.PANELS[up])));
   made.push(write(name, png));
 }
+// The paper with its navy ink edge cleared, for a sheet that stands on its own torn edge (a note read).
+const bare = nineSlice(art.PANELS.paper);
+for (let i = 0; i < bare.data.length; i += 4) {
+  if (bare.data[i] === 22 && bare.data[i + 1] === 28 && bare.data[i + 2] === 46) bare.data[i + 3] = 0;
+}
+made.push(write("paperBare", bare));
 made.push(write("ribbon", ribbon()));
 made.push(write("sword", strip("UI Elements/UI Elements/Swords/Swords.png", 0)));
 // The title banner's ribbon, the big sheet's blue row; its sword is "sword" above.
