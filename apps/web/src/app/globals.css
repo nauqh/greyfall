@@ -2409,6 +2409,76 @@ textarea {
 	color: #fff;
 }
 
+/* After The Witcher 3's "New Quest": a label over the task's name, left of the field, up, held, gone. */
+.taskNotice {
+	position: absolute;
+	top: 42%;
+	left: clamp(16px, 4vw, 56px);
+	z-index: 4;
+	display: grid;
+	gap: 2px;
+	max-width: min(520px, calc(100% - 32px));
+	color: #f3ecd8;
+	text-shadow: 0 1px 0 #0b0c0f, 0 0 6px #0b0c0f, 0 0 2px #0b0c0f;
+	pointer-events: none;
+	animation: taskNotice 4200ms linear both;
+}
+
+.taskNotice small {
+	font: 800 13px var(--display), serif;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: #c9c0aa;
+}
+
+.taskNotice b {
+	font: 900 clamp(22px, 3vw, 34px) / 1.1 var(--display), serif;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: #e9c46a;
+}
+
+.taskNotice span {
+	font: 700 16px/1.35 var(--book), serif;
+	color: rgb(255 255 255 / 0.8);
+	text-decoration: line-through rgb(255 255 255 / 0.5);
+}
+
+@keyframes taskNotice {
+	0% {
+		opacity: 0;
+		translate: -12px 0;
+		animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+	}
+	12% {
+		opacity: 1;
+		translate: 0 0;
+	}
+	82% {
+		opacity: 1;
+		animation-timing-function: ease-in;
+	}
+	100% {
+		opacity: 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.taskNotice {
+		animation-name: taskNoticeStill;
+	}
+}
+
+@keyframes taskNoticeStill {
+	0%,
+	90% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 0;
+	}
+}
+
 .compassTask li.done {
 	text-decoration: line-through;
 }

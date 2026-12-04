@@ -22,7 +22,7 @@ import { Prologue } from "./ProloguePlayer";
 import { Pack } from "./Pack";
 import { Shop } from "./Shop";
 import { QuestMap } from "./QuestMap";
-import { trackedTask } from "./Tasks";
+import { trackedTask, useTaskNotes } from "./Tasks";
 import { StatIcon } from "./statIcons";
 import { TravelMap, TravelPane, type Fire } from "./TravelMap";
 import { ARRIVE, CLICK, ERROR, loop, play, SACK } from "../sound";
@@ -154,6 +154,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   // Read fresh each render: the HUD redraws often enough to catch a task done. Told to the scene again on each crossing.
   const tracked = vitals ? trackedTask(trackSaved) : null;
   useEffect(() => api.current?.track(tracked?.task.to ?? null), [tracked?.task.to, area, !!vitals]);
+  const [note, noted] = useTaskNotes(!!vitals);
   // The needle's turn kept unwrapped, so crossing north turns it the short way round, not back through south.
   const needle = useRef(0);
   if (vitals?.way !== undefined) needle.current += ((((vitals.way - needle.current) % 360) + 540) % 360) - 180;
@@ -758,6 +759,13 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
                 <i style={{ width: `${(100 * boss.hp) / boss.max}%` }} />
                 <span style={{ width: `${(100 * boss.hp) / boss.max}%` }} />
               </span>
+            </div>
+          )}
+          {vitals && note && (
+            <div key={`${note.head}${note.title}${note.step}`} className="taskNotice" role="status" onAnimationEnd={(e) => e.target === e.currentTarget && noted()}>
+              <small>{note.head}</small>
+              <b>{note.title}</b>
+              {note.step && <span>{note.step}</span>}
             </div>
           )}
           {vitals && (

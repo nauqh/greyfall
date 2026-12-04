@@ -37,6 +37,42 @@ export function trackedTask(saved: string | null): ReturnType<typeof taskLog>[nu
   return open.find((s) => s.task.id === saved) ?? open[0] ?? null;
 }
 
+export interface TaskNote {
+  head: "New task" | "Task updated" | "Task done";
+  title: string;
+  /** The step just ticked off. */
+  step?: string;
+}
+
+/** After The Witcher 3's corner notice: a task shown, a step of one ticked off, or one done, told once each in turn. The
+ *  log as first read is taken as already told. Returns the note up now and the call that lets it go. */
+export function useTaskNotes(on: boolean): [TaskNote | undefined, () => void] {
+  const seen = useRef<Map<string, { done: boolean; steps: boolean[] }> | null>(null);
+  const [notes, setNotes] = useState<TaskNote[]>([]);
+  useEffect(() => {
+    if (!on) return;
+    const log = taskLog(facts());
+    const was = seen.current;
+    seen.current = new Map(log.map((s) => [s.task.id, { done: s.done, steps: s.steps }]));
+    if (!was) return;
+    const told: TaskNote[] = [];
+    for (const { task, done, steps } of log) {
+      const before = was.get(task.id);
+      if (!before) told.push({ head: done ? "Task done" : "New task", title: task.title });
+      else if (done && !before.done) told.push({ head: "Task done", title: task.title });
+      else if (!done) {
+        const ticked = task.steps.filter((_, i) => steps[i] && !before.steps[i]).at(-1);
+        if (ticked) told.push({ head: "Task updated", title: task.title, step: ticked.text });
+      }
+    }
+    // A task done before the ones it opens.
+    const order = ["Task done", "Task updated", "New task"];
+    told.sort((a, b) => order.indexOf(a.head) - order.indexOf(b.head));
+    if (told.length) setNotes((n) => [...n, ...told]);
+  });
+  return [notes[0], () => setNotes((n) => n.slice(1))];
+}
+
 /**
  * The tasks' page of the field menu, after The Witcher 3's journal: the tasks listed down one sheet and the picked
  * one's road told beside it. E follows the picked task or lets the followed one go.
