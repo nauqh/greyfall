@@ -1,10 +1,10 @@
 // Standing in a hold, after Kingdom Come: what its folk make of the wanderer, read off what the wanderer has done for
-// them. It is never kept on its own: the facts the task log reads (flags, keepers felled, talks heard, notices paid) are
+// them. It is never kept on its own: the facts the quest log reads (flags, keepers felled, talks heard, notices paid) are
 // weighed afresh each time, so it can only rise, and a merchant of the hold sells cheaper the higher it stands.
 
 import { AREAS, type AreaId, type Land } from "./atlas.ts";
 import { NOTICES } from "./notices.ts";
-import type { Fact } from "./tasks.ts";
+import type { Fact } from "./quests.ts";
 
 /** The holds that keep a merchant: Lanternport (the Ward's smith, the Burg's peddler) and Tinker Town on Brasscrag. */
 export const HOLDS = { lanternport: "Lanternport", tinker: "Tinker Town" } as const;

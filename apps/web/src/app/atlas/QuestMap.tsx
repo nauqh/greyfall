@@ -1,32 +1,32 @@
 "use client";
 
-import { AREAS, TASKS, taskLog, type AreaId, type Fact, type Task } from "@greyfall/engine";
+import { AREAS, QUESTS, questLog, type AreaId, type Fact, type Quest } from "@greyfall/engine";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { useTick } from "../sound";
 import { typing } from "./Sack";
 import { KeyHints } from "./SidePanel";
-import { facts, wayWords } from "./Tasks";
+import { facts, wayWords } from "./Quests";
 import { LandBanner } from "./TravelMap";
 import "./questmap.css";
 
-/** The task a fact comes from: the one whose id it is, or whose "done" or a step's it is in. */
-const source = (f: Fact): Task | undefined => TASKS.find((t) => t.id === f || !!t.done?.includes(f) || t.steps.some((s) => s.done.includes(f)));
-const needs = (t: Task): Task[] => [...new Set((t.after ?? []).map(source).filter((s): s is Task => !!s && s !== t))];
-const depth = (t: Task): number => Math.max(-1, ...needs(t).map(depth)) + 1;
-// The road's tasks head each column, its side roads under them; W/S steps down one column, then the next.
-const COLUMNS = [...TASKS.filter((t) => !t.side), ...TASKS.filter((t) => t.side)].reduce<Task[][]>((cols, t) => {
+/** The quest a fact comes from: the one whose id it is, or whose "done" or a task's it is in. */
+const source = (f: Fact): Quest | undefined => QUESTS.find((t) => t.id === f || !!t.done?.includes(f) || t.tasks.some((s) => s.done.includes(f)));
+const needs = (t: Quest): Quest[] => [...new Set((t.after ?? []).map(source).filter((s): s is Quest => !!s && s !== t))];
+const depth = (t: Quest): number => Math.max(-1, ...needs(t).map(depth)) + 1;
+// The road's quests head each column, its side roads under them; W/S steps down one column, then the next.
+const COLUMNS = [...QUESTS.filter((t) => !t.side), ...QUESTS.filter((t) => t.side)].reduce<Quest[][]>((cols, t) => {
   (cols[depth(t)] ??= []).push(t);
   return cols;
 }, []);
 const ORDER = COLUMNS.flat();
-const EDGES = TASKS.flatMap((t) => needs(t).map((n) => [n.id, t.id] as const));
+const EDGES = QUESTS.flatMap((t) => needs(t).map((n) => [n.id, t.id] as const));
 const areaName = (id: AreaId): string => AREAS.find((a) => a.id === id)?.name ?? id;
 const STEP: Record<string, number> = { w: -1, arrowup: -1, s: 1, arrowdown: 1 };
 
 /**
- * Dev mode's task log, over the whole screen: every task as a node in the column of what opens it, lines to the tasks it
- * opens, and the picked one's whole entry under the graph, each paragraph and step with the facts that tell it ticked or
+ * Dev mode's quest log, over the whole screen: every quest as a node in the column of what opens it, lines to the quests it
+ * opens, and the picked one's whole entry under the graph, each paragraph and task with the facts that tell it ticked or
  * crossed. J opens and shuts it, as the log does off the dev route.
  */
 export function QuestMap({ area, tracked, onOpen }: { area: AreaId; tracked: string | null; onOpen: (open: boolean) => void }) {
@@ -82,9 +82,9 @@ export function QuestMap({ area, tracked, onOpen }: { area: AreaId; tracked: str
 
   if (!open) return null;
   const all = facts();
-  const log = new Map(taskLog(all).map((l) => [l.task.id, l]));
+  const log = new Map(questLog(all).map((l) => [l.quest.id, l]));
   const holds = (f: Fact): boolean => all.has(f) || !!log.get(f)?.done;
-  const state = (t: Task): string => (!log.has(t.id) ? "hidden" : log.get(t.id)!.done ? "done" : "open");
+  const state = (t: Quest): string => (!log.has(t.id) ? "hidden" : log.get(t.id)!.done ? "done" : "open");
   const ticks = (list: readonly Fact[]) => (
     <span className="qmFacts">
       {list.map((f) => (
@@ -95,17 +95,17 @@ export function QuestMap({ area, tracked, onOpen }: { area: AreaId; tracked: str
     </span>
   );
   const t = ORDER[pick]!;
-  const opens = TASKS.filter((o) => needs(o).includes(t));
+  const opens = QUESTS.filter((o) => needs(o).includes(t));
   const shown = [...log.values()];
   return (
     <div className="questMap" role="dialog" aria-label="Questline">
       <header className="qmTop">
         <h2>Questline</h2>
         <span>
-          <b>{shown.filter((l) => !l.done).length}</b> open <b>{shown.filter((l) => l.done).length}</b> done <b>{TASKS.length - shown.length}</b> hidden
+          <b>{shown.filter((l) => !l.done).length}</b> open <b>{shown.filter((l) => l.done).length}</b> done <b>{QUESTS.length - shown.length}</b> hidden
         </span>
         <span>
-          <b>{TASKS.filter((s) => !s.side).length}</b> on the road <b>{TASKS.filter((s) => s.side).length}</b> side roads, banded left
+          <b>{QUESTS.filter((s) => !s.side).length}</b> on the road <b>{QUESTS.filter((s) => s.side).length}</b> side roads, banded left
         </span>
         <span className="qmHere">In {areaName(area)}</span>
       </header>
@@ -118,24 +118,24 @@ export function QuestMap({ area, tracked, onOpen }: { area: AreaId; tracked: str
         </svg>
         {COLUMNS.map((col, i) => (
           <div key={i} className="qmCol">
-            {col.map((task) => (
+            {col.map((quest) => (
               <button
-                key={task.id}
+                key={quest.id}
                 type="button"
-                className={`qmNode${task.side ? " side" : ""}`}
-                data-state={state(task)}
-                aria-pressed={task === t}
+                className={`qmNode${quest.side ? " side" : ""}`}
+                data-state={state(quest)}
+                aria-pressed={quest === t}
                 onMouseDown={(e) => e.preventDefault()}
-                onClick={() => setPick(ORDER.indexOf(task))}
+                onClick={() => setPick(ORDER.indexOf(quest))}
                 ref={(el) => {
-                  if (el) nodes.current.set(task.id, el);
+                  if (el) nodes.current.set(quest.id, el);
                 }}
               >
-                <LandBanner land={task.land} />
-                <b>{task.title}</b>
+                <LandBanner land={quest.land} />
+                <b>{quest.title}</b>
                 <small>
-                  {task.land}
-                  {task.id === tracked && <em> tracked</em>}
+                  {quest.land}
+                  {quest.id === tracked && <em> tracked</em>}
                 </small>
               </button>
             ))}
@@ -169,9 +169,9 @@ export function QuestMap({ area, tracked, onOpen }: { area: AreaId; tracked: str
         </div>
         <div className="qmSheet qmSide">
           {log.get(t.id)?.done === false && <p className="qmWay">{wayWords(area, t.to)}</p>}
-          <h4>Steps</h4>
-          <ul className="qmSteps">
-            {t.steps.map((s) => (
+          <h4>Tasks</h4>
+          <ul className="qmTasks">
+            {t.tasks.map((s) => (
               <li key={s.text} className={s.done.some(holds) ? "done" : undefined}>
                 <span>{s.text}</span>
                 {ticks(s.done)}
@@ -183,7 +183,7 @@ export function QuestMap({ area, tracked, onOpen }: { area: AreaId; tracked: str
             <dt>Shows after</dt>
             <dd>{t.after ? ticks(t.after) : "the start"}</dd>
             <dt>Done on any</dt>
-            <dd>{t.done ? ticks(t.done) : "every step"}</dd>
+            <dd>{t.done ? ticks(t.done) : "every task"}</dd>
             {needs(t).length > 0 && (
               <>
                 <dt>Follows</dt>

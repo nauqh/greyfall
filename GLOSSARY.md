@@ -267,11 +267,11 @@ A thing that has happened in the world, such as a boss slain or a gate opened.
 One person's run of talks and stations, moved on by flags. The quest log tracks some as side roads, never which way a fork goes.
 
 **Quest**:
-One entry in the quest log: a road to the Grey Warlord or a side road off it, told as far as it has got, with its tasks under it. Shows once the world has got that far and is crossed out once done. `Task` in `packages/engine/src/tasks.ts`.
+One entry in the quest log: a road to the Grey Warlord or a side road off it, told as far as it has got, with its tasks under it. Shows once the world has got that far and is crossed out once done. `Quest` in `packages/engine/src/quests.ts`.
 _Avoid_: mission, job
 
 **Task**:
-One act a quest asks, after The Witcher 3's objectives, said as an aim ("Recover what the steward ran off with") and ticked off once its facts hold. The log lists all of a quest's tasks, the ones ahead fainter; the HUD shows them only up to the one it is on. A quest's `steps` in code.
+One act a quest asks, after The Witcher 3's objectives, said as an aim ("Recover what the steward ran off with") and ticked off once its facts hold. The log lists all of a quest's tasks, the ones ahead fainter; the HUD shows them only up to the one it is on. `Task` in code.
 _Avoid_: step, objective, point
 
 **Quest log**:

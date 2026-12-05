@@ -2364,7 +2364,7 @@ textarea {
 
 /* After The Blood of Dawnwalker's tracker, no plate over the field: the bare name over its steps, right-aligned, the
    one it is on in full white and the rest dimmed. */
-.compassTask {
+.compassQuest {
 	display: grid;
 	gap: 4px;
 	justify-items: end;
@@ -2375,12 +2375,12 @@ textarea {
 	text-shadow: 0 1px 0 #0b0c0f, 0 0 4px #0b0c0f, 0 0 2px #0b0c0f;
 }
 
-.compassTask b {
+.compassQuest b {
 	font: 900 14px var(--display), serif;
 	color: #e9c46a;
 }
 
-.compassTask ul {
+.compassQuest ul {
 	display: grid;
 	justify-items: end;
 	gap: 2px;
@@ -2390,14 +2390,14 @@ textarea {
 	color: #fff;
 }
 
-.compassTask li {
+.compassQuest li {
 	display: flex;
 	align-items: center;
 	gap: 8px;
 	color: rgb(255 255 255 / 0.8);
 }
 
-.compassTask li .statIcon {
+.compassQuest li .statIcon {
 	flex: none;
 	width: 1em;
 	height: 1em;
@@ -2405,12 +2405,12 @@ textarea {
 	filter: brightness(1.8) drop-shadow(0 1px 0 #0b0c0f) drop-shadow(0 0 2px #0b0c0f);
 }
 
-.compassTask li.now {
+.compassQuest li.now {
 	color: #fff;
 }
 
 /* After The Witcher 3's "New Quest": a label over the task's name, left of the field, up, held, gone. */
-.taskNotice {
+.questNotice {
 	position: absolute;
 	top: 42%;
 	left: clamp(16px, 4vw, 56px);
@@ -2424,11 +2424,11 @@ textarea {
 	color: #f3ecd8;
 	text-shadow: 0 1px 0 #0b0c0f, 0 0 6px #0b0c0f, 0 0 2px #0b0c0f;
 	pointer-events: none;
-	animation: taskNotice 4200ms linear both;
+	animation: questNotice 4200ms linear both;
 }
 
 /* The quest's land, hung beside its name as on the quest log's rows. */
-.taskNotice .landBanner {
+.questNotice .landBanner {
 	grid-row: 1 / span 3;
 	align-self: start;
 	width: 40px;
@@ -2437,15 +2437,17 @@ textarea {
 	filter: drop-shadow(0 1px 0 #0b0c0f) drop-shadow(0 0 4px #0b0c0f);
 }
 
-.taskNotice small {
+/* A broad glow muddies letters this small; a tight shadow keeps them white over the field. */
+.questNotice small {
 	grid-column: 2;
-	font: 800 14px var(--display), serif;
+	font: 900 16px var(--display), serif;
 	letter-spacing: 0.14em;
 	text-transform: uppercase;
-	color: #fdfaf0;
+	color: #fff;
+	text-shadow: 0 1px 0 #0b0c0f, 0 0 2px #0b0c0f;
 }
 
-.taskNotice b {
+.questNotice b {
 	grid-column: 2;
 	font: 900 clamp(22px, 3vw, 34px) / 1.1 var(--display), serif;
 	letter-spacing: 0.06em;
@@ -2453,14 +2455,14 @@ textarea {
 	color: #ffd65a;
 }
 
-.taskNotice span {
+.questNotice span {
 	grid-column: 2;
 	font: 700 16px/1.35 var(--book), serif;
 	color: rgb(255 255 255 / 0.8);
 	text-decoration: line-through rgb(255 255 255 / 0.5);
 }
 
-@keyframes taskNotice {
+@keyframes questNotice {
 	0% {
 		opacity: 0;
 		translate: -12px 0;
@@ -2480,7 +2482,7 @@ textarea {
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.taskNotice {
+	.questNotice {
 		animation-name: taskNoticeStill;
 	}
 }
@@ -2495,7 +2497,7 @@ textarea {
 	}
 }
 
-.compassTask li.done {
+.compassQuest li.done {
 	text-decoration: line-through;
 }
 

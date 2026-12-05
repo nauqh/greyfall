@@ -420,6 +420,8 @@ export interface Vitals {
   fire?: number;
   /** The compass: the bearing to the tracked task's way on, in degrees clockwise from up the screen, to the nearest 5. */
   way?: number;
+  /** Writes to the save so far. */
+  saves: number;
 }
 
 export interface LevelView {
@@ -893,7 +895,10 @@ function remembered<T extends string>(key: string): Set<T> {
     return new Set();
   }
 }
+/** Bumped on every write to the save, so the HUD reads the quest log again on a talk heard or a gate opened. */
+let saves = 0;
 function remember(key: string, set: ReadonlySet<string>): void {
+  saves++;
   try {
     localStorage.setItem(key, JSON.stringify([...set]));
   } catch {}
@@ -1025,6 +1030,7 @@ function stored<T>(key: string, empty: T): T {
   }
 }
 function store(key: string, value: unknown): void {
+  saves++;
   try {
     if (value === null) localStorage.removeItem(key);
     else localStorage.setItem(key, JSON.stringify(value));
@@ -6173,11 +6179,11 @@ export class AtlasScene extends Phaser.Scene {
         this.vitalsAt = time;
         const { every, fire } = CLASSES[this.cls];
         const wait = Math.max(this.hero.busy, this.hero.next) - time;
-        const v: Vitals = { hp: this.hero.hp, max: this.hero.max, stamina: Math.round(this.stamina), staminaMax: this.gear.stamina };
+        const v: Vitals = { hp: this.hero.hp, max: this.hero.max, stamina: Math.round(this.stamina), staminaMax: this.gear.stamina, saves };
         if (fire) v.fire = !canAct(this.stamina) ? 1 : Math.round(100 * Phaser.Math.Clamp(wait / (every * fire.wait * this.gear.swing * 1000), 0, 1)) / 100;
         const goal = this.wayGoal();
         if (goal) v.way = (Math.round(Phaser.Math.RadToDeg(Math.atan2((goal.col + 0.5) * CELL - this.hero.s.x, -((goal.row + 0.5) * CELL - this.hero.s.y))) / 5) * 5 + 360) % 360;
-        const key = `${v.hp},${v.max},${v.stamina},${v.staminaMax},${v.fire},${v.way}`;
+        const key = `${v.hp},${v.max},${v.stamina},${v.staminaMax},${v.fire},${v.way},${v.saves}`;
         if (key !== this.vitalsKey) {
           this.vitalsKey = key;
           this.hooks.onVitals?.(v);

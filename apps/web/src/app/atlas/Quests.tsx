@@ -1,4 +1,4 @@
-import { AREAS, heading, noticeFacts, taskLog, wayOn, type AreaId, type Task } from "@greyfall/engine";
+import { AREAS, heading, noticeFacts, taskOn, questLog, wayOn, type AreaId, type Quest } from "@greyfall/engine";
 import { useEffect, useRef, useState } from "react";
 
 import { useTick } from "../sound";
@@ -31,43 +31,43 @@ export function wayWords(from: AreaId, to: AreaId): string {
   return e ? `From ${place(from)}, take the ${e.name.replace(/^The /, "")}.` : "No road open from here yet.";
 }
 
-/** The task the compass follows: the one picked to track while it is still open, else the first open one. "" is none. */
-export function trackedTask(saved: string | null): ReturnType<typeof taskLog>[number] | null {
+/** The quest the compass follows: the one picked to track while it is still open, else the first open one. "" is none. */
+export function trackedQuest(saved: string | null): ReturnType<typeof questLog>[number] | null {
   if (saved === "") return null;
-  const open = taskLog(facts()).filter((s) => !s.done);
-  return open.find((s) => s.task.id === saved) ?? open[0] ?? null;
+  const open = questLog(facts()).filter((s) => !s.done);
+  return open.find((s) => s.quest.id === saved) ?? open[0] ?? null;
 }
 
-export interface TaskNote {
+export interface QuestNote {
   head: "New quest" | "Quest updated" | "Quest completed";
   title: string;
-  land: Task["land"];
-  /** The step just ticked off. */
-  step?: string;
+  land: Quest["land"];
+  /** The task just ticked off. */
+  task?: string;
 }
 
-/** After The Witcher 3's corner notice: a task shown, a step of one ticked off, or one done, told once each in turn. The
+/** After The Witcher 3's corner notice: a quest shown, a task of one ticked off, or one done, told once each in turn. The
  *  log as first read is taken as already told. Returns the note up now and the call that lets it go. */
-export function useTaskNotes(on: boolean): [TaskNote | undefined, () => void] {
-  const seen = useRef<Map<string, { done: boolean; steps: boolean[] }> | null>(null);
-  const [notes, setNotes] = useState<TaskNote[]>([]);
+export function useQuestNotes(on: boolean): [QuestNote | undefined, () => void] {
+  const seen = useRef<Map<string, { done: boolean; tasks: boolean[] }> | null>(null);
+  const [notes, setNotes] = useState<QuestNote[]>([]);
   useEffect(() => {
     if (!on) return;
-    const log = taskLog(facts());
+    const log = questLog(facts());
     const was = seen.current;
-    seen.current = new Map(log.map((s) => [s.task.id, { done: s.done, steps: s.steps }]));
+    seen.current = new Map(log.map((s) => [s.quest.id, { done: s.done, tasks: s.tasks }]));
     if (!was) return;
-    const told: TaskNote[] = [];
-    for (const { task, done, steps } of log) {
-      const before = was.get(task.id);
-      if (!before) told.push({ head: done ? "Quest completed" : "New quest", title: task.title, land: task.land });
-      else if (done && !before.done) told.push({ head: "Quest completed", title: task.title, land: task.land });
+    const told: QuestNote[] = [];
+    for (const { quest, done, tasks } of log) {
+      const before = was.get(quest.id);
+      if (!before) told.push({ head: done ? "Quest completed" : "New quest", title: quest.title, land: quest.land });
+      else if (done && !before.done) told.push({ head: "Quest completed", title: quest.title, land: quest.land });
       else if (!done) {
-        const ticked = task.steps.filter((_, i) => steps[i] && !before.steps[i]).at(-1);
-        if (ticked) told.push({ head: "Quest updated", title: task.title, land: task.land, step: ticked.text });
+        const ticked = quest.tasks.filter((_, i) => tasks[i] && !before.tasks[i]).at(-1);
+        if (ticked) told.push({ head: "Quest updated", title: quest.title, land: quest.land, task: ticked.text });
       }
     }
-    // A task done before the ones it opens.
+    // A quest done before the ones it opens.
     const order = ["Quest completed", "Quest updated", "New quest"];
     told.sort((a, b) => order.indexOf(a.head) - order.indexOf(b.head));
     if (told.length) setNotes((n) => [...n, ...told]);
@@ -76,21 +76,21 @@ export function useTaskNotes(on: boolean): [TaskNote | undefined, () => void] {
 }
 
 /**
- * The tasks' page of the field menu, after The Witcher 3's journal: the tasks listed down one sheet and the picked
- * one's road told beside it. E follows the picked task or lets the followed one go.
+ * The quests' page of the field menu, after The Witcher 3's journal: the quests listed down one sheet and the picked
+ * one's road told beside it. E follows the picked quest or lets the followed one go.
  */
-export function TasksPage({ area, tracked, onTrack }: { area: AreaId; tracked: string | null; onTrack: (id: string) => void }) {
+export function QuestsPage({ area, tracked, onTrack }: { area: AreaId; tracked: string | null; onTrack: (id: string) => void }) {
   const [pick, setPick] = useState(0);
   useTick(pick);
-  const log = taskLog(facts());
+  const log = questLog(facts());
   const at = Math.min(pick, log.length - 1);
   const picked = log[at];
   const way = picked && !picked.done ? heading(picked) : null;
-  const where = picked && AREAS.find((a) => a.id === (way ?? picked.task.to))!;
+  const where = picked && AREAS.find((a) => a.id === (way ?? picked.quest.to))!;
   const track = useRef(onTrack);
   track.current = onTrack;
-  const following = !!picked && picked.task.id === tracked;
-  const trackable = picked && !picked.done ? (following ? "" : picked.task.id) : null;
+  const following = !!picked && picked.quest.id === tracked;
+  const trackable = picked && !picked.done ? (following ? "" : picked.quest.id) : null;
   useEffect(() => {
     const key = (e: KeyboardEvent): void => {
       if (typing(e.target) || e.ctrlKey || e.altKey || e.metaKey) return;
@@ -106,48 +106,48 @@ export function TasksPage({ area, tracked, onTrack }: { area: AreaId; tracked: s
   }, [log.length, trackable]);
   return (
     <>
-      <div className="packBody tasks">
-        <section className="sackSheet taskList" aria-label="Quests">
-          {log.map(({ task, done, steps }, i) => (
-            <div key={task.id}>
-              {(i === 0 || done !== log[i - 1]!.done || (!done && !!task.side !== !!log[i - 1]!.task.side)) && <h3>{done ? "Done" : task.side ? "Side roads" : "The road"}</h3>}
+      <div className="packBody quests">
+        <section className="sackSheet questList" aria-label="Quests">
+          {log.map(({ quest, done, tasks }, i) => (
+            <div key={quest.id}>
+              {(i === 0 || done !== log[i - 1]!.done || (!done && !!quest.side !== !!log[i - 1]!.quest.side)) && <h3>{done ? "Done" : quest.side ? "Side roads" : "The road"}</h3>}
               <button
                 type="button"
                 ref={i === at ? (el) => el?.scrollIntoView({ block: "nearest" }) : undefined}
-                className={`taskRow${done ? " done" : ""}`}
+                className={`questRow${done ? " done" : ""}`}
                 aria-pressed={i === at}
                 onMouseEnter={() => setPick(i)}
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => setPick(i)}
               >
-                <LandBanner land={task.land} />
-                <b>{task.title}</b>
+                <LandBanner land={quest.land} />
+                <b>{quest.title}</b>
                 <small>
-                  {task.land}
-                  {task.id === tracked && <i className="taskTracked"> Tracked</i>}
+                  {quest.land}
+                  {quest.id === tracked && <i className="questTracked"> Tracked</i>}
                 </small>
-                <span className="taskSteps">
-                  {steps.filter(Boolean).length}/{steps.length}
+                <span className="questCount">
+                  {tasks.filter(Boolean).length}/{tasks.length}
                 </span>
               </button>
             </div>
           ))}
         </section>
         {picked && (
-          <section className="sackSheet sackNote taskNote" aria-live="polite">
+          <section className="sackSheet sackNote questNote" aria-live="polite">
             <header>
-              <LandBanner land={picked.task.land} />
+              <LandBanner land={picked.quest.land} />
               <span>
-                <b>{picked.task.title}</b>
-                <small>{picked.task.land}</small>
+                <b>{picked.quest.title}</b>
+                <small>{picked.quest.land}</small>
               </span>
             </header>
             {picked.told.map((t) => (
               <p key={t}>{t}</p>
             ))}
             <ul>
-              {picked.task.steps.map((s, i) => (
-                <li key={s.text} className={picked.steps[i] ? "done" : !picked.done && i > picked.steps.indexOf(false) ? "ahead" : undefined}>
+              {picked.quest.tasks.map((s, i) => (
+                <li key={s.text} className={picked.tasks[i] ? "done" : !picked.done && i > taskOn(picked.tasks) ? "ahead" : undefined}>
                   {s.text}
                 </li>
               ))}
@@ -155,12 +155,12 @@ export function TasksPage({ area, tracked, onTrack }: { area: AreaId; tracked: s
           </section>
         )}
         {where && (
-          <section className="sackSheet taskPlace" aria-label="Where">
+          <section className="sackSheet questPlace" aria-label="Where">
             <h3>Where</h3>
             <b>{where.name}</b>
             {where.land !== where.name && <small>{where.land}</small>}
             <p>{where.blurb}</p>
-            {way && <p className="taskWay">{wayWords(area, way)}</p>}
+            {way && <p className="questWay">{wayWords(area, way)}</p>}
           </section>
         )}
       </div>

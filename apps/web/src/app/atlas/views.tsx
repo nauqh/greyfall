@@ -1,6 +1,6 @@
 "use client";
 
-import { AREAS, NO_LEVELS, heading, levelCost, stepsShown, type AreaId, type Levels, type Voice } from "@greyfall/engine";
+import { AREAS, NO_LEVELS, heading, levelCost, taskOn, tasksShown, type AreaId, type Levels, type Voice } from "@greyfall/engine";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -22,7 +22,7 @@ import { Prologue } from "./ProloguePlayer";
 import { Pack } from "./Pack";
 import { Shop } from "./Shop";
 import { QuestMap } from "./QuestMap";
-import { trackedTask, useTaskNotes } from "./Tasks";
+import { trackedQuest, useQuestNotes } from "./Quests";
 import { StatIcon } from "./statIcons";
 import { LandBanner, TravelMap, TravelPane, type Fire } from "./TravelMap";
 import { ARRIVE, CLICK, ERROR, loop, play, SACK } from "../sound";
@@ -123,10 +123,10 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   const [paused, setPaused] = useState<number | null>(null);
   // The pause menu's page; `paused` is the row picked on it.
   const [pauseTab, setPauseTab] = useState(0);
-  // The field menu (the sack and the tasks) open over the paused world; on the dev route, the questline board instead.
+  // The field menu (the sack and the quests) open over the paused world; on the dev route, the questline board instead.
   const [packOpen, setPackOpen] = useState(false);
   const [questOpen, setQuestOpen] = useState(false);
-  // The task picked to track, kept on this browser; the compass follows the first open one until one is picked, "" none.
+  // The quest picked to track, kept on this browser; the compass follows the first open one until one is picked, "" none.
   const [trackSaved, setTrackSaved] = useState<string | null>(() => {
     try {
       return localStorage.getItem("greyfall.tracked");
@@ -151,11 +151,11 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
     return () => (clearTimeout(rest), window.removeEventListener("mousemove", moved));
   }, []);
   const api = useRef<AtlasApi | null>(null);
-  // Read fresh each render: the HUD redraws often enough to catch a task done. Told to the scene again on each crossing.
-  const tracked = vitals ? trackedTask(trackSaved) : null;
+  // Read fresh each render: the HUD redraws often enough to catch a quest done. Told to the scene again on each crossing.
+  const tracked = vitals ? trackedQuest(trackSaved) : null;
   const heads = tracked ? heading(tracked) : null;
   useEffect(() => api.current?.track(heads), [heads, area, !!vitals]);
-  const [note, noted] = useTaskNotes(!!vitals);
+  const [note, noted] = useQuestNotes(!!vitals);
   // The needle's turn kept unwrapped, so crossing north turns it the short way round, not back through south.
   const needle = useRef(0);
   if (vitals?.way !== undefined) needle.current += ((((vitals.way - needle.current) % 360) + 540) % 360) - 180;
@@ -763,17 +763,17 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
             </div>
           )}
           {vitals && note && (
-            <div key={`${note.head}${note.title}${note.step}`} className="taskNotice" role="status" onAnimationEnd={(e) => e.target === e.currentTarget && noted()}>
+            <div key={`${note.head}${note.title}${note.task}`} className="questNotice" role="status" onAnimationEnd={(e) => e.target === e.currentTarget && noted()}>
               <LandBanner land={note.land} />
               <small>{note.head}</small>
               <b>{note.title}</b>
-              {note.step && <span>{note.step}</span>}
+              {note.task && <span>{note.task}</span>}
             </div>
           )}
           {vitals && (
             // The compass, after The Witcher 3's minimap corner: a needle in a badge like the embers', turned toward the
-            // tracked task's way on, and the task itself under it.
-            <div className="compass" aria-label={tracked ? `The way to ${tracked.task.title}` : undefined}>
+            // tracked quest's way on, and the quest itself under it.
+            <div className="compass" aria-label={tracked ? `The way to ${tracked.quest.title}` : undefined}>
               <span className="compassDial">
                 <svg viewBox="-20 -20 40 40" aria-hidden="true">
                   <circle className="compassTicks" r="17" />
@@ -787,12 +787,12 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
                 </svg>
               </span>
               {tracked && (
-                // The tracked task: its name over its steps, the one it is on picked out.
-                <section className="compassTask">
-                  <b>{tracked.task.title}</b>
+                // The tracked quest: its name over its tasks, the one it is on picked out.
+                <section className="compassQuest">
+                  <b>{tracked.quest.title}</b>
                   <ul>
-                    {tracked.task.steps.slice(0, stepsShown(tracked.steps)).map((s, i) => (
-                      <li key={s.text} className={tracked.steps[i] ? "done" : i === tracked.steps.indexOf(false) ? "now" : undefined}>
+                    {tracked.quest.tasks.slice(0, tasksShown(tracked.tasks)).map((s, i) => (
+                      <li key={s.text} className={tracked.tasks[i] ? "done" : i === taskOn(tracked.tasks) ? "now" : undefined}>
                         <StatIcon stat={s.icon ?? "walk"} />
                         <span>{s.text}</span>
                       </li>
@@ -831,8 +831,8 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
             sack={sack}
             gold={gold ?? 0}
             area={area}
-            tracked={tracked?.task.id ?? null}
-            tasks={!devView}
+            tracked={tracked?.quest.id ?? null}
+            quests={!devView}
             onWear={(item) => api.current?.wear(item)}
             onOpen={(open) => {
               if (open) play(SACK);
@@ -848,7 +848,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
           />
         )}
         {sack && !atlas && !fire && !menu && !board && !intro && !prologue && !picking && paused === null && devView && (
-          <QuestMap area={area} tracked={tracked?.task.id ?? null} onOpen={setQuestOpen} />
+          <QuestMap area={area} tracked={tracked?.quest.id ?? null} onOpen={setQuestOpen} />
         )}
       </GameCanvas>
       {prologue && (

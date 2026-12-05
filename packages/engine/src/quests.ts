@@ -1,6 +1,5 @@
-// The quest log: the road to the Grey Warlord, step by step, read off what the world remembers. A quest is a `Task`
-// here and its tasks are its `steps`. Each line says where to go in the land's own place names;
-// docs/world/questline.md "The quest log" keeps the same list.
+// The quest log: the road to the Grey Warlord, task by task, read off what the world remembers. Each line says where
+// to go in the land's own place names; docs/world/questline.md "The quest log" keeps the same list.
 
 import { areaMap, MAPPED_AREAS, type AreaExit } from "./areas.ts";
 import { AREAS, type AreaId, type Land } from "./atlas.ts";
@@ -10,7 +9,17 @@ import type { WorldFlag } from "./npcs.ts";
 /** A world flag, a boss's kind once slain, or a talk heard to its end as `npc.talk` (`tobin.stay`). */
 export type Fact = WorldFlag | string;
 
+/** One act a quest asks, ticked off once any of its facts holds. Said as an aim, never the foe or the place ahead of
+ *  it; `icon` marks a fight or a key, else the road. `to` is where the compass heads while it is the one on, if not the
+ *  quest's own area. */
 export interface Task {
+  text: string;
+  done: readonly Fact[];
+  icon?: "attack" | "key";
+  to?: AreaId;
+}
+
+export interface Quest {
   id: string;
   title: string;
   /** The land it is done in, whose banner it carries. */
@@ -23,19 +32,17 @@ export interface Task {
   more?: readonly { after: readonly Fact[]; text: string }[];
   /** Shown once every one of these holds. */
   after?: readonly Fact[];
-  /** Done once any one of these holds; without it, once every step is. */
+  /** Done once any one of these holds, or once every task is. */
   done?: readonly Fact[];
-  /** What it takes, in order, each ticked off once any of its facts holds. Said as an aim, never the foe or the place
-   *  ahead of it; `icon` marks a fight or a key, else the road. `to` is where the compass heads while it is the one
-   *  on, if not the task's own area. */
-  steps: readonly { text: string; done: readonly Fact[]; icon?: "attack" | "key"; to?: AreaId }[];
+  /** What it takes, in order. */
+  tasks: readonly Task[];
   /** Off the road to the Grey Warlord: a side road, listed after the road. */
   side?: boolean;
 }
 
 /** A contract once taken, told as a side road in the same log as the folk's, after The Witcher 3's journal: its
  *  note, then each clue as it is read, then what the note said once paid. Its facts are `noticeFacts`'. */
-function contractTask(n: Notice): Task[] {
+function contractQuest(n: Notice): Quest[] {
   const c = n.contract;
   if (!c) return [];
   return [
@@ -43,7 +50,7 @@ function contractTask(n: Notice): Task[] {
       id: n.id,
       to: n.area,
       land: AREAS.find((a) => a.id === n.area)!.land,
-      steps: [
+      tasks: [
         { text: "Read the signs it left", done: [`${n.id}.trail`] },
         { text: `Hunt down ${c.quarry}`, icon: "attack", done: [`${n.id}.fallen`] },
         { text: "Claim your pay at the Lane House", done: [`${n.id}.paid`] },
@@ -58,12 +65,12 @@ function contractTask(n: Notice): Task[] {
   ];
 }
 
-export const TASKS: readonly Task[] = [
+export const QUESTS: readonly Quest[] = [
   {
     id: "ashore",
     to: "harbour",
     land: "Tidewake",
-    steps: [
+    tasks: [
       { text: "Hear out the castaway on the shore", done: ["hollis.first"], to: "landing" },
       { text: "Leave the shore behind", icon: "attack", done: ["troll", "bullWon"], to: "ring" },
       { text: "Make it to Lanternport", done: ["lanternportReached"] },
@@ -85,7 +92,7 @@ export const TASKS: readonly Task[] = [
     id: "highward",
     to: "belfry",
     land: "Highward",
-    steps: [
+    tasks: [
       { text: "Pass in under Highward's walls", done: ["burgReached"], to: "burg" },
       { text: "Sit with the last of the Watch", done: ["hale.first"], to: "burg" },
       { text: "Win the top of the Ramparts", icon: "attack", done: ["rampartBull"], to: "bullwall" },
@@ -105,7 +112,7 @@ export const TASKS: readonly Task[] = [
     id: "emberKey",
     to: "trollpit",
     land: "Emberwood",
-    steps: [
+    tasks: [
       { text: "Get down into the wood", done: ["emberwoodReached"], to: "emberwood" },
       { text: "Take the road the steward took", done: ["trollpitReached"] },
       { text: "Recover what the steward ran off with", icon: "key", done: ["minotaur"] },
@@ -114,7 +121,6 @@ export const TASKS: readonly Task[] = [
     title: "The Ember Key",
     text: "Highward's steward barred the Keep behind him and ran with its key for the Emberwood road. A bull had him for supper, Lanternport says, and has the key still, in the Ember Hollow at the end of the Ash Road.",
     more: [
-      { after: ["dunn.steward"], text: "Dunn of the Gate Watch found a note in the woodcutters' old camp, in the careful letters they teach at the Keep: \"They barred it with us still outside.\" The knocking at his gate that night was the steward's, and Dunn did not open." },
       { after: ["minotaur"], text: "The Ember Bull is dead, and the Ember Key is yours. It opens Highward's Keep Gate, off the Burg's west alley, and nothing in the east." },
       { after: ["keepReached"], text: "The Ember Key turned in the Keep Gate. Behind it Sergeant Corwin drills boys with broom handles, and Ansel of the Wall sits on the terrace, watching the sky." },
       { after: ["ansel.roused"], text: "Ansel of the Wall saw the key on your belt and went to look under his bed for his sword." },
@@ -125,7 +131,7 @@ export const TASKS: readonly Task[] = [
     id: "hornedKey",
     to: "barrow",
     land: "Kingsrest",
-    steps: [
+    tasks: [
       { text: "Cross the water out of Lanternport", done: ["saltreachReached"], to: "saltreach" },
       { text: "Keep to the causeway through the fen", done: ["fenReached"], to: "fen" },
       { text: "Climb up onto the moor", done: ["barrowmoorReached"], to: "barrowmoor" },
@@ -144,7 +150,7 @@ export const TASKS: readonly Task[] = [
     id: "silkKey",
     to: "web",
     land: "Graveroad",
-    steps: [
+    tasks: [
       { text: "Go down after what Lanternport threw away", done: ["wellDescended"], to: "undercroft" },
       { text: "Descend deeper than the cisterns", done: ["deepsReached"], to: "deeps" },
       { text: "Cut the Silk Key loose", icon: "key", done: ["weaver"] },
@@ -162,7 +168,7 @@ export const TASKS: readonly Task[] = [
     id: "warlord",
     to: "throne",
     land: "Greyfall",
-    steps: [
+    tasks: [
       { text: "Turn both keys at the Grey Gate", done: ["greyfallReached"], to: "greyfall" },
       { text: "Trail the taken to where they climb", done: ["throneReached"] },
       { text: "Put out what the taken climb toward", icon: "attack", done: ["warlord"] },
@@ -182,7 +188,7 @@ export const TASKS: readonly Task[] = [
     id: "fortieth",
     to: "barrowmoor",
     land: "Kingsrest",
-    steps: [
+    tasks: [
       { text: "Lift the Moor Gate's bar from the far side", done: ["moorGateOpen"] },
       { text: "Tell the gate's watchman it is open", done: ["watchmanOut"], to: "harbour" },
       { text: "See what became of the Forty", done: ["corwin.barrows"] },
@@ -207,7 +213,7 @@ export const TASKS: readonly Task[] = [
     id: "wheel",
     to: "peak",
     land: "Brasscrag",
-    steps: [
+    tasks: [
       { text: "Ask after the stopped lift", done: ["moss.first"], to: "crags" },
       { text: "Unbar the Hoist from above", done: ["hoistOpen"] },
       { text: "Learn why the wheel stopped", icon: "attack", done: ["oldBamboo", "bambooDead"] },
@@ -228,7 +234,7 @@ export const TASKS: readonly Task[] = [
     id: "sky",
     to: "sunhall",
     land: "Sunhold",
-    steps: [
+    tasks: [
       { text: "Ride the basket up", done: ["gildedReached"], to: "gilded" },
       { text: "Find out who keeps Sunhold's gold", icon: "attack", done: ["sunSentinel"] },
       { text: "Come home by the Watch Lift", done: ["watchLiftOpen"], to: "steps" },
@@ -251,7 +257,7 @@ export const TASKS: readonly Task[] = [
     id: "chapel",
     to: "undercroft",
     land: "Underwell",
-    steps: [
+    tasks: [
       { text: "Search below the Old Well for the sisters", done: ["sister.first"] },
       { text: "Do as the last sister asks", done: ["monkFreed"] },
       { text: "Let Ysolde see the one you found", done: ["ysoldeDeeper"] },
@@ -277,7 +283,7 @@ export const TASKS: readonly Task[] = [
     id: "brother",
     to: "deeps",
     land: "Graveroad",
-    steps: [
+    tasks: [
       { text: "Catch up with Tobin under the well", done: ["tobin.nook"], to: "undercroft" },
       { text: "Discover what kept the brother below", done: ["tobin.camp"] },
       { text: "Settle where Tobin goes from here", done: ["tobin.stay"] },
@@ -299,9 +305,10 @@ export const TASKS: readonly Task[] = [
     id: "ansel",
     to: "greyfall",
     land: "Greyfall",
-    steps: [
+    tasks: [
       { text: "Look for Ansel out in the Grey", done: ["ansel.out"] },
       { text: "Weigh what Ansel asks of you", done: ["anselAhead", "anselHeld"] },
+      { text: "Scale the crag", done: ["throneReached"], to: "throne" },
     ],
     title: "Ansel of the Wall",
     text: "Ansel of the Wall watched the sky city from the Keep for years and never went out. When you came back with the Ember Key, he went looking for the sword under his bed.",
@@ -309,17 +316,39 @@ export const TASKS: readonly Task[] = [
       { after: ["ansel.out"], text: "He came out as far as the Ashen Approach, and said he had forgotten the smell of the Grey: cold ash and old iron." },
       { after: ["anselAhead"], text: "He asked to go first up to the Warlord's Hall, and you stood aside. He went on alone." },
       { after: ["anselHeld"], text: "He asked to go first up to the Warlord's Hall, and you stood in his road. He went back to his wall, to watch it for you." },
+      { after: ["anselAhead", "throneReached"], text: "Ansel lies in the High City, short of the Warlord's Hall." },
       { after: ["ansel.wall"], text: "Back on the wall, he gave you the edge Brenna had kept for him." },
     ],
     after: ["anselRoused"],
-    done: ["anselAhead", "anselHeld", "warlordDead"],
+    done: ["warlordDead"],
+    side: true,
+  },
+  {
+    id: "emberGate",
+    to: "emberwood",
+    land: "Emberwood",
+    tasks: [
+      { text: "Draw the Ember Gate's bar from the wood", done: ["emberGateOpen"] },
+      { text: "Call on Dunn at his new post", done: ["dunn.watch"] },
+      { text: "Coax out what Dunn found in the old camp", done: ["dunn.steward"] },
+      { text: "Break it to Dunn where the key ended up", done: ["dunn.bull"] },
+    ],
+    title: "The Ember Gate",
+    text: "Dunn of the Gate Watch keeps Lanternport's side of the Ember Gate, and it stays barred, he says. Orders. Its bar lifts only from the wood.",
+    more: [
+      { after: ["dunn.orders"], text: "The orders were Dunn's own. He barred the gate the night the goblins came to the fence, and there was knocking on it after, a long while. He stood on his side and did not open." },
+      { after: ["emberGateOpen"], text: "The Ember Gate stands open, and Dunn has gone through to stand on the wrong side of it. The woodcutters are back at their trunks." },
+      { after: ["dunn.steward"], text: "Dunn of the Gate Watch found a note in the woodcutters' old camp, in the careful letters they teach at the Keep: \"They barred it with us still outside.\" The knocking at his gate that night was the steward's, and Dunn did not open." },
+      { after: ["dunn.bull"], text: "The Ember Key was on the goblins' bull. The steward got past Dunn's gate, and the goblins, and the heat, and the beast had him at the end of it. Dunn says he makes a fine watchman." },
+    ],
+    after: ["dunn.first"],
     side: true,
   },
   {
     id: "ledger",
     to: "greyfall",
     land: "Greyfall",
-    steps: [
+    tasks: [
       { text: "Seek out the paymaster", done: ["quill.first"] },
       { text: "Press for the season never paid", done: ["quill.ledger"] },
       { text: "Close Tally's account", done: ["tally.ledger", "ledgerBurned"] },
@@ -339,7 +368,7 @@ export const TASKS: readonly Task[] = [
     id: "penny",
     to: "greyfall",
     land: "Greyfall",
-    steps: [
+    tasks: [
       { text: "Track down where Penny went", done: ["penny.penned"] },
       { text: "Loose the ropes on the yard", icon: "attack", done: ["warlordDead"], to: "throne" },
       { text: "Visit Penny once it is over", done: ["penny.free", "penny.mum"] },
@@ -354,33 +383,39 @@ export const TASKS: readonly Task[] = [
     done: ["penny.free", "penny.mum"],
     side: true,
   },
-  ...NOTICES.flatMap(contractTask),
+  ...NOTICES.flatMap(contractQuest),
 ];
 
-/** The tasks shown for what has happened, each told as far as it has got: the road's open ones, then the side roads', then
- *  the done. A task's own id counts as a fact once it is done. */
-export function taskLog(facts: ReadonlySet<Fact>): { task: Task; done: boolean; steps: boolean[]; told: string[] }[] {
+/** The quests shown for what has happened, each told as far as it has got: the road's open ones, then the side roads', then
+ *  the done. A quest's own id counts as a fact once it is done. */
+export function questLog(facts: ReadonlySet<Fact>): { quest: Quest; done: boolean; tasks: boolean[]; told: string[] }[] {
   const all = new Set(facts);
-  // A place on the road counts as reached once a later step is done: there is no getting past it otherwise, and saves
+  // A place on the road counts as reached once a later task is done: there is no getting past it otherwise, and saves
   // from before places were kept have not reached them.
-  const ticked = (t: Task): boolean[] => {
-    const held = t.steps.map((s) => s.done.some((f) => all.has(f)));
-    return held.map((h, i) => h || (t.steps[i]!.done.every((f) => f.endsWith("Reached")) && held.slice(i + 1).some(Boolean)));
+  const ticked = (t: Quest): boolean[] => {
+    const held = t.tasks.map((s) => s.done.some((f) => all.has(f)));
+    return held.map((h, i) => h || (t.tasks[i]!.done.every((f) => f.endsWith("Reached")) && held.slice(i + 1).some(Boolean)));
   };
-  const done = (t: Task): boolean => (t.done ? t.done.some((f) => all.has(f)) : ticked(t).every(Boolean));
-  for (const t of TASKS) if (done(t)) all.add(t.id);
-  const shown = TASKS.filter((t) => (t.after ?? []).every((f) => all.has(f))).map((task) => ({ task, done: done(task), steps: ticked(task), told: [task.text, ...(task.more ?? []).filter((m) => m.after.every((f) => all.has(f))).map((m) => m.text)] }));
-  return [...shown.filter((s) => !s.done && !s.task.side), ...shown.filter((s) => !s.done && s.task.side), ...shown.filter((s) => s.done)];
+  const done = (t: Quest): boolean => !!t.done?.some((f) => all.has(f)) || ticked(t).every(Boolean);
+  for (const t of QUESTS) if (done(t)) all.add(t.id);
+  const shown = QUESTS.filter((t) => (t.after ?? []).every((f) => all.has(f))).map((quest) => ({ quest, done: done(quest), tasks: ticked(quest), told: [quest.text, ...(quest.more ?? []).filter((m) => m.after.every((f) => all.has(f))).map((m) => m.text)] }));
+  return [...shown.filter((s) => !s.done && !s.quest.side), ...shown.filter((s) => !s.done && s.quest.side), ...shown.filter((s) => s.done)];
 }
 
-/** Where the compass heads for a task: the area of the step it is on, else the task's own. */
-export function heading(entry: { task: Task; steps: readonly boolean[] }): AreaId {
-  return entry.task.steps[entry.steps.indexOf(false)]?.to ?? entry.task.to;
+/** The task a quest is on: the first not done after the last done, so one passed by (a talk never heard) does not hold
+ *  the road back. -1 once every task past it is done. */
+export function taskOn(tasks: readonly boolean[]): number {
+  return tasks.indexOf(false, tasks.lastIndexOf(true) + 1);
 }
 
-/** How many of a task's steps the log shows: those up to the one it is on, after The Witcher 3's journal. */
-export function stepsShown(steps: readonly boolean[]): number {
-  return steps.indexOf(false) + 1 || steps.length;
+/** Where the compass heads for a quest: the area of the task it is on, else the quest's own. */
+export function heading(entry: { quest: Quest; tasks: readonly boolean[] }): AreaId {
+  return entry.quest.tasks[taskOn(entry.tasks)]?.to ?? entry.quest.to;
+}
+
+/** How many of a quest's tasks the HUD shows: those up to the one it is on, after The Witcher 3's journal. */
+export function tasksShown(tasks: readonly boolean[]): number {
+  return taskOn(tasks) + 1 || tasks.length;
 }
 
 /** The way out of `from` that starts the shortest road to `to`, by the ways open now: a shortcut once opened, a lock once

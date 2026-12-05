@@ -303,7 +303,7 @@
 }
 
 /* A step as a box to tick, as the log draws it. */
-.qmSteps {
+.qmTasks {
 	display: grid;
 	gap: 8px;
 	margin: 0;
@@ -311,7 +311,7 @@
 	list-style: none;
 }
 
-.qmSteps li {
+.qmTasks li {
 	display: grid;
 	grid-template-columns: auto 1fr;
 	gap: 2px 8px;
@@ -320,7 +320,7 @@
 	color: var(--brown);
 }
 
-.qmSteps li::before {
+.qmTasks li::before {
 	content: "";
 	grid-row: 1 / 3;
 	width: 12px;
@@ -331,12 +331,12 @@
 	background: var(--paperRaised);
 }
 
-.qmSteps li.done span {
+.qmTasks li.done span {
 	color: var(--mute);
 	text-decoration: line-through;
 }
 
-.qmSteps li.done::before {
+.qmTasks li.done::before {
 	border-color: var(--good);
 	background: var(--good);
 	box-shadow: inset 0 0 0 2px var(--paperRaised);

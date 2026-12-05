@@ -1,11 +1,11 @@
-import { BEASTS, GIFTS, TASKS, taskLog, type AreaId, type ItemName } from "@greyfall/engine";
+import { BEASTS, GIFTS, QUESTS, questLog, type AreaId, type ItemName } from "@greyfall/engine";
 import { useEffect, useRef, useState } from "react";
 
 import type { SackView } from "../../game/AtlasScene";
 import { BestiaryPage, kills } from "./Bestiary";
 import { SackPage, typing } from "./Sack";
 import { StatIcon } from "./statIcons";
-import { facts, TasksPage } from "./Tasks";
+import { facts, QuestsPage } from "./Quests";
 import "./sack.css";
 
 const PAGES = ["Sack", "Quests", "Bestiary"] as const;
@@ -15,12 +15,12 @@ const OPENED = "greyfall.sackOpened";
 
 /**
  * The field menu, after The Witcher 3 and Kingdom Come: Deliverance II: one screen over the paused world, the sack and
- * the tasks as folder tabs on it. Tab opens it at the sack and shuts it, A/D turn pages, Esc shuts it. Without `tasks`
+ * the quests as folder tabs on it. Tab opens it at the sack and shuts it, A/D turn pages, Esc shuts it. Without `quests`
  * (the dev route keeps its questline board on J) it is the sack alone.
  */
-export function Pack({ sack, gold, area, tracked, tasks, onOpen, onTrack, onWear }: { sack: SackView; gold: number; area: AreaId; tracked: string | null; tasks: boolean; onOpen: (open: boolean) => void; onTrack: (id: string) => void; onWear: (item: ItemName) => void }) {
+export function Pack({ sack, gold, area, tracked, quests, onOpen, onTrack, onWear }: { sack: SackView; gold: number; area: AreaId; tracked: string | null; quests: boolean; onOpen: (open: boolean) => void; onTrack: (id: string) => void; onWear: (item: ItemName) => void }) {
   const [page, setPage] = useState<Page | null>(null);
-  const pages: readonly Page[] = tasks ? PAGES : PAGES.filter((p) => p !== "Quests");
+  const pages: readonly Page[] = quests ? PAGES : PAGES.filter((p) => p !== "Quests");
   const [opened, setOpened] = useState(() => {
     try {
       return localStorage.getItem(OPENED) === "1";
@@ -62,12 +62,12 @@ export function Pack({ sack, gold, area, tracked, tasks, onOpen, onTrack, onWear
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [page, tasks]);
+  }, [page, quests]);
   // The page last open, kept on screen while the sheet fades out after it shuts.
   const [shown, setShown] = useState<Page | null>(null);
   useEffect(() => void (page && setShown(page)), [page]);
   const view = page ?? shown;
-  const log = view === "Quests" ? taskLog(facts()) : [];
+  const log = view === "Quests" ? questLog(facts()) : [];
   return (
     <>
       {/* Keeps focus off the buttons, so Space rolls rather than pressing them. */}
@@ -99,7 +99,7 @@ export function Pack({ sack, gold, area, tracked, tasks, onOpen, onTrack, onWear
                 </span>
               ) : view === "Quests" ? (
                 <span className="packAside">
-                  <b>{log.filter((s) => s.done).length}</b> of {TASKS.length} done
+                  <b>{log.filter((s) => s.done).length}</b> of {QUESTS.length} done
                 </span>
               ) : (
                 <span className="packAside">
@@ -107,7 +107,7 @@ export function Pack({ sack, gold, area, tracked, tasks, onOpen, onTrack, onWear
                 </span>
               )}
             </header>
-            {view === "Sack" ? <SackPage sack={sack} area={area} onWear={page ? onWear : () => {}} /> : view === "Quests" ? <TasksPage area={area} tracked={tracked} onTrack={onTrack} /> : <BestiaryPage />}
+            {view === "Sack" ? <SackPage sack={sack} area={area} onWear={page ? onWear : () => {}} /> : view === "Quests" ? <QuestsPage area={area} tracked={tracked} onTrack={onTrack} /> : <BestiaryPage />}
           </div>
         </div>
       )}

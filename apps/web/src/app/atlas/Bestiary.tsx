@@ -85,15 +85,15 @@ export function BestiaryPage() {
   const kin = p ? pages.filter((o) => o.family === p.family) : [];
   return (
     <>
-      <div className="packBody tasks">
-        <section className="sackSheet taskList" aria-label="Bestiary">
+      <div className="packBody quests">
+        <section className="sackSheet questList" aria-label="Bestiary">
           <h3>Felled</h3>
           {pages.map((b, i) => (
             <button
               key={b.kind}
               type="button"
               ref={i === at ? (el) => el?.scrollIntoView({ block: "nearest" }) : undefined}
-              className="taskRow beastRow"
+              className="questRow beastRow"
               aria-pressed={i === at}
               onMouseEnter={() => setPick(i)}
               onMouseDown={(e) => e.preventDefault()}
@@ -102,7 +102,7 @@ export function BestiaryPage() {
               <Avatar kind={b.kind} size={34} />
               <b>{b.name}</b>
               <small>{b.family}</small>
-              <span className="taskSteps">{b.kills}</span>
+              <span className="questCount">{b.kills}</span>
             </button>
           ))}
         </section>
@@ -112,7 +112,7 @@ export function BestiaryPage() {
           </section>
         )}
         {p && (
-          <section className="sackSheet sackNote taskNote" aria-live="polite">
+          <section className="sackSheet sackNote questNote" aria-live="polite">
             <header>
               <Avatar kind={p.kind} size={72} />
               <span>
@@ -135,11 +135,11 @@ export function BestiaryPage() {
           </section>
         )}
         {p && (
-          <section className="sackSheet taskPlace" aria-label="Family">
+          <section className="sackSheet questPlace" aria-label="Family">
             <h3>Family</h3>
             <b>{p.family}</b>
             <p>{oil ? `${oil} bites deeper into every one of them. Rub it on the blade from the sack.` : "No oil is sold against them."}</p>
-            <p className="taskWay">{kin.map((k) => k.name).join(", ")}</p>
+            <p className="questWay">{kin.map((k) => k.name).join(", ")}</p>
           </section>
         )}
       </div>
