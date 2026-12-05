@@ -2363,15 +2363,16 @@ textarea {
 }
 
 /* Over the map the captain is the gilt, ringed dark to stand off the ground. */
+/* Over the map the captain is a white dot ringed dark, apart from the gilt of the goal. */
 .charted .compassHub {
-	fill: #e9c46a;
+	fill: #fff;
 	stroke: #0b0c0f;
-	stroke-width: 0.5;
+	stroke-width: 0.6;
 }
 
 .compassDial.charted {
-	width: 150px;
-	height: 150px;
+	width: 170px;
+	height: 170px;
 	overflow: hidden;
 	background: #0b0c0f;
 }
@@ -2388,9 +2389,48 @@ textarea {
 	position: absolute;
 	top: 50%;
 	left: 50%;
+	transition: translate 250ms linear;
+}
+
+.chart img {
+	display: block;
+	width: 100%;
+	height: 100%;
 	max-width: none;
 	image-rendering: pixelated;
-	transition: translate 250ms linear;
+}
+
+/* Marks over the map: plain shapes that read at a glance, after the minimap's own rule of few, clear icons. */
+.chartMark {
+	position: absolute;
+	translate: -50% -50%;
+	border-radius: 50%;
+}
+
+.chartMark.fire {
+	width: 9px;
+	height: 9px;
+	background: #ffb347; /* own colour: a bonfire's flame */
+	box-shadow: 0 0 0 1.5px #3a1d08, 0 0 8px 2px rgb(255 150 60 / 0.8);
+}
+
+.chartMark.exit {
+	width: 8px;
+	height: 8px;
+	border-radius: 1px;
+	rotate: 45deg;
+	background: #f3ecd8;
+	box-shadow: 0 0 0 1.5px #0b0c0f;
+}
+
+/* The tracked goal, in the needle's gilt, after The Witcher 3's quest mark. */
+.chartMark.goal {
+	width: 12px;
+	height: 12px;
+	border-radius: 1px;
+	rotate: 45deg;
+	background: #e9c46a;
+	box-shadow: 0 0 0 2px #0b0c0f, 0 0 10px 3px rgb(233 196 106 / 0.7);
 }
 
 /* After The Blood of Dawnwalker's tracker, no plate over the field: the bare name over its steps, right-aligned, the

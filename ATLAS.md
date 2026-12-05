@@ -505,9 +505,14 @@ crossing are gone.
 
 An area map is played. The hero (in blue, drawn as its class) stands where you arrived,
 and the camera holds on it 15 rows tall. A round minimap, top right after
-The Witcher 3's, draws the area four pixels a tile round the hero (`chart()`
-in `AtlasScene.ts`): ground by height, woods, roads, buildings and bonfires,
-with the compass needle on its rim (dev mode shows the whole map). The hero walks at 2.8 tiles a second in straight legs
+The Witcher 3's, draws the area five pixels a tile round the hero, a white
+dot (`chart()` in `AtlasScene.ts`). It keeps the world's own colours (each
+tile's ground sampled from its tileset, woods a shade darker, the sea's
+teal), rims each shore and cliff in dark, and draws a town's streets and
+buildings; past the edge it runs on in the edge's colour, as the woods and
+sea do on screen. Bonfires show as flames and ways out as small diamonds.
+The tracked task's goal is a gilt diamond once it is on the map, an arrow
+on the rim until then (dev mode shows the whole map). The hero walks at 2.8 tiles a second in straight legs
 (the grid path pulled taut, `smoothPath`), at a steady speed rather than a
 hop a cell. Hold the mouse to keep walking toward it, or steer with WASD or
 the arrows, sliding along what blocks. A click on the woods or the sea
