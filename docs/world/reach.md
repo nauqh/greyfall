@@ -464,9 +464,11 @@ folk).
 - **A sign-off each.** The `part` line is the speaker's blessing or habit,
   and it may close their talks too, as "May the flames guide your way" closes
   every Anri talk: "May the Hearth keep thee" (Ysolde), "Mind the dark, then"
-  (Ferrow), "Go softly" (Fenn), "Back to the wall, then" (the Watchman).
+  (Ferrow), "Go softly" (Fenn), "Back to the wall, then" (the Watchman),
+  "Weigh twice, then" (Tare).
 - **A motif each.** One phrase that comes back across their talks: Ferrow's
-  "They always go east", Corwin's "Forty", Dunn's "Orders", Tally's "Not one step down".
+  "They always go east", Corwin's "Forty", Dunn's "Orders", Tally's "Not one step down",
+  Tare's "It weighs right".
 - **The hero is Tidewashed.** Folk who name the hero at all say
   "Tidewashed", or their own word: "child" for the faithful, "dearie" for
   Mags, "friend" for Jory, "love" for Brenna.
@@ -487,3 +489,4 @@ folk).
 | Brother Fenn | Sirris of the Sunless Realms: grave, courteous, "is it not?" |
 | Tally | Siegward: one stubborn errand, then rest |
 | Nim the Tinker | Karla: scornful, "the truth remains the truth" |
+| Tare the Salt-Weigher | Cornyx of the Great Swamp: gruff, wry, an old hand's "Hm" |

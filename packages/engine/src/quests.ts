@@ -345,6 +345,26 @@ export const QUESTS: readonly Quest[] = [
     side: true,
   },
   {
+    id: "coolingGold",
+    to: "sunhall",
+    land: "Stiltwater",
+    tasks: [
+      { text: "Rise to the sky city", done: ["gildedReached"], to: "gilded" },
+      { text: "Lay a hand on the gold where it lies", icon: "attack", done: ["sentinelDead"] },
+      { text: "Report to the salt-weigher", done: ["tare.gold"], to: "saltreach" },
+    ],
+    title: "The Cooling Gold",
+    text: "Tare weighs the salt Stiltwater sends up to Sunhold, and the gold that comes down for it. Every coin weighs right, she says, and every year it comes down cooler. She would like to know if it is warm where it lies.",
+    more: [
+      { after: ["tare.pay"], text: "Lanternport says Stiltwater went over to the sky. Tare says it went over to whoever pays." },
+      { after: ["sentinelDead"], text: "The gold in the Sun Hall lies heaped to the roof, and is cold to the touch." },
+      { after: ["tare.gold"], text: "Tare weighed nothing this time. It is not the coin that has gone cold, she said. She did not say what has." },
+    ],
+    after: ["tare.ask"],
+    done: ["tare.gold"],
+    side: true,
+  },
+  {
     id: "emberGate",
     to: "emberwood",
     land: "Emberwood",

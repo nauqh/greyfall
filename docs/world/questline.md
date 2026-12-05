@@ -39,6 +39,7 @@ After Dark Souls, the wanderer never speaks. After The Witcher, a few talks end 
 | hornedKey | the Barrow King (kind `barrowKing`) slain, raised on entering any area |
 | warlordDead | the Grey Warlord (kind `warlord`) slain, raised on entering any area |
 | shellDead | the Shell Below (kind `shellBelow`) slain, raised on entering any area |
+| sentinelDead | the Sun Sentinel (kind `sunSentinel`) slain, raised on entering any area |
 | monkFreed | hearing the Drowned Sister's second talk to its end; the Monk joins the band at once |
 | tobinDown, tobinDeeper, ysoldeDeeper, sistersStair, anselRoused, watchmanOut, pennyFollows, wageOwed | hearing a talk to its end (marked below) |
 | anselAhead, anselHeld | Ansel's `ahead` talk: *Step aside*, or *Stand in his road* |
@@ -103,6 +104,7 @@ Side roads:
 | Tobin's Brother | Graveroad | `wellDescended`, `tobinDown` | `tobin.stay` | catch up with Tobin (`tobin.nook`); what kept the brother below (`tobin.camp`); where Tobin goes from here (`tobin.stay`) |
 | Ansel of the Wall | Greyfall | `anselRoused` | `warlordDead`, or every task | Ansel out in the Grey (`ansel.out`); what he asks of you (`anselAhead` or `anselHeld`); scale the crag (`throneReached`) |
 | Wren of the Butts | Lanternport | `wren.first` | `wren.bluff`, or every task | her word on the goblins (`wren.goblins`); enlist her bow (`wrenJoined`); her new haunt (`wren.bluff`) |
+| The Cooling Gold | Stiltwater | `tare.ask` | `tare.gold` | rise to the sky city (`gildedReached`); a hand on the gold where it lies (`sentinelDead`); report to the salt-weigher (`tare.gold`) |
 | The Ember Gate | Emberwood | `dunn.first` | every task | the gate's bar from the wood (`emberGateOpen`); Dunn at his new post (`dunn.watch`); what he found in the old camp (`dunn.steward`); where the key ended up (`dunn.bull`) |
 | The Last Ledger | Greyfall | `wageOwed` | `tally.ledger`, `ledgerBurned` or `warlordDead` | the paymaster (`quill.first`); the season never paid (`quill.ledger`); Tally's account (`tally.ledger` or `ledgerBurned`) |
 | The Gallows Yard | Greyfall | `pennyFollows` | `penny.free` or `penny.mum` | where Penny went (`penny.penned`); the ropes on the yard (`warlordDead`); Penny once it is over (`penny.free` or `penny.mum`) |

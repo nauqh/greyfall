@@ -16,6 +16,8 @@ export type WorldFlag =
   | "embersGiven"
   // Wren taken along, once at least.
   | "wrenJoined"
+  // The Sun Sentinel felled in the Sun Hall.
+  | "sentinelDead"
   // Off the Landing and past the Ring: by the boat, or washed up at the Harbour fire.
   | "lanternportReached"
   | "wellDescended"
@@ -1376,6 +1378,58 @@ export const NPCS: readonly Npc[] = [
           },
           { id: "up", lines: ["Step in, if you're going up.", "The kings won't thank you. They never thanked him."] },
         ],
+      },
+    ],
+  },
+  {
+    // Stiltwater's salt-weigher, in Sunhold's pay and so in its yellow: she feels the coin cool and does not know why.
+    id: "tare",
+    name: "Tare the Salt-Weigher",
+    short: "Tare",
+    area: "saltreach",
+    at: { col: 71, row: 30 },
+    kind: "pawn",
+    color: "yellow",
+    greet: "Mind the scale.",
+    part: "Weigh twice, then.",
+    voice: { letter: 36, stop: 460, comma: 200 },
+    talks: [
+      {
+        id: "first",
+        lines: [
+          "Hm. Off the bridge, are you? Mind the scale. It's older than the boardwalks.",
+          "I'm Tare. I weigh the salt that goes up to Sunhold, and the gold that comes down for it.",
+          "Every sack weighs right, and every coin. It weighs right.",
+        ],
+      },
+      {
+        id: "cold",
+        lines: [
+          "Pick one up. Go on. Feel that?",
+          "Sunhold's gold, cold as a fish. Thirty years I've held their coin, and every year it comes down cooler.",
+          "It weighs right. I've weighed it twice. It isn't right.",
+        ],
+      },
+      {
+        id: "ask",
+        lines: [
+          "You've the look of someone who goes places. If you ever get up to the sky city, find their gold where it lies.",
+          "Not to take it. Put a hand on it, and come and tell me if it's warm up there.",
+          "Someone ought to know, and it won't be me. I don't go higher than my stilts.",
+        ],
+      },
+      {
+        id: "gold",
+        when: "sentinelDead",
+        lines: [
+          "You've been up. I can see it on you. No, don't say. Your hands tell me.",
+          "Cold up there too, then. Heaped to the roof, and cold. Hm.",
+          "Then it isn't the coin that's gone cold. Weigh twice, then.",
+        ],
+      },
+      {
+        id: "pay",
+        lines: ["Lanternport says we went over to the sky. We went over to whoever pays.", "The yellow coats keep the sea road, and the sea road keeps us. It weighs right."],
       },
     ],
   },
