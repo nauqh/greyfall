@@ -504,8 +504,10 @@ crossing are gone.
 ## Playing an area map
 
 An area map is played. The hero (in blue, drawn as its class) stands where you arrived,
-and the camera holds on it 15 rows tall. There is no minimap (dev mode
-shows the whole map). The hero walks at 2.8 tiles a second in straight legs
+and the camera holds on it 15 rows tall. A round minimap, top right after
+The Witcher 3's, draws the area four pixels a tile round the hero (`chart()`
+in `AtlasScene.ts`): ground by height, woods, roads, buildings and bonfires,
+with the compass needle on its rim (dev mode shows the whole map). The hero walks at 2.8 tiles a second in straight legs
 (the grid path pulled taut, `smoothPath`), at a steady speed rather than a
 hop a cell. Hold the mouse to keep walking toward it, or steer with WASD or
 the arrows, sliding along what blocks. A click on the woods or the sea
@@ -582,7 +584,7 @@ across crossings.
   Every boss now has an arena area of its own. On the world map the Fen
   moved ten tiles east for the Shell Stair, and the Steps keep a road to
   the Cloud Bridge so its scattered woods never cut it.
-- No minimap. Zoom out with the wheel; ride a lift to change tier.
+- Zoom out with the wheel; ride a lift to change tier.
 
 
 ## The folk's questline

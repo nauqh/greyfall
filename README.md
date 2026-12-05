@@ -63,7 +63,7 @@ planning phase lasts 30s and ends early once both players are ready.
 - Server-authoritative matches, with fog filtered per player and saved games.
 - Launch as a Discord Activity with Discord sign-in, shareable replays and a
   leaderboard.
-- A minimap for the Atlas, and polish.
+- Polish.
 
 ## Play
 

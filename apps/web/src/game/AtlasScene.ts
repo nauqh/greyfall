@@ -420,6 +420,8 @@ export interface Vitals {
   fire?: number;
   /** The compass: the bearing to the tracked task's way on, in degrees clockwise from up the screen, to the nearest 5. */
   way?: number;
+  /** The minimap: the area drawn a tile a pixel, its size in tiles, and where the captain stands on it, to the half tile. */
+  chart?: { url: string; cols: number; rows: number; col: number; row: number };
   /** Writes to the save so far. */
   saves: number;
 }
@@ -687,6 +689,26 @@ const MISSILE: Record<string, { key: string; file: string; frame?: number }> = {
 };
 /** What a thrown or shot missile cannot pass: anything built, a hut, a cave mouth, a dead tree. Woods are cover too. */
 const COVER_ART: ReadonlySet<string> = new Set(["castle", "monastery", "barracks", "archery", "tower", "watchtower", "house1", "house2", "house3", "goblinHut", "gnomeHut", "gnomeTower", "cave", "fishHut", "goldMine", "trollDead", "deadTree"]);
+/** The minimap's ground, a tile a pixel, after The Witcher 3's corner map: inked parchment, each height a shade paler. */
+const CHART_GROUND = ["", "#8a8064", "#9e9474", "#b1a784", "#c2b993", "#d1c8a2"];
+/** What lies off the land, by the tier's base: the sea, the open sky, the rock of the Underneath. */
+const CHART_BASE: Record<AreaMap["base"], string> = { sea: "#1c2a33", sky: "#5d7487", rock: "#24211e" };
+
+/** The area drawn small for the HUD's minimap, as an image url: ground by height, woods, roads, buildings and bonfires. */
+function chart(local: AreaMap): string {
+  const canvas = document.createElement("canvas");
+  [canvas.width, canvas.height] = [STRAT_COLS, STRAT_ROWS];
+  const g = canvas.getContext("2d")!;
+  const dot = (col: number, row: number, colour: string): void => {
+    g.fillStyle = colour;
+    g.fillRect(col, row, 1, 1);
+  };
+  for (let row = 0; row < STRAT_ROWS; row++) for (let col = 0; col < STRAT_COLS; col++) dot(col, row, !isLand(col, row) ? CHART_BASE[local.base] : isForest(col, row) ? (local.base === "rock" ? "#3a352f" : "#56603f") : CHART_GROUND[Math.min(level(col, row), 5)]!);
+  for (const r of local.roads) dot(r.col, r.row, "#e4d6ac");
+  for (const p of local.props) if (COVER_ART.has(p.art) && p.art !== "deadTree") for (const c of footprint(p)) dot(c.col, c.row, "#2b2620");
+  for (const f of local.fires) dot(f.col, f.row, "#f0903c");
+  return canvas.toDataURL();
+}
 /** Space, after Dark Souls on a keyboard: a tap rolls (or backsteps, standing still), held while moving it sprints. */
 const TAP = 250;
 const ROLL = { tiles: 2.2, ms: 320, back: { tiles: 1.1, ms: 220 }, recover: 120 } as const;
@@ -1158,6 +1180,8 @@ export class AtlasScene extends Phaser.Scene {
   private torchGlows: { s: Phaser.GameObjects.Sprite; glow: Phaser.GameObjects.Image }[] = [];
   /** What no one walks through: buildings, heaps, fence posts, and the rocks and stumps standing in open ground. */
   private solid = new Set<string>();
+  /** The area drawn small for the minimap, as an image url. */
+  private chart: string | undefined;
   /** The solid tiles that are a prop's or a rock's: the hero's feet meet the art's base there, not the whole tile. */
   private boxed = new Set<string>();
   private bases: Box[] = [];
@@ -1281,6 +1305,7 @@ export class AtlasScene extends Phaser.Scene {
     this.lockPosts = [];
     this.torchGlows = [];
     this.solid = new Set();
+    this.chart = undefined;
     this.boxed = new Set();
     this.bases = [];
     this.walkers = [];
@@ -1531,6 +1556,7 @@ export class AtlasScene extends Phaser.Scene {
       this.spawn = near;
       for (const p of local.props) if (COVER_ART.has(p.art)) for (const c of footprint(p)) this.cover.add(`${c.col},${c.row}`);
       for (const k of solidCells(local)) this.solid.add(k);
+      this.chart = chart(local);
       for (const p of local.props) this.baseOf(p);
       const { shield, fire: alight } = CLASSES[this.cls];
       const healing = maxFlasks() > 0;
@@ -6186,7 +6212,8 @@ export class AtlasScene extends Phaser.Scene {
         if (fire) v.fire = !canAct(this.stamina) ? 1 : Math.round(100 * Phaser.Math.Clamp(wait / (every * fire.wait * this.gear.swing * 1000), 0, 1)) / 100;
         const goal = this.wayGoal();
         if (goal) v.way = (Math.round(Phaser.Math.RadToDeg(Math.atan2((goal.col + 0.5) * CELL - this.hero.s.x, -((goal.row + 0.5) * CELL - this.hero.s.y))) / 5) * 5 + 360) % 360;
-        const key = `${v.hp},${v.max},${v.stamina},${v.staminaMax},${v.fire},${v.way},${v.saves}`;
+        if (this.chart) v.chart = { url: this.chart, cols: STRAT_COLS, rows: STRAT_ROWS, col: Math.round((2 * this.hero.s.x) / CELL) / 2, row: Math.round((2 * this.hero.s.y) / CELL) / 2 };
+        const key = `${v.hp},${v.max},${v.stamina},${v.staminaMax},${v.fire},${v.way},${v.saves},${v.chart?.url.length},${v.chart?.col},${v.chart?.row}`;
         if (key !== this.vitalsKey) {
           this.vitalsKey = key;
           this.hooks.onVitals?.(v);

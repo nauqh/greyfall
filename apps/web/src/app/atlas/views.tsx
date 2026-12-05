@@ -774,16 +774,32 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
             // The compass, after The Witcher 3's minimap corner: a needle in a badge like the embers', turned toward the
             // tracked quest's way on, and the quest itself under it.
             <div className="compass" aria-label={tracked ? `The way to ${tracked.quest.title}` : undefined}>
-              <span className="compassDial">
+              <span className={vitals.chart ? "compassDial charted" : "compassDial"}>
+                {vitals.chart && (
+                  // The minimap, after The Witcher 3's: the area round the captain, four pixels a tile, the captain in the middle.
+                  <img
+                    className="chart"
+                    src={vitals.chart.url}
+                    alt=""
+                    style={{ width: vitals.chart.cols * 4, height: vitals.chart.rows * 4, translate: `${-4 * vitals.chart.col}px ${-4 * vitals.chart.row}px` }}
+                  />
+                )}
                 <svg viewBox="-20 -20 40 40" aria-hidden="true">
                   <circle className="compassTicks" r="17" />
                   {vitals.way !== undefined && (
+                    // Over the map the needle rides the rim, the way on marked at its edge.
                     <g style={{ rotate: `${needle.current}deg` }}>
-                      <path className="compassHead" d="M0 -14 4.5 0H-4.5Z" />
-                      <path className="compassTail" d="M0 14 4.5 0H-4.5Z" />
-                      <circle r="2.2" />
+                      {vitals.chart ? (
+                        <path className="compassHead" d="M0 -19.5 2.6 -14.5H-2.6Z" />
+                      ) : (
+                        <>
+                          <path className="compassHead" d="M0 -14 4.5 0H-4.5Z" />
+                          <path className="compassTail" d="M0 14 4.5 0H-4.5Z" />
+                        </>
+                      )}
                     </g>
                   )}
+                  {(vitals.way !== undefined || vitals.chart) && <circle className="compassHub" r={vitals.chart ? 1.1 : 2.2} />}
                 </svg>
               </span>
               {tracked && (

@@ -2358,8 +2358,39 @@ textarea {
 	fill: #6b6558; /* own colour: the needle's dark half, faint on the plate */
 }
 
-.compass g circle {
+.compassHub {
 	fill: #e9e2cf;
+}
+
+/* Over the map the captain is the gilt, ringed dark to stand off the ground. */
+.charted .compassHub {
+	fill: #e9c46a;
+	stroke: #0b0c0f;
+	stroke-width: 0.5;
+}
+
+.compassDial.charted {
+	width: 150px;
+	height: 150px;
+	overflow: hidden;
+	background: #0b0c0f;
+}
+
+.compassDial.charted svg {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+
+/* The map's top left sits at the dial's centre, then slides back by the captain's place, so the captain stays centred. */
+.chart {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	max-width: none;
+	image-rendering: pixelated;
+	transition: translate 250ms linear;
 }
 
 /* After The Blood of Dawnwalker's tracker, no plate over the field: the bare name over its steps, right-aligned, the
