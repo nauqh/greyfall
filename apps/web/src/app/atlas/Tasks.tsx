@@ -1,4 +1,4 @@
-import { AREAS, heading, noticeFacts, stepsShown, taskLog, wayOn, type AreaId, type Task } from "@greyfall/engine";
+import { AREAS, heading, noticeFacts, taskLog, wayOn, type AreaId, type Task } from "@greyfall/engine";
 import { useEffect, useRef, useState } from "react";
 
 import { useTick } from "../sound";
@@ -146,8 +146,8 @@ export function TasksPage({ area, tracked, onTrack }: { area: AreaId; tracked: s
               <p key={t}>{t}</p>
             ))}
             <ul>
-              {picked.task.steps.slice(0, stepsShown(picked.steps)).map((s, i) => (
-                <li key={s.text} className={picked.steps[i] ? "done" : undefined}>
+              {picked.task.steps.map((s, i) => (
+                <li key={s.text} className={picked.steps[i] ? "done" : !picked.done && i > picked.steps.indexOf(false) ? "ahead" : undefined}>
                   {s.text}
                 </li>
               ))}

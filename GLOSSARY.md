@@ -271,7 +271,7 @@ One entry in the quest log: a road to the Grey Warlord or a side road off it, to
 _Avoid_: mission, job
 
 **Task**:
-One act a quest asks, after The Witcher 3's objectives, said as an aim ("Recover what the steward ran off with") and ticked off once its facts hold. The log and the HUD show a quest's tasks only up to the one it is on. A quest's `steps` in code.
+One act a quest asks, after The Witcher 3's objectives, said as an aim ("Recover what the steward ran off with") and ticked off once its facts hold. The log lists all of a quest's tasks, the ones ahead fainter; the HUD shows them only up to the one it is on. A quest's `steps` in code.
 _Avoid_: step, objective, point
 
 **Quest log**:
