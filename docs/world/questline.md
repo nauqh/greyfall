@@ -26,6 +26,7 @@ After Dark Souls, the wanderer never speaks. After The Witcher, a few talks end 
 | bullWon | falling to the Cinder Troll in the Bull's Ring, which washes the wanderer up at Lanternport's fire |
 | `<area>Reached` | entering that area (`burgReached`), kept apart from the flags for the quest log; `greyfallReached` and `lanternportReached` are flags as well |
 | lanternportReached | arriving anywhere past the Bull's Ring, which is Lanternport first: by the boat, or washed up at its fire |
+| wrenJoined | taking Wren along the first time, or loading a save with her walking along |
 | embersGiven | lighting Lanternport's fire, which Ferrow walks you to: the embers carried from then on, none before but a gift's |
 | wellDescended | arriving in Underwell |
 | moorGateOpen | coming into Lanternport through the Moor Gate |
@@ -101,6 +102,7 @@ Side roads:
 | The Drowned Chapel | Underwell | Ashore, `ysolde.first` | `ysolde.kneel` or `ysolde.ash` | the sisters below the Old Well (`sister.first`); as the last sister asks (`monkFreed`); Ysolde sees the one found (`ysoldeDeeper`); follow her down to the warm water (`ysolde.clear`); stay with her till it is settled (`ysolde.kneel` or `ysolde.ash`) |
 | Tobin's Brother | Graveroad | `wellDescended`, `tobinDown` | `tobin.stay` | catch up with Tobin (`tobin.nook`); what kept the brother below (`tobin.camp`); where Tobin goes from here (`tobin.stay`) |
 | Ansel of the Wall | Greyfall | `anselRoused` | `warlordDead`, or every task | Ansel out in the Grey (`ansel.out`); what he asks of you (`anselAhead` or `anselHeld`); scale the crag (`throneReached`) |
+| Wren of the Butts | Lanternport | `wren.first` | `wren.bluff`, or every task | her word on the goblins (`wren.goblins`); enlist her bow (`wrenJoined`); her new haunt (`wren.bluff`) |
 | The Ember Gate | Emberwood | `dunn.first` | every task | the gate's bar from the wood (`emberGateOpen`); Dunn at his new post (`dunn.watch`); what he found in the old camp (`dunn.steward`); where the key ended up (`dunn.bull`) |
 | The Last Ledger | Greyfall | `wageOwed` | `tally.ledger`, `ledgerBurned` or `warlordDead` | the paymaster (`quill.first`); the season never paid (`quill.ledger`); Tally's account (`tally.ledger` or `ledgerBurned`) |
 | The Gallows Yard | Greyfall | `pennyFollows` | `penny.free` or `penny.mum` | where Penny went (`penny.penned`); the ropes on the yard (`warlordDead`); Penny once it is over (`penny.free` or `penny.mum`) |

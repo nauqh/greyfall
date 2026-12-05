@@ -1346,6 +1346,8 @@ export class AtlasScene extends Phaser.Scene {
     if (data.area && data.area !== "landing" && data.area !== "ring") this.flag("lanternportReached");
     if (data.area) remember(VISITED, new Set([...remembered<string>(VISITED), ...[...remembered<string>(KINDLED)].map((k) => k.split(":")[0]!), data.area]));
     for (const k of remembered<string>(SLAIN)) if (BOSS_FLAG[k]) this.flag(BOSS_FLAG[k]);
+    // A save from before the flag, with Wren walking along.
+    if (stored<string[]>(BAND, []).includes("archer")) this.flag("wrenJoined");
     // A save from before Ferrow gave the embers: lit the Harbour's fire, so carries them.
     if ([...remembered<string>(KINDLED)].some((k) => k.startsWith("harbour:"))) this.flag("embersGiven");
     this.seen = new Set(this.flags);
@@ -3002,6 +3004,7 @@ export class AtlasScene extends Phaser.Scene {
     }
     this.band = [];
     store(BAND, kind ? [kind] : []);
+    if (kind === "archer") this.flag("wrenJoined");
     for (const f of this.folk.filter((f) => kind && f.npc.id === COMPANIONS[kind].who)) {
       f.s.destroy();
       f.tag.destroy();

@@ -96,6 +96,12 @@ describe("questLog", () => {
     expect(ansel(["warlordDead"]).done).toBe(true);
   });
 
+  it("closes Wren's road at the bluff, taken along or not", () => {
+    const wren = (facts: string[]) => questLog(new Set(["wren.first", ...facts])).find((s) => s.quest.id === "wren")!;
+    expect(wren(["wren.goblins", "wrenJoined"]).done).toBe(false);
+    expect(wren(["wren.bluff"]).done).toBe(true);
+  });
+
   it("opens the Ember Gate's road on Dunn's first talk", () => {
     expect(ids(["dunn.first"])).toContain("emberGate");
     expect(ids(["dunn.first", "emberGateOpen", "dunn.watch", "dunn.steward", "dunn.bull"])).toContain("emberGate+");

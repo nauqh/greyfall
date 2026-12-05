@@ -324,6 +324,27 @@ export const QUESTS: readonly Quest[] = [
     side: true,
   },
   {
+    id: "wren",
+    to: "harbour",
+    land: "Lanternport",
+    tasks: [
+      { text: "Heed Wren's word on the goblins", done: ["wren.goblins"] },
+      { text: "Enlist Wren's bow", done: ["wrenJoined"] },
+      { text: "Drop in on Wren in her new haunt", done: ["wren.bluff"], to: "emberwood" },
+    ],
+    title: "Wren of the Butts",
+    text: "Wren keeps the targets and the bows at the butts in Lanternport's West Fields. She says she does not miss. Much.",
+    more: [
+      { after: ["wren.goblins"], text: "The goblins camp behind the Northwood and go about in threes, Wren says. Shoot the one with the torch first." },
+      { after: ["wrenJoined"], text: "Wren walked five paces behind you, always. If you can smell a thing, she says, you are too close to it." },
+      { after: ["wren.bluff"], text: "Now the Ember Bull is dead, Wren shoots at the foot of Smoke Bluff, where the dogs come down one at a time to see what has changed. She asked that Lanternport not be told; it would want her back being useful." },
+      { after: ["wren.penny"], text: "Penny is gone from behind the butts, where she used to count crows. Wren has kept her barrel for her, and sits on it." },
+    ],
+    after: ["wren.first"],
+    done: ["wren.bluff"],
+    side: true,
+  },
+  {
     id: "emberGate",
     to: "emberwood",
     land: "Emberwood",
