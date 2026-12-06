@@ -4,12 +4,16 @@ import { useEffect, useRef, useState } from "react";
 import type { SackView } from "../../game/AtlasScene";
 import { BestiaryPage, kills } from "./Bestiary";
 import { SackPage, typing } from "./Sack";
+import { ItemIcon } from "./ItemIcon";
 import { StatIcon } from "./statIcons";
 import { facts, QuestsPage } from "./Quests";
 import "./sack.css";
 
 const PAGES = ["Sack", "Quests", "Bestiary"] as const;
 type Page = (typeof PAGES)[number];
+
+/** Each tab's mark, a cell of the item icon sheet (row, column): the tied sack, the sealed notice, the dark tome. */
+const TAB_ICON: Record<Page, [number, number]> = { Sack: [12, 6], Quests: [13, 11], Bestiary: [13, 7] };
 /** Set once the sack has been opened; until then, from the first good past the gift (Hollis's gaff), the field keeps telling the player Tab opens it. */
 const OPENED = "greyfall.sackOpened";
 
@@ -87,6 +91,7 @@ export function Pack({ sack, gold, area, tracked, quests, onOpen, onTrack, onWea
                 {pages.length > 1 && <kbd className="keyCap" aria-hidden>A</kbd>}
                 {pages.map((p) => (
                   <button key={p} type="button" role="tab" aria-selected={p === view} className={`packTab${p === view ? " on" : ""}`} onMouseDown={(e) => e.preventDefault()} onClick={() => setPage(p)}>
+                    <ItemIcon icon={{ x: TAB_ICON[p][1] * 32, y: TAB_ICON[p][0] * 32 }} size={48} />
                     {p}
                   </button>
                 ))}

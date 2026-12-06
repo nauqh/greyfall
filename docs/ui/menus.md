@@ -15,7 +15,9 @@ it shows.
   shared `--grain`, no frame, no outline, a soft drop shadow, the world behind
   blurred and never darkened. No head: the tab row is the head.
 - **Tabs** as the field menu's (`.packTop` in `atlas/sack.css`): the pages
-  named in one row docked left on a darker band of the paper (as Blood of
+  in one row, each a large mark off the item icon sheet (a tied sack, a sealed
+  notice, a dark tome; `TAB_ICON` in `Pack.tsx`, the closed pages' faded) over
+  its name in small caps, docked left on the page's own ground (as Blood of
   Dawnwalker docks its pages), the page's numbers at its right end, A and D key caps at
   its ends, the open page in `--onPicked` on a torn smear of brown ink (The Blood of Dawnwalker), the rest faded ink.
 - **No framed sheet**: the page stands straight on the paper. Where two
