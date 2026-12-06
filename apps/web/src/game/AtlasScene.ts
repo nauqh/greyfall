@@ -719,6 +719,11 @@ const STRONG: Partial<Record<HeroClass, { frames: [string, number][]; hit: numbe
     hit: 4,
   },
 };
+/** A combo's third swing, where a sheet set has one: the Warrior's rising cut run on into the overhead one, landing on
+ *  the third frame as a plain swing does. */
+const FINISHER: Partial<Record<HeroClass, [string, number][]>> = {
+  warrior: [["blue_Warrior/Warrior_Attack2.png", 2], ["blue_Warrior/Warrior_Attack2.png", 3], ["blue_Warrior/Warrior_Attack1.png", 2], ["blue_Warrior/Warrior_Attack1.png", 3]],
+};
 /** The captain, drawn from the knights' sheets, by class. */
 const HERO_ART: Record<HeroClass, { look: Dweller; attack: { key: string; file: string }; attack2: { key: string; file: string }; guard?: { key: string; file: string }; parry?: { key: string; file: string } }> = {
   warrior: {
@@ -4347,6 +4352,8 @@ export class AtlasScene extends Phaser.Scene {
   private makeAnims(): void {
     for (const [cls, { frames }] of Object.entries(STRONG))
       if (!this.anims.exists(`strong_${cls}`) && frames.every(([key]) => this.textures.exists(key))) this.anims.create({ key: `strong_${cls}`, frames: frames.map(([key, frame]) => ({ key, frame })), frameRate: 10, repeat: 0 });
+    for (const [cls, frames] of Object.entries(FINISHER))
+      if (!this.anims.exists(`finisher_${cls}_once`) && frames.every(([key]) => this.textures.exists(key))) this.anims.create({ key: `finisher_${cls}_once`, frames: frames.map(([key, frame]) => ({ key, frame })), frameRate: 10, repeat: 0 });
     for (const key of this.textures.getTextureKeys()) {
       const once = /_(attack|windup|recovery)$/.test(key) || [HERO_ART.warrior.attack.key, HERO_ART.warrior.attack2.key, HERO_ART.warrior.parry!.key, HERO_ART.lancer.parry!.key, HERO_ART.lancer.guard!.key, COMPANION_ATTACK.lancer.key, COMPANION_ATTACK.archer.key, COMPANION_ATTACK.monk.key, HEAL_FX.key].includes(key);
       if (once && !this.anims.exists(`${key}_once`)) {
@@ -5743,7 +5750,7 @@ export class AtlasScene extends Phaser.Scene {
     const step = (this.combo = comboStep(this.combo, (time - hero.next) / 1000));
     this.stamina = spend(this.stamina, STAMINA.swing);
     this.spentAt = time;
-    const anim = step === 2 ? HERO_ART[this.cls].attack2.key : HERO_ART[this.cls].attack.key;
+    const anim = step === 2 ? HERO_ART[this.cls].attack2.key : step === 3 && FINISHER[this.cls] ? `finisher_${this.cls}` : HERO_ART[this.cls].attack.key;
     this.swing(hero, foe, swingWait(step, this.cls, this.gear.swing), time, anim, true);
     play(SWING, 0.5);
     // Committed until the swing is through: no roll out of it.
