@@ -209,7 +209,7 @@ export function SackPage({ sack, area, onWear }: { sack: SackView; area: AreaId;
             ))}
           </dl>
         </section>
-        <KeyHints className="sackKeys" keys={`W/S pick${good?.slot ? `   E ${good.slot === "oil" ? (good.worn ? "wipe off" : "rub on") : good.worn ? "take off" : "wear"}` : ""}   Esc close`} />
+        {good?.slot && <KeyHints className="sackKeys" keys={`E ${good.slot === "oil" ? (good.worn ? "wipe off" : "rub on") : good.worn ? "take off" : "wear"}`} />}
       </div>
     </>
   );

@@ -164,7 +164,7 @@ export function QuestsPage({ area, tracked, onTrack }: { area: AreaId; tracked: 
           </section>
         )}
       </div>
-      <KeyHints className="sackKeys" keys={trackable === null ? "W/S pick   Esc close" : `W/S pick   E ${following ? "unfollow" : "follow"}   Esc close`} />
+      {trackable !== null && <KeyHints className="sackKeys" keys={`E ${following ? "unfollow" : "follow"}`} />}
     </>
   );
 }

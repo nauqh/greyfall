@@ -37,7 +37,10 @@ it shows.
 
 The sack and the quests are one screen (`atlas/Pack.tsx`, styles in
 `atlas/sack.css`), after The Witcher 3 and Kingdom Come: Deliverance II: one
-sheet over the paused, blurred world. The pages are named in one row across its
+sheet covering the whole paused world, edge to edge, its content held to 1600px in the middle; it appears in place
+with a short fade, never sliding. Its head runs a little wider than the page under it, so it reads as laid over
+the content. The head's right end, after The Blood of Dawnwalker, carries the page's own count (gold, quests done,
+kinds felled) and last the level XP has reached, large, with the XP toward the next over a thin bar (`xpLevel`). The pages are named in one row across its
 head, as both games do, with the page keys A and D at its ends; the open page rides
 the titles' blue ribbon, the rest are faded ink. The columns stand straight on the
 sheet, unframed: its frame is the only one. Under the sheet's parchment, at
@@ -53,11 +56,14 @@ down its left, the charms down its right, and the seven attributes under it;
 then the status, its numbers alone. The
 quests run list, the picked quest's story and tasks, then where its task on hand
 leads: the place, its land, its blurb and the road there, as The Witcher 3's
-journal names a quest's region. The bestiary runs the kinds felled down the left under
-their families, the picked one's idle sheet on a floating island of the
-field's grass in the middle (a shadow until learned), and its page on the
-right: what it is, its numbers once felled three times, a keeper of a way once,
-and the oil it is vulnerable against at the foot, as The Witcher 3's bestiary sits beside its journal. A new page here
+journal names a quest's region. The bestiary runs every kind down the left under
+framed family bars with how many of each are met (an unmet one a blurred shadow named Unknown), the picked one stood
+in the middle as the sack stands its captain: its name over it, the figure, its oil in a slot under it, and its numbers
+two to a line ending on the list's last line, how many more falls learn them at the right of their head. Every
+ordinary kind is drawn at one pixel scale (a goblin as tall as the sack's captain) and a keeper of a way half again;
+on a short pane all ordinary kinds shrink by one share, so none stands smaller than another. The right pane, framed on
+three sides, is its page of writing (`LORE` in `bestiary.ts`) under "What is known": its line, what Lanternport
+knows of it, how it fights, and its traits once learned, as The Witcher 3's bestiary sits beside its journal. A new page here
 is a tab, not another drawer.
 
 ## Colours
@@ -87,6 +93,8 @@ colour that is truly the screen's own carries an `/* own colour: why */` note.
   The pause menu keeps one strip for every page. Creation inks its keys on the
   sheet, the Lane House board outlines them along the wood's foot. The page
   keys (A/D) are the key caps at the tab row's ends, not repeated in the foot.
+  The field menu's foot shows only what E does on the pick (wear, follow), and
+  nothing when E does nothing: no W/S or Esc there.
 - **The keys**: A/D change (the page, or the picked level), W/S move, E choose,
   Esc back or resume. A talk that ends on deeds takes the same keys over the
   world, under its last page: W/S pick, E choose, Esc leave it undecided

@@ -68,45 +68,39 @@
 }
 
 /* The field menu, after The Witcher 3 and Kingdom Come: Deliverance II: one sheet of the panels' parchment over the
-   paused world, dimmed behind it, the pages as folder tabs along its head and the keys along its foot. */
+   whole paused world, the pages as folder tabs along its head and the keys along its foot. It appears in place. */
 .pack {
 	position: absolute;
 	inset: 0;
 	z-index: 5;
 	/* Flex, not grid: a grid's auto row would let the sheet's 100% height grow with its content. */
 	display: flex;
-	align-items: center;
-	justify-content: center;
-	padding: clamp(16px, 4vh, 48px) clamp(16px, 4vw, 64px);
-	backdrop-filter: blur(2px);
-	animation: packIn 200ms ease-out both;
+	animation: packIn 140ms ease-out both;
 }
 
 .packSheet {
 	--ink: var(--brown);
 	--text: var(--bark);
+	/* On a wide screen the page keeps to 1600px in the middle; the paper runs edge to edge. */
+	--padY: clamp(16px, 3.5vh, 40px);
+	--padX: max(clamp(16px, 4vw, 72px), calc((100vw - 1600px) / 2));
 	width: 100%;
-	max-width: 1280px;
 	height: 100%;
-	max-height: 860px;
 	display: flex;
 	flex-direction: column;
-	gap: 16px;
-	padding: clamp(12px, 3vh, 24px) clamp(16px, 2vw, 28px);
+	gap: clamp(16px, 2.5vh, 28px);
+	padding: var(--padY) var(--padX);
 	color: var(--text);
 	font-family: var(--book), serif;
 	font-weight: 700;
 	font-size: 15px;
 	font-variant-numeric: tabular-nums;
-	border-radius: 4px;
 	/* One flat ground: the pane's parchment darkens to its rim, which at this size takes half the screen. */
 	background:
 		var(--grain),
 		linear-gradient(color-mix(in srgb, var(--paperRaised) 80%, transparent), color-mix(in srgb, var(--paperRaised) 80%, transparent)),
 		var(--art, url("/menu-background.webp")) center / cover,
 		var(--paperRaised);
-	filter: drop-shadow(0 12px 24px rgb(0 0 0 / 0.3));
-	animation: packRise 260ms ease-out both;
 }
 
 .packSheet[data-page="Quests"] {
@@ -123,20 +117,10 @@
 	}
 }
 
-@keyframes packRise {
-	from {
-		translate: 0 12px;
-	}
-}
-
-/* Shut: the open run backwards, a little quicker, the world already moving under it. */
+/* Shut: the fade run backwards, a little quicker, the world already moving under it. */
 .pack.shut {
 	pointer-events: none;
-	animation: packOut 160ms ease-in both;
-}
-
-.pack.shut .packSheet {
-	animation: packSink 160ms ease-in both;
+	animation: packOut 120ms ease-in both;
 }
 
 @keyframes packOut {
@@ -145,23 +129,16 @@
 	}
 }
 
-@keyframes packSink {
-	to {
-		translate: 0 12px;
-	}
-}
-
 /* The pages named in one row across the head, as The Witcher 3 and KCD2 do, the page keys at its ends; the open one
    rides the titles' ribbon and the rest stand as faded ink. The row sits on its own darker band of the paper, edge to
    edge, as KCD2's head is a bar apart, rather than ruled from the page. */
 .packTop {
-	--padY: clamp(12px, 3vh, 24px);
-	--padX: clamp(16px, 2vw, 28px);
 	display: grid;
 	grid-template-columns: 1fr auto;
 	align-items: center;
 	margin: calc(-1 * var(--padY)) calc(-1 * var(--padX)) 0;
-	padding: calc(var(--padY) - 4px) var(--padX) 10px;
+	/* A little wider than the page under it, so the head reads as laid over the content. */
+	padding: calc(var(--padY) - 4px) calc(var(--padX) - clamp(12px, 2vw, 32px)) 10px;
 }
 
 .packTabs {
@@ -192,8 +169,8 @@
 	color: var(--mute);
 	font-family: var(--display), serif;
 	font-weight: 900;
-	font-size: 11px;
-	letter-spacing: 0.14em;
+	font-size: 9px;
+	letter-spacing: 0.16em;
 	text-transform: uppercase;
 	white-space: nowrap;
 	cursor: pointer;
@@ -249,9 +226,17 @@
 	}
 }
 
-.packAside {
+/* The head's right end, after The Blood of Dawnwalker: the page's own count, then the level and the XP toward the
+   next one over a thin bar, last. */
+.packRight {
 	grid-column: 2;
 	justify-self: end;
+	display: flex;
+	align-items: center;
+	gap: clamp(20px, 2.5vw, 40px);
+}
+
+.packAside {
 	display: flex;
 	align-items: center;
 	gap: 8px;
@@ -264,6 +249,42 @@
 .packAside b {
 	font-size: 22px;
 	color: var(--gold);
+}
+
+.packLevel {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	font-family: var(--display), serif;
+	color: var(--brown);
+}
+
+.packLevel > b {
+	font-weight: 900;
+	font-size: 40px;
+	line-height: 1;
+}
+
+.packLevel > span {
+	display: grid;
+	gap: 5px;
+}
+
+.packLevel small {
+	font-weight: 800;
+	font-size: 14px;
+	color: var(--bark);
+	font-variant-numeric: tabular-nums;
+}
+
+.packLevel i {
+	display: block;
+	width: clamp(120px, 12vw, 200px);
+	height: 4px;
+	background:
+		linear-gradient(var(--gold), var(--gold)) 0 0 / var(--fill) 100% no-repeat,
+		color-mix(in srgb, var(--goldLine) 35%, transparent);
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--goldLine) 50%, transparent);
 }
 
 .packBody {
@@ -744,14 +765,12 @@
 
 @media (prefers-reduced-motion: reduce) {
 	.pack,
-	.packSheet,
 	.packBody {
 		animation: none;
 	}
 
 	/* Still run, at once, so its end takes the sheet away. */
-	.pack.shut,
-	.pack.shut .packSheet {
+	.pack.shut {
 		animation-duration: 1ms;
 	}
 

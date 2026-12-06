@@ -1,5 +1,5 @@
 import { BEASTS, GIFTS, QUESTS, questLog, type AreaId, type ItemName } from "@greyfall/engine";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 import type { SackView } from "../../game/AtlasScene";
 import { BestiaryPage, kills } from "./Bestiary";
@@ -97,20 +97,31 @@ export function Pack({ sack, gold, area, tracked, quests, onOpen, onTrack, onWea
                 ))}
                 {pages.length > 1 && <kbd className="keyCap" aria-hidden>D</kbd>}
               </div>
-              {view === "Sack" ? (
-                <span className="packAside">
-                  <StatIcon stat="gold" />
-                  <b>{gold}</b>
+              <div className="packRight">
+                {view === "Sack" ? (
+                  <span className="packAside">
+                    <StatIcon stat="gold" />
+                    <b>{gold}</b>
+                  </span>
+                ) : view === "Quests" ? (
+                  <span className="packAside">
+                    <b>{log.filter((s) => s.done).length}</b> of {QUESTS.length} done
+                  </span>
+                ) : (
+                  <span className="packAside">
+                    <b>{Object.keys(BEASTS).filter((k) => kills()[k]).length}</b> of {Object.keys(BEASTS).length} felled
+                  </span>
+                )}
+                <span className="packLevel" title={`Level ${sack.xp.level}`}>
+                  <b>{sack.xp.level}</b>
+                  <span>
+                    <small>
+                      {sack.xp.into}/{sack.xp.need} XP
+                    </small>
+                    <i aria-hidden style={{ "--fill": `${(sack.xp.into / sack.xp.need) * 100}%` } as CSSProperties} />
+                  </span>
                 </span>
-              ) : view === "Quests" ? (
-                <span className="packAside">
-                  <b>{log.filter((s) => s.done).length}</b> of {QUESTS.length} done
-                </span>
-              ) : (
-                <span className="packAside">
-                  <b>{Object.keys(BEASTS).filter((k) => kills()[k]).length}</b> of {Object.keys(BEASTS).length} felled
-                </span>
-              )}
+              </div>
             </header>
             {view === "Sack" ? <SackPage sack={sack} area={area} onWear={page ? onWear : () => {}} /> : view === "Quests" ? <QuestsPage area={area} tracked={tracked} onTrack={onTrack} /> : <BestiaryPage />}
           </div>
