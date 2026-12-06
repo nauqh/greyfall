@@ -52,7 +52,10 @@ import {
   type Worn,
   type Arms,
   type Slot,
-  levelCost,
+  xpLevel,
+  xpAt,
+  killXp,
+  statsOf,
   weighed,
   heroLevel,
   savedLevels,
@@ -379,6 +382,8 @@ export interface SackView {
   items: SackItem<ItemName | LootName>[];
   stats: (StatLine & { key: keyof Kit })[];
   level: number;
+  /** The level XP has reached, and how far into the next. */
+  xp: { level: number; into: number; need: number };
   cls: HeroClass;
   /** Each attribute as it stands: the class's start and the levels bought on it. */
   attributes: Levels;
@@ -436,7 +441,8 @@ export interface ChartMark {
 
 export interface LevelView {
   levels: Levels;
-  cost: number;
+  /** Levels earned by XP and not yet spent on an attribute. */
+  points: number;
   gold: number;
   /** The captain's numbers, the embers with those the bosses gave. */
   kit: Kit;
@@ -990,6 +996,10 @@ function worn(): Worn {
 function levels(): Levels {
   return savedLevels(stored<Record<string, unknown>>(LEVELS, {}));
 }
+/** XP earned from kills; an old save, whose levels were bought with gold, starts at the XP of the level it bought. */
+function xp(): number {
+  return stored<number>(XP, xpAt(heroLevel(levels())));
+}
 /** Embers carried at full: the base once Ferrow has given it, the shards bought, and one for each boss that gives one. */
 function maxFlasks(): number {
   return gearNow().flasks - ungiven() + bossFlasks();
@@ -1020,6 +1030,7 @@ function barred(e: Exit): boolean {
 const TAKEN = "greyfall.taken";
 const LOST = "greyfall.lost";
 const LEVELS = "greyfall.levels";
+const XP = "greyfall.xp";
 /** Trade goods carried, by count. */
 const HELD = "greyfall.loot";
 const held = (): Partial<Record<LootName, number>> => stored(HELD, {});
@@ -1620,7 +1631,7 @@ export class AtlasScene extends Phaser.Scene {
       next: () => (this.reading ? this.read(null) : this.nextPage()),
       sit: (on) => this.sit(on),
       track: (to) => void (this.wayTo = to),
-      levels: () => ({ levels: levels(), cost: levelCost(levels()), gold: this.gold, kit: { ...this.gear, flasks: maxFlasks() }, with: (lv) => ({ ...kit(remembered(BOUGHT), lv, heroClass(), worn()), flasks: maxFlasks() }), start: CLASSES[heroClass()].start }),
+      levels: () => ({ levels: levels(), points: xpLevel(xp()).level - heroLevel(levels()), gold: this.gold, kit: { ...this.gear, flasks: maxFlasks() }, with: (lv) => ({ ...kit(remembered(BOUGHT), lv, heroClass(), worn()), flasks: maxFlasks() }), start: CLASSES[heroClass()].start }),
       levelUp: (stat) => this.levelUp(stat),
       wear: (item) => (store(WORN, toggleWorn(worn(), item)), this.regear()),
       gifts: () => GIFTS.map(sackItem),
@@ -2459,6 +2470,7 @@ export class AtlasScene extends Phaser.Scene {
       runKill();
       this.tally((b as Foe).kind, (b as Foe).contract);
       this.learn((b as Foe).kind);
+      this.gainXp((b as Foe).kind);
       const gold = (b as Foe).stats?.gold;
       if (gold) this.dropGold(b.at, Math.round(gold * this.gear.greed));
       const loot = lootDrop((b as Foe).kind, Math.random(), this.gear.find);
@@ -2680,10 +2692,8 @@ export class AtlasScene extends Phaser.Scene {
   /** A level bought by the fire, after the Souls games' level up: gold for health, attack or stamina. */
   private levelUp(stat: keyof Levels): boolean {
     const now = levels();
-    const cost = levelCost(now);
-    if (this.gold < cost) return (play(ERROR), false);
+    if (xpLevel(xp()).level <= heroLevel(now)) return (play(ERROR), false);
     play(CONFIRM);
-    this.setGold(this.gold - cost);
     store(LEVELS, { ...now, [stat]: now[stat] + 1 });
     this.regear();
     return true;
@@ -2980,7 +2990,7 @@ export class AtlasScene extends Phaser.Scene {
     const cls = heroClass();
     const attributes = Object.fromEntries(ATTRIBUTES.map((a) => [a, CLASSES[cls].start[a] + lv[a]])) as Levels;
     const standing = standings(this.deeds()).map((h) => ({ hold: h.hold, name: h.name, rank: RANKS[h.rank]!, level: h.rank, off: OFF[h.rank]!, next: h.next }));
-    this.hooks.onSack?.({ name: stored<string | null>(NAME, null), items: [...items.map((i) => ({ ...sackItem(i), ...(slotOf(i) && { slot: slotOf(i), worn: isOn(i) }) })), ...goods], stats, level, cls, attributes, standing });
+    this.hooks.onSack?.({ name: stored<string | null>(NAME, null), items: [...items.map((i) => ({ ...sackItem(i), ...(slotOf(i) && { slot: slotOf(i), worn: isOn(i) }) })), ...goods], stats, level, xp: xpLevel(xp()), cls, attributes, standing });
   }
 
   /** Who walks with the captain: the one companion stored, while their questline still lets them (older saves kept three). */
@@ -3227,6 +3237,18 @@ export class AtlasScene extends Phaser.Scene {
     const risen = now.filter((h) => h.rank > (told[h.hold] ?? 0));
     for (const h of risen) this.herald(`${RANKS[h.rank]} in ${h.name}`, 1500);
     if (risen.length) this.emitSack();
+  }
+
+  /** XP for a foe felled, its level told once it rises. */
+  private gainXp(kind: string): void {
+    const stats = statsOf(kind);
+    if (!stats) return;
+    const was = xpLevel(xp()).level;
+    store(XP, xp() + killXp(stats));
+    const now = xpLevel(xp()).level;
+    const hero = this.hero;
+    if (now > was && hero) this.float(hero.s.x, hero.s.y - hero.lift - 80, `Level ${now}: rest to spend it`, "#f4cf6b", 2600);
+    this.emitSack();
   }
 
   /** A kind felled, counted in the bestiary: told on its first fall, and again on the one its numbers are learned on. */

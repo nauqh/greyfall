@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { AREA_WEIGHT, weighed, BOSS_KITS, bossAim, vary, CLASSES, FOES, GIFTS, HERO, LENT, ITEMS, LOOT, lootDrop, NPCS, LEVEL_UP, NO_LEVELS, SOFT_CAP, savedLevels, heroLevel, swingWait, HEAVY, canHeavy, heavyBlow, heavyWait, drawn, drawnBlow, type Levels, kit, levelCost, onOffer, NOTHING_WORN, toggleWorn, wearIfFree, WEIGHT, STAMINA, PARRY, parries, block, canAct, recover, spend, clearLine, clearShot, comboStep, drink, findPath, canReach, foeIntent, routeToward, smoothPath, struck, throughGuard, useIsland } from "../src/index.ts";
+import { AREA_WEIGHT, weighed, BOSS_KITS, bossAim, vary, CLASSES, FOES, GIFTS, HERO, LENT, ITEMS, LOOT, lootDrop, NPCS, LEVEL_UP, NO_LEVELS, SOFT_CAP, savedLevels, heroLevel, swingWait, HEAVY, canHeavy, heavyBlow, heavyWait, drawn, drawnBlow, type Levels, kit, levelXp, xpLevel, xpAt, killXp, onOffer, NOTHING_WORN, toggleWorn, wearIfFree, WEIGHT, STAMINA, PARRY, parries, block, canAct, recover, spend, clearLine, clearShot, comboStep, drink, findPath, canReach, foeIntent, routeToward, smoothPath, struck, throughGuard, useIsland } from "../src/index.ts";
 
 const goblin = FOES.torch!;
 const home = { col: 10, row: 10 };
@@ -225,10 +225,18 @@ describe("levelling at a bonfire", () => {
     expect([k.hp, k.attack, k.stamina, k.flask]).toEqual([HERO.hp + 2 * LEVEL_UP.hp, HERO.attack + LEVEL_UP.attack, STAMINA.max + 3 * LEVEL_UP.stamina, HERO.flask + 2 * LEVEL_UP.flask]);
     expect(k.greed).toBeCloseTo(1.35);
     expect(k.find).toBeCloseTo(1.35);
-    const costs = [0, 1, 2, 5, 10].map((n) => levelCost(lv({ agility: n })));
+    const costs = [1, 2, 3, 6, 11].map(levelXp);
     expect(costs[0]).toBe(150);
     expect(costs.every((c, i) => i === 0 || c > costs[i - 1]!)).toBe(true);
     expect(heroLevel(lv({ vigour: 3, luck: 2 }))).toBe(6);
+  });
+
+  it("reaches a level by XP, each one dearer, and starts an old save at the level it bought", () => {
+    expect(xpLevel(0)).toEqual({ level: 1, into: 0, need: 150 });
+    expect(xpLevel(149).level).toBe(1);
+    expect(xpLevel(150)).toEqual({ level: 2, into: 0, need: levelXp(2) });
+    for (const level of [1, 2, 5, 12]) expect(xpLevel(xpAt(level))).toEqual({ level, into: 0, need: levelXp(level) });
+    expect(killXp(FOES.torch!)).toBe(FOES.torch!.gold * 2);
   });
 
   it("starts every class at level one on twenty attribute levels, each its own spread", () => {

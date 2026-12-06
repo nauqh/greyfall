@@ -1,4 +1,4 @@
-import { ATTRIBUTES, heroLevel, levelCost, type Attribute, type Kit, type Levels } from "@greyfall/engine";
+import { ATTRIBUTES, heroLevel, type Attribute, type Kit, type Levels } from "@greyfall/engine";
 import type { ReactNode } from "react";
 
 import type { LevelView } from "../../game/AtlasScene";
@@ -34,18 +34,6 @@ const STATUS: { label: string; icon: Stat; of: (k: Kit) => number; words?: (n: n
   { label: "Trade goods", icon: "luck", of: (k) => Math.round(k.find * 100), words: pct },
 ];
 
-/** The gold the points held would cost, bought one at a time as the scene buys them, each dearer than the last. */
-export function heldCost(levels: Levels, held: Levels): number {
-  let at = { ...levels };
-  let gold = 0;
-  for (const { stat } of STATS)
-    for (let k = 0; k < held[stat]; k++) {
-      gold += levelCost(at);
-      at = { ...at, [stat]: at[stat] + 1 };
-    }
-  return gold;
-}
-
 /** Now, a pointer, then after: the after in green when it gains, and the pointer and after kept hidden till it moves. */
 function Change({ now, after, pop, lower, words = String }: { now: number; after: number; pop?: number; lower?: boolean; words?: (n: number) => string }) {
   return (
@@ -60,7 +48,7 @@ function Change({ now, after, pop, lower, words = String }: { now: number; after
 }
 
 /**
- * Levelling at a bonfire after Dark Souls': the level and gold, then the attributes, each with the points held on it
+ * Levelling at a bonfire after Dark Souls': the level and the points XP has earned, then the attributes, each with the points held on it
  * (A/D or the arrows take one back or add one), and beside them what the points change. Nothing is spent till E accepts.
  */
 export function LevelUp({
@@ -84,9 +72,8 @@ export function LevelUp({
 }) {
   const level = heroLevel(view.levels);
   const adding = heroLevel(held) - 1;
-  const cost = heldCost(view.levels, held);
   const after = plus(view.levels, held);
-  const next = levelCost(after);
+  const left = view.points - adding;
   const then = view.with(after);
   const cursor = useCursor(pick);
   const standing: { label: string; icon: Stat; value: number | string }[] = [{ label: "Embers", icon: "flasks", value: view.kit.flasks }];
@@ -110,13 +97,9 @@ export function LevelUp({
                 <Change now={level} after={level + adding} pop={bought?.at} />
               </dd>
             </div>
-            <div>
-              <dt>Gold held</dt>
-              <dd className="panelGold">{view.gold}</dd>
-            </div>
-            <div className={view.gold < cost + next ? "luShort" : undefined}>
-              <dt>Gold needed</dt>
-              <dd className="panelGold">{cost + next}</dd>
+            <div className={left < 1 ? "luShort" : undefined}>
+              <dt>Points to spend</dt>
+              <dd>{left}</dd>
             </div>
           </dl>
           <h3 className="panelHeading">Attributes</h3>
@@ -153,7 +136,7 @@ export function LevelUp({
                       type="button"
                       className="luStep"
                       aria-label={`More ${s.name}`}
-                      disabled={view.gold < cost + next}
+                      disabled={left < 1}
                       onClick={() => onShift(s.stat, 1)}
                     >
                       ›

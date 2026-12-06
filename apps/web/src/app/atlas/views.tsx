@@ -1,6 +1,6 @@
 "use client";
 
-import { AREAS, NO_LEVELS, heading, levelCost, taskOn, tasksShown, type AreaId, type Levels, type Voice } from "@greyfall/engine";
+import { AREAS, NO_LEVELS, heading, heroLevel, taskOn, tasksShown, type AreaId, type Levels, type Voice } from "@greyfall/engine";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -11,7 +11,7 @@ import { GameCanvas } from "../../game/GameCanvas";
 import { usePad } from "../../game/pad";
 import { Board } from "./Board";
 import { DevPanel, type DevScreen } from "./DevPanel";
-import { LevelUp, STATS, heldCost, plus } from "./LevelUp";
+import { LevelUp, STATS } from "./LevelUp";
 import { RestPanel } from "./RestPanel";
 import { KeyHints, SidePanel } from "./SidePanel";
 import { CONTROLS } from "../settings/controls";
@@ -225,10 +225,10 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   const level = firePanel?.screen === "level" ? sat : undefined;
   const menuBack = (pick: number) => setFire((f) => f && { ...f, pick, screen: undefined, held: undefined });
   const held = firePanel?.held ?? NO_LEVELS;
-  // A point held on an attribute, or taken back; one more only while the gold covers it.
+  // A point held on an attribute, or taken back; one more only while XP has earned it.
   const shift = (stat: keyof Levels, by: 1 | -1): void => {
     if (!sat || held[stat] + by < 0) return;
-    if (by > 0 && sat.gold < heldCost(sat.levels, held) + levelCost(plus(sat.levels, held))) return play(ERROR);
+    if (by > 0 && heroLevel(held) - 1 >= sat.points) return play(ERROR);
     setFire((f) => f && { ...f, held: { ...held, [stat]: held[stat] + by }, bought: undefined });
   };
   // Accept: the points held bought one by one, as the scene sells them.
@@ -252,7 +252,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
           note: "To any bonfire you have lit",
           go: () => setFire((f) => f && { ...f, pick: 0, screen: "travel" }),
         },
-        { label: "Level up", note: sat ? `Next level ${sat.cost} gold` : "", go: () => setFire((f) => f && { ...f, pick: 0, screen: "level", bought: undefined }) },
+        { label: "Level up", note: sat ? (sat.points > 0 ? `${sat.points} ${sat.points === 1 ? "point" : "points"} to spend` : "No points to spend") : "", go: () => setFire((f) => f && { ...f, pick: 0, screen: "level", bought: undefined }) },
         { label: "Leave", note: "Stand, and go on", go: leaveFire },
       ];
   // The name mounts two painted frames after the map is in view, so its clock never runs while the first frames are still drawing.
@@ -324,7 +324,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   const newGame = (create: boolean): void =>
     exit.leave(() => {
       try {
-        for (const k of ["band", "bestiary", "standing", "bought", "class", "flags", "gold", "heard", "hero", "keys", "kindled", "levels", "lost", "loot", "met", "notices", "prologue", "rest", "run", "sackOpened", "slain", "taken", "thrown", "tracked", "visited", "worn"]) localStorage.removeItem(`greyfall.${k}`);
+        for (const k of ["band", "bestiary", "xp", "standing", "bought", "class", "flags", "gold", "heard", "hero", "keys", "kindled", "levels", "lost", "loot", "met", "notices", "prologue", "rest", "run", "sackOpened", "slain", "taken", "thrown", "tracked", "visited", "worn"]) localStorage.removeItem(`greyfall.${k}`);
       } catch {}
       window.location.assign(`${base}/landing?rest${create ? "&create" : ""}`);
     });

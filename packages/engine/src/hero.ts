@@ -755,9 +755,28 @@ export function heroLevel(levels: Levels): number {
   return 1 + ATTRIBUTES.reduce((n, a) => n + levels[a], 0);
 }
 
-/** Gold for the next level, rising with every one bought, as souls do. */
-export function levelCost(levels: Levels): number {
-  return Math.round((150 * 1.15 ** (heroLevel(levels) - 1)) / 10) * 10;
+/** XP to rise from `level` to the next, a sixth more with every level. */
+export function levelXp(level: number): number {
+  return Math.round((150 * 1.15 ** (level - 1)) / 10) * 10;
+}
+
+/** The level `xp` reaches, and how far it is into the next. */
+export function xpLevel(xp: number): { level: number; into: number; need: number } {
+  let [level, left] = [1, Math.max(0, xp)];
+  while (left >= levelXp(level)) left -= levelXp(level++);
+  return { level, into: left, need: levelXp(level) };
+}
+
+/** The XP that reaches `level`: what an old save, whose levels were bought with gold, starts with. */
+export function xpAt(level: number): number {
+  let xp = 0;
+  for (let l = 1; l < level; l++) xp += levelXp(l);
+  return xp;
+}
+
+/** The XP a foe gives when it falls: twice the gold it drops. */
+export function killXp(stats: FoeStats): number {
+  return stats.gold * 2;
 }
 
 /**

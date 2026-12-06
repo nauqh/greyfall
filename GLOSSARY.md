@@ -199,8 +199,11 @@ _Avoid_: checkpoint
 Sitting at a bonfire.
 
 **Gold**:
-The only currency: levels, goods, sword upgrades. Carried gold stays where the hero fell.
+The only currency: goods and sword upgrades. Carried gold stays where the hero fell.
 _Avoid_: souls, coins, money
+
+**XP**:
+What a foe gives when it falls (twice its gold). Each level XP reaches is a point, spent on an attribute at rest. Shown on the field menu's head and nowhere in a line of the folk's (`xpLevel`, `killXp` in `hero.ts`).
 
 **Boss**:
 A keeper of a way out of a land, fought in its own arena.
