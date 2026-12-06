@@ -1,10 +1,14 @@
 import { BEASTS, KNOWN, bestiary, oilFor, type BestiaryPage as Page } from "@greyfall/engine";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { packUrl } from "../../game/art";
+import { BEAST } from "../../game/beasts";
+import { ITEM_ICON } from "../../game/itemIcons";
+import { ItemIcon } from "./ItemIcon";
 import { useTick } from "../sound";
 import { typing } from "./Sack";
 import { KeyHints } from "./SidePanel";
+import "./bestiary.css";
 
 const STEP: Record<string, number> = { w: -1, arrowup: -1, s: 1, arrowdown: 1 };
 
@@ -59,14 +63,91 @@ function Avatar({ kind, size }: { kind: string; size: number }) {
   );
 }
 
+/** The scene's canvas, the pack's tiles drawn at `TILE` (twice their size), and the island's tiles across. */
+const SCENE = { w: 540, h: 620 };
+const TILE = 128;
+const ISLAND = 3;
+/** Grass top edge, grass bottom edge and cliff, the elevated ground's rows on the tilemap; columns are its left, middle and right. */
+const ROWS = [0, 128, 256];
+const COLS = [320, 384, 448];
+
 /**
- * The bestiary's page of the field menu, after The Witcher 3's: every kind felled down one sheet, the picked one's page
- * beside it, its numbers once it has fallen `KNOWN` times, and its family with the oil that bites deeper into it.
+ * The kind's idle sheet looping on a floating island of the field's own grass, tinted as the field draws it; only its
+ * shape until it is known.
+ */
+function Stage({ kind, known }: { kind: string; known: boolean }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const b = BEAST[kind];
+  useEffect(() => {
+    const c = ref.current?.getContext("2d");
+    if (!b || !c) return;
+    const load = (file: string): HTMLImageElement => Object.assign(new Image(), { src: packUrl(file) });
+    const sheet = load(b.idle);
+    const ground = load("Terrain/Tileset/Tilemap_color1.png");
+    const bush = load("Terrain/Decorations/Bushes/Bushe1.png");
+    const rock = load("Terrain/Decorations/Rocks/Rock2.png");
+    const sprite = document.createElement("canvas");
+    const s = sprite.getContext("2d")!;
+    const k = Math.min(2, 520 / b.frame);
+    sprite.width = sprite.height = Math.round(b.frame * k);
+    const tint = b.tint === undefined ? undefined : `#${b.tint.toString(16).padStart(6, "0")}`;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const ix = (SCENE.w - ISLAND * TILE) / 2;
+    const iy = SCENE.h - ROWS.length * TILE - 24;
+    c.imageSmoothingEnabled = s.imageSmoothingEnabled = false;
+    let raf = 0;
+    const draw = (t: number): void => {
+      const ready = [sheet, ground, bush, rock].every((i) => i.naturalWidth);
+      if (ready) {
+        const n = Math.max(1, Math.floor(sheet.naturalWidth / b.frame));
+        const f = still ? 0 : Math.floor(t / (1000 / 9)) % n;
+        const sw = sprite.width;
+        s.globalCompositeOperation = "copy";
+        s.drawImage(sheet, f * b.frame, 0, b.frame, b.frame, 0, 0, sw, sw);
+        if (tint && known) {
+          s.globalCompositeOperation = "multiply";
+          s.fillStyle = tint;
+          s.fillRect(0, 0, sw, sw);
+          s.globalCompositeOperation = "destination-in";
+          s.drawImage(sheet, f * b.frame, 0, b.frame, b.frame, 0, 0, sw, sw);
+        }
+        if (!known) {
+          s.globalCompositeOperation = "source-in";
+          s.fillStyle = "rgb(46 26 14 / 0.6)";
+          s.fillRect(0, 0, sw, sw);
+        }
+        c.clearRect(0, 0, SCENE.w, SCENE.h);
+        ROWS.forEach((sy, r) => {
+          for (let i = 0; i < ISLAND; i++) {
+            const sx = COLS[i === 0 ? 0 : i === ISLAND - 1 ? 2 : 1]!;
+            c.drawImage(ground, sx, sy, 64, 64, ix + i * TILE, iy + r * TILE, TILE, TILE);
+          }
+        });
+        c.drawImage(bush, (Math.floor(t / 120) % 8) * 128, 0, 128, 128, ix - 8, iy - 40, 160, 160);
+        // Its feet, `anchor` down the frame, on the middle of the grass.
+        c.drawImage(sprite, (SCENE.w - sw) / 2, iy + TILE - b.anchor * sw);
+        c.drawImage(rock, ix + ISLAND * TILE - 120, iy + TILE * 1.25, 96, 96);
+      }
+      if (!still || !ready) raf = requestAnimationFrame(draw);
+    };
+    raf = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(raf);
+  }, [b, known]);
+  if (!b) return <Avatar kind={kind} size={160} />;
+  return <canvas ref={ref} width={SCENE.w} height={SCENE.h} className="beastStage" aria-hidden />;
+}
+
+/**
+ * The bestiary's page of the field menu, after The Witcher 3's: the kinds felled down the left under their families,
+ * the picked one alive and large in the middle, its page on the right with its numbers once it has fallen `KNOWN`
+ * times, and the oil it is vulnerable to.
  */
 export function BestiaryPage() {
   const [pick, setPick] = useState(0);
   useTick(pick);
-  const pages = bestiary(kills());
+  const felled = bestiary(kills());
+  const families = [...new Set(felled.map((b) => b.family))];
+  const pages = families.flatMap((f) => felled.filter((b) => b.family === f));
   const at = Math.min(pick, pages.length - 1);
   const p: Page | undefined = pages[at];
   useEffect(() => {
@@ -80,67 +161,66 @@ export function BestiaryPage() {
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [pages.length]);
-  const family = p && BEASTS[p.kind]!.family;
-  const oil = family && oilFor(family);
-  const kin = p ? pages.filter((o) => o.family === p.family) : [];
+  const oil = p && oilFor(BEASTS[p.kind]!.family);
   return (
     <>
-      <div className="packBody quests">
-        <section className="sackSheet questList" aria-label="Bestiary">
-          <h3>Felled</h3>
-          {pages.map((b, i) => (
-            <button
-              key={b.kind}
-              type="button"
-              ref={i === at ? (el) => el?.scrollIntoView({ block: "nearest" }) : undefined}
-              className="questRow beastRow"
-              aria-pressed={i === at}
-              onMouseEnter={() => setPick(i)}
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => setPick(i)}
-            >
-              <Avatar kind={b.kind} size={34} />
-              <b>{b.name}</b>
-              <small>{b.family}</small>
-              <span className="questCount">{b.kills}</span>
-            </button>
+      <div className="packBody bestiary">
+        <nav className="beastList" aria-label="Bestiary">
+          {families.map((f) => (
+            <section key={f}>
+              <h3>{f}</h3>
+              {pages.map((b, i) =>
+                b.family !== f ? null : (
+                  <button
+                    key={b.kind}
+                    type="button"
+                    ref={i === at ? (el) => el?.scrollIntoView({ block: "nearest" }) : undefined}
+                    className="beastRow"
+                    aria-pressed={i === at}
+                    onMouseEnter={() => setPick(i)}
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={() => setPick(i)}
+                  >
+                    <Avatar kind={b.kind} size={30} />
+                    <b>{b.name}</b>
+                    <span>{b.kills}</span>
+                  </button>
+                ),
+              )}
+            </section>
           ))}
-        </section>
-        {pages.length === 0 && (
-          <section className="sackSheet">
-            <p className="sackEmpty">Nothing felled yet. Each kind gets a page the first time one falls.</p>
-          </section>
-        )}
+          {pages.length === 0 && <p className="beastLearn">Nothing felled yet. Each kind gets a page the first time one falls.</p>}
+        </nav>
+        <div className="beastScene" aria-hidden>
+          {p && <Stage key={p.kind} kind={p.kind} known={p.known} />}
+        </div>
         {p && (
-          <section className="sackSheet sackNote questNote" aria-live="polite">
-            <header>
-              <Avatar kind={p.kind} size={72} />
-              <span>
-                <b>{p.name}</b>
-                <small>{p.family}</small>
-              </span>
-            </header>
+          <article className="beastPage" key={p.kind} aria-live="polite">
+            <h2>{p.name}</h2>
             <p>{p.about}</p>
             {p.known ? (
-              <ul className="beastFacts">
-                {p.facts.map((f) => (
-                  <li key={f}>{f}</li>
-                ))}
+              <ul>
+                {p.facts
+                  .filter((f) => !oil || !f.startsWith(oil))
+                  .map((f) => (
+                    <li key={f}>{f}</li>
+                  ))}
               </ul>
             ) : (
               <p className="beastLearn">
                 Felled {p.kills} of {KNOWN}: fell more to learn its numbers.
               </p>
             )}
-          </section>
-        )}
-        {p && (
-          <section className="sackSheet questPlace" aria-label="Family">
-            <h3>Family</h3>
-            <b>{p.family}</b>
-            <p>{oil ? `${oil} bites deeper into every one of them. Rub it on the blade from the sack.` : "No oil is sold against them."}</p>
-            <p className="questWay">{kin.map((k) => k.name).join(", ")}</p>
-          </section>
+            {oil && (
+              <>
+                <h3>Vulnerable against</h3>
+                <span className="beastBane">
+                  <ItemIcon icon={ITEM_ICON[oil]} size={40} />
+                  {oil}
+                </span>
+              </>
+            )}
+          </article>
         )}
       </div>
       <KeyHints className="sackKeys" keys="W/S pick   Esc close" />

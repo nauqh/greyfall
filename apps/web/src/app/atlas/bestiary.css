@@ -1,0 +1,225 @@
+/* The bestiary, after The Witcher 3's: the kinds down the left under their families, the picked one alive and large in
+   a pool of light in the middle, its page on the right. No rules or boxes: space and type part the columns. */
+.packBody.bestiary {
+	grid-template-columns: 250px minmax(0, 1fr) 320px;
+	gap: 24px;
+}
+
+.beastList {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+	min-height: 0;
+	padding: 4px 0;
+	overflow-y: auto;
+	scrollbar-width: none;
+}
+
+.beastList h3,
+.beastPage h3 {
+	margin: 0 0 6px 8px;
+	font-family: var(--display), serif;
+	font-weight: 800;
+	font-size: 12px;
+	letter-spacing: 0.16em;
+	text-transform: uppercase;
+	color: var(--gold);
+}
+
+.beastRow {
+	position: relative;
+	isolation: isolate;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	width: 100%;
+	padding: 4px 12px 4px 6px;
+	border: 0;
+	border-radius: 4px;
+	background: none;
+	color: var(--bark);
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+/* The pause menu's ember glow, as the quests pick. */
+.beastRow::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	border-radius: 4px;
+	background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--rust) 28%, transparent));
+	opacity: 0;
+	transition: opacity 160ms ease-out;
+}
+
+.beastRow:hover::before {
+	opacity: 0.5;
+}
+
+.beastRow[aria-pressed="true"]::before {
+	opacity: 1;
+}
+
+.beastRow b {
+	flex: 1;
+	font-family: var(--display), serif;
+	font-weight: 700;
+	font-size: 16px;
+	color: var(--brown);
+}
+
+.beastRow span {
+	font-size: 13px;
+	font-weight: 700;
+	color: var(--mute);
+}
+
+.beastAvatar {
+	flex: none;
+	display: inline-block;
+	overflow: hidden;
+	border-radius: 50%;
+	background: var(--paperRaised);
+}
+
+/* The pack's portraits sit small in a wide margin: drawn half again as large, the margin clipped. */
+.beastAvatar img {
+	display: block;
+	width: 150%;
+	height: 150%;
+	margin: -25%;
+	image-rendering: pixelated;
+}
+
+/* A soldier's face fills more of its frame than a monster's does. */
+.beastAvatar.knight img {
+	width: 116%;
+	height: 116%;
+	margin: -8%;
+}
+
+/* The island floats on the sheet as the field's islands float on the sea: a soft shadow under it and a slow bob. */
+.beastScene {
+	display: grid;
+	place-items: center;
+	min-height: 0;
+}
+
+.beastStage {
+	max-width: 100%;
+	max-height: 100%;
+	image-rendering: pixelated;
+	filter: drop-shadow(0 22px 18px color-mix(in srgb, var(--brown) 22%, transparent));
+	animation:
+		beastIn 320ms ease-out both,
+		beastBob 4s ease-in-out 320ms infinite alternate;
+}
+
+.beastPage {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	min-height: 0;
+	padding: 4px 4px 8px 0;
+	overflow-y: auto;
+	scrollbar-width: none;
+	animation: beastFade 220ms ease-out both;
+}
+
+.beastPage h2 {
+	margin: 0;
+	font-family: var(--display), serif;
+	font-weight: 800;
+	font-size: 30px;
+	line-height: 1.1;
+	color: var(--brown);
+}
+
+.beastPage p {
+	margin: 0;
+	font-size: 15px;
+	line-height: 1.55;
+	color: var(--bark);
+}
+
+.beastPage ul {
+	display: grid;
+	gap: 6px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-weight: 700;
+	line-height: 1.4;
+	color: var(--brown);
+}
+
+.beastPage .beastLearn,
+.beastList .beastLearn {
+	color: var(--mute);
+}
+
+/* What bites it sits at the page's foot, as The Witcher 3 sets its vulnerabilities under the lore. */
+.beastPage h3 {
+	margin: auto 0 0;
+	padding-top: 12px;
+}
+
+.beastBane {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	font-family: var(--display), serif;
+	font-weight: 700;
+	font-size: 16px;
+	color: var(--brown);
+}
+
+.beastBane > span {
+	padding: 4px;
+	border-radius: 8px;
+	background: var(--paperRaised);
+	box-shadow: 0 2px 6px color-mix(in srgb, var(--brown) 25%, transparent);
+}
+
+@keyframes beastIn {
+	from {
+		opacity: 0;
+		translate: 0 10px;
+	}
+}
+
+@keyframes beastBob {
+	to {
+		translate: 0 -6px;
+	}
+}
+
+@keyframes beastFade {
+	from {
+		opacity: 0;
+	}
+}
+
+@media (max-width: 760px) {
+	.packBody.bestiary {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.beastScene {
+		height: 280px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.beastStage,
+	.beastPage {
+		animation: none;
+	}
+
+	.beastRow::before {
+		transition: none;
+	}
+}

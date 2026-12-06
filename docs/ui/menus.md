@@ -48,10 +48,11 @@ down its left, the charms down its right, and the picked good under it; then
 attributes, standing in each hold and numbers. The
 quests run list, the picked quest's story and tasks, then where its task on hand
 leads: the place, its land, its blurb and the road there, as The Witcher 3's
-journal names a quest's region. The bestiary runs the kinds felled (the pack's portrait, the
-family, the count), the picked one's page (what it is, then its numbers once
-felled three times, a keeper of a way once), and its family with the oil that
-bites it, as The Witcher 3's bestiary sits beside its journal. A new page here
+journal names a quest's region. The bestiary runs the kinds felled down the left under
+their families, the picked one's idle sheet on a floating island of the
+field's grass in the middle (a shadow until learned), and its page on the
+right: what it is, its numbers once felled three times, a keeper of a way once,
+and the oil it is vulnerable against at the foot, as The Witcher 3's bestiary sits beside its journal. A new page here
 is a tab, not another drawer.
 
 ## Colours
