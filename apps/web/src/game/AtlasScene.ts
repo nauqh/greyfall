@@ -5748,8 +5748,6 @@ export class AtlasScene extends Phaser.Scene {
     play(SWING, 0.5);
     // Committed until the swing is through: no roll out of it.
     hero.busy = time + (HERO.hit + 0.25) * 1000;
-    // The finisher shares the first swing's sheet; it lunges as it lands, as the strong blow does.
-    if (step === 3) this.time.delayedCall(HERO.hit * 1000, () => !hero.dead && this.tweens.add({ targets: hero.s, x: hero.s.x + (hero.s.flipX ? -1 : 1) * 0.2 * CELL, duration: 80, yoyo: true, hold: 60 }));
     if (!foe) return this.toll(time);
     this.lastHit = foe;
     // The blow lands partway through the swing, if the mark is still in reach.
