@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { useCloudExit } from "../game/Clouds";
 import { GameCanvas } from "../game/GameCanvas";
+import { KeyHints } from "./atlas/SidePanel";
 import { Settings } from "./settings/Settings";
 import { LANDING_MUSIC, loop, useTick } from "./sound";
 
@@ -130,6 +131,7 @@ export default function Page() {
                 <p className="credit">© 2026 Designed and built by Nauqh</p>
               </div>
             </div>
+            <KeyHints className="titleKeys" keys="W/S navigate   E select" />
           </>
         )}
         {toast > 0 && (

@@ -488,6 +488,41 @@ textarea {
 	animation: hintIn 320ms ease-out 900ms both;
 }
 
+/* The title's keys, on a slip of the menu's paper in the bottom-right corner, as the Witcher 3 title shows them. */
+.titleKeys {
+	position: absolute;
+	z-index: 3;
+	right: clamp(24px, 3vw, 48px);
+	bottom: clamp(20px, 3vh, 40px);
+	display: flex;
+	gap: 18px;
+	padding: 4px 8px;
+	--bw: 18px;
+	border: var(--bw) solid transparent;
+	isolation: isolate;
+	filter: drop-shadow(0 8px 14px rgb(8 10 16 / 0.5));
+	color: var(--bark);
+	font: 700 15px var(--book), serif;
+	user-select: none;
+	animation: hintIn 320ms ease-out 900ms both;
+}
+
+.titleKeys::before {
+	content: "";
+	position: absolute;
+	inset: calc(var(--bw) * -1);
+	z-index: -1;
+	border: var(--bw) solid transparent;
+	border-image: url("/tiny-swords/ui/paper.png") 32 fill / var(--bw) stretch;
+	filter: sepia(0.35) saturate(1.2) brightness(0.96);
+}
+
+@media (max-aspect-ratio: 6/5) {
+	.titleKeys {
+		display: none;
+	}
+}
+
 @keyframes titleRise {
 	from {
 		opacity: 0;
