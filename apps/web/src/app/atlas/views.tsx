@@ -781,6 +781,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
                 {chart && (
                   // The minimap, after The Witcher 3's: the area round the captain in the world's own colours, its bonfires
                   // and ways out marked, and the tracked task's goal on it once it is near enough to show.
+                  <span className="chartWindow">
                   <span className="chart" style={{ width: chart.cols * chart.px, height: chart.rows * chart.px, translate: `${-chart.px * chart.col}px ${-chart.px * chart.row}px` }}>
                     <img src={chart.url} alt="" />
                     {chart.marks.map((m) => (
@@ -788,14 +789,16 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
                     ))}
                     {goalNear && <i className="chartMark goal" style={{ left: (chart.goal!.col + 0.5) * chart.px, top: (chart.goal!.row + 0.5) * chart.px }} />}
                   </span>
+                  </span>
                 )}
                 <svg viewBox="-20 -20 40 40" aria-hidden="true">
                   {!chart && <circle className="compassTicks" r="17" />}
                   {vitals.way !== undefined && !goalNear && (
-                    // Over the map the way on is The Witcher 3's: a gilt arrow on the rim, pointing out, until the goal is on the map.
+                    // Over the map the way on is The Witcher 3's: a gold crescent hugging the rim, the task's mark on it, until
+                    // the goal is on the map.
                     <g style={{ rotate: `${needle.current}deg` }}>
                       {chart ? (
-                        <path className="chartQuest" d="M0 -19.6 4 -14 0 -15.6 -4 -14Z" />
+                        <path className="chartRay" d="M-8.22 -18.45Q0 -26.75 8.22 -18.45A20.2 20.2 0 0 0 -8.22 -18.45Z" />
                       ) : (
                         <>
                           <path className="compassHead" d="M0 -14 4.5 0H-4.5Z" />
@@ -806,6 +809,14 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
                   )}
                   {(vitals.way !== undefined || chart) && <circle className="compassHub" r={chart ? 1.3 : 2.2} />}
                 </svg>
+                {chart && vitals.way !== undefined && !goalNear && tracked && (
+                  // Turned with the ray, the icon turned back so it stands upright wherever it rides.
+                  <span className="chartQuest" style={{ rotate: `${needle.current}deg` }}>
+                    <span style={{ rotate: `${-needle.current}deg` }}>
+                      <StatIcon stat={tracked.quest.tasks[taskOn(tracked.tasks)]?.icon ?? "walk"} size={14} mono />
+                    </span>
+                  </span>
+                )}
               </span>
               {tracked && (
                 // The tracked quest: its name over its tasks, the one it is on picked out.
