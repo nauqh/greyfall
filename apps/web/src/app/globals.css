@@ -515,6 +515,20 @@ textarea {
 	border: var(--bw) solid transparent;
 	border-image: url("/tiny-swords/ui/paper.png") 32 fill / var(--bw) stretch;
 	filter: sepia(0.35) saturate(1.2) brightness(0.96);
+	clip-path: inset(var(--bw) 0 0 0);
+}
+
+/* The sprite's top edge is light, made to sit under a ribbon: the paper again, flipped, lends the top its ragged inked bottom edge. */
+.titleKeys::after {
+	content: "";
+	position: absolute;
+	inset: calc(var(--bw) * -1);
+	z-index: -1;
+	border: var(--bw) solid transparent;
+	border-image: url("/tiny-swords/ui/paper.png") 32 fill / var(--bw) stretch;
+	filter: sepia(0.35) saturate(1.2) brightness(0.96);
+	transform: scaleY(-1);
+	clip-path: inset(calc(100% - var(--bw)) 0 0 0);
 }
 
 @media (max-aspect-ratio: 6/5) {
