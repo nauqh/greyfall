@@ -146,7 +146,7 @@
 	--padY: clamp(12px, 3vh, 24px);
 	--padX: clamp(16px, 2vw, 28px);
 	display: grid;
-	grid-template-columns: 1fr auto 1fr;
+	grid-template-columns: 1fr auto;
 	align-items: center;
 	margin: calc(-1 * var(--padY)) calc(-1 * var(--padX)) 0;
 	padding: calc(var(--padY) - 4px) var(--padX) 10px;
@@ -155,7 +155,7 @@
 }
 
 .packTabs {
-	grid-column: 2;
+	grid-column: 1;
 	display: flex;
 	align-items: center;
 	gap: 6px;
@@ -191,21 +191,41 @@
 }
 
 .packTab.on {
-	/* The cloth's face sits a little under the middle of the art, its tails hang below: the word drops onto the face,
-	   the ribbon rises so cloth and tails together sit level with the other names. */
-	padding: 4px 6px 0;
-	translate: 0 -2px;
-	border-width: 0 48px;
-	border-image: url("/tiny-swords/ui/ribbonBlue.png") 0 128 fill / 0 48px stretch;
-	image-rendering: pixelated;
-	color: var(--cream);
-	-webkit-text-stroke: 4px var(--brown);
-	paint-order: stroke fill;
-	text-shadow: 0 2px 0 var(--brown);
+	position: relative;
+	isolation: isolate;
+	color: var(--onPicked);
+}
+
+/* The brown bar the menus pick in, fading out at both ends between gilt hairlines, as a Souls menu marks its tab. */
+.packTab.on::before {
+	content: "";
+	position: absolute;
+	inset: 8px -6px;
+	z-index: -1;
+	--fade: transparent, black 22%, black 78%, transparent;
+	background:
+		linear-gradient(var(--goldLine), var(--goldLine)) top / 100% 1px no-repeat,
+		linear-gradient(var(--goldLine), var(--goldLine)) bottom / 100% 1px no-repeat,
+		var(--brown);
+	mask: linear-gradient(90deg, var(--fade));
+	animation: packMark 220ms ease-out both;
+}
+
+@keyframes packMark {
+	from {
+		opacity: 0;
+		scale: 0.8 1;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.packTab.on::before {
+		animation: none;
+	}
 }
 
 .packAside {
-	grid-column: 3;
+	grid-column: 2;
 	justify-self: end;
 	display: flex;
 	align-items: center;

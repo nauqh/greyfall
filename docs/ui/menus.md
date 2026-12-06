@@ -15,8 +15,9 @@ it shows.
   shared `--grain`, no frame, no outline, a soft drop shadow, the world behind
   blurred and never darkened. No head: the tab row is the head.
 - **Tabs** as the field menu's (`.packTop` in `atlas/sack.css`): the pages
-  named in one centred row on a darker band of the paper, A and D key caps at
-  its ends, the open page on `ribbonBlue.png`, the rest faded ink.
+  named in one row docked left on a darker band of the paper (as Blood of
+  Dawnwalker docks its pages), the page's numbers at its right end, A and D key caps at
+  its ends, the open page in `--onPicked` on the brown bar the menus pick in, faded out at both ends between gilt hairlines, the rest faded ink.
 - **No framed sheet**: the page stands straight on the paper. Where two
   columns meet, a gold hairline parts them. Line colour is opaque
   (`--frame: #ae8e6c`), never a translucent mix: overlapping translucent lines
