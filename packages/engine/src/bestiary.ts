@@ -91,8 +91,8 @@ export function bestiaryPage(kind: string, kills: number): BestiaryPage | null {
         s.parry ? `A parry catches its blow in the last ${s.parry} s` : s.parry === 0 ? "No blade: a parry cannot catch it" : "",
         s.range ? `Throws from ${s.range} tiles off` : "",
         s.flies ? "Flies: only an arrow reaches it" : "",
-        s.poise && !BOSS_KITS[kind] ? "Does not flinch; a charged blow breaks its wind-up" : "",
-        s.hide !== undefined ? "Its hide turns a plain swing; a charged blow lands whole" : "",
+        s.poise && !BOSS_KITS[kind] ? "Does not flinch; a strong blow breaks its wind-up" : "",
+        s.hide !== undefined ? "Its hide turns a plain swing; a strong blow lands whole" : "",
         oil ? `${oil} bites deeper into it` : "",
       ].filter(Boolean)
     : [];

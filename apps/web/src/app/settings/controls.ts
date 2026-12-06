@@ -24,7 +24,7 @@ export const CONTROLS: Mode[] = [
           { action: "Attack", keys: ["K"] },
           { action: "Raise shield (hold)", keys: ["O"] },
           { action: "Parry (Warrior, Lancer)", keys: ["P"] },
-          { action: "Charged attack (hold, then let go; Warrior, Lancer)", keys: ["K"] },
+          { action: "Strong attack (Warrior, Lancer)", keys: ["L"] },
           { action: "Burn an ember", keys: ["R"] },
         ],
       },

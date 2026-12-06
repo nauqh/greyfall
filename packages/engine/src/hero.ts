@@ -54,7 +54,7 @@ export interface FoeStats {
   parry?: number;
   /** Unflinching: a hit does not break its wind-up. */
   poise?: boolean;
-  /** A hide a plain swing barely bites: the share of it that lands. A charged blow lands whole. */
+  /** A hide a plain swing barely bites: the share of it that lands. A strong blow lands whole. */
   hide?: number;
   /** Tiles within which it notices the hero. */
   aggro: number;
@@ -647,11 +647,11 @@ export function swingWait(step: number, cls: HeroClass = "warrior", swing = 1): 
 }
 
 /**
- * A heavy blow, after the Souls games' charged heavy: K held `charge` seconds, then let go within `hold` more, `blow`
- * times a swing landing `hit` seconds in, costing `stamina`, then `wait` times the finisher's recovery. Held past `hold`,
- * the charge is spent unswung. It breaks any wind-up but a boss's, poise or none, and counts `stagger` blows toward a reel.
+ * A strong blow, L: a longer swing landing `hit` seconds in at `blow` times a swing's weight, costing `stamina`, then
+ * `wait` times the finisher's recovery. Once begun it is committed. It breaks any wind-up but a boss's, poise or none,
+ * and counts `stagger` blows toward a reel.
  */
-export const HEAVY = { charge: 0.6, hold: 1, blow: 2, hit: 0.2, stamina: 30, wait: 1.5, stagger: 2 } as const;
+export const HEAVY = { blow: 2, hit: 0.5, stamina: 30, wait: 1.5, stagger: 2 } as const;
 
 /** Only a class with a blade in hand and a shield on the arm swings heavy; a bow draws and a prayer is cast instead. */
 export function canHeavy(cls: HeroClass): boolean {

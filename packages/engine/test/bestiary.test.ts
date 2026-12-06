@@ -25,7 +25,7 @@ describe("the bestiary", () => {
   });
 
   it("tells what a monster shrugs off", () => {
-    expect(bestiaryPage("gnoll", KNOWN)!.facts.join(" ")).toMatch(/charged blow breaks/);
+    expect(bestiaryPage("gnoll", KNOWN)!.facts.join(" ")).toMatch(/strong blow breaks/);
     expect(bestiaryPage("bat", KNOWN)!.facts.join(" ")).toMatch(/only an arrow/);
     expect(bestiaryPage("bear", KNOWN)!.facts.join(" ")).toMatch(/hide/);
   });

@@ -22,7 +22,7 @@ export interface Contract {
   /** The beast as the task log names it: "the bear". */
   quarry: string;
   clues: readonly { at: Cell; text: string }[];
-  /** One beast of `kind`'s sheets, made more of; `hide` is the share of a plain swing that bites, a charged blow whole. */
+  /** One beast of `kind`'s sheets, made more of; `hide` is the share of a plain swing that bites, a strong blow whole. */
   beast: { at: Cell; scale: number; stats: FoeStats };
   /** Told on the note once it is paid. */
   after: string;
