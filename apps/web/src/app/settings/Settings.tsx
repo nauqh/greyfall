@@ -7,7 +7,8 @@
 import { useEffect, useState } from "react";
 
 import { type Channel, CLICK, DEFAULT_LEVELS, levels, play, setLevel, useTick } from "../sound";
-import { CONTROLS } from "./controls";
+import { CONTROLS, type Group } from "./controls";
+import { KeyHints } from "../atlas/SidePanel";
 import "./settings.css";
 
 const STEP: Record<string, number> = { q: -1, Q: -1, ArrowLeft: -1, e: 1, E: 1, ArrowRight: 1 };
@@ -188,5 +189,90 @@ export function SoundPane({ pick, onPick }: { pick?: number; onPick?: (i: number
         </button>
       </div>
     </section>
+  );
+}
+
+/** The Journey's keys, group by group, each key as its cap. */
+export function ControlsPane({ groups = CONTROLS[0]!.groups }: { groups?: Group[] }) {
+  return (
+    <div className="pauseBinds">
+      {groups.map((g) => (
+        <section key={g.title} className="setGroup">
+          <h2>{g.title}</h2>
+          <dl>
+            {g.binds.map((b) => (
+              <div key={b.action} className="setRow">
+                <dt>{b.action}</dt>
+                <dd>
+                  {b.keys.map((k) => (
+                    <kbd key={k} className={k.length > 1 ? "keyCap wide" : "keyCap"}>
+                      {k}
+                    </kbd>
+                  ))}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+// The keys in three panes, two in view: F slides on, R back. The volume and the way out stay fixed on the right.
+const PANES = [
+  ["Movement", "Combat"],
+  ["World", "Band", "Menus"],
+  ["Map", "Story"],
+];
+
+/**
+ * The field menu's settings page, all by key. The pick starts on the tabs (-1), so A/D turn pages until S steps down
+ * onto a level; there A/D set it, and E runs Defaults or a `game` option.
+ */
+export function SettingsPage({ game }: { game: readonly { label: string; go: () => void }[] }) {
+  const [pane, setPane] = useState(0);
+  const [pick, setPick] = useState(-1);
+  const rows = VOLUMES.length + 1 + game.length;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent): void => {
+      const k = e.key.toLowerCase();
+      if (k === "f" || k === "r") setPane(k === "f" ? 1 : 0);
+      else if (k === "w" || k === "s" || k === "arrowup" || k === "arrowdown") {
+        e.preventDefault();
+        setPick((p) => Math.min(rows - 1, Math.max(-1, p + (k === "w" || k === "arrowup" ? -1 : 1))));
+      }
+      // Marked, so the menu leaves A/D to the level rather than turning the page.
+      else if (pick >= 0 && (k === "a" || k === "d" || k === "arrowleft" || k === "arrowright")) e.preventDefault();
+      else if ((k === "e" || k === "enter") && !e.repeat && pick > VOLUMES.length) (play(CLICK), game[pick - VOLUMES.length - 1]!.go());
+    };
+    // Capture: ahead of the menu's own keys on the window.
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [pick, rows, game]);
+  const panes = PANES.map((names) => CONTROLS[0]!.groups.filter((g) => names.includes(g.title)));
+  const keys = [pane === 0 ? "F next" : "R back", pick < 0 ? "" : pick < VOLUMES.length ? "A/D set" : "E choose"];
+  return (
+    <div className="packBody settings">
+      <div className="sackSheet" key={`a${pane}`}>
+        <ControlsPane groups={panes[pane]!} />
+      </div>
+      <div className="sackSheet" key={`b${pane}`}>
+        <ControlsPane groups={panes[pane + 1]!} />
+      </div>
+      <div className="sackSheet">
+        <SoundPane pick={pick} onPick={setPick} />
+        <div className="panelOptions setGame">
+          {game.map((o, i) => (
+            <button key={o.label} type="button" className={`panelOption${pick === VOLUMES.length + 1 + i ? " picked" : ""}`} onClick={o.go}>
+              <span className="panelOptionText">
+                <span className="panelOptionName">{o.label}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <KeyHints className="sackKeys" keys={keys.filter(Boolean).join("   ")} />
+    </div>
   );
 }

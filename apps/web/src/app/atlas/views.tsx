@@ -14,8 +14,6 @@ import { DevPanel, type DevScreen } from "./DevPanel";
 import { LevelUp, STATS } from "./LevelUp";
 import { RestPanel } from "./RestPanel";
 import { KeyHints, SidePanel } from "./SidePanel";
-import { CONTROLS } from "../settings/controls";
-import { SoundPane } from "../settings/Settings";
 import "../settings/settings.css";
 import { Creation } from "./Creation";
 import { Prologue } from "./ProloguePlayer";
@@ -27,7 +25,6 @@ import { StatIcon } from "./statIcons";
 import { LandBanner, TravelMap, TravelPane, type Fire } from "./TravelMap";
 import { ARRIVE, CLICK, ERROR, loop, play, SACK } from "../sound";
 
-const PAUSE_TABS = ["Controls", "Sound", "Game"] as const;
 
 /** The HUD shown or hidden with the H key, remembered on this browser. */
 export function useHud(off = false): [boolean, () => void] {
@@ -119,10 +116,6 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   const [prologue, setPrologue] = useState(false);
   // The camera's flight in after the prologue, the HUD away until it lands.
   const [intro, setIntro] = useState(false);
-  // Esc in the field: the world paused under a menu, the way out to the title in it. Its value is the row picked.
-  const [paused, setPaused] = useState<number | null>(null);
-  // The pause menu's page; `paused` is the row picked on it.
-  const [pauseTab, setPauseTab] = useState(0);
   // The field menu (the sack and the quests) open over the paused world; on the dev route, the questline board instead.
   const [packOpen, setPackOpen] = useState(false);
   const [questOpen, setQuestOpen] = useState(false);
@@ -218,7 +211,6 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   // Each closed panel held a moment as it plays out; its keys are off, as their state is already gone.
   const [firePanel, fireOut] = useLinger(fire, 250);
   const [mapPanel, mapOut] = useLinger(atlas || null, 450);
-  const [pausePanel, pauseOut] = useLinger(paused, 250);
   const [shopPanel, shopOut] = useLinger(menu, 250);
   const [boardPanel, boardOut] = useLinger(board, 250);
   const sat = firePanel ? api.current?.levels() : undefined;
@@ -313,7 +305,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
     },
   }).current;
   // The HUD hides with H; there is no button for it on an area map.
-  const [hud] = useHud(paused !== null);
+  const [hud] = useHud();
   // Dev mode, on the dev route only: the backquote key toggles its free camera over the whole map.
   const toggleFree = (): void => {
     const a = api.current;
@@ -335,10 +327,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
     } else if (screen === "map") {
       api.current?.pause(true);
       setAtlas(true);
-    } else if (screen === "settings") {
-      api.current?.pause(true);
-      setPaused(pauseTop(pauseTab));
-    } else if (screen === "create") setWipe({ create: true });
+    } else if (screen === "settings") window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })); else if (screen === "create") setWipe({ create: true });
     else {
       // The prologue plays on the game's own route only, for a run not yet begun there.
       try {
@@ -384,17 +373,8 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
     return () => window.removeEventListener("keydown", key);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fire, atlas]);
-  const resume = (): void => {
-    api.current?.pause(false);
-    setPaused(null);
-  };
-  // On the Sound page the pick starts on the tabs (-1), so A/D turn pages until S steps down onto a level.
-  const pauseTop = (i: number): number => (PAUSE_TABS[i] === "Sound" ? -1 : 0);
-  const turnPause = (i: number): void => {
-    setPauseTab(i);
-    setPaused(pauseTop(i));
-  };
-  const pauseMenu = [
+  // The way out, at the foot of the field menu's settings.
+  const gameMenu = [
     { label: "Leave to the title", go: () => exit.leave(() => router.push("/")) },
     { label: "New game", go: () => newGame(false) },
   ];
@@ -417,36 +397,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
     return () => window.removeEventListener("keydown", key, true);
   }, [warn, wipe]);
   const busy = !!(atlas || fire || say || menu || board || died || warn || wipe || travel || picking || prologue || intro);
-  usePad(busy || paused !== null || drawer);
-  useEffect(() => {
-    if (busy) return;
-    const key = (e: KeyboardEvent): void => {
-      const k = e.key.toLowerCase();
-      if (paused === null) {
-        if (k !== "escape" || e.repeat || drawer) return;
-        api.current?.pause(true);
-        setPaused(pauseTop(pauseTab));
-        return;
-      }
-      const sound = PAUSE_TABS[pauseTab] === "Sound";
-      // Arrows on a focused slider move the slider.
-      const arrow = !(e.target instanceof HTMLInputElement);
-      if (k === "escape") resume();
-      else if (k === "a" || k === "d" || (arrow && (k === "arrowleft" || k === "arrowright"))) {
-        // A level picked takes A/D itself (SoundPane).
-        if (sound && paused >= 0) return;
-        play(CLICK);
-        turnPause((pauseTab + (k === "a" || k === "arrowleft" ? -1 : 1) + PAUSE_TABS.length) % PAUSE_TABS.length);
-      } else if (PAUSE_TABS[pauseTab] === "Controls") return;
-      else if (k === "w" || k === "s" || (arrow && (k === "arrowup" || k === "arrowdown"))) {
-        const d = k === "w" || k === "arrowup" ? -1 : 1;
-        setPaused((p) => (p === null ? p : sound ? Math.min(2, Math.max(-1, p + d)) : (p + d + 2) % 2));
-      } else if ((k === "e" || k === "enter") && !e.repeat && PAUSE_TABS[pauseTab] === "Game") (play(CLICK), pauseMenu[paused]!.go());
-    };
-    window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [busy, paused, pauseTab, drawer]);
+  usePad(busy || drawer);
   useEffect(() => {
     if (!devRoute) return;
     const key = (e: KeyboardEvent): void => {
@@ -578,76 +529,6 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
         <div className={boardOut ? "leaving" : undefined}>
           {boardPanel && <Board board={boardPanel} onHover={(i) => api.current?.hover(i)} onChoose={(i) => api.current?.choose(i)} />}
         </div>
-        <div className={pauseOut ? "leaving" : undefined}>
-        {pausePanel !== null && (
-          <div className="sideDock pauseDock">
-            <SidePanel
-              className="pausePanel"
-              name="Settings"
-              options={[]}
-              pick={pausePanel}
-              onPick={setPaused}
-              onChoose={(i) => pauseMenu[i]!.go()}
-              // One strip for every page: A/D turn the page, or the level once one is picked.
-              foot={<KeyHints className="panelKeys" keys="W/S move   E choose   Esc resume" />}
-            >
-              {/* The field menu's head: the pages in a row between their keys, the open one on the ribbon. */}
-              <header className="packTop">
-                <div className="packTabs" role="tablist" aria-label="Settings">
-                  <kbd className="keyCap" aria-hidden>
-                    A
-                  </kbd>
-                  {PAUSE_TABS.map((t, i) => (
-                    <button key={t} type="button" role="tab" aria-selected={i === pauseTab} className={`packTab${i === pauseTab ? " on" : ""}`} onClick={() => turnPause(i)}>
-                      {t}
-                    </button>
-                  ))}
-                  <kbd className="keyCap" aria-hidden>
-                    D
-                  </kbd>
-                </div>
-              </header>
-              <div className="pauseSheet">
-                {PAUSE_TABS[pauseTab] === "Sound" && <SoundPane pick={pausePanel} onPick={setPaused} />}
-                {PAUSE_TABS[pauseTab] === "Controls" && (
-                  <div className="pauseBinds">
-                    {CONTROLS[0]!.groups.map((g) => (
-                      <section key={g.title} className="setGroup">
-                        <h2>{g.title}</h2>
-                        <dl>
-                          {g.binds.map((b) => (
-                            <div key={b.action} className="setRow">
-                              <dt>{b.action}</dt>
-                              <dd>
-                                {b.keys.map((k) => (
-                                  <kbd key={k} className={k.length > 1 ? "keyCap wide" : "keyCap"}>
-                                    {k}
-                                  </kbd>
-                                ))}
-                              </dd>
-                            </div>
-                          ))}
-                        </dl>
-                      </section>
-                    ))}
-                  </div>
-                )}
-                {PAUSE_TABS[pauseTab] === "Game" && (
-                  <div className="panelOptions pauseGame">
-                    {pauseMenu.map((o, i) => (
-                      <button key={o.label} type="button" role="menuitem" className={`panelOption${i === pausePanel ? " picked" : ""}`} onMouseEnter={() => setPaused(i)} onClick={o.go}>
-                        <span className="panelOptionText">
-                          <span className="panelOptionName">{o.label}</span>
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </SidePanel>
-          </div>
-        )}
-        </div>
         {say?.note ? (
           // A note on the ground: its words on the same paper it lies on.
           <button key={say.text} type="button" className="noteRead" onClick={() => api.current?.next()} aria-live="polite">
@@ -662,8 +543,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
           !board &&
           !fire &&
           !atlas &&
-          !drawer &&
-          paused === null && (
+          !drawer && (
             <div className="talkPrompt" role="status">
               <span className="talkPromptRow">
                 <kbd className="keyCap">E</kbd> {near}
@@ -732,7 +612,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
           </div>
         )}
         {/* Off under any menu, as Dark Souls clears the screen for one; H hides it the rest of the time. */}
-        <div className={intro ? "worldHud worldHudIntro" : "worldHud"} hidden={!hud || drawer || !!firePanel || !!shopPanel || !!boardPanel || pausePanel !== null || !!mapPanel}>
+        <div className={intro ? "worldHud worldHudIntro" : "worldHud"} hidden={!hud || drawer || !!firePanel || !!shopPanel || !!boardPanel || !!mapPanel}>
           {vitals && (
             // After Dark Souls 1: a round badge holding the embers, and beside it health over stamina, the health bar as long as
             // the captain's health is deep; a paler trail lingers where a blow took it.
@@ -866,13 +746,15 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
           )}
         </div>
         {/* Outside the HUD, so Tab opens the sack with the HUD hidden too, from the first step, goods or none. */}
-        {sack && !atlas && !fire && !menu && !board && !intro && !prologue && !picking && paused === null && (
+        {sack && !atlas && !fire && !menu && !board && !intro && !prologue && !picking && (
           <Pack
             sack={sack}
             gold={gold ?? 0}
             area={area}
             tracked={tracked?.quest.id ?? null}
             quests={!devView}
+            game={gameMenu}
+            esc={!busy && !questOpen}
             onWear={(item) => api.current?.wear(item)}
             onOpen={(open) => {
               if (open) play(SACK);
@@ -887,7 +769,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
             }}
           />
         )}
-        {sack && !atlas && !fire && !menu && !board && !intro && !prologue && !picking && paused === null && devView && (
+        {sack && !atlas && !fire && !menu && !board && !intro && !prologue && !picking && devView && (
           <QuestMap area={area} tracked={tracked?.quest.id ?? null} onOpen={setQuestOpen} />
         )}
       </GameCanvas>

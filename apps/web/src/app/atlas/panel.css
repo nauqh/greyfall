@@ -358,69 +358,12 @@
 	cursor: none !important;
 }
 
-/* The pause menu in the middle, drawn as the field menu is: one flat sheet over the world, blurred, not darkened. */
-.pauseDock {
-	align-items: center;
-	backdrop-filter: blur(2px);
-	padding: 16px;
-}
-
-/* The pause menu's inks and sheet, shared with the map's bonfire list and every bonfire screen. */
-:is(.pausePanel, .landPanel, .bonfirePanel) {
+/* The inks and sheet of the map's bonfire list and every bonfire screen. */
+:is(.landPanel, .bonfirePanel) {
 	--accent: var(--rust);
 	--stroke: var(--brown);
 	--text: var(--bark);
-}
-
-/* Fixed, so the panel does not jump as the pages change. The field menu's paper: flat, grained, unframed. */
-.pausePanel {
-	width: min(680px, calc(100vw - 32px));
-	height: min(640px, calc(100vh - 96px));
-	gap: 16px;
-	border: 0;
-	background: var(--grain), var(--paperRaised);
-	filter: drop-shadow(0 12px 24px rgb(0 0 0 / 0.3));
-}
-
-/* The tab row is the head, as in the field menu; its band runs to the frame over the panel's own padding. */
-.pausePanel .panelHead {
-	display: none;
-}
-
-.pausePanel .packTop {
-	--padY: 22px;
-	--padX: 22px;
-}
-
-.pausePanel .setRow {
-	border-bottom: 0;
-}
-
-.pausePanel .setGroup h2 {
-	text-align: center;
-}
-
-/* Name right, value left of centre, the way Dark Souls sets a setting against its value. */
-.pausePanel .setGroup:not(.pauseBinds .setGroup) .setRow {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 28px;
-	min-height: 40px;
-}
-
-.pausePanel .setGroup:not(.pauseBinds .setGroup) .setRow dt {
-	padding: 4px 8px;
-	text-align: right;
-}
-
-.pausePanel .setGroup:not(.pauseBinds .setGroup) .setRow dd {
-	justify-content: flex-start;
-	align-items: center;
-	flex-wrap: nowrap;
-}
-
-/* No rule under the head: the one frame is round the page's own content, as Dark Souls frames its sheet. */
-:is(.pausePanel, .landPanel, .bonfirePanel) {
+	/* No rule under the head: the one frame is round the page's own content, as Dark Souls frames its sheet. */
 	outline: 0;
 }
 
@@ -430,22 +373,6 @@
 	display: flex;
 	flex-direction: column;
 	padding: 4px 8px;
-}
-
-.pausePanel .panelOptions {
-	align-self: center;
-	width: min(220px, 100%);
-	margin-top: 0;
-}
-
-.pausePanel .pauseGame {
-	gap: 18px;
-	margin-block: auto;
-}
-
-.pausePanel .panelOption {
-	min-height: 56px;
-	text-align: center;
 }
 
 /* Bare words over the world at the foot of the screen, the way a talk is set (.talk); the map's keys too. */

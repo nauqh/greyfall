@@ -1,8 +1,8 @@
 # Menus and panels
 
 How Greyfall's menus look and take keys, after Dark Souls III's system menu but
-on the game's paper. The pause menu (`apps/web/src/app/atlas/views.tsx`, styles
-in `atlas/panel.css` under `.pausePanel`) is the model; build a new menu like it.
+on the game's paper. The field menu (`apps/web/src/app/atlas/Pack.tsx`, styles
+in `atlas/sack.css`) is the model; build a new menu like it.
 The Dark Souls screens it answers to are in `docs/ui/refs/` (inventory, its
 annotated copy, create character, level up): open the one for your screen
 before laying it out, and add a new reference there under a name that says what
@@ -35,7 +35,7 @@ it shows.
 
 ## Field menu
 
-The sack and the quests are one screen (`atlas/Pack.tsx`, styles in
+The sack, the quests, the bestiary and the settings are one screen (`atlas/Pack.tsx`, styles in
 `atlas/sack.css`), after The Witcher 3 and Kingdom Come: Deliverance II: one
 sheet covering the whole paused world, edge to edge, its content held to 1600px in the middle; it appears in place
 with a short fade, never sliding. Its head runs a little wider than the page under it, so it reads as laid over
@@ -47,8 +47,9 @@ sheet, unframed: its frame is the only one. Under the sheet's parchment, at
 80%, each page has a painting (`.packSheet[data-page]` in `sack.css`): a keep
 in the hills for the sack, a scholar's desk for the quests, a tavern for the
 bestiary.
-Tab opens it at the sack and Tab or Esc shuts it from any page; the pages are
-tabs, so A/D turn them. The sack's
+Tab opens it at the sack, Esc at the settings, and Tab or Esc shuts it from any page; the pages are
+tabs, so A/D turn them. The settings show the keys in three panes, two at a time (F slides on, R back), beside
+the volume and the way out, fixed: S steps down from the tabs onto a level, A/D set it, E runs the rest. The sack's
 columns run goods (kept, then trade goods with what they fetch, as KCD2 sorts
 its inventory, the picked good under them), then the captain in the middle as both games stand theirs between
 goods and numbers: name, class and level over the figure, weapon, armour and oil
@@ -90,7 +91,7 @@ colour that is truly the screen's own carries an `/* own colour: why */` note.
 - **Every screen's keys sit inside it**, never apart over the world. A panel's
   are its footer (`.panelKeys`, through `SidePanel`'s or `TravelPane`'s
   `foot`): inside the paper, left-aligned, in the panel's ink under one rule.
-  The pause menu keeps one strip for every page. Creation inks its keys on the
+  Creation inks its keys on the
   sheet, the Lane House board outlines them along the wood's foot. The page
   keys (A/D) are the key caps at the tab row's ends, not repeated in the foot.
   The field menu's foot shows only what E does on the pick (wear, follow), and
@@ -115,7 +116,7 @@ The chapel has a shop and stands near enough to everything:
 | Sack with goods (the click no longer finds Brenna) | `pnpm shot atlas/dev/chapel out.png --gold 5000 --click Brenna --keys s,e,e,s,e,Escape,Escape,Tab` |
 | Lane House board | `pnpm shot atlas/dev/chapel out.png 4000 --click "Notice board"` |
 | Bonfire rest | `pnpm shot atlas/dev/chapel out.png --click Rest` |
-| Pause menu | `pnpm shot atlas/dev/chapel out.png --keys Escape` |
+| Settings | `pnpm shot atlas/dev/chapel out.png --keys Escape` |
 | Tracked quest | `pnpm shot atlas/dev/chapel out.png --no-dev` |
 | Field menu, quests | `pnpm shot atlas/harbour out.png 20000 --keys Tab,d` (a fresh save) |
 | Field menu, sack | `pnpm shot atlas/harbour out.png 20000 --keys Tab` |

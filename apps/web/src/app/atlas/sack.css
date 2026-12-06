@@ -1024,3 +1024,24 @@
 	font-weight: 700;
 	color: var(--brown);
 }
+
+/* Two of the keys' three panes, then the volume, sliders in the panels' rust and brown; one column of keys each, no scroll. */
+.packBody.settings {
+	--accent: var(--rust);
+	--stroke: var(--brown);
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.packBody.settings .pauseBinds {
+	columns: 1;
+	overflow: hidden;
+}
+
+.packBody.settings > .sackKeys {
+	grid-column: 1 / -1;
+}
+
+.packBody.settings .setGame {
+	margin-top: 32px;
+}

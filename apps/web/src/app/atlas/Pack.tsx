@@ -7,22 +7,23 @@ import { SackPage, typing } from "./Sack";
 import { ItemIcon } from "./ItemIcon";
 import { StatIcon } from "./statIcons";
 import { facts, QuestsPage } from "./Quests";
+import { SettingsPage } from "../settings/Settings";
 import "./sack.css";
 
-const PAGES = ["Sack", "Quests", "Bestiary"] as const;
+const PAGES = ["Sack", "Quests", "Bestiary", "Settings"] as const;
 type Page = (typeof PAGES)[number];
 
-/** Each tab's mark, a cell of the item icon sheet (row, column): the tied sack, the sealed notice, the dark tome. */
-const TAB_ICON: Record<Page, [number, number]> = { Sack: [12, 6], Quests: [13, 11], Bestiary: [13, 7] };
+/** Each tab's mark, a cell of the item icon sheet (row, column): the tied sack, the sealed notice, the dark tome, the ring of keys. */
+const TAB_ICON: Record<Page, [number, number]> = { Sack: [12, 6], Quests: [13, 11], Bestiary: [13, 7], Settings: [11, 10] };
 /** Set once the sack has been opened; until then, from the first good past the gift (Hollis's gaff), the field keeps telling the player Tab opens it. */
 const OPENED = "greyfall.sackOpened";
 
 /**
  * The field menu, after The Witcher 3 and Kingdom Come: Deliverance II: one screen over the paused world, the sack and
- * the quests as folder tabs on it. Tab opens it at the sack and shuts it, A/D turn pages, Esc shuts it. Without `quests`
+ * the quests as folder tabs on it. Tab opens it at the sack and shuts it, Esc opens it at the settings and shuts it, A/D turn pages. Without `quests`
  * (the dev route keeps its questline board on J) it is the sack alone.
  */
-export function Pack({ sack, gold, area, tracked, quests, onOpen, onTrack, onWear }: { sack: SackView; gold: number; area: AreaId; tracked: string | null; quests: boolean; onOpen: (open: boolean) => void; onTrack: (id: string) => void; onWear: (item: ItemName) => void }) {
+export function Pack({ sack, gold, area, tracked, quests, game, esc, onOpen, onTrack, onWear }: { sack: SackView; gold: number; area: AreaId; tracked: string | null; quests: boolean; game: readonly { label: string; go: () => void }[]; esc: boolean; onOpen: (open: boolean) => void; onTrack: (id: string) => void; onWear: (item: ItemName) => void }) {
   const [page, setPage] = useState<Page | null>(null);
   const pages: readonly Page[] = quests ? PAGES : PAGES.filter((p) => p !== "Quests");
   const [opened, setOpened] = useState(() => {
@@ -51,13 +52,16 @@ export function Pack({ sack, gold, area, tracked, quests, onOpen, onTrack, onWea
   useEffect(() => () => void (was.current && tell.current(false)), []);
   useEffect(() => {
     const key = (e: KeyboardEvent): void => {
-      if (typing(e.target) || e.ctrlKey || e.altKey || e.metaKey) return;
+      if (typing(e.target) || e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented) return;
       const k = e.key.toLowerCase();
       if (e.repeat) return;
       if (k === "tab") {
         e.preventDefault();
         setPage((p) => (p ? null : "Sack"));
-      } else if (page === null) return;
+      } else if (page === null) {
+        if (k === "escape" && esc) setPage("Settings");
+        return;
+      }
       else if (k === "escape") setPage(null);
       else if (k === "a" || k === "d" || k === "arrowleft" || k === "arrowright") {
         const d = k === "a" || k === "arrowleft" ? -1 : 1;
@@ -66,7 +70,7 @@ export function Pack({ sack, gold, area, tracked, quests, onOpen, onTrack, onWea
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [page, quests]);
+  }, [page, quests, esc]);
   // The page last open, kept on screen while the sheet fades out after it shuts.
   const [shown, setShown] = useState<Page | null>(null);
   useEffect(() => void (page && setShown(page)), [page]);
@@ -107,11 +111,11 @@ export function Pack({ sack, gold, area, tracked, quests, onOpen, onTrack, onWea
                   <span className="packAside">
                     <b>{log.filter((s) => s.done).length}</b> of {QUESTS.length} done
                   </span>
-                ) : (
+                ) : view === "Bestiary" ? (
                   <span className="packAside">
                     <b>{Object.keys(BEASTS).filter((k) => kills()[k]).length}</b> of {Object.keys(BEASTS).length} felled
                   </span>
-                )}
+                ) : null}
                 <span className="packLevel" title={`Level ${sack.xp.level}`}>
                   <b>{sack.xp.level}</b>
                   <span>
@@ -123,7 +127,11 @@ export function Pack({ sack, gold, area, tracked, quests, onOpen, onTrack, onWea
                 </span>
               </div>
             </header>
-            {view === "Sack" ? <SackPage sack={sack} area={area} onWear={page ? onWear : () => {}} /> : view === "Quests" ? <QuestsPage area={area} tracked={tracked} onTrack={onTrack} /> : <BestiaryPage />}
+            {view === "Sack" ? <SackPage sack={sack} area={area} onWear={page ? onWear : () => {}} /> : view === "Quests" ? <QuestsPage area={area} tracked={tracked} onTrack={onTrack} /> : view === "Bestiary" ? (
+              <BestiaryPage />
+            ) : (
+              <SettingsPage game={game} />
+            )}
           </div>
         </div>
       )}
