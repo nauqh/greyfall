@@ -2048,14 +2048,6 @@ textarea {
 	background: linear-gradient(#7fc463, #3d7d2c 55%, #2b5c1f);
 }
 
-/* Both bars cut into the same 60px chunks: 25 health at the 2.4px a point views.tsx sizes them. */
-.vitals .vitalBar::after {
-	content: "";
-	position: absolute;
-	inset: 0;
-	background: repeating-linear-gradient(to right, transparent 0 59px, rgb(0 0 0 / 0.35) 59px 60px);
-}
-
 /* A major boss: the name in the display face over a long thin bar, low and centred. */
 .bossBar {
 	position: absolute;
