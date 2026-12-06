@@ -2423,14 +2423,22 @@ textarea {
 	box-shadow: 0 0 0 1.5px #0b0c0f;
 }
 
-/* The tracked goal, in the needle's gilt, after The Witcher 3's quest mark. */
+/* The tracked goal on the map, after The Witcher 3's: a gilt ring round the ground to search, washed faintly gold. */
 .chartMark.goal {
-	width: 12px;
-	height: 12px;
-	border-radius: 1px;
-	rotate: 45deg;
-	background: #e9c46a;
-	box-shadow: 0 0 0 2px #0b0c0f, 0 0 10px 3px rgb(233 196 106 / 0.7);
+	width: 30px;
+	height: 30px;
+	border: 2px solid #f2b632; /* own colour: The Witcher 3's quest gold, warmer than the needle's gilt */
+	background: rgb(242 182 50 / 0.28);
+	box-shadow: 0 0 0 1px rgb(11 12 15 / 0.6), 0 0 8px rgb(242 182 50 / 0.5);
+}
+
+/* Off the map, the same gold as an arrow on the rim. */
+.chartQuest {
+	fill: #f2b632;
+	stroke: #0b0c0f;
+	stroke-width: 0.6;
+	stroke-linejoin: round;
+	filter: drop-shadow(0 0 1.5px rgb(242 182 50 / 0.9));
 }
 
 /* After The Blood of Dawnwalker's tracker, no plate over the field: the bare name over its steps, right-aligned, the

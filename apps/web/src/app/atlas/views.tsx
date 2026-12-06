@@ -792,10 +792,10 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
                 <svg viewBox="-20 -20 40 40" aria-hidden="true">
                   {!chart && <circle className="compassTicks" r="17" />}
                   {vitals.way !== undefined && !goalNear && (
-                    // Over the map the needle rides the rim, marking the way on at its edge until the goal is on the map.
+                    // Over the map the way on is The Witcher 3's: a gilt arrow on the rim, pointing out, until the goal is on the map.
                     <g style={{ rotate: `${needle.current}deg` }}>
                       {chart ? (
-                        <path className="compassHead" d="M0 -19.6 3 -15H-3Z" />
+                        <path className="chartQuest" d="M0 -19.6 4 -14 0 -15.6 -4 -14Z" />
                       ) : (
                         <>
                           <path className="compassHead" d="M0 -14 4.5 0H-4.5Z" />
