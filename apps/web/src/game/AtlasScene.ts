@@ -2369,15 +2369,17 @@ export class AtlasScene extends Phaser.Scene {
     return moving;
   }
 
-  /** A swing, at a body or at the air. */
-  private swing(from: Body, to: Body | null, every: number, time: number, anim = from.attack): void {
+  /** A swing, at a body or at the air; `hold` keeps the follow-through until it can swing again. */
+  private swing(from: Body, to: Body | null, every: number, time: number, anim = from.attack, hold = false): void {
     from.next = time + every * 1000;
     from.busy = time + 350;
     from.way = [];
     if (to && to.at.col !== from.at.col) from.s.setFlipX(to.at.col < from.at.col);
     if (anim && this.anims.exists(`${anim}_once`)) {
       from.s.play(`${anim}_once`);
-      from.s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => !from.dead && this.play(from.s, from.idle));
+      // Held, a chained swing follows from the last pose instead of out of idle; walking off breaks the hold.
+      const idle = (): void => void (!from.dead && !from.s.anims.isPlaying && from.s.anims.currentAnim?.key === `${anim}_once` && this.play(from.s, from.idle));
+      from.s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => (hold ? this.time.delayedCall(Math.max(0, from.next - this.time.now), idle) : idle()));
     } else if (to) this.tweens.add({ targets: from.s, x: from.s.x + (to.s.x - from.s.x) * 0.25, duration: 90, yoyo: true });
   }
 
@@ -4424,7 +4426,6 @@ export class AtlasScene extends Phaser.Scene {
     for (const key of this.textures.getTextureKeys()) {
       const once = /_(attack|windup|recovery)$/.test(key) || [HERO_ART.warrior.attack.key, HERO_ART.warrior.attack2.key, HERO_ART.warrior.parry!.key, HERO_ART.lancer.parry!.key, HERO_ART.lancer.guard!.key, COMPANION_ATTACK.lancer.key, COMPANION_ATTACK.archer.key, COMPANION_ATTACK.monk.key, HEAL_FX.key].includes(key);
       if (once && !this.anims.exists(`${key}_once`)) {
-        // The hero's swings fill the wait to the next one (4 frames, 0.4 s) rather than snap through and stand idle.
         // The hero's swings fill the wait to the next; a monster's attack plays out over its wind-up.
         const rate = key === HERO_ART.warrior.attack.key || key === HERO_ART.warrior.attack2.key || key === HERO_ART.warrior.parry!.key || key === HERO_ART.lancer.parry!.key || (key.startsWith("beast_") && /_(attack|windup|recovery)$/.test(key)) ? 10 : key === HEAL_FX.key ? 12 : 16;
         this.anims.create({ key: `${key}_once`, frames: this.anims.generateFrameNumbers(key), frameRate: rate, repeat: 0 });
@@ -5819,10 +5820,12 @@ export class AtlasScene extends Phaser.Scene {
     this.stamina = spend(this.stamina, STAMINA.swing);
     this.spentAt = time;
     const anim = step === 2 ? HERO_ART[this.cls].attack2.key : HERO_ART[this.cls].attack.key;
-    this.swing(hero, foe, swingWait(step, this.cls, this.gear.swing), time, anim);
+    this.swing(hero, foe, swingWait(step, this.cls, this.gear.swing), time, anim, true);
     play(SWING, 0.5);
     // Committed until the swing is through: no roll out of it.
     hero.busy = time + (HERO.hit + 0.25) * 1000;
+    // The finisher shares the first swing's sheet; it lunges as it lands, as the strong blow does.
+    if (step === 3) this.time.delayedCall(HERO.hit * 1000, () => !hero.dead && this.tweens.add({ targets: hero.s, x: hero.s.x + (hero.s.flipX ? -1 : 1) * 0.2 * CELL, duration: 80, yoyo: true, hold: 60 }));
     if (!foe) return this.toll(time);
     this.lastHit = foe;
     // The blow lands partway through the swing, if the mark is still in reach.
