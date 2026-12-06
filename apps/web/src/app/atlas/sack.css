@@ -196,25 +196,26 @@
 	color: var(--onPicked);
 }
 
-/* The brown bar the menus pick in, fading out at both ends between gilt hairlines, as a Souls menu marks its tab. */
+/* A smear of brown ink behind the open page, flat along the bar's foot and torn above, as The Blood of Dawnwalker
+   marks its tab. The mask's turbulence rags the edge. */
 .packTab.on::before {
 	content: "";
 	position: absolute;
-	inset: 8px -6px;
+	inset: -6px -16px 4px;
 	z-index: -1;
-	--fade: transparent, black 22%, black 78%, transparent;
 	background:
-		linear-gradient(var(--goldLine), var(--goldLine)) top / 100% 1px no-repeat,
-		linear-gradient(var(--goldLine), var(--goldLine)) bottom / 100% 1px no-repeat,
+		radial-gradient(ellipse 30% 45% at 38% 40%, color-mix(in srgb, var(--rust) 60%, transparent), transparent),
+		radial-gradient(ellipse 40% 50% at 72% 70%, color-mix(in srgb, var(--bark) 80%, transparent), transparent),
 		var(--brown);
-	mask: linear-gradient(90deg, var(--fade));
-	animation: packMark 220ms ease-out both;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 60' preserveAspectRatio='none'%3E%3Cfilter id='r' x='-10%25' y='-20%25' width='120%25' height='140%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.12 .25' numOctaves='4' seed='7'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='12'/%3E%3C/filter%3E%3Cpath filter='url(%23r)' d='M6 57 C8 46 16 40 26 36 C28 22 40 14 54 16 C60 6 78 3 94 9 C108 2 132 4 140 14 C156 10 170 20 172 32 C184 36 192 46 196 57 Z'/%3E%3C/svg%3E")
+		center / 100% 100% no-repeat;
+	animation: packMark 240ms ease-out both;
 }
 
 @keyframes packMark {
 	from {
 		opacity: 0;
-		scale: 0.8 1;
+		clip-path: inset(0 50%);
 	}
 }
 
