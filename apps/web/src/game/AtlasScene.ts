@@ -423,7 +423,7 @@ export interface Vitals {
   way?: number;
   /** The minimap: the area drawn `px` pixels a tile, its size in tiles, its bonfires and ways out, where the captain
    *  stands on it to the half tile, and the tracked task's goal, all in the chart's own tiles. */
-  chart?: { url: string; px: number; cols: number; rows: number; marks: ChartMark[]; col: number; row: number; goal?: Cell };
+  chart?: { url: string; px: number; cols: number; rows: number; marks: ChartMark[]; col: number; row: number; goal?: Cell; heading: number };
   /** Writes to the save so far. */
   saves: number;
 }
@@ -1143,6 +1143,8 @@ export class AtlasScene extends Phaser.Scene {
   private parryAt = -1e9;
   private vitalsAt = 0;
   private vitalsKey = "";
+  /** The way the captain last moved, in degrees clockwise from up the screen, and where it was last measured from. */
+  private heading = { deg: 90, x: 0, y: 0 };
   private bossKey = "";
   /** A boss room's fog: the cells no one crosses, and the clouds drawn on them. */
   private sealed = new Set<string>();
@@ -6138,8 +6140,15 @@ export class AtlasScene extends Phaser.Scene {
         if (fire) v.fire = !canAct(this.stamina) ? 1 : Math.round(100 * Phaser.Math.Clamp(wait / (every * fire.wait * this.gear.swing * 1000), 0, 1)) / 100;
         const goal = this.wayGoal();
         if (goal) v.way = (Math.round(Phaser.Math.RadToDeg(Math.atan2((goal.col + 0.5) * CELL - this.hero.s.x, -((goal.row + 0.5) * CELL - this.hero.s.y))) / 5) * 5 + 360) % 360;
+        const { x, y } = this.hero.s;
+        const h = this.heading;
+        const moved = Math.hypot(x - h.x, y - h.y);
+        // A jump of more than two tiles is a new map or a lift, not a step: start again from there, still facing as before.
+        if (moved > 2 * CELL) Object.assign(h, { x, y });
+        else if (moved > 6) Object.assign(h, { deg: (Math.round(Phaser.Math.RadToDeg(Math.atan2(x - h.x, -(y - h.y))) / 15) * 15 + 360) % 360, x, y });
         if (this.chart) v.chart = {
             ...this.chart,
+            heading: h.deg,
             px: CHART_PX,
             cols: STRAT_COLS + 2 * CHART_PAD,
             rows: STRAT_ROWS + 2 * CHART_PAD,
@@ -6147,7 +6156,7 @@ export class AtlasScene extends Phaser.Scene {
             row: Math.round((2 * this.hero.s.y) / CELL) / 2 + CHART_PAD,
             ...(goal && { goal: { col: goal.col + CHART_PAD, row: goal.row + CHART_PAD } }),
           };
-        const key = `${v.hp},${v.max},${v.stamina},${v.staminaMax},${v.fire},${v.way},${v.saves},${v.chart?.url.length},${v.chart?.col},${v.chart?.row},${goal?.col},${goal?.row}`;
+        const key = `${v.hp},${v.max},${v.stamina},${v.staminaMax},${v.fire},${v.way},${v.saves},${v.chart?.url.length},${v.chart?.col},${v.chart?.row},${v.chart?.heading},${goal?.col},${goal?.row}`;
         if (key !== this.vitalsKey) {
           this.vitalsKey = key;
           this.hooks.onVitals?.(v);

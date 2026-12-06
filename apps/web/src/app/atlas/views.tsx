@@ -160,6 +160,9 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   const needle = useRef(0);
   if (vitals?.way !== undefined) needle.current += ((((vitals.way - needle.current) % 360) + 540) % 360) - 180;
   const chart = vitals?.chart;
+  // The captain's cursor turns the short way round too.
+  const facing = useRef(0);
+  if (chart) facing.current += ((((chart.heading - facing.current) % 360) + 540) % 360) - 180;
   // The goal shows on the minimap once it lies inside the dial, short of the rim; until then the rim's arrow points it.
   const goalNear = !!chart?.goal && Math.hypot(chart.goal.col + 0.5 - chart.col, chart.goal.row + 0.5 - chart.row) * chart.px < 70;
   const now = useRef({ area: first, cameFrom: undefined as AreaId | undefined, quiet: false, travelling: false, prologue: false, screen: undefined as "level" | "travel" | undefined });
@@ -807,7 +810,12 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
                       )}
                     </g>
                   )}
-                  {(vitals.way !== undefined || chart) && <circle className="compassHub" r={chart ? 1.3 : 2.2} />}
+                  {chart ? (
+                    // The captain as The Witcher 3 draws Geralt: a white arrowhead turned the way it last moved.
+                    <path className="chartMe" style={{ rotate: `${facing.current}deg` }} d="M0 -2.6 2 2 0 1 -2 2Z" />
+                  ) : (
+                    vitals.way !== undefined && <circle className="compassHub" r={2.2} />
+                  )}
                 </svg>
                 {chart && vitals.way !== undefined && !goalNear && tracked && (
                   // Turned with the ray, the icon turned back so it stands upright wherever it rides.

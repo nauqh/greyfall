@@ -2362,12 +2362,19 @@ textarea {
 	fill: #e9e2cf;
 }
 
-/* Over the map the captain is the gilt, ringed dark to stand off the ground. */
-/* Over the map the captain is a white dot ringed dark, apart from the gilt of the goal. */
-.charted .compassHub {
+/* Over the map the captain is a white arrowhead ringed dark, apart from the gilt of the goal, easing round as it turns. */
+.chartMe {
 	fill: #fff;
 	stroke: #0b0c0f;
-	stroke-width: 0.6;
+	stroke-width: 0.5;
+	stroke-linejoin: round;
+	transition: rotate 180ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.chartMe {
+		transition: none;
+	}
 }
 
 .compassDial.charted {
