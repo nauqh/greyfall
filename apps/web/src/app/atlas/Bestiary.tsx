@@ -63,17 +63,39 @@ function Avatar({ kind, size }: { kind: string; size: number }) {
   );
 }
 
-/** The scene's canvas, the pack's tiles drawn at `TILE` (twice their size), and the island's tiles across. */
-const SCENE = { w: 540, h: 620 };
-const TILE = 128;
-const ISLAND = 3;
-/** Grass top edge, grass bottom edge and cliff, the elevated ground's rows on the tilemap; columns are its left, middle and right. */
-const ROWS = [0, 128, 256];
+/** The scene's canvas, the pack's tiles drawn at `TILE` (half again their size), and the ledge's tiles across. */
+const SCENE = { w: 520, h: 440 };
+const TILE = 96;
+const LEDGE = 4;
+/** The one-row ledge on the tilemap: its grass, then the cliff under it; columns are its left, middle and right. */
+const ROWS = [192, 256];
 const COLS = [320, 384, 448];
+/** Every kind is drawn to about this size (the side of a square of its body's area), so a bat's wingspan counts as much
+ *  as a troll's height; in half steps of its pixels so they stay square. */
+const BODY = 160;
+
+/** The opaque pixels across every frame of `sheet`: what the creature fills, not the empty margin of its frame. */
+function body(sheet: HTMLImageElement, frame: number): { x: number; y: number; w: number; h: number } {
+  const c = Object.assign(document.createElement("canvas"), { width: sheet.naturalWidth, height: frame });
+  const g = c.getContext("2d", { willReadFrequently: true })!;
+  g.drawImage(sheet, 0, 0);
+  const px = g.getImageData(0, 0, c.width, frame).data;
+  let [x0, y0, x1, y1] = [frame, frame, 0, 0];
+  for (let y = 0; y < frame; y++)
+    for (let x = 0; x < c.width; x++)
+      if (px[(y * c.width + x) * 4 + 3]! > 16) {
+        const fx = x % frame;
+        x0 = Math.min(x0, fx);
+        x1 = Math.max(x1, fx);
+        y0 = Math.min(y0, y);
+        y1 = Math.max(y1, y);
+      }
+  return x1 < x0 ? { x: 0, y: 0, w: frame, h: frame } : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+}
 
 /**
- * The kind's idle sheet looping on a floating island of the field's own grass, tinted as the field draws it; only its
- * shape until it is known.
+ * The kind's idle sheet looping on a ledge of the field's own grass, centred on its body and sized like every other
+ * kind, tinted as the field draws it; only its shape until it is known.
  */
 function Stage({ kind, known }: { kind: string; known: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -88,45 +110,52 @@ function Stage({ kind, known }: { kind: string; known: boolean }) {
     const rock = load("Terrain/Decorations/Rocks/Rock2.png");
     const sprite = document.createElement("canvas");
     const s = sprite.getContext("2d")!;
-    const k = Math.min(2, 520 / b.frame);
-    sprite.width = sprite.height = Math.round(b.frame * k);
     const tint = b.tint === undefined ? undefined : `#${b.tint.toString(16).padStart(6, "0")}`;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const ix = (SCENE.w - ISLAND * TILE) / 2;
-    const iy = SCENE.h - ROWS.length * TILE - 24;
-    c.imageSmoothingEnabled = s.imageSmoothingEnabled = false;
+    const lx = (SCENE.w - LEDGE * TILE) / 2;
+    const ly = SCENE.h - ROWS.length * TILE - 16;
+    const feet = ly + TILE * 0.66;
+    let fit: ReturnType<typeof body> | undefined;
+    let k = 1;
     let raf = 0;
     const draw = (t: number): void => {
       const ready = [sheet, ground, bush, rock].every((i) => i.naturalWidth);
       if (ready) {
+        if (!fit) {
+          fit = body(sheet, b.frame);
+          k = Math.min(3, Math.max(1, Math.round((BODY / Math.sqrt(fit.w * fit.h)) * 2) / 2));
+          sprite.width = Math.round(fit.w * k);
+          sprite.height = Math.round(fit.h * k);
+          c.imageSmoothingEnabled = s.imageSmoothingEnabled = false;
+        }
         const n = Math.max(1, Math.floor(sheet.naturalWidth / b.frame));
         const f = still ? 0 : Math.floor(t / (1000 / 9)) % n;
-        const sw = sprite.width;
+        const [sw, sh] = [sprite.width, sprite.height];
+        const cut = [f * b.frame + fit.x, fit.y, fit.w, fit.h] as const;
         s.globalCompositeOperation = "copy";
-        s.drawImage(sheet, f * b.frame, 0, b.frame, b.frame, 0, 0, sw, sw);
+        s.drawImage(sheet, ...cut, 0, 0, sw, sh);
         if (tint && known) {
           s.globalCompositeOperation = "multiply";
           s.fillStyle = tint;
-          s.fillRect(0, 0, sw, sw);
+          s.fillRect(0, 0, sw, sh);
           s.globalCompositeOperation = "destination-in";
-          s.drawImage(sheet, f * b.frame, 0, b.frame, b.frame, 0, 0, sw, sw);
+          s.drawImage(sheet, ...cut, 0, 0, sw, sh);
         }
         if (!known) {
           s.globalCompositeOperation = "source-in";
           s.fillStyle = "rgb(46 26 14 / 0.6)";
-          s.fillRect(0, 0, sw, sw);
+          s.fillRect(0, 0, sw, sh);
         }
         c.clearRect(0, 0, SCENE.w, SCENE.h);
         ROWS.forEach((sy, r) => {
-          for (let i = 0; i < ISLAND; i++) {
-            const sx = COLS[i === 0 ? 0 : i === ISLAND - 1 ? 2 : 1]!;
-            c.drawImage(ground, sx, sy, 64, 64, ix + i * TILE, iy + r * TILE, TILE, TILE);
+          for (let i = 0; i < LEDGE; i++) {
+            const sx = COLS[i === 0 ? 0 : i === LEDGE - 1 ? 2 : 1]!;
+            c.drawImage(ground, sx, sy, 64, 64, lx + i * TILE, ly + r * TILE, TILE, TILE);
           }
         });
-        c.drawImage(bush, (Math.floor(t / 120) % 8) * 128, 0, 128, 128, ix - 8, iy - 40, 160, 160);
-        // Its feet, `anchor` down the frame, on the middle of the grass.
-        c.drawImage(sprite, (SCENE.w - sw) / 2, iy + TILE - b.anchor * sw);
-        c.drawImage(rock, ix + ISLAND * TILE - 120, iy + TILE * 1.25, 96, 96);
+        c.drawImage(bush, (Math.floor(t / 120) % 8) * 128, 0, 128, 128, lx - 4, ly - 62, 112, 112);
+        c.drawImage(rock, lx + LEDGE * TILE - 76, ly - 6, 64, 64);
+        c.drawImage(sprite, Math.round((SCENE.w - sw) / 2), Math.round(feet - sh));
       }
       if (!still || !ready) raf = requestAnimationFrame(draw);
     };

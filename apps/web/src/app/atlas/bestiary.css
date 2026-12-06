@@ -1,8 +1,14 @@
-/* The bestiary, after The Witcher 3's: the kinds down the left under their families, the picked one alive and large in
-   a pool of light in the middle, its page on the right. No rules or boxes: space and type part the columns. */
+/* The bestiary, after The Witcher 3's: the kinds down the left under their families, the picked one alive on a ledge in
+   the middle, its page on the right. A faded gold hairline parts the panes, as the sack's do; no boxes. */
 .packBody.bestiary {
 	grid-template-columns: 250px minmax(0, 1fr) 320px;
-	gap: 24px;
+	gap: 0;
+}
+
+.beastScene,
+.beastPage {
+	border-left: 1px solid;
+	border-image: linear-gradient(transparent, var(--goldLine) 12% 88%, transparent) 1;
 }
 
 .beastList {
@@ -10,7 +16,7 @@
 	flex-direction: column;
 	gap: 18px;
 	min-height: 0;
-	padding: 4px 0;
+	padding: 4px 16px 4px 0;
 	overflow-y: auto;
 	scrollbar-width: none;
 }
@@ -106,6 +112,7 @@
 	display: grid;
 	place-items: center;
 	min-height: 0;
+	margin-left: 16px;
 }
 
 .beastStage {
@@ -123,7 +130,7 @@
 	flex-direction: column;
 	gap: 14px;
 	min-height: 0;
-	padding: 4px 4px 8px 0;
+	padding: 4px 4px 8px 24px;
 	overflow-y: auto;
 	scrollbar-width: none;
 	animation: beastFade 220ms ease-out both;
@@ -136,6 +143,16 @@
 	font-size: 30px;
 	line-height: 1.1;
 	color: var(--brown);
+}
+
+/* One short rule under the name, fading out, where the page's lore begins. */
+.beastPage h2::after {
+	content: "";
+	display: block;
+	width: 120px;
+	height: 1px;
+	margin-top: 12px;
+	background: linear-gradient(90deg, var(--goldLine), transparent);
 }
 
 .beastPage p {
@@ -206,6 +223,13 @@
 @media (max-width: 760px) {
 	.packBody.bestiary {
 		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.beastScene,
+	.beastPage {
+		margin-left: 0;
+		padding-left: 0;
+		border: 0;
 	}
 
 	.beastScene {
