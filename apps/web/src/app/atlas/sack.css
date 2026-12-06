@@ -100,9 +100,21 @@
 	font-variant-numeric: tabular-nums;
 	border-radius: 4px;
 	/* One flat ground: the pane's parchment darkens to its rim, which at this size takes half the screen. */
-	background: var(--grain), var(--paperRaised);
+	background:
+		var(--grain),
+		linear-gradient(color-mix(in srgb, var(--paperRaised) 80%, transparent), color-mix(in srgb, var(--paperRaised) 80%, transparent)),
+		var(--art, url("/menu-background.webp")) center / cover,
+		var(--paperRaised);
 	filter: drop-shadow(0 12px 24px rgb(0 0 0 / 0.3));
 	animation: packRise 260ms ease-out both;
+}
+
+.packSheet[data-page="Quests"] {
+	--art: url("/scholars-desk.jpg");
+}
+
+.packSheet[data-page="Bestiary"] {
+	--art: url("/bestiary-bg.jpg");
 }
 
 @keyframes packIn {
@@ -468,7 +480,6 @@
    name over the figure, the weapon, coat and oil down its left and the charms down its right. */
 .sackCaptain {
 	align-items: center;
-	justify-content: center;
 	gap: 12px;
 }
 
@@ -521,20 +532,6 @@
 	image-rendering: pixelated;
 	/* The frame is mostly air around the captain: grown, the figure fills the space between the slots. */
 	scale: 1.6;
-	/* Its idle sheet looped a frame at a time, at the field's 9 a second. */
-	animation: sackIdle calc(var(--frames) * 1000ms / 9) steps(var(--frames)) infinite;
-}
-
-@keyframes sackIdle {
-	to {
-		background-position-x: calc(var(--frames) * -192px);
-	}
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.sackFigure {
-		animation: none;
-	}
 }
 
 
@@ -569,29 +566,36 @@
 	overflow: hidden;
 }
 
-.sackStatus .sackStats {
+.sackStatus .sackStats,
+.sackAttrs .sackStats {
 	flex: none;
 	margin: 0;
 	overflow: visible;
 }
 
-.sackStatus .sackStats div {
+.sackStatus .sackStats div,
+.sackAttrs .sackStats div {
 	padding: 3px 6px;
 }
 
-/* The seven attributes two to a line, as short as the level up's. */
-.sackStatus .sackStats:first-of-type {
+/* Under the figure, the seven attributes two to a line, as short as the level up's. */
+.sackAttrs {
+	align-self: stretch;
+	margin-top: auto;
+}
+
+.sackAttrs .sackStats {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
 	column-gap: 6px;
 }
 
-.sackStatus .sackStats:first-of-type div:nth-child(odd) {
+.sackAttrs .sackStats div:nth-child(odd) {
 	background: none;
 }
 
-.sackStatus .sackStats:first-of-type div:nth-child(4n + 1),
-.sackStatus .sackStats:first-of-type div:nth-child(4n + 2) {
+.sackAttrs .sackStats div:nth-child(4n + 1),
+.sackAttrs .sackStats div:nth-child(4n + 2) {
 	background: color-mix(in srgb, var(--frame) 12%, transparent);
 }
 
@@ -769,6 +773,7 @@
 .questList h3,
 .sackGoods h3,
 .sackStatus h3,
+.sackAttrs h3,
 .questPlace h3 {
 	margin: 12px 4px 6px;
 	padding-bottom: 4px;

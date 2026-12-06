@@ -40,14 +40,17 @@ The sack and the quests are one screen (`atlas/Pack.tsx`, styles in
 sheet over the paused, blurred world. The pages are named in one row across its
 head, as both games do, with the page keys A and D at its ends; the open page rides
 the titles' blue ribbon, the rest are faded ink. The columns stand straight on the
-sheet, unframed: its frame is the only one.
+sheet, unframed: its frame is the only one. Under the sheet's parchment, at
+80%, each page has a painting (`.packSheet[data-page]` in `sack.css`): a keep
+in the hills for the sack, a scholar's desk for the quests, a tavern for the
+bestiary.
 Tab opens it at the sack and Tab or Esc shuts it from any page; the pages are
 tabs, so A/D turn them. The sack's
 columns run goods (kept, then trade goods with what they fetch, as KCD2 sorts
-its inventory), then the captain in the middle as both games stand theirs between
+its inventory, the picked good under them), then the captain in the middle as both games stand theirs between
 goods and numbers: name, class and level over the figure, weapon, armour and oil
-down its left, the charms down its right, and the picked good under it; then
-attributes, standing in each hold and numbers. The
+down its left, the charms down its right, and the seven attributes under it;
+then the status, its numbers alone. The
 quests run list, the picked quest's story and tasks, then where its task on hand
 leads: the place, its land, its blurb and the road there, as The Witcher 3's
 journal names a quest's region. The bestiary runs the kinds felled down the left under

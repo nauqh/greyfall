@@ -85,7 +85,7 @@ export function Pack({ sack, gold, area, tracked, quests, onOpen, onTrack, onWea
       )}
       {view && (
         <div className={`pack${page ? "" : " shut"}`} role="dialog" aria-label={view} onAnimationEnd={(e) => e.target === e.currentTarget && !page && setShown(null)}>
-          <div className="packSheet">
+          <div className="packSheet" data-page={view}>
             <header className="packTop">
               <div className="packTabs" role="tablist" aria-label="Menu">
                 {pages.length > 1 && <kbd className="keyCap" aria-hidden>A</kbd>}
