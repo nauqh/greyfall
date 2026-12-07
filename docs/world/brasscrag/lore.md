@@ -81,6 +81,20 @@ a sum they say aloud.
 - **Windward Shore.** The fishers' strand under the ridge. One gnome
   still fishes it.
 
+| Place | What was done there | What is left doing it |
+| --- | --- | --- |
+| Crag Gate | The toll on the goods going up. | A gnome watch on what comes up the stair. |
+| Bamboo Grove | The bamboo-folk cut cane for the gnomes' gantry poles. | The cubs in the thicket, bees, the folk still carrying cane to the yard under the face. |
+| Tinker Town | The lift's gear mended and its cages made. | The town in its street, tinkers at the gear in both yards with their mallets. |
+| The Terraces | The gnomes' fields, and the watch for the grain ships. | The farmers and their stock. |
+| The Works | The lift's gold dug out. | Miners still carrying ore from the shaft to the heap, and breaking it small. |
+| The Batteries | The gun line over the rock's gold. | The slingers, who shoot anything on the steps. |
+| The Wheel Step | The lift's ropes ran up to the wheel. | Slack ropes and the cut timbers; a slinger's post. |
+| The Workshop | The lift cages built. | A half-built cage, and nobody at it. |
+| The Bridgehead | The toll on the Sky Bridge. | Gnolls in the gatehouse; the gnomes back once Old Bamboo falls. |
+| The East Ridge | The watch over Greyfall. | Slingers walking it in the wind. |
+| Windward Shore | The fishers' strand. | One gnome, between the hut and the boat. |
+
 How the rock is laid out, district by district, is in [design.md](design.md).
 
 ## For writers only

@@ -30,6 +30,18 @@ answer.
   the Sun Hall, and the Throne Isle hangs dark off its east end. Its gold
   has not made it safe, only quiet.
 
+| Place | What was done there | What is left doing it |
+| --- | --- | --- |
+| Cloud Landing | The rope bridge from Cloudstair came in. | The guard's archer over it. |
+| The Gold Market | The gnome-kings' traders sold for gold. | Traders and gold carriers, a butcher at the livestock pen. |
+| The Bee Gardens | The kings' hives in a hanging grove. | The bees, and a keeper walking the grove. |
+| Gnome Landing | The lift came up off the Tinker Peak. | Gnomes at the lift's gear, Stiltwater's salt carried in by the sack. |
+| The Gilded Gate | The guard's garrison isle. | The yellow guard at drill. |
+| The Sun Steps | The city climbing to the Sun Hall. | The guard on its terraces. |
+| The Sun Chapel | A shrine fire under open sky. | Monks at the fire. |
+| The span's head | The one way in from the Throne Isle. | The guard holding it. |
+| The Throne Isle | The Citadel's lords held court. | Imps round an empty seat. |
+
 ## Banner
 
 Gold, a sun. The gnome-kings' city on warm gold, behind a shut gate. The rule is in [../banners.md](../banners.md).

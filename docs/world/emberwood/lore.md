@@ -90,6 +90,18 @@ pines on the cold edge are left as they were.
   their kin, the prospectors still dig and stack, and keep a goblin post in
   sight of their door.
 
+| Place | What was done there | What is left doing it |
+| --- | --- | --- |
+| Postern Crag | Highward's back door into the wood. | The escort where it fell; a goblin spear post on the first step. |
+| The Burn | Jungle, before the goblins burned it. | The war camp round the great fire, the band's pigs wallowing in the warm pools. |
+| The Palisade | Highward's lumber camp: hardwood cut and floated down to Lanternport. | Goblins in the woodcutters' huts. Once the Ember Gate opens, the woodcutters fell, stack and haul again. |
+| Old Pines | Nobody's: the cold edge. | Bears, bees and turtles at the pool, and the hermit who keeps it. |
+| Smoke Bluff | Nobody's. | Gnolls on the rim over the Pine Ford road. |
+| Warren Hill | Highward's watch keep over the timber road. | The warrens, the larder on the crest, its pigs rooting by the keep. |
+| Cinder Ford | The carts waited there for the water to fall. | The goblins' toll on the south bank. |
+| The Ash Road | Highward's timber road up to the hollow's cutting. | Skulls the length of it, and the steward's bones. |
+| Crag Foot | The gnomes dug the wood's gold and sent it up the Crag Stair. | The prospectors, still hauling ore out of the shaft onto the heap. |
+
 | Place, level | Why a player goes there |
 | --- | --- |
 | Postern Crag's crown, high | The way in from the Belfry, the wood's first fire, the steward's first note, and the Burn's smoke in view below. |

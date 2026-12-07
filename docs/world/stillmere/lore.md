@@ -26,6 +26,15 @@ The Shell Stair goes down from the fen to Hearthdeep, shut from above.
   chapel over the sinkhole that drinks the pools. Fenfolk guard its stair,
   their warren in the reeds; the Drowned Village lies on the causeway.
 
+| Place | What was done there | What is left doing it |
+| --- | --- | --- |
+| Causeway Landing | The last dry ground where the shingle spit comes in. | Stiltwater's militia at their fire, a gutter on the jetty, firewood carried up. |
+| The Barrow Rise | The fen buried the moor's dead beside the Barrow Path. | The dead, up and walking the rows. |
+| Eel Shallows | The fishers' stilt village. | Gutters at their huts, a hull mended, the catch walked out to the militia's landing. |
+| The Drowned Village | The fen's old village on the causeway. | The drowned in the lane, snakes in the reed. |
+| Lizard Warren | The fenfolk's warren. | The fenfolk round their fire, on guard for the chapel. |
+| The Chapel Mound | The Stilled built their chapel over the sinkhole. | Sisters and fenfolk carrying water from the edge down to the sinkhole. |
+
 ## Banner
 
 Stilled violet, a fish over eggs. The Stilled's chapel, and the fenfolk's eggs inside it. The rule is in [../banners.md](../banners.md).

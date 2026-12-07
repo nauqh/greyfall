@@ -23,6 +23,16 @@ well. The Sinking Stair goes down past her, deeper still, toward the Hearth.
   past the end of them, down to the Weaver's Web. The Weaver keeps the Silk
   Key. Tobin's brother runs the robbers' camp.
 
+| Place | What was done there | What is left doing it |
+| --- | --- | --- |
+| Cistern Mouth | Where the Dig broke through. | A fire at the tunnel's end. |
+| The Great Barrow | The old kings laid in rows. | The kings' dead, their guard standing. |
+| The Ossuary Galleries | The common dead laid down the gallery. | The dead in their rows, and their keeper. |
+| The Drowned Graves | Graves, before Stillmere's water seeped down. | A shrine on the shore, snakes at the edge, fish over the graves. |
+| Robbers' Camp | Tobin's brother set it up to dig the kings' gold. | The robbers round their fire with their haul. |
+| The Collapsed Hall | A hall, until the roof came down. | Gnolls nesting in the rubble. |
+| The Weaver's Web | The deepest cave. | The Weaver and her brood. |
+
 ## Banner
 
 Grave black, a web. The dark below the line, the Weaver, the Silk Key in her web. The rule is in [../banners.md](../banners.md).

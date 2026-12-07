@@ -78,6 +78,17 @@ garrison still fights. The rest do not look up.
   keep Lanternport's east lane, and the gibbets for the ones who would not
   walk.
 
+| Place | What was done there | What is left doing it |
+| --- | --- | --- |
+| The Ashen Approach | Highward's last sortie died before the walls. | The dead in their line, the dogs at them. |
+| Rotfield | The fields that fed the city. | The taken hoeing dead rows, a carrier bringing nothing in. |
+| The Pits | Goblins dug the Cut's ore under the horned and the overseers. | The taken diggers in and out of the shafts, the overseers and a horned over them. |
+| The Ruined Chapel | The Order's chapel. | The Stilled, kneeling to the Grey. |
+| The Lower City | The Cut's ore smelted; the goblins' barracks. | Taken smiths hammering cold iron, carts pushed up empty from the Pits. |
+| The High City | The lords' city: the Counting House, the market, the treasury, the garrison. | Traders holding out cold gold, the guard on the treasury, the garrison at drill until the Warlord falls. |
+| The Warlord's Hall | The lord's court. | The taken courtiers bowing to an empty seat. |
+| The Gallows Yard | The pens and the gibbets. | Lanternport's folk penned, the watch walking the yard. |
+
 ## Banner
 
 Ash grey, a crown. The Warlord forgot his name and kept his crown; no one remembers what the Citadel flew. The rule is in [../banners.md](../banners.md).

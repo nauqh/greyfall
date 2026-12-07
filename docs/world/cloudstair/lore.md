@@ -21,6 +21,17 @@ nothing would climb it, and whoever rides it down unchains it for good.
   sky, from the Cloud Bridge down to the Watch Isle and its lift onto the
   Keep. Imps pick over the wrecked gold barge.
 
+| Place | What was done there | What is left doing it |
+| --- | --- | --- |
+| Cloud Pier | Sunhold's guard met the barges off the Cloud Bridge. | Its last archer at the post. |
+| The Broken Stair | Way-towers on the barges' climb. | Bats about the towers, the dead on the steps. |
+| Windward Rest | The steps' keepers slept there. | One keeper, walking the isle. |
+| The Hanging Graves | The watch buried its own. | The dead, risen, and their guard. |
+| The Bell Isle | The bell that called the watch. | Its warden on the ruin's floor. |
+| Watch Isle | The Watch Lift ran down onto the Keep. | The watch that was never relieved, keeping the lift chained. |
+| The Hermit's Rock | Nobody's. | A monk who never went down, walking his rock. |
+| The Gold Wreck | The last gold barge, short of the top. | Imps picking over its warm cargo. |
+
 ## Banner
 
 Sky blue, a watchtower. Highward's watch posts in the sky, their watchmen never relieved. The rule is in [../banners.md](../banners.md).

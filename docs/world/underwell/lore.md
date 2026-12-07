@@ -27,6 +27,16 @@ down the Old Well, so nobody could open the gate. The well goes further down tha
   black water, spiders in the pillars, smugglers in their nook, the Drowned
   Chapel where Ysolde's sisters went down, and the Dig nobody admits to.
 
+| Place | What was done there | What is left doing it |
+| --- | --- | --- |
+| The Well Bottom | Lanternport drew its water. | A fire under the shaft of light, and what fell down the well. |
+| The Cisterns | The town's water, held in channels. | Fish and a turtle in the black water, the dead on the walkways. |
+| Smugglers' Nook | A storeroom off the gallery. | The smugglers over their cache. |
+| The Spider Pillars | A hall of pillars under the town. | Spiders in their webs, bats in the roof. |
+| The Drowned Chapel | The Order's sisters prayed on their way to the Hearth. | Its priests walking the pool's edge, blind fish under the causeway. |
+| The Ossuary | Lanternport buried its dead. | The dead in their rows, and their warden. |
+| The Dig | Lanternport dug east for warm gold. | Gnolls in the tunnel, and its spoil. |
+
 ## Banner
 
 Cistern umber, a well. The cisterns and catacombs under the Old Well, where the Silk Key went down. The rule is in [../banners.md](../banners.md).

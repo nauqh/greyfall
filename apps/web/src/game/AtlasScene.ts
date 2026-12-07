@@ -1474,8 +1474,10 @@ export class AtlasScene extends Phaser.Scene {
       };
     }
     const b = BEAST[d.kind]!;
+    // A beast at a hammer swings its attack on the spot: a gnome at its mallet.
+    const swing = d.act === "hammer" && b.attack;
     return {
-      idle: { key: `beast_${d.kind}_idle`, file: b.idle },
+      idle: swing ? { key: `beast_${d.kind}_attack`, file: swing } : { key: `beast_${d.kind}_idle`, file: b.idle },
       move: b.move ? { key: `beast_${d.kind}_move`, file: b.move } : undefined,
       frame: b.frame,
       anchor: b.anchor,
