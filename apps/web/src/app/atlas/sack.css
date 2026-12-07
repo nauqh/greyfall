@@ -553,6 +553,20 @@
 	image-rendering: pixelated;
 	/* The frame is mostly air around the captain: grown, the figure fills the space between the slots. */
 	scale: 1.6;
+	/* Its idle sheet looped a frame at a time, at the field's 9 a second. */
+	animation: sackIdle calc(var(--frames) * 1000ms / 9) steps(var(--frames)) infinite;
+}
+
+@keyframes sackIdle {
+	to {
+		background-position-x: calc(var(--frames) * -192px);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.sackFigure {
+		animation: none;
+	}
 }
 
 

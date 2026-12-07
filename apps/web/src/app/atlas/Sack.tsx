@@ -1,5 +1,5 @@
 import { CHARM_SLOTS, holdOf, type AreaId, type ItemName } from "@greyfall/engine";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 import type { SackView } from "../../game/AtlasScene";
 import { packUrl } from "../../game/art";
@@ -176,7 +176,7 @@ export function SackPage({ sack, area, onWear }: { sack: SackView; area: AreaId;
             <span
               className="sackFigure"
               aria-hidden="true"
-              style={{ backgroundImage: `url("${packUrl(cls.idle)}")`, backgroundSize: `${cls.frames * 192}px 192px` }}
+              style={{ backgroundImage: `url("${packUrl(cls.idle)}")`, backgroundSize: `${cls.frames * 192}px 192px`, "--frames": cls.frames } as CSSProperties}
             />
             {Array.from({ length: CHARM_SLOTS }, (_, i) => slot("Charm", worn[i], `charm${i}`))}
           </div>
