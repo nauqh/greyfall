@@ -611,6 +611,21 @@ const PAWN_ACT: Record<string, { idle: string; move?: string; work?: string; hau
   gold: { idle: "Pawn/Pawn_Idle Gold.png", move: "Pawn/Pawn_Run Gold.png" },
 };
 
+/** Whether a rock on this tile stands clear of higher ground: nothing higher, and no cliff face, beside it or in the
+ *  row above, where its stone would reach up onto the higher ground's edge. */
+function clearOfHigher(col: number, row: number): boolean {
+  const [c, r] = [Math.floor(col), Math.floor(row)];
+  const own = level(c, r);
+  for (let dr = -1; dr <= 0; dr++) {
+    for (let dc = -1; dc <= 1; dc++) {
+      const [x, y] = [c + dc, r + dr];
+      if (!isLand(x, y)) continue;
+      if (level(x, y) > own || (level(x, y) === own && level(x, y - 1) > own)) return false;
+    }
+  }
+  return true;
+}
+
 /** Trees by area: the big animated pines in the Emberwood, dead wood on the moor and in the grey. */
 const BIG_TREE: Sheet[] = [
   { file: "Terrain/Resources/Wood/Trees/Tree1.png", frame: 192, frameH: 256, anchor: 0.87, scale: 0.85 },
@@ -4645,7 +4660,7 @@ export class AtlasScene extends Phaser.Scene {
             // Walled by dead trees, broken on a land's own map by clumps of outcrop and of pine the cold has not taken; a
             // bush is walked over, so one only ever stands at the foot of something that walls.
             const m = this.local ? stand(c, r) : 0.5;
-            if (m > 0.7) {
+            if (m > 0.7 && clearOfHigher(c, r)) {
               for (let i = 0; i < 3; i++) decor("rock", (c + 0.15 + r01() * 0.7) * CELL, (r + 0.4 + r01() * 0.5) * CELL, 1.1 + r01() * 0.5);
               if (r01() < 0.5) decor("bush", (c + r01()) * CELL, (r + 0.9) * CELL, 0.8);
             } else if (m < 0.34) {
@@ -4659,7 +4674,7 @@ export class AtlasScene extends Phaser.Scene {
           } else if (id === "crags" && this.local) {
             // The rock's foot: scree and outcrop, stands of pine, and the birch the gnomes cut over, stumps among it.
             const m = stand(c, r);
-            if (m > 0.66) {
+            if (m > 0.66 && clearOfHigher(c, r)) {
               for (let i = 0; i < 3; i++) decor("rock", (c + 0.15 + r01() * 0.7) * CELL, (r + 0.4 + r01() * 0.5) * CELL, 1.1 + r01() * 0.6);
               if (r01() < 0.4) decor("bush", (c + r01()) * CELL, (r + 0.9) * CELL, 0.8);
             } else if (m < 0.38) woodTree(c, r);
@@ -4712,11 +4727,6 @@ export class AtlasScene extends Phaser.Scene {
           }
         }
         if (!isWalkable(c, r) || isSlope(c, r) || isSlope(c, r - 1) || roads.has(r * STRAT_COLS + c)) {
-          // A cliff's foot: stones soften the wall, on the low ground in front of it, never up on its face. Not a bush,
-          // which would read as walked over where no one can step. Not underground, where the stone would sit on the
-          // cave wall's face.
-          const front = isWalkable(c, r + 1) && !isSlope(c, r + 1) && level(c, r + 1) === level(c, r) && !built.has((r + 1) * STRAT_COLS + c);
-          if (tier.base !== "rock" && !isWalkable(c, r) && level(c, r - 1) > level(c, r) && front && r01() < 0.2) decor("rock", (c + 0.25 + r01() * 0.5) * CELL, (r + 1.2) * CELL);
           continue;
         }
         if (this.local && districtOf(this.local, c, r)?.crops) {
@@ -4742,6 +4752,8 @@ export class AtlasScene extends Phaser.Scene {
           // A stump is too small to read as in the way: scenery, never a block.
           else if (id === "emberwood" && r01() < 0.35) spot(c, r, "prop_stump", PROP.stump!, 0);
           else if (roll < chance * 0.6 && tier.base !== "rock") decor("bush", x, y, 0.75);
+          // No stone against higher ground's edge, where it reads as stuck to it.
+          else if (tier.base !== "rock" && !clearOfHigher(c, r)) continue;
           // A rock stands in the way; where it would choke a pass, only a pebble, walked over.
           else if (roomy(c, r)) {
             const rock = decor("rock", x, y, 1);
@@ -4760,6 +4772,7 @@ export class AtlasScene extends Phaser.Scene {
 
   private addProp(p: Placed, base: AtlasTier["base"]): void {
     if (p.art === "tree" || p.art === "bush" || p.art === "rock" || p.art === "waterRock") {
+      if (p.art === "rock" && base !== "rock" && !clearOfHigher(p.col, p.row)) return;
       // Scenery set by hand, at its feet as the title scene places it.
       const s = addDecor(this, p.art, p.col * CELL, p.row * CELL, p.scale ?? 1, `prop${p.col},${p.row}`);
       if (p.art === "waterRock") s.setDepth(DEPTH.foam);
