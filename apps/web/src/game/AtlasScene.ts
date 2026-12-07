@@ -654,10 +654,14 @@ function chart(local: AreaMap, ground: (tileset: number) => string): string {
   const shade = groundColours(local);
   const rock = local.base === "rock";
   const open = (c: number, r: number): boolean => isLand(c, r) && !isForest(c, r);
+  // Once per tileset, not per cell: getPixel reads its canvas back, and on a canvas Phaser's pool hands out again that is
+  // a GPU readback each time (measured: 15s of getImageData on a second visit to an area).
+  const tones = new Map<number, string>();
+  const tone = (i: number): string => tones.get(i) ?? tones.set(i, ground(i)).get(i)!;
   for (let r = -P; r < STRAT_ROWS + P; r++) {
     for (let c = -P; c < STRAT_COLS + P; c++) {
       const [x, y] = [Phaser.Math.Clamp(c, 0, STRAT_COLS - 1), Phaser.Math.Clamp(r, 0, STRAT_ROWS - 1)];
-      const own = ground(shade[y]?.[x] ?? 4);
+      const own = tone(shade[y]?.[x] ?? 4);
       g.fillStyle = !isLand(x, y) ? CHART_BASE[local.base] : isForest(x, y) ? (rock ? "#16151a" : shadeHex(own, 0.62)) : own;
       g.fillRect(c * k, r * k, k, k);
     }
