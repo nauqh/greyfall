@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 
 import { PROLOGUE } from "@greyfall/engine";
+
+import { packUrl } from "../../game/art";
 import "./prologue.css";
 
 const HOLD_KEYS = [" ", "Enter", "Escape"];
@@ -22,9 +24,14 @@ const LAND = new RegExp(`\\b(${Object.keys(PROLOGUE.lands).join("|")})\\b`);
 const inked = (p: string) =>
   p.split(LAND).map((s, i) => (i % 2 ? <span key={i} style={{ color: PROLOGUE.lands[s] }}>{s}</span> : s));
 
+/** Pieces of surf along the page's foot, enough to span the widest screen at 128px each. */
+const SURF = Array.from({ length: 24 }, (_, i) => i);
+
 /** The opening cutscene, after Dark Souls 1: narration on paper, then the title, then the game. */
-/** `wait`: held on bare paper, deaf to keys, while the creation screen still fades out over it. */
-export function Prologue({ wait = false, onReveal, onDone }: { wait?: boolean; onReveal: () => void; onDone: () => void }) {
+/** `wait`: held on bare paper, deaf to keys, while the creation screen still fades out over it. `ready`: the game
+ *  behind has drawn; a prologue skipped sooner holds its last page till then, so the sea never washes it off onto the
+ *  game's loading clouds. */
+export function Prologue({ wait = false, ready = true, onReveal, onDone }: { wait?: boolean; ready?: boolean; onReveal: () => void; onDone: () => void }) {
   const { screens, title, subtitle } = PROLOGUE;
   const [b, setB] = useState(0);
   const [end, setEnd] = useState(false);
@@ -62,10 +69,11 @@ export function Prologue({ wait = false, onReveal, onDone }: { wait?: boolean; o
   }, [b, shown, leaving, end, wait]);
 
   // The paper starts to lift: the game behind it begins its opening shot.
+  const washed = end && ready;
   useEffect(() => {
-    if (end) onReveal();
+    if (washed) onReveal();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [end]);
+  }, [washed]);
 
   useEffect(() => {
     // Captured on the window ahead of the game's own keys, so nothing behind the cutscene hears them.
@@ -97,11 +105,11 @@ export function Prologue({ wait = false, onReveal, onDone }: { wait?: boolean; o
 
   return (
     <div
-      className={`prologue${end ? " prologueEnd" : ""}`}
+      className={`prologue prologueStory${washed ? " prologueEnd" : ""}`}
       role="dialog"
       aria-label="Prologue"
       onClick={next}
-      onAnimationEnd={(e) => e.target === e.currentTarget && end && onDone()}
+      onAnimationEnd={(e) => e.target === e.currentTarget && washed && onDone()}
     >
       {screen ? (
         <div key={b} className={`prologueText${leaving ? " prologueLeaving" : ""}`} aria-live="polite">
@@ -118,6 +126,12 @@ export function Prologue({ wait = false, onReveal, onDone }: { wait?: boolean; o
           {subtitle && <p>{subtitle}</p>}
         </div>
       )}
+      {/* The sea's edge under the page: at the end it washes the page up off the shore. */}
+      <div className="prologueSurf" aria-hidden="true" style={{ "--foam": `url("${packUrl("Terrain/Tileset/Water Foam.png")}")` } as React.CSSProperties}>
+        {SURF.map((i) => (
+          <i key={i} />
+        ))}
+      </div>
       {hold && !end && (
         <div className="prologueSkip" aria-hidden="true">
           Hold to skip

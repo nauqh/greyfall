@@ -118,6 +118,10 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   const [prologue, setPrologue] = useState(false);
   // The camera's flight in after the prologue, the HUD away until it lands.
   const [intro, setIntro] = useState(false);
+  // Just landed from that flight: the HUD comes up a piece at a time, after the area's name.
+  const [arrive, setArrive] = useState(false);
+  // The scene is up and its clouds parted: until then a skipped prologue holds its page over it.
+  const [sceneUp, setSceneUp] = useState(false);
   // The field menu (the sack and the quests) open over the paused world; on the dev route, the questline board instead.
   const [packOpen, setPackOpen] = useState(false);
   const [questOpen, setQuestOpen] = useState(false);
@@ -283,7 +287,6 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
     onTier: () => {},
     ready: (a) => {
       api.current = a;
-      if (now.current.prologue) a.pause(true);
       // For scripts/shot.mjs: headless draws the cloud open at a few frames a second, so it waits on this, not a clock.
       if (devRoute) Object.assign(window, { greyfallShot: { opened: false, look: (col: number, row: number, ms?: number) => a.devLook(col, row, ms) } });
     },
@@ -319,6 +322,10 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
     onHerald: (text) => !now.current.travelling && setReveal({ text, gold: true }),
     onCinema: setCinema,
     opened: () => {
+      // Under the prologue the scene pauses only once its clouds have parted: paused at ready, they hung half open
+      // till the page washed off onto them.
+      setSceneUp(true);
+      if (now.current.prologue) api.current?.pause(true);
       if (devRoute) Object.assign((window as { greyfallShot?: object }).greyfallShot ?? {}, { opened: true });
       if (now.current.travelling) setTravel((t) => (t ? { ...t, phase: "uncover" } : t));
       else if (!now.current.prologue) announce();
@@ -364,6 +371,8 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
     const landed = (): void => {
       now.current.prologue = false;
       setIntro(false);
+      setArrive(true);
+      setTimeout(() => setArrive(false), 2400);
       announce();
     };
     const a = api.current;
@@ -632,7 +641,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
           </div>
         )}
         {/* Off under any menu, as Dark Souls clears the screen for one; H hides it the rest of the time. */}
-        <div className={intro ? "worldHud worldHudIntro" : "worldHud"} hidden={!hud || drawer || !!firePanel || !!shopPanel || !!boardPanel || !!mapPanel}>
+        <div className={intro ? "worldHud worldHudIntro" : arrive ? "worldHud worldHudArrive" : "worldHud"} hidden={!hud || drawer || !!firePanel || !!shopPanel || !!boardPanel || !!mapPanel}>
           {vitals && (
             // After Dark Souls 1: a round badge holding the embers, and beside it health over stamina, the health bar as long as
             // the captain's health is deep; a paler trail lingers where a blow took it.
@@ -800,6 +809,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
       {prologue && (
         <Prologue
           wait={picking}
+          ready={sceneUp}
           onReveal={() => {
             fadeTheme();
             revealLanding();

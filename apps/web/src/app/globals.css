@@ -1238,6 +1238,23 @@ textarea {
 	pointer-events: none;
 }
 
+/* Landed from it: health first, then the compass, then the purse, each once the area's name is up. */
+.worldHudArrive {
+	transition: none;
+}
+
+.worldHudArrive > :is(.vitals, .fireSlot, .compass, .purse) {
+	animation: hintIn 500ms ease-out 900ms both;
+}
+
+.worldHudArrive > .compass {
+	animation-delay: 1200ms;
+}
+
+.worldHudArrive > .purse {
+	animation-delay: 1500ms;
+}
+
 /* A boss met for the first time: black bars close in from the top and bottom, and draw back as the fight opens. */
 .cinema {
 	position: absolute;

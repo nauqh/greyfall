@@ -18,6 +18,48 @@
 	animation: prologueOut 1600ms ease-in both;
 }
 
+/* The prologue's end: the words go first, then the sea washes the page up off the shore, the surf along its foot. */
+.prologueStory.prologueEnd {
+	animation: prologueWash 1700ms cubic-bezier(0.5, 0, 0.3, 1) 450ms both;
+}
+
+.prologueStory.prologueEnd > :not(.prologueSurf) {
+	animation: prologueOut 450ms ease-in both;
+}
+
+@keyframes prologueWash {
+	to {
+		translate: 0 calc(-100% - 80px);
+	}
+}
+
+/* Water Foam's frame 6, the middle of its bottom edge (64-128 across, 112-152 down): shallows over the foam line,
+   at 2x, repeated along the page's foot. */
+.prologueSurf {
+	position: absolute;
+	top: 100%;
+	left: 0;
+	right: 0;
+	display: flex;
+	overflow: hidden;
+	height: 80px;
+	pointer-events: none;
+}
+
+.prologueSurf i {
+	flex: none;
+	width: 128px;
+	height: 80px;
+	background: var(--foam) -2432px -224px / 6144px 384px no-repeat;
+	image-rendering: pixelated;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.prologueStory.prologueEnd {
+		animation: prologueOut 900ms ease-in both;
+	}
+}
+
 /* Character creation eases away slower, into the prologue's paper. */
 .creation.prologueEnd {
 	animation: prologueOut 2200ms ease-in-out both;
