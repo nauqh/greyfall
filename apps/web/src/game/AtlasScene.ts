@@ -13,6 +13,7 @@ import {
   COMPANIONS,
   LANE_HOUSE,
   NOTICES,
+  QUESTS,
   stepNotice,
   noticeState,
   clueShown,
@@ -436,7 +437,7 @@ export interface Vitals {
 export interface ChartMark {
   col: number;
   row: number;
-  kind: "fire" | "exit";
+  kind: "fire" | "cold" | "exit";
 }
 
 export interface LevelView {
@@ -2742,8 +2743,12 @@ export class AtlasScene extends Phaser.Scene {
   private wayGoal(): Cell | null {
     const local = this.local;
     if (!local || !this.wayTo) return null;
-    const hunt = local.area === this.wayTo ? this.huntGoal() : undefined;
-    if (hunt !== undefined) return hunt;
+    if (local.area === this.wayTo) {
+      const hunt = this.huntGoal();
+      if (hunt !== undefined) return hunt;
+      const folk = this.questFolk();
+      if (folk) return folk.at;
+    }
     const key = `${local.area}|${this.wayTo}|${this.flags.size}`;
     if (key !== this.wayKey) {
       this.wayKey = key;
@@ -2754,6 +2759,12 @@ export class AtlasScene extends Phaser.Scene {
     // An arena boss that drops in is not among the foes until its room is entered: its place, until then.
     if (guard && barred(this.wayExit!)) return this.foes.find((f) => f.kind === guard && !f.dead && this.isBoss(f))?.at ?? local.bosses[0] ?? this.wayAt;
     return this.wayAt;
+  }
+
+  /** Someone a task here is done by hearing out, not yet heard: the way on points at them, not at a boss. */
+  private questFolk(): Folk | undefined {
+    const due = new Set(QUESTS.flatMap((q) => q.tasks.filter((t) => t.to === this.wayTo).flatMap((t) => t.done)));
+    return this.folk.find((f) => due.has(`${f.npc.id}.first`) && !this.heard.has(`${f.npc.id}.first`));
   }
 
   /** The follow camera's offset eased with its zoom, so the shot moves as one rather than sliding at the follow's pace. */
@@ -6170,6 +6181,7 @@ export class AtlasScene extends Phaser.Scene {
         else if (moved > 6) Object.assign(h, { deg: (Math.round(Phaser.Math.RadToDeg(Math.atan2(x - h.x, -(y - h.y))) / 15) * 15 + 360) % 360, x, y });
         if (this.chart) v.chart = {
             ...this.chart,
+            marks: this.chart.marks.map((m) => (m.kind === "fire" && this.unlit.has(this.fireKey({ col: m.col - CHART_PAD, row: m.row - CHART_PAD })) ? { ...m, kind: "cold" } : m)),
             heading: h.deg,
             px: CHART_PX,
             cols: STRAT_COLS + 2 * CHART_PAD,
@@ -6178,7 +6190,7 @@ export class AtlasScene extends Phaser.Scene {
             row: Math.round((2 * this.hero.s.y) / CELL) / 2 + CHART_PAD,
             ...(goal && { goal: { col: goal.col + CHART_PAD, row: goal.row + CHART_PAD } }),
           };
-        const key = `${v.hp},${v.max},${v.stamina},${v.staminaMax},${v.fire},${v.way},${v.saves},${v.chart?.url.length},${v.chart?.col},${v.chart?.row},${v.chart?.heading},${goal?.col},${goal?.row}`;
+        const key = `${v.hp},${v.max},${v.stamina},${v.staminaMax},${v.fire},${v.way},${v.saves},${v.chart?.url.length},${v.chart?.col},${v.chart?.row},${v.chart?.heading},${this.unlit.size},${goal?.col},${goal?.row}`;
         if (key !== this.vitalsKey) {
           this.vitalsKey = key;
           this.hooks.onVitals?.(v);

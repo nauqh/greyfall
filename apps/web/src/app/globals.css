@@ -2456,6 +2456,14 @@ textarea {
 	box-shadow: 0 0 0 1.5px #3a1d08, 0 0 8px 2px rgb(255 150 60 / 0.8);
 }
 
+/* Not yet lit: a cold ring of ash, no flame and no glow. */
+.chartMark.cold {
+	width: 9px;
+	height: 9px;
+	border: 2px solid #8a8378; /* own colour: cold ash */
+	box-shadow: 0 0 0 1.5px #0b0c0f;
+}
+
 .chartMark.exit {
 	width: 8px;
 	height: 8px;
