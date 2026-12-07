@@ -714,7 +714,7 @@ const COMPANION_ATTACK: Record<CompanionKind, { key: string; file: string }> = {
   archer: { key: "blue_Archer/Archer_Shoot.png", file: "Units/Blue Units/Archer/Archer_Shoot.png" },
   monk: { key: "blue_Monk/Heal.png", file: "Units/Blue Units/Monk/Heal.png" },
 };
-/** A strong blow's frames, strung from the blade's sheets, and the one it lands on: the Warrior's sword drawn low and
+/** A strong attack's frames, strung from the blade's sheets, and the one it lands on: the Warrior's sword drawn low and
  *  back, raised overhead, then brought down; the Lancer's spear levelled and braced, pulled back, then driven out. */
 const STRONG: Partial<Record<HeroClass, { frames: [string, number][]; hit: number }>> = {
   warrior: {
@@ -750,7 +750,7 @@ const HERO_ART: Record<HeroClass, { look: Dweller; attack: { key: string; file: 
   archer: { look: { kind: "archer", col: 0, row: 0, color: "blue" }, attack: COMPANION_ATTACK.archer, attack2: COMPANION_ATTACK.archer },
   monk: { look: { kind: "monk", col: 0, row: 0, color: "blue" }, attack: COMPANION_ATTACK.monk, attack2: COMPANION_ATTACK.monk },
 };
-/** The tutorial's notes on the buttons, as the Archer reads them; a class with no shield passes the guard's and the strong blow's by. */
+/** The tutorial's notes on the buttons, as the Archer reads them; a class with no shield passes the guard's and the strong attack's by. */
 /** A note teaching R, left off the ground while there is no ember to burn. */
 const HEAL_NOTE = /^R:/;
 const ARCHER_NOTES: Record<string, string> = { "K: Attack": "K: Shoot, hold to draw", "Hold O: Guard": "Hold O: Aim a fire arrow" };
@@ -1185,7 +1185,7 @@ export class AtlasScene extends Phaser.Scene {
   private mist: Phaser.GameObjects.Image[] = [];
   /** F held: the hero stands behind its shield. */
   private guarding = false;
-  /** A swing or a strong blow pressed before the last swing was through: it goes the moment it can, not never. */
+  /** A swing or a strong attack pressed before the last swing was through: it goes the moment it can, not never. */
   private queued: false | "swing" | "strong" = false;
   /** The hero's place in its three-swing combo. */
   private combo = 0;

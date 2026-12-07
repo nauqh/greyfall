@@ -54,7 +54,7 @@ export interface FoeStats {
   parry?: number;
   /** Unflinching: a hit does not break its wind-up. */
   poise?: boolean;
-  /** A hide a plain swing barely bites: the share of it that lands. A strong blow lands whole. */
+  /** A hide a plain swing barely bites: the share of it that lands. A strong attack lands whole. */
   hide?: number;
   /** Tiles within which it notices the hero. */
   aggro: number;
@@ -647,7 +647,7 @@ export function swingWait(step: number, cls: HeroClass = "warrior", swing = 1): 
 }
 
 /**
- * A strong blow, L: a longer swing landing `hit` seconds in at `blow` times a swing's weight, costing `stamina`, then
+ * A strong attack, L: a longer swing landing `hit` seconds in at `blow` times a swing's weight, costing `stamina`, then
  * `wait` times the finisher's recovery. Once begun it is committed. It breaks any wind-up but a boss's, poise or none,
  * and counts `stagger` blows toward a reel.
  */

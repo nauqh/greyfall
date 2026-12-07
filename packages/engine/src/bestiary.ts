@@ -64,7 +64,7 @@ export const LORE: Record<string, string[]> = {
   ],
   boarChief: [
     "Goblins know pit pigs, and whoever sits the boar is the one the rest obey. Thrown from the saddle, the chief does not run. It fights on afoot, with a rider's temper, and the goblins round it fight the harder for seeing it.",
-    "It does not flinch at a plain blow, so a string of quick cuts only trades with it. A strong blow breaks its wind-up. Fell it before its goblins, and the rest lose heart.",
+    "It does not flinch at a plain blow, so a string of quick cuts only trades with it. A strong attack breaks its wind-up. Fell it before its goblins, and the rest lose heart.",
   ],
   rampartBull: [
     "Highward kept a war boar on its curtain wall, shod in iron and fed by the garrison. The Grey took it at its post. It forgot who fed it and never forgot the wall, and goblins running west came over the wall behind it. One rides it now. Folk still call it the Rampart Bull.",
@@ -88,7 +88,7 @@ export const LORE: Record<string, string[]> = {
   ],
   taken: [
     "Soldiers the Grey took at their posts. The colour went first, then their names, then whatever made them men; what is left keeps the habit of the watch. Some still stand the post they were set to keep. They walk toward any warmth they find: a fire, a lamp, the living.",
-    "They do not flinch and do not tire. A string of plain blows only trades with one; a strong blow breaks its wind-up. Salt Oil bites into the Grey's own. Folk who knew a taken by name would rather you did not tell them which.",
+    "They do not flinch and do not tire. A string of plain blows only trades with one; a strong attack breaks its wind-up. Salt Oil bites into the Grey's own. Folk who knew a taken by name would rather you did not tell them which.",
   ],
   gnoll: [
     "Folk call them the Grey's dogs. Gnolls had no country before the Cold Year; they followed herds and armies and ate what was left. Now they run at the edge of the Grey, where the taken are slow and the living are tired. The Grey does not take them. Nobody knows why.",
@@ -116,7 +116,7 @@ export const LORE: Record<string, string[]> = {
   ],
   bear: [
     "The bears kept to the Northwood crag's high ground, until the high ground went cold. One came down. The Lane House pays for it now, which tells you how the last few who met it fared.",
-    "Its hide turns a plain swing; a strong blow lands whole. It does not flinch, and its blow is heavy and late. Roll away from the swipe, then step in with a strong blow while it recovers. Hunter's Oil bites deep.",
+    "Its hide turns a plain swing; a strong attack lands whole. It does not flinch, and its blow is heavy and late. Roll away from the swipe, then step in with a strong attack while it recovers. Hunter's Oil bites deep.",
   ],
   pandaCub: [
     "The bamboo-folk came with the gold trade, when ships still put in, and stayed on Brasscrag's warm terraces. They grow bamboo for the gnomes' scaffolds and want nothing from anyone. They fight only for their bamboo, and for their own. The cubs fight for their grandsire.",
@@ -213,8 +213,8 @@ export function bestiaryPage(kind: string, kills: number): BestiaryPage | null {
         s.parry ? `A parry catches its blow in the last ${s.parry} s` : s.parry === 0 ? "No blade: a parry cannot catch it" : "",
         s.range ? `Throws from ${s.range} tiles off` : "",
         s.flies ? "Flies: only an arrow reaches it" : "",
-        s.poise && !BOSS_KITS[kind] ? "Does not flinch; a strong blow breaks its wind-up" : "",
-        s.hide !== undefined ? "Its hide turns a plain swing; a strong blow lands whole" : "",
+        s.poise && !BOSS_KITS[kind] ? "Does not flinch; a strong attack breaks its wind-up" : "",
+        s.hide !== undefined ? "Its hide turns a plain swing; a strong attack lands whole" : "",
         oil ? `${oil} bites deeper into it` : "",
       ].filter(Boolean)
     : [];

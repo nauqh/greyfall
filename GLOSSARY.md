@@ -229,7 +229,7 @@ What a hold's folk make of the wanderer, after Kingdom Come: Stranger, Known, Tr
 _Avoid_: reputation, karma, fame, renown
 
 **Contract**:
-A notice taken at the Lane House (E), after The Witcher's: a trail of marks then shows on the ground in its land, each read with E and showing the next, and the last puts the one beast at its den. The note says what it learned once paid. The first is the Northwood Bear, whose hide turns a plain swing; a strong blow (L) lands whole (`NOTICES` in `packages/engine/src/notices.ts`).
+A notice taken at the Lane House (E), after The Witcher's: a trail of marks then shows on the ground in its land, each read with E and showing the next, and the last puts the one beast at its den. The note says what it learned once paid. The first is the Northwood Bear, whose hide turns a plain swing; a strong attack (L) lands whole (`NOTICES` in `packages/engine/src/notices.ts`).
 _Avoid_: quest, hunt, job
 
 **The Grey Gate**:
