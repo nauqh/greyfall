@@ -14,15 +14,19 @@
 	--frameFill: rgb(110 76 36 / 0.07);
 	display: block;
 	overflow: hidden;
-	cursor: none;
 	background: var(--sea);
 	color: var(--bark);
 	font: 400 15px var(--book), serif;
 }
 
-/* Keys only: the overlay still catches the pointer, so nothing under it is clicked, but nothing on it answers. */
+/* The overlay catches the pointer, so nothing under it is clicked; on it only the rows and the name answer. The cursor
+   hides at rest with the stage's (views.tsx). */
 .creation * {
 	pointer-events: none;
+}
+
+.creation :is(.crOption, .crName input) {
+	pointer-events: auto;
 }
 
 /* The scroll at 1x, its 128px corners drawn over the padding: the paper starts 28px in and 60px down, ends 44px short

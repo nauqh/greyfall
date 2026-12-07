@@ -179,6 +179,13 @@ export function Creation({ gifts: giftsNow, onBegin, onDone, onLeave }: { gifts:
     else if (k === "e" || k === "Enter") (play(CLICK), choose());
   };
 
+  // The mouse as in the game: moving over a row puts the cursor on it, a click chooses it as E does. Move, not enter, so
+  // a pane sliding in under a resting mouse never takes the row from the keys.
+  const pointer = {
+    onMouseMove: (e: React.MouseEvent<HTMLButtonElement>) => document.activeElement !== e.currentTarget && e.currentTarget.focus({ preventScroll: true }),
+    onClick: () => (play(CLICK), choose()),
+  };
+
   const told =
     step === 0
       ? row.about
@@ -227,7 +234,7 @@ export function Creation({ gifts: giftsNow, onBegin, onDone, onLeave }: { gifts:
           {step === 0 && (
             <div className="crOptions">
               {CLASS_ROWS.map((c, i) => (
-                <button key={c.cls} type="button" className={`crOption${c.cls === cls ? " chosen" : ""}`} aria-pressed={c.cls === cls} onFocus={() => setAt(i)}>
+                <button key={c.cls} type="button" className={`crOption${c.cls === cls ? " chosen" : ""}`} aria-pressed={c.cls === cls} onFocus={() => setAt(i)} {...pointer}>
                   <Thumb row={c} />
                   <span className="panelOptionText">
                     <span className="panelOptionName">{c.name}</span>
@@ -239,7 +246,7 @@ export function Creation({ gifts: giftsNow, onBegin, onDone, onLeave }: { gifts:
           {step === 1 && (
             <div className="crOptions">
               {gifts.map((g, i) => (
-                <button key={g.label} type="button" className={`crOption${g.label === gift ? " chosen" : ""}`} aria-pressed={g.label === gift} onFocus={() => setAt(i)}>
+                <button key={g.label} type="button" className={`crOption${g.label === gift ? " chosen" : ""}`} aria-pressed={g.label === gift} onFocus={() => setAt(i)} {...pointer}>
                   <ItemIcon icon={g.icon} size={32} />
                   <span className="panelOptionText">
                     <span className="panelOptionName">{g.label}</span>
