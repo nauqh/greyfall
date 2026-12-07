@@ -186,11 +186,10 @@
 	flex-direction: column;
 	gap: 12px;
 	min-height: 0;
-	/* Framed on three sides, open at the foot, its sides ending on the list's last line. */
+	/* Framed all round, its foot on the list's last line. */
 	margin: 0 0 var(--beastFoot);
 	padding: 16px 22px;
 	border: 1px solid var(--goldLine);
-	border-bottom: 0;
 	overflow-y: auto;
 	scrollbar-width: none;
 	animation: beastFade 220ms ease-out both;
