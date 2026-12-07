@@ -97,7 +97,8 @@ export function Creation({ gifts: giftsNow, onBegin, onDone, onLeave }: { gifts:
   const [begun, setBegun] = useState(false);
   // The ribbon fades its step in only once a step has turned: the first stands already hung, as the title left it.
   const [turned, setTurned] = useState(false);
-  // The panes wait while the title's paper is still growing over this sheet, and go out before it folds back.
+  // While the paper moves under this screen it goes see-through, so the panes come in over it once it is half grown and
+  // go out as it folds back.
   const fold = useFold();
   const [leaving, setLeaving] = useState(false);
   useLayoutEffect(sheetUp, []);
@@ -125,11 +126,7 @@ export function Creation({ gifts: giftsNow, onBegin, onDone, onLeave }: { gifts:
     if (to < 0) {
       if (leaving) return;
       setLeaving(true);
-      const out = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 470;
-      setTimeout(() => {
-        closeFold();
-        onLeave();
-      }, out);
+      void closeFold().then(onLeave);
       return;
     }
     setAt(null);
@@ -195,7 +192,7 @@ export function Creation({ gifts: giftsNow, onBegin, onDone, onLeave }: { gifts:
 
   return (
     <div
-      className={`prologue creation${begun ? " prologueEnd" : ""}${fold?.dir === "open" ? " crWait" : ""}${leaving ? " crLeaving" : ""}`}
+      className={`prologue creation${begun ? " prologueEnd" : ""}${fold ? " crUnder" : ""}${fold?.dir === "open" && !fold.near ? " crWait" : ""}${leaving ? " crLeaving" : ""}`}
       role="dialog"
       aria-label={STEPS[step]!.title}
       onKeyDown={keys}

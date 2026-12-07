@@ -84,7 +84,17 @@
 	background: none;
 }
 
-/* The sea over the island, faded by the fold (Fold.tsx); opaque while the sheet holds for the next page. */
+/* The fold's paper (Fold.tsx), just under the creation screen. */
+.crMorph {
+	z-index: 19;
+}
+
+/* The copy of the title's menu the paper folds back into, over the paper. */
+.foldMenu {
+	z-index: 201;
+}
+
+/* The sea over the island, faded by the fold; opaque while the sheet holds for the next page. */
 .crMorph::before {
 	content: "";
 	position: absolute;
@@ -92,7 +102,20 @@
 	background: var(--sea);
 }
 
-/* Under the title's paper as it grows: the panes come in once it has landed. */
+/* While the fold's paper moves under it, only the panes of this screen show, over that paper. */
+.creation.crUnder {
+	background: none;
+}
+
+.crUnder .crSheet {
+	border-image: none;
+}
+
+.crUnder .crHead {
+	visibility: hidden;
+}
+
+/* Until the paper is half grown the panes wait. */
 .crWait .crSheet > :not(.crHead) {
 	opacity: 0;
 	animation: none;

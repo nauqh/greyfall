@@ -325,8 +325,9 @@ textarea {
 
 /* Folded into from the creation sheet (Fold.tsx): the paper is already here, measured at rest. */
 .titleMenu.back,
-.titleMenu.back .menuScroll,
-.titleMenu.back .logo {
+.titleMenu.back :is(.menuScroll, .logo, .menuItem, .menuHint, .credit),
+.titleMenu.back .menuItem::before,
+.titleKeys.back {
 	animation: none;
 }
 

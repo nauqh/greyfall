@@ -12,16 +12,8 @@ import { foldDone, menuUp, openFold, peekFold, settle } from "./Fold";
 import { GameCanvas } from "../game/GameCanvas";
 import { KeyHints } from "./atlas/SidePanel";
 import { Settings } from "./settings/Settings";
+import { MENU, TITLE_KEYS } from "./menu";
 import { LANDING_MUSIC, loop, useTick } from "./sound";
-
-// An entry without an href opens the settings in place of the menu. An `off` entry only toasts that it is not open yet.
-// Journey goes straight to the Landing: through /atlas, its redirect showed bare sea before the page came up.
-const MENU: readonly { href?: string; label: string; hint: string; off?: boolean }[] = [
-  { href: "/atlas/landing", label: "Journey", hint: "The story. Wash ashore nameless and hunt the Grey Warlord." },
-  { href: "/map", off: true, label: "War", hint: "Real-time war on one island: dig gold, raise an army, bring down the red hall." },
-  { href: "/versus", off: true, label: "Versus", hint: "Auto chess. Buy, merge and place your band, then outlast AI clans or friends." },
-  { label: "Settings", off: true, hint: "Keys and mouse for every mode." },
-];
 
 export default function Page() {
   const router = useRouter();
@@ -66,14 +58,14 @@ export default function Page() {
   };
   useEffect(() => router.prefetch("/atlas/landing"), [router]);
 
-  // Back from creation the menu is drawn at once, over its own sea, and the sheet folds straight into it (the menu skips
-  // its entrance). The island boots only after the fold, whose frames its boot would stall, and the sea lifts off it once
-  // it draws smoothly, its cloud bank skipped.
+  // Back from creation the sheet has already folded into a copy of this menu (Fold.tsx): the menu is drawn at once, over
+  // its own sea and with no entrance, so it takes the copy's place unseen. The island boots after, and the sea lifts off
+  // it once it draws smoothly, its cloud bank skipped.
   const [back] = useState(() => peekFold()?.dir === "close");
   const up = ready || back;
   const [sea, setSea] = useState<"on" | "off" | null>(back ? "on" : null);
   useLayoutEffect(() => {
-    if (back) menuUp(paper(), logo.current!);
+    if (back) menuUp();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
@@ -165,7 +157,7 @@ export default function Page() {
                 <p className="credit">© 2026 Designed and built by Nauqh</p>
               </div>
             </div>
-            <KeyHints className="keySlip titleKeys" keys="W/S navigate   E select" />
+            <KeyHints className={`keySlip titleKeys${back ? " back" : ""}`} keys={TITLE_KEYS} />
           </>
         )}
         {toast > 0 && (
