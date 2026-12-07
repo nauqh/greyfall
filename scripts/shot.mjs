@@ -1,7 +1,7 @@
 // A screenshot of one page of the running dev server (pnpm dev), for an agent to look at before calling a visual change
 // done. pnpm shot <path> [out.png] [wait ms] [--keys k1,k2], e.g. pnpm shot atlas/dev/landing, or "atlas/landing?create"
 // for creation. --keys presses playwright key names in order after the wait, to reach a menu: --keys Escape,d,s.
-// On the dev route it first waits for the clouds to open (minutes, in headless), then the wait (default 1000ms there);
+// On the dev route it first waits for the clouds to open, then the wait (default 1000ms there);
 // --at col,row flies the free camera onto that cell first, in the map's own cells (pnpm area's plus 3 on the surface).
 // On the dev route, before the keys: --gold n fills the dev panel's Gold, --click text presses that Screens button (a
 // shopkeeper's name, Notice board, Rest), then the free camera goes off and the panel with it. --scale n shoots at that pixel ratio (default 1).
@@ -9,8 +9,11 @@
 // Recipes for each screen: docs/ui/menus.md "Looking at a screen".
 // No leading slash: Git Bash turns one into a Windows path.
 // A dev route takes the cookie the middleware wants, hashed from DEV_PASSWORD in apps/web/.env; it is never printed.
+// Shots from every session on the machine take turns on a lock in the temp dir, so parallel agents never run two browsers at once.
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { openSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { chromium } from "playwright";
 
 const args = process.argv.slice(2);
@@ -39,7 +42,48 @@ const env = (() => {
 })();
 const password = process.env.DEV_PASSWORD ?? env.match(/^DEV_PASSWORD=(.*)$/m)?.[1]?.trim().replace(/^["']|["']$/g, "");
 
-const browser = await chromium.launch();
+const lock = join(tmpdir(), "greyfall-shot.lock");
+const alive = (pid) => {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (e) {
+    return e.code === "EPERM";
+  }
+};
+for (let told = false; ; ) {
+  try {
+    writeFileSync(openSync(lock, "wx"), String(process.pid));
+    break;
+  } catch (e) {
+    if (e.code !== "EEXIST") throw e;
+    let holder;
+    try {
+      holder = Number(readFileSync(lock, "utf8"));
+    } catch {
+      continue;
+    }
+    // An empty file is a peer between its create and its write.
+    if (holder && !alive(holder)) {
+      try {
+        unlinkSync(lock);
+      } catch {}
+      continue;
+    }
+    if (!told) console.error(`waiting for another shot (pid ${holder || "?"})`);
+    told = true;
+    await new Promise((r) => setTimeout(r, 500));
+  }
+}
+process.on("exit", () => {
+  try {
+    if (readFileSync(lock, "utf8") === String(process.pid)) unlinkSync(lock);
+  } catch {}
+});
+for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, () => process.exit(130));
+
+// Headless falls back to SwiftShader, WebGL on the CPU; ANGLE on D3D11 puts it on the real GPU.
+const browser = await chromium.launch({ args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] });
 const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: scale });
 if (password) await context.addCookies([{ name: "greyfall-dev", value: createHash("sha256").update(password).digest("hex"), url: base }]);
 const page = await context.newPage();
