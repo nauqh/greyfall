@@ -131,7 +131,7 @@ export default function Page() {
                 <p className="credit">© 2026 Designed and built by Nauqh</p>
               </div>
             </div>
-            <KeyHints className="titleKeys" keys="W/S navigate   E select" />
+            <KeyHints className="keySlip titleKeys" keys="W/S navigate   E select" />
           </>
         )}
         {toast > 0 && (

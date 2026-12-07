@@ -130,10 +130,11 @@ export function SidePanel({
 }
 
 /** A strip of key hints, written "W/S pick   E choose" and shown as Dark Souls 1 prompts them, "W/S: Pick", each key on
- *  the blue button of the field's E prompt. A key in `onKey` is a button too, for the mouse. */
-export function KeyHints({ keys, className, onKey }: { keys: string; className: string; onKey?: Record<string, () => void> }) {
+ *  the blue button of the field's E prompt. A key in `onKey` is a button too, for the mouse. A `live` strip is the
+ *  message itself, so it is read out rather than hidden. */
+export function KeyHints({ keys, className, onKey, live }: { keys: string; className: string; onKey?: Record<string, () => void>; live?: boolean }) {
   return (
-    <span className={className} aria-hidden={onKey ? undefined : true}>
+    <span className={className} role={live ? "status" : undefined} aria-hidden={onKey || live ? undefined : true}>
       {keys.split(/\s{2,}/).map((part) => {
         const [k = "", ...rest] = part.split(" ");
         const said = rest.join(" ");

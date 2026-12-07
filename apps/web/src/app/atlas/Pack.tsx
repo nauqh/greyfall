@@ -5,6 +5,7 @@ import type { SackView } from "../../game/AtlasScene";
 import { BestiaryPage, kills } from "./Bestiary";
 import { SackPage, typing } from "./Sack";
 import { ItemIcon } from "./ItemIcon";
+import { KeyHints } from "./SidePanel";
 import { StatIcon } from "./statIcons";
 import { facts, QuestsPage } from "./Quests";
 import { SettingsPage } from "../settings/Settings";
@@ -83,9 +84,7 @@ export function Pack({ sack, gold, area, tracked, quests, game, esc, onOpen, onT
         Sack <kbd className="keyCap wide">Tab</kbd>
       </button>
       {!opened && worth && page === null && (
-        <p className="sackNudge" role="status">
-          <kbd className="keyCap wide">Tab</kbd> to open your sack.
-        </p>
+        <KeyHints className="keySlip sackNudge" keys="Tab open your sack" live />
       )}
       {view && (
         <div className={`pack${page ? "" : " shut"}`} role="dialog" aria-label={view} onAnimationEnd={(e) => e.target === e.currentTarget && !page && setShown(null)}>
