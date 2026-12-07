@@ -55,8 +55,7 @@ export default function Page() {
     } catch {}
     if (!fresh) return exit.leave(() => router.push(href));
     if (peekFold()) return;
-    openFold(paper(), logo.current!);
-    router.push(href);
+    void openFold(paper(), logo.current!).then(() => router.push(href));
   };
   useEffect(() => router.prefetch("/atlas/landing"), [router]);
 

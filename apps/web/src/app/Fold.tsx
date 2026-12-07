@@ -27,6 +27,7 @@ type Fold = {
 
 let fold: Fold | null = null;
 let folded: (() => void) | null = null;
+let solid: (() => void) | null = null;
 const subs = new Set<() => void>();
 const set = (next: Fold | null): void => {
   fold = next;
@@ -40,8 +41,13 @@ const subscribe = (f: () => void) => {
 export const useFold = (): Fold | null => useSyncExternalStore(subscribe, () => fold, () => null);
 export const peekFold = (): Fold | null => fold;
 
-/** The title grows its menu into the sheet; push the route straight after. */
-export const openFold = (menu: HTMLElement, logo: HTMLElement): void => set({ dir: "open", menu, logo, moved: false, sheet: false, near: false });
+/** The title grows its menu into the sheet; resolves once the paper is opaque over the menu, to push the route then:
+ *  pushed at once, a warm route swapped the menu away under paper still see-through. */
+export const openFold = (menu: HTMLElement, logo: HTMLElement): Promise<void> =>
+  new Promise((done) => {
+    solid = done;
+    set({ dir: "open", menu, logo, moved: false, sheet: false, near: false });
+  });
 /** Creation's sheet is on screen under the layer. */
 export const sheetUp = (): void => {
   if (fold?.dir === "open" && !fold.sheet) set({ ...fold, sheet: true });
@@ -115,7 +121,10 @@ export function FoldLayer() {
     head.current!.animate([{ translate: `${dx}px ${dy}px`, opacity: 0 }, { opacity: 1, offset: 0.4 }, { translate: "0 0", opacity: 1 }], opts);
     logo.animate([{ translate: "0 0", opacity: 1 }, { opacity: 0, offset: 0.4 }, { translate: fly, opacity: 0 }], opts);
     let near: number | undefined;
+    let opaque: number | undefined;
     if (open) {
+      // The sheet's own keyframes: opaque from 0.3 in.
+      opaque = window.setTimeout(() => solid?.(), ms * 0.3);
       // The sea is up by halfway in, so a page that arrives early swaps under it unseen. Back, it stays: the title's own
       // sea takes over from it.
       layer.current!.animate([{ opacity: 0 }, { opacity: 1, offset: 0.5 }, { opacity: 1 }], { ...opts, pseudoElement: "::before" });
@@ -130,6 +139,7 @@ export function FoldLayer() {
     };
     return () => {
       clearTimeout(near);
+      clearTimeout(opaque);
       grow.onfinish = null;
     };
   }, [dir]);

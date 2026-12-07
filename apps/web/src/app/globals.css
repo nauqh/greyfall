@@ -324,6 +324,11 @@ textarea {
 	visibility: hidden;
 }
 
+/* Over the next page while Journey's paper grows (z-index under creation's 20 and the paper's 19). */
+.island.over > .canvas {
+	z-index: 18;
+}
+
 .backSea.off {
 	opacity: 0;
 }
