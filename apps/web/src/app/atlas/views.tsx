@@ -1,6 +1,6 @@
 "use client";
 
-import { AREAS, NO_LEVELS, heading, heroLevel, taskOn, tasksShown, type AreaId, type Levels, type Voice } from "@greyfall/engine";
+import { AREAS, NO_LEVELS, heading, heroLevel, taskOn, type AreaId, type Levels, type Voice } from "@greyfall/engine";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -147,6 +147,15 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   // Read fresh each render: the HUD redraws often enough to catch a quest done. Told to the scene again on each crossing.
   const tracked = vitals ? trackedQuest(trackSaved) : null;
   const heads = tracked ? heading(tracked) : null;
+  // Under the minimap only the task it is on shows; one just done stays a moment, struck through, then goes.
+  const on = tracked ? taskOn(tracked.tasks) : -1;
+  const wasOn = useRef<{ quest?: string; on: number }>({ on: -1 });
+  const [crossed, setCrossed] = useState<{ quest: string; task: number } | null>(null);
+  useEffect(() => {
+    const was = wasOn.current;
+    if (tracked && was.quest === tracked.quest.id && was.on >= 0 && on > was.on) setCrossed({ quest: tracked.quest.id, task: was.on });
+    wasOn.current = { quest: tracked?.quest.id, on };
+  }, [tracked?.quest.id, on]);
   useEffect(() => api.current?.track(heads), [heads, area, !!vitals]);
   const [note, noted] = useQuestNotes(!!vitals);
   // The needle's turn kept unwrapped, so crossing north turns it the short way round, not back through south.
@@ -670,7 +679,11 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
                     {chart.marks.map((m) => (
                       <i key={`${m.kind}${m.col},${m.row}`} className={`chartMark ${m.kind}`} style={{ left: (m.col + 0.5) * chart.px, top: (m.row + 0.5) * chart.px }} />
                     ))}
-                    {goalNear && <i className="chartMark goal" style={{ left: (chart.goal!.col + 0.5) * chart.px, top: (chart.goal!.row + 0.5) * chart.px }} />}
+                    {goalNear && (
+                      <i className="chartMark goal" style={{ left: (chart.goal!.col + 0.5) * chart.px, top: (chart.goal!.row + 0.5) * chart.px }}>
+                        {tracked && <StatIcon stat={tracked.quest.tasks[taskOn(tracked.tasks)]?.icon ?? "walk"} size={14} mono />}
+                      </i>
+                    )}
                   </span>
                   </span>
                 )}
@@ -711,12 +724,12 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
                 <section className="compassQuest">
                   <b>{tracked.quest.title}</b>
                   <ul>
-                    {tracked.quest.tasks.slice(0, tasksShown(tracked.tasks)).map((s, i) => (
-                      <li key={s.text} className={tracked.tasks[i] ? "done" : i === taskOn(tracked.tasks) ? "now" : undefined}>
+                    {tracked.quest.tasks.map((s, i) => (crossed?.quest === tracked.quest.id && crossed.task === i) || i === on ? (
+                      <li key={s.text} className={i === on ? "now" : "done"} onAnimationEnd={i === on ? undefined : () => setCrossed(null)}>
                         <StatIcon stat={s.icon ?? "walk"} />
                         <span>{s.text}</span>
                       </li>
-                    ))}
+                    ) : null)}
                   </ul>
                 </section>
               )}

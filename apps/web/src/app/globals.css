@@ -2499,11 +2499,11 @@ textarea {
 	box-shadow: 0 0 0 1.5px #3a1d08, 0 0 8px 2px rgb(255 150 60 / 0.8);
 }
 
-/* Not yet lit: a cold ring of ash, no flame and no glow. */
+/* Not yet lit: the same dot in cold ash, without the glow. */
 .chartMark.cold {
 	width: 9px;
 	height: 9px;
-	border: 2px solid #8a8378; /* own colour: cold ash */
+	background: #8a8378; /* own colour: cold ash */
 	box-shadow: 0 0 0 1.5px #0b0c0f;
 }
 
@@ -2516,13 +2516,15 @@ textarea {
 	box-shadow: 0 0 0 1.5px #0b0c0f;
 }
 
-/* The tracked goal on the map, after The Witcher 3's: a gilt ring round the ground to search, washed faintly gold. */
+/* The tracked goal on the map: the task's mark in the same gold badge the rim carries while it is off the map. */
 .chartMark.goal {
-	width: 30px;
-	height: 30px;
-	border: 2px solid #f2b632; /* own colour: The Witcher 3's quest gold, warmer than the needle's gilt */
-	background: rgb(242 182 50 / 0.28);
-	box-shadow: 0 0 0 1px rgb(11 12 15 / 0.6), 0 0 8px rgb(242 182 50 / 0.5);
+	display: grid;
+	place-items: center;
+	width: 20px;
+	height: 20px;
+	background: #f2b632; /* own colour: The Witcher 3's quest gold, warmer than the needle's gilt */
+	color: #2a1a05;
+	box-shadow: 0 0 0 1.5px #2a1a05, 0 0 8px rgb(242 182 50 / 0.7);
 }
 
 /* Off the map, after The Witcher 3: the task's mark in a gold-edged badge inside the rim, and a gold ray out from it
@@ -2695,6 +2697,17 @@ textarea {
 
 .compassQuest li.done {
 	text-decoration: line-through;
+	animation: taskCrossed 2.4s ease-in forwards;
+}
+
+/* A task just done: held struck through long enough to read, then faded off the list. */
+@keyframes taskCrossed {
+	60% {
+		opacity: 1;
+	}
+	to {
+		opacity: 0;
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {
