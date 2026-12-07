@@ -2,7 +2,7 @@
 
 import { AREAS, NO_LEVELS, heading, heroLevel, taskOn, type AreaId, type Levels, type Voice } from "@greyfall/engine";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import type { AtlasApi, AtlasHooks, BandView, BoardView, Departure, DevState, MenuView, SackView, Say, Vitals } from "../../game/AtlasScene";
 import { Clouds, useCloudExit } from "../../game/Clouds";
@@ -168,6 +168,14 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   // The goal shows on the minimap once it lies inside the dial, short of the rim; until then the rim's arrow points it.
   const goalNear = !!chart?.goal && Math.hypot(chart.goal.col + 0.5 - chart.col, chart.goal.row + 0.5 - chart.row) * chart.px < 70;
   const now = useRef({ area: first, cameFrom: undefined as AreaId | undefined, quiet: false, travelling: false, prologue: false, screen: undefined as "level" | "travel" | undefined });
+  // Before the first paint: a new game from the title lands on the sheet it morphed into, never on the loader.
+  useLayoutEffect(() => {
+    try {
+      now.current.prologue = !devRoute && first === "landing" && localStorage.getItem("greyfall.prologue") !== "1";
+    } catch {}
+    setPicking(now.current.prologue || new URLSearchParams(window.location.search).has("create"));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   // The theme, under the prologue only: it fades out with the cutscene's black, as the Landing comes up.
   const theme = useRef<(() => void) | null>(null);
   useEffect(() => {
@@ -434,10 +442,6 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
           hooks.from = (q.get("from") as AreaId | null) ?? undefined;
           if (q.has("rest")) hooks.arrive = "rest";
           hooks.dev = devRoute;
-          try {
-            now.current.prologue = !devRoute && first === "landing" && localStorage.getItem("greyfall.prologue") !== "1";
-          } catch {}
-          setPicking(now.current.prologue || q.has("create"));
           return import("../../game/AtlasScene").then(({ startAtlas }) => startAtlas(el, hooks));
         }}
       >
@@ -808,7 +812,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
             if (!devRoute) setPrologue(true);
           }}
           onDone={() => setPicking(false)}
-          onLeave={() => exit.leave(() => router.push("/"))}
+          onLeave={() => router.push("/")}
         />
       )}
       {exit.cover}

@@ -40,7 +40,82 @@
 	padding: 132px 72px 64px 76px;
 	border-image: url("/tiny-swords/ui/banner.png") 128 fill / 128px round;
 	image-rendering: pixelated;
-	animation: prologueIn 600ms ease-out both;
+}
+
+/* The paper and its ribbon stand at once, where the title's morph left them. The three panes come in on it one after
+   another, toward the middle: the ledger from the left, the slip up, the window from the right; the keys last. */
+.crSheet > :not(.crHead) {
+	--from: 0 0;
+	animation: crPaneIn 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.crSheet > .crLedger {
+	--from: -32px 0;
+}
+
+.crSheet > .crList {
+	--from: 0 28px;
+	animation-delay: 120ms;
+}
+
+.crSheet > .crScene {
+	--from: 32px 0;
+	animation-delay: 240ms;
+}
+
+/* Fade only: its translate centres it. */
+.crSheet > .crFoot {
+	animation: prologueIn 400ms ease-out 520ms both;
+}
+
+@keyframes crPaneIn {
+	from {
+		opacity: 0;
+		translate: var(--from);
+	}
+}
+
+/* The title's menu opening out into the sheet (app/page.tsx animates it): the sea comes up over the island. */
+.crMorph {
+	background: none;
+}
+
+/* The sea over the island, faded by the fold (Fold.tsx); opaque while the sheet holds for the next page. */
+.crMorph::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: var(--sea);
+}
+
+/* Under the title's paper as it grows: the panes come in once it has landed. */
+.crWait .crSheet > :not(.crHead) {
+	opacity: 0;
+	animation: none;
+}
+
+/* Going back to the title: the panes leave the way they came, the window first, before the paper folds up. */
+.crLeaving .crSheet > :not(.crHead) {
+	animation: crPaneOut 320ms cubic-bezier(0.55, 0, 1, 0.45) both;
+}
+
+.crLeaving .crSheet > .crList {
+	animation-delay: 70ms;
+}
+
+.crLeaving .crSheet > .crLedger {
+	animation-delay: 140ms;
+}
+
+.crLeaving .crSheet > .crFoot {
+	animation: prologueOut 200ms ease-in both;
+}
+
+@keyframes crPaneOut {
+	to {
+		opacity: 0;
+		translate: var(--from);
+	}
 }
 
 /* The step on the blue ribbon at 1x, hung over the sheet's top left corner. */
@@ -64,6 +139,9 @@
 	-webkit-text-stroke: 5px var(--stroke);
 	paint-order: stroke fill;
 	text-shadow: 0 3px 0 var(--stroke);
+}
+
+.crHead.turn {
 	animation: prologueIn 400ms ease-out both;
 }
 
@@ -357,7 +435,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.crSheet,
+	.creation .crSheet > *,
 	.crHead,
 	.crAbout {
 		animation: none;

@@ -5,17 +5,19 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { useCloudExit } from "../game/Clouds";
+import { menuUp, openFold, peekFold } from "./Fold";
 import { GameCanvas } from "../game/GameCanvas";
 import { KeyHints } from "./atlas/SidePanel";
 import { Settings } from "./settings/Settings";
 import { LANDING_MUSIC, loop, useTick } from "./sound";
 
 // An entry without an href opens the settings in place of the menu. An `off` entry only toasts that it is not open yet.
+// Journey goes straight to the Landing: through /atlas, its redirect showed bare sea before the page came up.
 const MENU: readonly { href?: string; label: string; hint: string; off?: boolean }[] = [
-  { href: "/atlas", label: "Journey", hint: "The story. Wash ashore nameless and hunt the Grey Warlord." },
+  { href: "/atlas/landing", label: "Journey", hint: "The story. Wash ashore nameless and hunt the Grey Warlord." },
   { href: "/map", off: true, label: "War", hint: "Real-time war on one island: dig gold, raise an army, bring down the red hall." },
   { href: "/versus", off: true, label: "Versus", hint: "Auto chess. Buy, merge and place your band, then outlast AI clans or friends." },
   { label: "Settings", off: true, hint: "Keys and mouse for every mode." },
@@ -47,7 +49,30 @@ export default function Page() {
     }, out);
   };
 
-  const go = (href: string): void => exit.leave(() => router.push(href));
+  // A new game opens the menu out into the creation sheet while the page loads under it; a saved one goes through the
+  // clouds the scene parts.
+  const titleMenu = useRef<HTMLDivElement>(null);
+  const logo = useRef<HTMLHeadingElement>(null);
+  const paper = (): HTMLElement => (matchMedia("(max-aspect-ratio: 6/5)").matches ? titleMenu.current!.querySelector<HTMLElement>(".menuScroll")! : titleMenu.current!);
+  const go = (href: string): void => {
+    let fresh = false;
+    try {
+      fresh = href === "/atlas/landing" && localStorage.getItem("greyfall.prologue") !== "1";
+    } catch {}
+    if (!fresh) return exit.leave(() => router.push(href));
+    if (peekFold()) return;
+    openFold(paper(), logo.current!);
+    router.push(href);
+  };
+  useEffect(() => router.prefetch("/atlas/landing"), [router]);
+
+  // Back from creation: its sheet holds over the sea while the island loads, then folds into the menu, which skips its
+  // own entrance.
+  const [back] = useState(() => peekFold()?.dir === "close");
+  useLayoutEffect(() => {
+    if (ready && back) menuUp(paper(), logo.current!);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready]);
 
   // Arrow keys and WASD step the pick, wrapping; E or Enter presses the focused entry.
   useEffect(() => {
@@ -75,15 +100,15 @@ export default function Page() {
     <main className="stage">
       <GameCanvas
         start={(el) =>
-          import("../game/introAtlas").then(({ startIntro }) => startIntro(el))
+          import("../game/introAtlas").then(({ startIntro }) => startIntro(el, back))
         }
         onReady={() => setReady(true)}
       >
         {ready && settings && <Settings leaving={leaving} back={() => swap(false)} />}
         {ready && !settings && (
           <>
-            <div className={`titleMenu${swapped ? " swapIn" : ""}${leaving ? " leaving" : ""}`}>
-              <h1 className="logo">
+            <div ref={titleMenu} className={`titleMenu${swapped ? " swapIn" : ""}${leaving ? " leaving" : ""}${back ? " back" : ""}`}>
+              <h1 ref={logo} className="logo">
                 Greyfall
                 <span className="logoSub">Ashen Crown</span>
               </h1>

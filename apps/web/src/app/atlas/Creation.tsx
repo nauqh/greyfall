@@ -1,10 +1,11 @@
 "use client";
 
 import { CLASSES, type HeroClass, type ItemName } from "@greyfall/engine";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import type { SackItem } from "../../game/AtlasScene";
 import { packUrl } from "../../game/art";
+import { closeFold, sheetUp, useFold } from "../Fold";
 import { CLICK, play, useTick } from "../sound";
 import { CreationScene } from "./CreationScene";
 import { ItemIcon } from "./ItemIcon";
@@ -94,6 +95,12 @@ export function Creation({ gifts: giftsNow, onBegin, onDone, onLeave }: { gifts:
   const [gift, setGift] = useState<ItemName | null>(null);
   const [name, setName] = useState("");
   const [begun, setBegun] = useState(false);
+  // The ribbon fades its step in only once a step has turned: the first stands already hung, as the title left it.
+  const [turned, setTurned] = useState(false);
+  // The panes wait while the title's paper is still growing over this sheet, and go out before it folds back.
+  const fold = useFold();
+  const [leaving, setLeaving] = useState(false);
+  useLayoutEffect(sheetUp, []);
   // The focused row of this step's list, shown on the rock and in the numbers; the chosen one until a row has focus.
   const [at, setAt] = useState<number | null>(null);
   useTick(at);
@@ -115,8 +122,18 @@ export function Creation({ gifts: giftsNow, onBegin, onDone, onLeave }: { gifts:
 
   const go = (to: number): void => {
     if (begun) return;
-    if (to < 0) return onLeave();
+    if (to < 0) {
+      if (leaving) return;
+      setLeaving(true);
+      const out = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 470;
+      setTimeout(() => {
+        closeFold();
+        onLeave();
+      }, out);
+      return;
+    }
     setAt(null);
+    setTurned(true);
     setStep(to);
   };
   const next = (): void => {
@@ -171,7 +188,7 @@ export function Creation({ gifts: giftsNow, onBegin, onDone, onLeave }: { gifts:
 
   return (
     <div
-      className={`prologue creation${begun ? " prologueEnd" : ""}`}
+      className={`prologue creation${begun ? " prologueEnd" : ""}${fold?.dir === "open" ? " crWait" : ""}${leaving ? " crLeaving" : ""}`}
       role="dialog"
       aria-label={STEPS[step]!.title}
       onKeyDown={keys}
@@ -180,7 +197,7 @@ export function Creation({ gifts: giftsNow, onBegin, onDone, onLeave }: { gifts:
       onAnimationEnd={(e) => e.target === e.currentTarget && begun && onDone()}
     >
       <div className="crSheet">
-        <h1 key={step} className="crHead">
+        <h1 key={step} className={`crHead${turned ? " turn" : ""}`}>
           {STEPS[step]!.label}
         </h1>
 

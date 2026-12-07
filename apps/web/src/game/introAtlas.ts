@@ -125,7 +125,7 @@ export class IntroAtlasScene extends Phaser.Scene {
     for (const c of CAST) this.extra(c);
     for (const p of PARTY) this.stroller(p);
     driftClouds(this, { w: MAP[0]!.length * CELL, h: MAP.length * CELL }, "intro-atlas");
-    cloudCover(this, "open", () => {});
+    if (!clearSky) cloudCover(this, "open", () => {});
   }
 
   private scenery(): void {
@@ -264,6 +264,10 @@ export class IntroAtlasScene extends Phaser.Scene {
   }
 }
 
-export function startIntro(parent: HTMLElement): { destroy: () => void; ready: Promise<void> } {
+// Back from creation the paper folds away over open sea, so the island comes up without its cloud bank.
+let clearSky = false;
+
+export function startIntro(parent: HTMLElement, clear = false): { destroy: () => void; ready: Promise<void> } {
+  clearSky = clear;
   return startGame(parent, "intro-atlas", IntroAtlasScene);
 }

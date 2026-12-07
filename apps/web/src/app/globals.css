@@ -310,6 +310,13 @@ textarea {
 	display: none;
 }
 
+/* Folded into from the creation sheet (Fold.tsx): the paper is already here, measured at rest. */
+.titleMenu.back,
+.titleMenu.back .menuScroll,
+.titleMenu.back .logo {
+	animation: none;
+}
+
 @keyframes scrollIn {
 	from {
 		opacity: 0;
