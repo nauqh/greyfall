@@ -2495,7 +2495,7 @@ function emberwood(): AreaMap {
   prop("skullSpike", 103, 60);
 
   // The Burn: the goblins' war camp in the ash, huts round one great fire, the plunder on the Chief's Mound.
-  for (const [c, r] of [[64, 50], [70, 47], [66, 60], [86, 52], [91, 58]] as const) prop("goblinHut", c, r, pinned);
+  for (const [c, r] of [[62, 51], [70, 47], [66, 60], [86, 52], [90, 60]] as const) prop("goblinHut", c, r, pinned);
   for (const [c, r] of [[60, 46], [72, 64], [86, 48], [66, 64], [92, 54]] as const) prop("deadTree", c, r, { scale: 0.7 });
   for (const [c, r] of [[62, 62], [68, 44], [84, 62], [90, 50]] as const) prop("stump", c, r);
   t.campfires.push({ col: 68, row: 52 });
@@ -2506,7 +2506,7 @@ function emberwood(): AreaMap {
   for (const [c, r] of [[78, 54], [79, 54]] as const) prop("goldStone", c, r);
   // A second ring of huts round the fire; the plunder heaped on the mound under a lookout, skulls in pairs where the
   // roads come in.
-  for (const [c, r] of [[63, 50], [65, 58], [73, 46], [74, 60], [70, 64], [64, 45], [77, 62], [62, 48]] as const) prop("goblinHut", c, r, pinned);
+  for (const [c, r] of [[62, 58], [73, 46], [74, 64], [70, 64], [64, 45], [77, 65], [62, 47]] as const) prop("goblinHut", c, r, pinned);
   prop("watchtower", 82, 54, pinned);
   for (const [c, r] of [[78, 45], [82, 47]] as const) prop("goblinHut", c, r);
   for (const [c, r] of [[76, 56], [80, 55], [77, 58]] as const) prop("goldStone", c, r);
