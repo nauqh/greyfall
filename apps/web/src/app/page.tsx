@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { useCloudExit } from "../game/Clouds";
-import { menuUp, openFold, peekFold } from "./Fold";
+import { foldDone, menuUp, openFold, peekFold, settle } from "./Fold";
 import { GameCanvas } from "../game/GameCanvas";
 import { KeyHints } from "./atlas/SidePanel";
 import { Settings } from "./settings/Settings";
@@ -66,17 +66,24 @@ export default function Page() {
   };
   useEffect(() => router.prefetch("/atlas/landing"), [router]);
 
-  // Back from creation: its sheet holds over the sea while the island loads, then folds into the menu, which skips its
-  // own entrance.
+  // Back from creation the menu is drawn at once, over its own sea, and the sheet folds straight into it (the menu skips
+  // its entrance). The island boots only after the fold, whose frames its boot would stall, and the sea lifts off it once
+  // it draws smoothly, its cloud bank skipped.
   const [back] = useState(() => peekFold()?.dir === "close");
+  const up = ready || back;
+  const [sea, setSea] = useState<"on" | "off" | null>(back ? "on" : null);
   useLayoutEffect(() => {
-    if (ready && back) menuUp(paper(), logo.current!);
+    if (back) menuUp(paper(), logo.current!);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready]);
+  }, []);
+  useEffect(() => {
+    if (!ready || !back) return;
+    void settle().then(() => setSea(matchMedia("(prefers-reduced-motion: reduce)").matches ? null : "off"));
+  }, [ready, back]);
 
   // Arrow keys and WASD step the pick, wrapping; E or Enter presses the focused entry.
   useEffect(() => {
-    if (!ready || settings) return;
+    if (!up || settings) return;
     // Back from the settings, the pick stays on its entry.
     items.current[pick]?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent): void => {
@@ -94,18 +101,20 @@ export default function Page() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, settings]);
+  }, [up, settings]);
 
   return (
     <main className="stage">
       <GameCanvas
         start={(el) =>
-          import("../game/introAtlas").then(({ startIntro }) => startIntro(el, back))
+          foldDone().then(() => import("../game/introAtlas")).then(({ startIntro }) => startIntro(el, back))
         }
         onReady={() => setReady(true)}
+        bare={back}
       >
-        {ready && settings && <Settings leaving={leaving} back={() => swap(false)} />}
-        {ready && !settings && (
+        {sea && <div className={`backSea${sea === "off" ? " off" : ""}`} onTransitionEnd={() => setSea(null)} />}
+        {up && settings && <Settings leaving={leaving} back={() => swap(false)} />}
+        {up && !settings && (
           <>
             <div ref={titleMenu} className={`titleMenu${swapped ? " swapIn" : ""}${leaving ? " leaving" : ""}${back ? " back" : ""}`}>
               <h1 ref={logo} className="logo">

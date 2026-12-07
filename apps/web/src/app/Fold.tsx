@@ -43,6 +43,16 @@ export const sheetUp = (): void => {
 };
 /** Creation hands its sheet back; push "/" straight after. */
 export const closeFold = (): void => set({ dir: "close", moved: false, sheet: true });
+/** Resolves once no fold is on screen. */
+export const foldDone = (): Promise<void> =>
+  new Promise((done) => {
+    if (!fold) return done();
+    const off = subscribe(() => {
+      if (fold) return;
+      off();
+      done();
+    });
+  });
 /** The title is up: fold into its menu. */
 export const menuUp = (menu: HTMLElement, logo: HTMLElement): void => {
   if (fold?.dir === "close" && !fold.menu) set({ ...fold, menu, logo });
@@ -51,7 +61,7 @@ export const menuUp = (menu: HTMLElement, logo: HTMLElement): void => {
 /** Resolves once the page has drawn smoothly for about 200ms, or after 1.5s. The title's island stalls for most of a
  *  second just after it is up (measured: a few quick frames, then 370, 260 and 140ms ones), and a fold started into
  *  that jumps half its way at once. */
-const settle = (): Promise<void> =>
+export const settle = (): Promise<void> =>
   new Promise((done) => {
     const end = performance.now() + 1500;
     let last = performance.now();

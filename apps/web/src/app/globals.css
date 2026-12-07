@@ -310,6 +310,19 @@ textarea {
 	display: none;
 }
 
+/* Back from creation: the sea over the island while it loads, the menu drawn on it; it lifts once the island is up. */
+.backSea {
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	background: var(--sea);
+	transition: opacity 700ms ease;
+}
+
+.backSea.off {
+	opacity: 0;
+}
+
 /* Folded into from the creation sheet (Fold.tsx): the paper is already here, measured at rest. */
 .titleMenu.back,
 .titleMenu.back .menuScroll,
