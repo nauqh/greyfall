@@ -4712,9 +4712,11 @@ export class AtlasScene extends Phaser.Scene {
           }
         }
         if (!isWalkable(c, r) || isSlope(c, r) || isSlope(c, r - 1) || roads.has(r * STRAT_COLS + c)) {
-          // A cliff's foot: stones soften the wall. Not a bush, which would read as walked over where no one can step.
-          // Not underground, where the stone would sit on the cave wall's face.
-          if (tier.base !== "rock" && !isWalkable(c, r) && level(c, r - 1) > level(c, r) && r01() < 0.2) decor("rock", (c + 0.25 + r01() * 0.5) * CELL, (r + 0.92) * CELL);
+          // A cliff's foot: stones soften the wall, on the low ground in front of it, never up on its face. Not a bush,
+          // which would read as walked over where no one can step. Not underground, where the stone would sit on the
+          // cave wall's face.
+          const front = isWalkable(c, r + 1) && !isSlope(c, r + 1) && level(c, r + 1) === level(c, r) && !built.has((r + 1) * STRAT_COLS + c);
+          if (tier.base !== "rock" && !isWalkable(c, r) && level(c, r - 1) > level(c, r) && front && r01() < 0.2) decor("rock", (c + 0.25 + r01() * 0.5) * CELL, (r + 1.2) * CELL);
           continue;
         }
         if (this.local && districtOf(this.local, c, r)?.crops) {
@@ -4730,7 +4732,9 @@ export class AtlasScene extends Phaser.Scene {
         // Underground, a rock under a wall stands up over its face: none there.
         if (roll < chance && !(tier.base === "rock" && !isWalkable(c, r - 1))) {
           const x = (c + 0.2 + r01() * 0.6) * CELL;
-          const y = (r + 0.5 + r01() * 0.35) * CELL;
+          // On the lip of high ground, kept back from the drop so nothing hangs over the edge.
+          const lip = level(c, r + 1) < level(c, r);
+          const y = (r + (lip ? 0.35 + r01() * 0.2 : 0.5 + r01() * 0.35)) * CELL;
           // Bones only where the dead lie: the moor, and a room dressed as it; elsewhere underground, bare floor.
           if ((id === "barrowmoor" || tier.base === "rock") && r01() < 0.5) {
             if (id === "barrowmoor" || (this.local && districtOf(this.local, c, r)?.dress === "barrowmoor")) spot(c, r, "prop_bones", PROP.bones!, 0);

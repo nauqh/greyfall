@@ -2836,25 +2836,25 @@ const TINKER_ROCK = [
   "wwwwwwwwwwwwww4444444455554444444555555544444wwwwwwwwwwwwwww",
   "wwwwwwwwww44444444444445554444444445555554444wwwwwwwwwwwwwww",
   "...wwwwwwww4444444444444444444444444455554444wwwwwwwwwwwwwww",
-  ".....www...444444444444444444444444444455)444wwwww4444^^^#..",
-  "..........44444444444444444444444444444444444wwww44444^^^#..",
-  "......^^^^44444444444444444444444444444444444wwwww44444^^##.",
+  ".....www...444444444444444444444444444455)444wwwww4444^^^www",
+  "..........44444444444444444444444444444444444wwww44444^^^www",
+  "......^^^^44444444444444444444444444444444444wwwww44444^^##w",
   ".....^^^^^44444444444444444444444444444444444www#^444444^^##",
   "....^^^^^^444444444444444444444444^^444444444www#^444444^^#.",
-  "...^^^^^^^444444^^44444444^^^4444^^^^44444444www#^44444^^^#>",
-  "...^^^^^^^44444^^^^^44444^^^^^44^^^^^^4444444www#^^4444^^##.",
-  "...^^^^^^^444^^^^^^^^444^^^^^^^^^^^^^^^444444www#^^444^^^#..",
-  "....^^^^^{444^^^^^^^^^^^^^^^^^^^^^^^^^^^^4444www##^^4444^##.",
-  "....^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ww###^4444^^##.",
-  ".....^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^www#^^44444^^#.",
-  ".....^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^##w#^^4444^^^##",
-  "...#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^##w#^^44444}^##",
-  "...#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^]#w##^^^^^^^^#.",
-  "..##^^^^^^^^^^^^^^^^^^^^^^^^^##^^^^^^^^^^^^^###w##^^^^^^^##.",
-  "..##^^^^^^^^^^^^^^^^##^^^^^^####^^^^^^###^^^###w#^^^^^^^^^#.",
-  "..##^^^^^^^^^##^^^^####^^^^######^^^^####^^^##ww#^^^^^^^^###",
-  "..#[^^^^^^^^^###^^######^^########^^#####^^^##ww#^^^^^^^^^##",
-  "..#######^^^#################################www#^^^^^^^^^]#",
+  "...^^^^^^^444444^^44444444^^^4444^^^^44444444wwww^44444^^^#>",
+  "...^^^^^^^44444^^^^^44444^^^^^44^^^^^^4444444wwww^^4444^^##.",
+  "...^^^^^^^444^^^^^^^^444^^^^^^^^^^^^^^^444444wwww^^444^^^##.",
+  "....^^^^^{444^^^^^^^^^^^^^^^^^^^^^^^^^^^^4444wwww^^^4444^##.",
+  "....^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^wwww^^4444^^##.",
+  ".....^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^wwww^^44444^^#.",
+  ".....^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^##ww^^4444^^^##",
+  "...#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^##ww^^44444}^##",
+  "...#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^]#www^^^^^^^^#.",
+  "..##^^^^^^^^^^^^^^^^^^^^^^^^^##^^^^^^^^^^^^^###www^^^^^^^##.",
+  "..##^^^^^^^^^^^^^^^^##^^^^^^####^^^^^^###^^^###ww^^^^^^^^^#.",
+  "..##^^^^^^^^^##^^^^####^^^^######^^^^####^^^##www^^^^^^^^###",
+  "..#[^^^^^^^^^###^^######^^########^^#####^^^##www^^^^^^^^^##",
+  "..#######^^^#################################wwww^^^^^^^^^]#",
   "..###########################################www############",
   "...##########################################www##########..",
   "...##########################################www#########...",
@@ -2881,12 +2881,12 @@ const TINKER_TOWN = [
   "...##^^^^^^^^^^^^^^##................^^^^^^^^^^.......",
   "...##^^^^^^^^^^^^^^##..............##^^^^^^^^^^##.....",
   "....#^^^####^^^^^^^]#..............##^^^^^^^^^^]###...",
-  "....###########^^^###..............##^^####^^^####....",
+  "....########^^^^^^###..............##^^####^^^####....",
   "...##################..............##############.....",
   "...##################..............###############....",
   ".....################..............################...",
-  "........#############.............<############.......",
-  ".......<#####...#####>.................########>......",
+  "........#####...#####.............<#######..###.......",
+  ".......<#####...#####>.................###..###>......",
   "......................................................",
   "......................................................",
   "......................................................",
@@ -2917,8 +2917,10 @@ function crags(): AreaMap {
   for (const [a, b, bottom] of [[92, 93, 15], [94, 95, 14], [96, 99, 15], [100, 103, 13], [104, 107, 14], [108, 109, 15]] as const) {
     for (let c = a; c <= b; c++) t.pond(c, 11, 1, bottom - 10);
   }
+  // The sea comes in over the ridge's north tip, so the strand ends at the ridge's stair.
+  t.pond(105, 14, 5, 6);
   // Coves bitten into the Windward Shore, so its sea edge is not the map's own line.
-  for (const [c, r, w, h] of [[108, 23, 2, 3], [109, 30, 1, 2], [108, 37, 2, 2], [108, 52, 2, 3]] as const) t.pond(c, r, w, h);
+  for (const [c, r, w, h] of [[108, 23, 2, 3], [109, 30, 1, 2], [108, 33, 2, 2], [108, 37, 2, 2], [108, 52, 2, 3]] as const) t.pond(c, r, w, h);
   // The gantries: timber decks on the fourth height out to the Workshop and the East Ridge, and the Sky Bridge, the
   // same made long, off the Bridgehead on the fifth.
   const decks = [...t.span(4, 56, 12, 2, 2), ...t.span(4, 91, 19, 5, 2), ...t.span(5, 87, 9, 24, 2)];
@@ -2948,7 +2950,7 @@ function crags(): AreaMap {
   for (const [c, r] of [[12, 53], [17, 40]] as const) prop("bush", c, r);
   prop("gnomeHut", 16, 49);
   prop("gnomeHut", 14, 52);
-  for (const [c, r, art] of [[17, 44, "woodPile"], [15, 45, "tools"], [5, 50, "logPile"]] as const) prop(art, c, r);
+  for (const [c, r, art] of [[18, 49, "woodPile"], [18, 50, "logPile"]] as const) prop(art, c, r);
   for (const r of [44, 48]) prop("sconce", 4, r, pinned);
   who("gnome", 9, 44, { to: { col: 16, row: 46 } });
 
@@ -2957,7 +2959,7 @@ function crags(): AreaMap {
   for (const [c, r] of [[16, 22], [24, 24], [19, 30]] as const) who("panda", c, r, { to: { col: c + 3, row: r + 2 } });
   for (const [c, r] of [[10, 36], [28, 34]] as const) who("bee", c, r, { to: { col: c + 3, row: r - 2 } });
   for (const [c, r] of [[14, 26], [26, 28], [22, 31], [9, 32]] as const) prop("bones", c, r);
-  for (const [c, r] of [[31, 31], [33, 31], [30, 20]] as const) prop("logPile", c, r);
+  for (const [c, r] of [[31, 31], [33, 31]] as const) prop("logPile", c, r);
   for (const c of [34, 38]) prop("cannon", c, 24);
   for (const [c, r] of [[36, 27], [11, 29]] as const) prop("goldStone", c, r);
   for (const [c, r] of [[40, 22], [27, 21], [8, 24]] as const) prop("rock", c, r);
@@ -2967,8 +2969,8 @@ function crags(): AreaMap {
   // town's great tree, a tower on its corner; the street's south row and the back huts by the shore; an alley north off
   // the square to the first stair, lanterns paired up it.
   t.fires.push({ col: 48, row: 63 });
-  for (const [c, r] of [[28, 53], [38, 53], [31, 58], [36, 57], [40, 58]] as const) prop("gnomeHut", c, r, pinned);
-  for (const [c, r] of [[60, 53], [58, 57], [62, 58], [66, 58]] as const) prop("gnomeHut", c, r, pinned);
+  for (const [c, r] of [[28, 53], [38, 53], [31, 58], [40, 58]] as const) prop("gnomeHut", c, r, pinned);
+  for (const [c, r] of [[60, 53], [58, 57], [61, 58], [67, 58]] as const) prop("gnomeHut", c, r, pinned);
   for (const [c, r] of [[28, 67], [32, 68], [36, 67], [40, 68], [44, 67], [54, 68], [58, 67], [62, 68], [66, 67]] as const) prop("gnomeHut", c, r, pinned);
   prop("gnomeHut", 70, 67);
   prop("gnomeTower", 44, 58, pinned);
@@ -2976,28 +2978,29 @@ function crags(): AreaMap {
   for (const r of [49, 52, 55]) for (const c of [47, 54]) prop("gnomeHut", c, r, pinned);
   for (const r of [48, 54]) for (const c of [49, 52]) prop("sconce", c, r, pinned);
   for (const r of [62, 65]) for (const c of [30, 38, 60, 68]) prop("sconce", c, r, pinned);
-  t.fences.push({ col: 31, row: 50, w: 6, h: 3 }, { col: 63, row: 51, w: 5, h: 3 });
-  for (const [art, c, r] of [["tools", 32, 51], ["woodPile", 35, 51], ["logPile", 64, 52], ["tools", 66, 52], ["goldStone", 65, 52]] as const) prop(art, c, r, pinned);
-  // What a town of tinkers leaves by its doors: wood for the forges, scrap, a meat rack, ore waiting for the lift.
-  for (const [art, c, r] of [["woodPile", 26, 61], ["tools", 34, 56], ["logPile", 43, 70], ["meat", 38, 65], ["woodPile", 57, 70], ["tools", 64, 57], ["logPile", 71, 61], ["ore3", 46, 59], ["meat", 61, 65]] as const) prop(art, c, r);
+  t.fences.push({ col: 31, row: 50, w: 5, h: 3, gate: 2, gateW: 1 }, { col: 63, row: 51, w: 5, h: 3, gate: 2, gateW: 1 });
+  for (const c of [33, 65]) prop("logStack", c, 51.3 + (c > 50 ? 1 : 0), pinned);
+  for (const [art, c, r] of [["woodPile", 37, 52], ["goldStone", 62, 53]] as const) prop(art, c, r);
+  // Wood stacked by the south row's doors, meat hung in the square.
+  for (const [art, c, r] of [["woodPile", 30, 69], ["woodPile", 64, 69], ["meat", 46, 66], ["meat", 54, 65]] as const) prop(art, c, r);
   crowd(t, rng, "gnome", { col: 48, row: 62 }, 7, 9);
   for (const [c, r, to] of [[33, 56, [44, 61]], [64, 55, [53, 62]], [50, 58, [52, 46]]] as const) who("gnome", c, r, { to: { col: to[0], row: to[1] } });
   // The tinkers at the lift's gear in both yards, as if it will run again.
-  for (const [c, r, flip] of [[33, 53, false], [36, 53, true], [64, 54, false]] as const) who("gnome", c, r, { act: "hammer", flip });
+  for (const [c, r, flip] of [[32, 53, false], [35, 53, true], [64, 54, false]] as const) who("gnome", c, r, { act: "hammer", flip });
 
   // The mine cut into the back of a bay in the Works' foot, its ore carried out to the heap in the yard before it and
   // stacked for a lift that no longer takes it.
   prop("goldMine", 69, 41, pinned);
   heap(t, 66, 44);
   for (const [c, r] of [[72, 45], [66, 46], [73, 43]] as const) who("gnome", c, r, { to: { col: 69, row: 42 } });
-  for (const [c, r, art] of [[64, 42, "rock"], [74, 41, "rock"], [73, 45, "tools"], [65, 45, "logPile"]] as const) prop(art, c, r);
+  for (const [c, r, art] of [[64, 42, "rock"], [72, 42, "logPile"]] as const) prop(art, c, r);
 
   // The Works, the second step: the miners' huts in its bays under the Batteries' face, ore and tools by their doors, a
   // gun on each shoulder of its rim, the first slingers turned down the stair.
   for (const [c, r] of [[59, 34], [66, 33], [75, 32], [85, 33]] as const) prop("gnomeHut", c, r, pinned);
   for (const [c, r] of [[56, 37], [79, 38]] as const) prop("gnomeHut", c, r);
   for (const [c, r] of [[62, 38], [80, 40], [88, 36], [68, 36]] as const) prop("goldStone", c, r);
-  for (const [c, r, art] of [[73, 36, "woodPile"], [77, 36, "tools"], [69, 35, "tools"], [61, 36, "ore2"], [83, 37, "ore4"], [57, 39, "logPile"]] as const) prop(art, c, r);
+  for (const [c, r, art] of [[73, 38, "ore2"], [77, 38, "ore4"], [68, 34, "woodPile"]] as const) prop(art, c, r);
   for (const [c, r] of [[64, 43], [75, 43], [81, 44], [87, 43]] as const) prop("cannon", c, r);
   crowd(t, rng, "gnome", { col: 70, row: 38 }, 3, 3, { walk: false });
   // The ore broken small by the tools, for a lift that no longer takes it.
@@ -3026,8 +3029,7 @@ function crags(): AreaMap {
   for (const [c, r] of [[67, 24], [56, 23]] as const) prop("gnomeHut", c, r);
   prop("gnomeTower", 52, 20);
   prop("gnomeTower", 85, 26, pinned);
-  for (const [c, r, art] of [[65, 25, "woodPile"], [77, 25, "woodPile"], [67, 27, "tools"], [83, 24, "logPile"], [58, 26, "ore1"]] as const) prop(art, c, r);
-  for (const [c, r] of [[57, 28], [74, 27], [84, 29]] as const) prop("rock", c, r);
+  for (const [c, r] of [[62, 29], [70, 29], [80, 29]] as const) prop("woodPile", c, r);
   who("slingshot", 60, 28, { to: { col: 72, row: 28 } });
   who("slingshot", 76, 29, { to: { col: 88, row: 29 } });
   who("slingshot", 52, 25, { to: { col: 52, row: 31 } });
@@ -3036,20 +3038,17 @@ function crags(): AreaMap {
   // the gnomes cut them loose, a gun on each of the rim's shoulders, the slingers' last post at its east end.
   for (const [c, r] of [[58, 16], [65, 15], [76, 15]] as const) prop("gnomeHut", c, r, pinned);
   prop("gnomeHut", 82, 15);
-  for (const [c, r] of [[61, 19], [71, 18]] as const) prop("woodPile", c, r);
-  for (const [c, r] of [[63, 18], [69, 18], [74, 19]] as const) prop("logPile", c, r);
-  for (const [c, r] of [[70, 20], [78, 19], [75, 21]] as const) prop("bones", c, r);
+  for (const c of [68, 70, 72, 74]) prop("logPile", c, 18);
+  prop("bones", 78, 19);
   for (const [c, r] of [[68, 22], [85, 22], [62, 20]] as const) prop("cannon", c, r);
   prop("gnomeTower", 85, 19, pinned);
-  for (const [c, r] of [[72, 17], [79, 17]] as const) prop("tools", c, r);
   who("slingshot", 83, 20, { to: { col: 87, row: 22 } });
 
   // The Workshop on its knob: the master tinker's yard, the half-built cage in it, wood and tools.
-  t.fences.push({ col: 50, row: 4, w: 5, h: 3 });
+  t.fences.push({ col: 50, row: 4, w: 5, h: 3, gate: 2, gateW: 1 });
   prop("gnomeHut", 51, 9, pinned);
-  prop("woodPile", 56, 5);
-  prop("tools", 56, 8);
-  prop("logPile", 52, 5);
+  prop("logStack", 52, 5.3, pinned);
+  prop("woodPile", 56, 6);
   prop("rock", 57, 10);
 
   // The Bridgehead: the fire, the gnomes' towers and toll huts either side of the summit path's foot, lanterns up the
@@ -3067,20 +3066,20 @@ function crags(): AreaMap {
   who("gnoll", 86, 11, { to: { col: 83, row: 11 } });
   for (const [c, r] of [[71, 12], [77, 10]] as const) who("gnome", c, r, { when: "bambooDead", to: { col: c, row: r + 2 } });
 
-  // The East Ridge: a watch the length of the ridge, guns over the shore, the watch's hut, slingers on the wind.
+  // The East Ridge: a watch the length of the ridge, its fire by the tower, guns over the shore, the watch's hut,
+  // slingers on the wind.
+  t.fires.push({ col: 99, row: 23 });
   prop("watchtower", 98, 20);
-  for (const r of [21, 24, 27]) prop("cannonSide", 100, r);
+  for (const r of [21, 27]) prop("cannonSide", 100, r);
   prop("gnomeHut", 97, 26, pinned);
   prop("woodPile", 99, 27);
-  prop("bones", 98, 31);
-  who("slingshot", 98, 22, { to: { col: 98, row: 27 } });
+  who("slingshot", 101, 32, { to: { col: 103, row: 33 } });
 
   // The Southern Spur: the gnomes' farms and the far watch over the sea.
   prop("watchtower", 70, 83);
   prop("gnomeHut", 67, 84, pinned);
   prop("sconce", 72, 82);
   for (const [c, r] of [[61, 70], [66, 72]] as const) prop("gnomeHut", c, r);
-  prop("logPile", 62, 78);
   for (const [c, r] of [[60, 81], [63, 84], [74, 85]] as const) prop("bush", c, r);
   for (const [c, r] of [[57, 82], [76, 80]] as const) prop("rock", c, r);
   prop("goldStone", 64, 79);
@@ -3091,13 +3090,11 @@ function crags(): AreaMap {
   who("snake", 92, 64);
   for (const [c, r] of [[76, 58], [88, 60], [92, 52], [84, 50]] as const) prop("rock", c, r);
   for (const [c, r] of [[80, 56], [90, 58], [74, 61]] as const) prop("bush", c, r);
-  prop("bones", 86, 57);
   for (const [c, r] of [[101, 52], [106, 30]] as const) prop("fishHut", c, r, pinned);
   prop("boat", 108, 49, {});
   prop("boat", 110, 36, {});
   prop("logPile", 105, 47);
   prop("rock", 108, 26);
-  prop("bones", 107, 22);
   who("turtle", 101, 46, { to: { col: 103, row: 44 } });
   // The one fisher left, between the hut and the boat.
   who("gnome", 102, 51, { to: { col: 105, row: 48 } });
@@ -3140,7 +3137,7 @@ function crags(): AreaMap {
   lake(t, 14, 60, 3, 2);
   // The Terraces stand a step up off the spur, so their gold follows a cliff: as flat ground the colour met its neighbours in straight lines.
   for (const [x, y, rx, ry] of [[55, 74, 7, 3], [61, 76, 6, 3]] as const) t.shape(2, x, y, rx, ry, 0.7, "The Terraces");
-  t.fences.push({ col: 50, row: 73, w: 5, h: 3 }, { col: 57, row: 73, w: 5, h: 3 });
+  t.fences.push({ col: 50, row: 73, w: 5, h: 3, gate: 2, gateW: 1 }, { col: 57, row: 73, w: 5, h: 3, gate: 2, gateW: 1 });
   for (const [c, r] of [[51, 74], [53, 74]] as const) who("sheep", c, r);
   for (const [c, r] of [[58, 74], [60, 74]] as const) who("pig", c, r);
   crowd(t, rng, "gnome", { col: 56, row: 77 }, 3, 2);
@@ -3162,7 +3159,7 @@ function crags(): AreaMap {
     [10, 46, 8, 6], [20, 28, 13, 10], [12, 30, 9, 8], [36, 26, 10, 8], [42, 40, 5, 4], [48, 64, 28, 6], [50, 52, 7, 9],
     [28, 61, 2, 2], [44, 61, 2, 2], [55, 60, 2, 2], [70, 61, 2, 2],
     [69, 46, 7, 4], [14, 58, 6, 5], [10, 54, 7, 6], [57, 75, 13, 7], [70, 83, 6, 3], [80, 64, 12, 7], [93, 44, 7, 4],
-    [91, 41, 3, 2], ...knolls.map(([c, r]) => [c, r, 6, 5] as const),
+    [91, 41, 3, 2], [64, 49, 3, 2], [74, 48, 3, 2], ...knolls.map(([c, r]) => [c, r, 6, 5] as const),
   ];
   const ragged = noise("crags:woods", 5);
   const lanes = new Set<string>();

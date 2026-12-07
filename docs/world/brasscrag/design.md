@@ -224,8 +224,10 @@ Heights are 1 (lowland) to 5.
 - **Why go:** a route up that skips the Works and the Batteries, harder
   (slingers on the wind, the watchtower's gun) but open from the start; its
   watchtower over Greyfall.
-- **Stands there:** watchtower (93, 20), side guns over the shore, the
-  watch's hut, slingers walking the ridge. A ravine stream parts it from the
+- **Stands there:** watchtower (93, 20) and the watch's fire beside it
+  (99, 23), the one rest on the ridge, so its back way down to the shore is
+  not a long walk from any fire; side guns over the shore, the watch's hut,
+  slingers walking the ridge's south end. A ravine stream parts it from the
   rock, the gantry over it. The Sky Bridge passes over its north end, over
   open sea.
 - **Hooks:** note at the watchtower: "You can see the Citadel from here.
