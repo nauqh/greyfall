@@ -51,7 +51,6 @@ import {
   wearIfFree,
   WEIGHT,
   type Worn,
-  type Arms,
   type Slot,
   xpLevel,
   xpAt,
@@ -97,9 +96,6 @@ import {
   HOLDS,
   type Hold,
   bestiaryPage,
-  FAMILIES,
-  type Bane,
-  type Family,
   heavyBlow,
   heavyWait,
   nextTalk,
@@ -147,6 +143,7 @@ import * as Phaser from "phaser";
 import { BUILDINGS, packUrl } from "./art";
 import { DPR, startGame, WATER } from "./boot";
 import { CELL, buildMap, loadGroundColours, trailTiles } from "./islandMap";
+import { gives, sackItem } from "./goods";
 import { ITEM_ICON } from "./itemIcons";
 import { runDeath, runEnter, runFelled, runKill, runOff, runTick } from "./runlog";
 import { STRAT_COLS, STRAT_ROWS, at, climbsStair, findPath, isForest, isLand, isSlope, isWalkable, level, stairLean } from "./stratMap";
@@ -844,33 +841,6 @@ function companionName(kind: CompanionKind): string {
 /** The goods bought, by name. */
 const BOUGHT = "greyfall.bought";
 const SWORDS = packUrl("UI Elements/UI Elements/Swords/Swords.png");
-function sackItem(item: ItemName): SackItem {
-  return { label: item, icon: ITEM_ICON[item], gives: gives(item), about: ITEMS[item].about };
-}
-/** What a good does to the captain's numbers, in words. */
-function gives(item: ItemName): string {
-  const words: Record<keyof Kit, (n: number) => string> = {
-    hp: (n) => `+${n} max health`,
-    attack: (n) => `+${n} attack`,
-    flasks: (n) => `+${n} ember`,
-    flask: (n) => `+${n} healing per ember`,
-    block: (n) => `Blocking costs ${Math.round((-n / STAMINA.block) * 100)}% less stamina`,
-    greed: (n) => `+${Math.round(n * 100)}% gold from kills`,
-    stamina: (n) => `+${n} stamina`,
-    swing: (n) => `Swings ${Math.round(-n * 100)}% quicker`,
-    roll: (n) => `Rolling costs ${-n} less stamina`,
-    find: (n) => `+${Math.round(n * 100)}% trade goods from kills`,
-    reach: (n) => `Reach ${n}`,
-    weight: (n) => `Weight ${Math.round(n * 100)}%`,
-  };
-  const bane = (ITEMS[item] as { bane?: Bane }).bane;
-  // Mid-sentence: "the dead", "the Grey's", "goblins".
-  const on = (f: string): string => (f.startsWith("The ") ? `the ${f.slice(4)}` : f[0]!.toLowerCase() + f.slice(1));
-  if (bane) return `+${Math.round(bane.share * 100)}% on every blow to ${on(FAMILIES[bane.family as Family])}`;
-  const arms = (ITEMS[item] as { arms?: Arms }).arms;
-  if (arms) return [`Attack ${arms.attack}`, `swing ${Math.round(arms.swing * 100)}%`, `reach ${arms.reach}`, `grows with ${Object.keys(arms.scales).join(" and ")}`].join(", ");
-  return (Object.entries(ITEMS[item].adds) as [keyof Kit, number][]).map(([stat, n]) => words[stat](n)).join(", ");
-}
 /** Each of the captain's numbers, named and in words, as the sack and a good's card show it. */
 const STATS: Record<keyof Kit, { label: string; words: (n: number) => string }> = {
   hp: { label: "Health", words: String },

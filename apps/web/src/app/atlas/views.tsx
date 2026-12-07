@@ -1,11 +1,13 @@
 "use client";
 
-import { AREAS, NO_LEVELS, heading, heroLevel, taskOn, type AreaId, type Levels, type Voice } from "@greyfall/engine";
+import { AREAS, GIFTS, NO_LEVELS, heading, heroLevel, taskOn, type AreaId, type Levels, type Voice } from "@greyfall/engine";
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import type { AtlasApi, AtlasHooks, BandView, BoardView, Departure, DevState, MenuView, SackView, Say, Vitals } from "../../game/AtlasScene";
 import { Clouds, useCloudExit } from "../../game/Clouds";
+import { foldDone } from "../Fold";
+import { sackItem } from "../../game/goods";
 import { iconUrl, packUrl } from "../../game/art";
 import { GameCanvas } from "../../game/GameCanvas";
 import { usePad } from "../../game/pad";
@@ -442,7 +444,10 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
           hooks.from = (q.get("from") as AreaId | null) ?? undefined;
           if (q.has("rest")) hooks.arrive = "rest";
           hooks.dev = devRoute;
-          return import("../../game/AtlasScene").then(({ startAtlas }) => startAtlas(el, hooks));
+          // Under Journey's growing paper the scene waits for it to land: its boot stalled the paper's frames (188-307ms).
+          return foldDone()
+            .then(() => import("../../game/AtlasScene"))
+            .then(({ startAtlas }) => startAtlas(el, hooks));
         }}
       >
         {/* A boss met: black bars in from the top and bottom, as in a film. */}
@@ -805,7 +810,8 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
       {picking && (
         // Over the prologue: its black is under the creation screen as that fades, so the cutscene comes up out of it.
         <Creation
-          gifts={() => api.current?.gifts() ?? []}
+          // Straight from the tables, not the scene: under Journey's fold the scene boots only once the paper lands.
+          gifts={() => GIFTS.map(sackItem)}
           onBegin={(cls, gift, name) => {
             api.current?.begin(cls, gift, name);
             // The prologue's cutscene is the Landing's own arrival; dev mode makes the hero wherever it stands.
