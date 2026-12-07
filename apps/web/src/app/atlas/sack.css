@@ -85,16 +85,16 @@
 	background:
 		var(--grain),
 		linear-gradient(color-mix(in srgb, var(--paperRaised) 80%, transparent), color-mix(in srgb, var(--paperRaised) 80%, transparent)),
-		var(--art, url("/menu-background.webp")) center / cover,
+		var(--art, url("/images/menu.webp")) center / cover,
 		var(--paperRaised);
 }
 
 .packSheet[data-page="Quests"] {
-	--art: url("/scholars-desk.jpg");
+	--art: url("/images/quests.jpg");
 }
 
 .packSheet[data-page="Bestiary"] {
-	--art: url("/bestiary-bg.jpg");
+	--art: url("/images/bestiary.jpg");
 }
 
 @keyframes packIn {
