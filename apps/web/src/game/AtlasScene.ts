@@ -750,7 +750,7 @@ const HERO_ART: Record<HeroClass, { look: Dweller; attack: { key: string; file: 
   archer: { look: { kind: "archer", col: 0, row: 0, color: "blue" }, attack: COMPANION_ATTACK.archer, attack2: COMPANION_ATTACK.archer },
   monk: { look: { kind: "monk", col: 0, row: 0, color: "blue" }, attack: COMPANION_ATTACK.monk, attack2: COMPANION_ATTACK.monk },
 };
-/** The tutorial's notes on the buttons, as the Archer reads them; a class with no shield passes the guard's by. */
+/** The tutorial's notes on the buttons, as the Archer reads them; a class with no shield passes the guard's and the strong blow's by. */
 /** A note teaching R, left off the ground while there is no ember to burn. */
 const HEAL_NOTE = /^R:/;
 const ARCHER_NOTES: Record<string, string> = { "K: Attack": "K: Shoot, hold to draw", "Hold O: Guard": "Hold O: Aim a fire arrow" };
@@ -1553,7 +1553,7 @@ export class AtlasScene extends Phaser.Scene {
       const { shield, fire: alight } = CLASSES[this.cls];
       const healing = maxFlasks() > 0;
       this.notes = (local.notes ?? []).flatMap((n) =>
-        alight && ARCHER_NOTES[n.text] ? [{ ...n, text: ARCHER_NOTES[n.text]! }] : (shield || !/^Hold O:/.test(n.text)) && (HERO_ART[this.cls].parry || !/^P:/.test(n.text)) && (healing || !HEAL_NOTE.test(n.text)) ? [n] : [],
+        alight && ARCHER_NOTES[n.text] ? [{ ...n, text: ARCHER_NOTES[n.text]! }] : (shield || !/^(Hold O|L):/.test(n.text)) && (HERO_ART[this.cls].parry || !/^P:/.test(n.text)) && (healing || !HEAL_NOTE.test(n.text)) ? [n] : [],
       );
       for (const n of this.notes) this.addNote(n);
       this.clues.clear();
