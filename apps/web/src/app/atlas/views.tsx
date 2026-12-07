@@ -634,7 +634,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
           )}
           {vitals?.fire !== undefined && (
             // After a League ability slot: the fire arrow's wait sweeps off the icon, so the archer can step away and turn back to loose the moment it clears.
-            <div className={vitals.fire ? "fireSlot" : "fireSlot ready"} title="Fire arrow (right click)" aria-label={vitals.fire ? "Fire arrow not ready" : "Fire arrow ready"} style={{ "--wait": `${vitals.fire * 360}deg` } as React.CSSProperties}>
+            <div className={vitals.fire ? "fireSlot" : "fireSlot ready"} title="Fire arrow (hold O)" aria-label={vitals.fire ? "Fire arrow not ready" : "Fire arrow ready"} style={{ "--wait": `${vitals.fire * 360}deg` } as React.CSSProperties}>
               <img src={iconUrl("arrow")} alt="" />
             </div>
           )}
@@ -911,22 +911,18 @@ function Talk({
 function noteKeys(text: string): React.ReactNode {
   const i = text.indexOf(": ");
   if (i < 0) return text;
-  const keys = text.slice(0, i).split(/\b(W|A|S|D|E|R|K|O|P|Space|Tab|Esc|[Ll]eft click|[Rr]ight click)\b/);
+  const keys = text.slice(0, i).split(/\b(W|A|S|D|E|R|K|O|P|Space|Tab|Esc)\b/);
   return (
     <>
-      {keys.map((p, j) => {
-        if (!(j % 2)) return p;
-        if (!p.endsWith("click")) return <kbd key={j} className={p.length > 1 ? "keyCap wide" : "keyCap"}>{p}</kbd>;
-        const left = p[0]!.toLowerCase() === "l";
-        return (
-          <kbd key={j} className="keyCap" aria-label={p}>
-            <svg width="16" height="22" viewBox="0 0 16 22" aria-hidden>
-              <rect x="1" y="1" width="14" height="20" rx="7" fill="#fdfaf0" stroke="#1c2634" strokeWidth="2" />
-              <path d={left ? "M8 1A7 7 0 0 0 1 8H8Z" : "M8 1A7 7 0 0 1 15 8H8Z"} fill="#f2b33d" stroke="#1c2634" strokeWidth="2" strokeLinejoin="round" />
-            </svg>
+      {keys.map((p, j) =>
+        j % 2 ? (
+          <kbd key={j} className={p.length > 1 ? "keyCap wide" : "keyCap"}>
+            {p}
           </kbd>
-        );
-      })}
+        ) : (
+          p
+        ),
+      )}
       {text.slice(i)}
     </>
   );
