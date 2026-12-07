@@ -728,9 +728,9 @@
 .sackKeys {
 	display: flex;
 	flex-wrap: wrap;
-	justify-content: center;
 	gap: 6px 24px;
 	padding-top: 10px;
+	border-top: 1px solid var(--frame);
 	font-family: var(--display), serif;
 	font-weight: 800;
 	font-size: 14px;
