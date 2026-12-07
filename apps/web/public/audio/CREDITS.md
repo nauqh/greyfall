@@ -24,7 +24,6 @@ Every sound the game plays, named for what it does in `apps/web/src/app/sound.ts
 | `troll/dazed.ogg` | beast-growling's grumbling tail (2.3-4.4 s) slowed to 0.85 and darkened |
 | `music/boss.ogg` | sport-intense-metal's 24.1-86.4 s, a 24-bar stretch whose seam matches, levelled 18 dB down under the effects |
 | `ui/herald.ogg` | a noise swell rising to the banner's full light, into a low D chord (73-294 Hz) rung long, for a boss fallen or a thing gained |
-| `music/landing.ogg` | medieval-ambient's first 200 s, its last 3 s crossfaded into its start, raised 6 dB to -22 dB RMS |
 | `music/tidewake.ogg` | crawling-danger's 3-150 s, its 150-153 s crossfaded into its start, dropping the fade in and out, raised 4.5 dB to -22 dB RMS |
 | `ui/click.flac` | our own |
 | `music/theme.mp3` | our own |
@@ -65,6 +64,7 @@ and levelled.
 | part of `troll/land.ogg` | hard-heavy-impact (515256) |
 | part of `troll/tell-slam.ogg`, `troll/dazed.ogg` | beast-growling (463211) |
 | part of `troll/slam.ogg`, `troll/rock.ogg` | boulder-impact (487673) |
+| `music/ocean.mp3` | gentle-ocean-waves (499666) |
 
 ## freesound_community on Pixabay
 
@@ -89,14 +89,6 @@ Pixabay Content License, as above.
 | File | Source |
 |---|---|
 | `music/boss.ogg` | sport-intense-metal-fast-and-strong (622134) |
-
-## deuslower on Pixabay
-
-Pixabay Content License, as above.
-
-| File | Source |
-|---|---|
-| `music/landing.ogg` | medieval-ambient (236809) |
 
 ## samuelfjohanns on Pixabay
 
