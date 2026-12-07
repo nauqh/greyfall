@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { MAPPED_AREAS, areaMap } from "../src/areas.ts";
 import { ITEMS } from "../src/hero.ts";
 import { NPCS } from "../src/npcs.ts";
-import { PROLOGUE } from "../src/prologue.ts";
+import { EPILOGUE, PROLOGUE } from "../src/prologue.ts";
 import { QUESTS } from "../src/quests.ts";
 
 // reach.md rules 11 and 12; "hollow" is left out, as the Hollow Water is a thing's name.
@@ -37,6 +37,7 @@ describe("the rest of the player's text", () => {
   // The prologue, the notes on the ground, the item text and the quest log, under the same rules as the folk.
   const text = [
     ...PROLOGUE.screens.flat(),
+    ...EPILOGUE.screens.flat(),
     ...MAPPED_AREAS.flatMap((a) => (areaMap(a).notes ?? []).map((n) => n.text)),
     ...Object.values(ITEMS).map((i) => i.about),
     ...QUESTS.flatMap((t) => [t.title, t.text, ...t.tasks.map((s) => s.text), ...(t.more ?? []).map((m) => m.text)]),

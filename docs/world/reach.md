@@ -251,7 +251,10 @@ crown, through the Grey Gate to the Warlord.
 
 Killing the Warlord takes the crown off. The Grey thins, the taken stop
 walking, Aurum is left to bury what it lost. That is the ending the game
-has now, and it holds without anything below.
+has now, and it holds without anything below. It is told as an epilogue on
+the prologue's paper, in Lanternport's voice and under its column of Who
+knows what (`EPILOGUE` in `packages/engine/src/prologue.ts`), and then the
+wanderer walks the changed world.
 
 The canon leaves a further road open, for when Hearthdeep is built: the
 crown is the warmest thing in Aurum, and the Hearth is under water. Carry

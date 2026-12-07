@@ -198,4 +198,4 @@ export { FAMILIES, BEASTS, KNOWN, statsOf, oilFor, bestiaryPage, bestiary, bites
 export { NOTICES, LANE_HOUSE, stepNotice, noticeState, clueShown, beastOut, noticeFacts, type Notice, type Contract, type NoticeState } from "./notices.ts";
 export { QUESTS, heading, questLog, taskOn, tasksShown, wayOn, type Fact, type Quest, type Task } from "./quests.ts";
 export { COMPANIONS, companionOf, companionPlan, foeTarget, mendTarget, willWalk, type BandOrder, type CompanionKind, type CompanionStats, type Plan as BandPlan } from "./band.ts";
-export { PROLOGUE } from "./prologue.ts";
+export { EPILOGUE, PROLOGUE } from "./prologue.ts";

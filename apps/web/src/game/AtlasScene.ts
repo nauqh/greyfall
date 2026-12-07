@@ -316,6 +316,8 @@ export interface AtlasHooks {
   onBand?: (band: BandView) => void;
   /** A boss in the fight, by name, its health for the bar; null once there is none. */
   onBoss?: (boss: { name: string; hp: number; max: number } | null) => void;
+  /** The Grey Warlord has fallen: the epilogue, once the body is down and the banner read. */
+  onEnding?: () => void;
   /** Rested at a bonfire, in place: the page sits the captain at it. */
   onRest?: (area: AreaId) => void;
   /** Died: the page darkens and wakes the captain at the bonfire last rested at, in `area`. */
@@ -4334,6 +4336,7 @@ export class AtlasScene extends Phaser.Scene {
     // A beat for the body to go down before the word comes up.
     this.herald("Enemy fell", 1500);
     if (flask) this.herald("Ember gained");
+    if (kind === "warlord") this.time.delayedCall(6000, () => this.hooks.onEnding?.());
   }
 
   /** A word on the banner, `after` ms on at the soonest, and after any still showing: the banner holds 4.2 s. */

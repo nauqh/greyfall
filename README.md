@@ -32,7 +32,8 @@ for Discord as an Activity that friends launch from a voice call.
   underneath. Every area its own map, joined by gates and lifts. `/atlas`
   starts at Tidewake; a bonfire travels to any other lit one.
 - **Souls structure.** Bonfires, shortcuts, keys, bosses, and gold you drop
-  when you die. A band of up to three: Lancer, Archer, Monk.
+  when you die. Start as a Warrior, Lancer, Archer or Monk, with one
+  companion at a time met on the road.
 - **The Grey.** A cold, not an army: it takes colour, then names, then will.
   The Grey Warlord keeps himself warm in a crown of its gold. Sunhold shut
   its gates and sent no aid. The player is a nameless survivor.

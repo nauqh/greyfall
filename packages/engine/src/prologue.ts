@@ -38,3 +38,24 @@ export const PROLOGUE = {
   title: "GREYFALL",
   subtitle: "Ashen Crown",
 };
+
+/** The closing cutscene once the Grey Warlord falls, on the prologue's paper and in its voice, under the same rules.
+ *  Its title card is the credits. Played by the same ProloguePlayer. */
+export const EPILOGUE = {
+  screens: [
+    [
+      "And in the Grey Keep, high on the Citadel's crag, the one the folk called the Grey Warlord fell, and his crown went dark with him.",
+      "All across the east the taken stopped where they stood, like posts set in a field, and did not walk again.",
+    ],
+    [
+      "The wind off the moor came in less cold that winter. Not warm, only less cold. A ship put in at Lanternport, the first in four winters, and nobody at the fire could think what to say to it.",
+      "Sunhold kept its gates shut, and sent nothing down, and was not asked to.",
+    ],
+    [
+      "Yes, indeed. The Grey has thinned, but it has not gone, and the cold lies as deep in Aurum as it ever did.",
+      "And the stranger the tide gave back still carries the old kings' crown, whole, and warm, and has not yet said what it is for.",
+    ],
+  ],
+  title: "GREYFALL",
+  subtitle: "Made by Nauqh, with Pixel Frog's Tiny Swords",
+};

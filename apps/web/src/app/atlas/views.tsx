@@ -1,6 +1,6 @@
 "use client";
 
-import { AREAS, GIFTS, NO_LEVELS, heading, heroLevel, taskOn, type AreaId, type Levels, type Voice } from "@greyfall/engine";
+import { AREAS, EPILOGUE, GIFTS, NO_LEVELS, heading, heroLevel, taskOn, type AreaId, type Levels, type Voice } from "@greyfall/engine";
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
@@ -116,6 +116,8 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   const [picking, setPicking] = useState(false);
   // The opening cutscene, on the creation screen's black once the captain is made.
   const [prologue, setPrologue] = useState(false);
+  // The closing cutscene once the Warlord falls; the world is walked on after it.
+  const [ending, setEnding] = useState(false);
   // The camera's flight in after the prologue, the HUD away until it lands.
   const [intro, setIntro] = useState(false);
   // Just landed from that flight: the HUD comes up a piece at a time, after the area's name.
@@ -300,6 +302,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
     onVitals: setVitals,
     onGold: setGold,
     onBoss: setBoss,
+    onEnding: () => setEnding(true),
     onBand: setBand,
     onMenu: setMenu,
     onBoard: setBoard,
@@ -817,6 +820,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
           onDone={() => setPrologue(false)}
         />
       )}
+      {ending && <Prologue story={EPILOGUE} onReveal={() => {}} onDone={() => setEnding(false)} />}
       {picking && (
         // Over the prologue: its black is under the creation screen as that fades, so the cutscene comes up out of it.
         <Creation

@@ -31,8 +31,9 @@ const SURF = Array.from({ length: 24 }, (_, i) => i);
 /** `wait`: held on bare paper, deaf to keys, while the creation screen still fades out over it. `ready`: the game
  *  behind has drawn; a prologue skipped sooner holds its last page till then, so the sea never washes it off onto the
  *  game's loading clouds. */
-export function Prologue({ wait = false, ready = true, onReveal, onDone }: { wait?: boolean; ready?: boolean; onReveal: () => void; onDone: () => void }) {
-  const { screens, title, subtitle } = PROLOGUE;
+/** `story`: the epilogue plays on the same paper. */
+export function Prologue({ story = PROLOGUE, wait = false, ready = true, onReveal, onDone }: { story?: { screens: readonly (readonly string[])[]; title: string; subtitle?: string }; wait?: boolean; ready?: boolean; onReveal: () => void; onDone: () => void }) {
+  const { screens, title, subtitle } = story;
   const [b, setB] = useState(0);
   const [end, setEnd] = useState(false);
   const [hold, setHold] = useState(false);
@@ -107,7 +108,7 @@ export function Prologue({ wait = false, ready = true, onReveal, onDone }: { wai
     <div
       className={`prologue prologueStory${washed ? " prologueEnd" : ""}`}
       role="dialog"
-      aria-label="Prologue"
+      aria-label={story === PROLOGUE ? "Prologue" : "Epilogue"}
       onClick={next}
       onAnimationEnd={(e) => e.target === e.currentTarget && washed && onDone()}
     >

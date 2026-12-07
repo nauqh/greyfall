@@ -3478,6 +3478,7 @@ function greyfall(): AreaMap {
     { at: { col: 62, row: 16 }, text: "Paid the diggers in coal and fire for the Deep Cut. Deeper next year. By his order." },
     { at: { col: 63, row: 47 }, text: "Banked, not out. By order. The ore comes up. It waits." },
     { at: { col: 70, row: 61 }, text: "They walked us here for the warmth. It is warm. That is the worst of it." },
+    { at: { col: 80, row: 10 }, text: "The cold off the Keep turned us at its door. Warm as we were, we were not warm enough." },
     { at: { col: 37, row: 19 }, text: "Ring once for the warm ones. Hush them. Ring twice for yourself." },
     { at: { col: 80, row: 22 }, text: "Bow. He sees from up there. He does not look." },
   ];
@@ -3841,7 +3842,7 @@ function undercroft(): AreaMap {
     { name: "The Dig", at: { col: 92, row: 79 }, palette: [5], dress: "undercroft" },
   ];
   const tier = stone(t.finish({}, [{ col: 52, row: 14 }]));
-  return { ...tier, area: "undercroft", entry: { col: 52, row: 14 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes: [{ at: { col: 99, row: 72 }, text: "By the town's order: dig east till the gold runs warm. The moor is not to know." }] };
+  return { ...tier, area: "undercroft", entry: { col: 52, row: 14 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes: [{ at: { col: 99, row: 72 }, text: "By the town's order: dig east till the gold runs warm. The moor is not to know." }, { at: { col: 53, row: 16 }, text: "The town threw two warm things down this well. Only one of them was a key." }] };
 }
 
 function deeps(): AreaMap {
