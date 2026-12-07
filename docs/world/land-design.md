@@ -60,3 +60,6 @@ Edges and purpose are the structure, and density passing does not make up for th
 - An NPC's `at` is in play coordinates: builder plus 3 on each axis on a padded map (the surface and the sky), the same underneath.
 - A cavern is `chamber`s joined by `burrow`s, then one `erode` pass (Tidewake). Water laid across a chamber wall to wall cuts off its far side, and the finisher turns floor nobody can reach into rock.
 - A stair needs lower ground at its open side and a row below that ([stairs climb diagonally](../../packages/engine/src/island.ts) along their ramp); `areas.test.ts` fails a stair whose top goes nowhere.
+- The cliff foot also cuts a band: a one-tile strip of a height beside a higher band is all cliff foot where the higher one runs above it, so two pieces of one height that meet only there are cut off. `areas.test.ts` names the first unreached tile in play coordinates.
+- The finisher woods any lowland pocket it cannot join to the rest by a path; a cove dug across a strand turns everything past it into woods.
+- Water laid after a `stamp` overwrites the stamped ground under it: keep a pond's rows clear of a drawn table's.

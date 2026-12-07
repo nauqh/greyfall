@@ -4656,6 +4656,17 @@ export class AtlasScene extends Phaser.Scene {
               if (this.local && r01() < 0.12) spot(c, r, "prop_stump", PROP.stump!, 0);
               else if (this.local && r01() < 0.15) decor("bush", (c + r01()) * CELL, (r + 0.95) * CELL, 0.7);
             }
+          } else if (id === "crags" && this.local) {
+            // The rock's foot: scree and outcrop, stands of pine, and the birch the gnomes cut over, stumps among it.
+            const m = stand(c, r);
+            if (m > 0.66) {
+              for (let i = 0; i < 3; i++) decor("rock", (c + 0.15 + r01() * 0.7) * CELL, (r + 0.4 + r01() * 0.5) * CELL, 1.1 + r01() * 0.6);
+              if (r01() < 0.4) decor("bush", (c + r01()) * CELL, (r + 0.9) * CELL, 0.8);
+            } else if (m < 0.38) woodTree(c, r);
+            else {
+              decor("tree", (c + 0.3 + r01() * 0.4) * CELL, (r + 0.75 + r01() * 0.3) * CELL);
+              if (r01() < 0.15) spot(c, r, "prop_stump", PROP.stump!, 0);
+            }
           } else if (id === "fen") {
             decor("tree", (c + 0.3 + r01() * 0.4) * CELL, (r + 0.85) * CELL, 0.8);
             if (r01() < 0.5) decor("tree", (c + r01()) * CELL, (r + 0.5) * CELL, 0.6);

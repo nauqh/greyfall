@@ -42,12 +42,17 @@ gantries.**
   and the East Ridge to the east, over the steps below. Above them all, the
   Sky Bridge is the same idea made long: a deck on the fifth height off the
   Bridgehead's east end to the map's edge.
-- **Guns on every rim.** Each step's south rim carries a battery, the guns
-  turned out and down, so walking a ledge is walking along a gun line. At
-  the Bridgehead the guns face east, at Greyfall.
+- **Guns on every rim.** Each step's south rim drifts in bays and juts out
+  in bastions, never a ruled line; the guns stand in pairs on the bastions,
+  turned out and down, and the huts sit back in the bays. At the Bridgehead
+  the guns face east, at Greyfall.
 - **Gnome building.** Huts on every ledge that takes one, towers at the
   turns of the climb, fenced yards with wood, tools and ore. Wood and stone,
   no paving above the town.
+- **A mountain wood at the foot.** Everything on the lowland that is not a
+  place, its road or a knoll's ground is wood: pine stands, birch the
+  gnomes cut over with stumps among it, and scree and outcrop. Each place
+  is a clearing come into by its road, not a corner of one open lawn.
 
 Colour keeps the current ramp by height (`MOUNTAIN`: grass at the foot,
 green slopes, bare rock, a gold summit), so every step reads as one band.
@@ -109,11 +114,14 @@ Heights are 1 (lowland) to 5.
 - **Why go:** the bonfire (48, 63), the folk (merchant and quest hooks
   live here), the first stair of the climb at its north-east, and the foot
   of the Hoist, the shortcut down from step 4.
-- **Stands there:** the main street in two rows of huts, broken by the
-  square with the fire, a tower at each of its north corners and the town's
-  great tree; an alley north off the square to the first stair, huts either
-  side and lanterns paired up it; a tinkers' fenced yard either side of the
-  alley's foot (tools, wood, gear); the town's gnome crowd. No foe stands in
+- **Stands there:** a terrace either side of the square, each in two
+  steps (`TINKER_TOWN`): a tinkers' fenced yard (tools, wood, gear) and a
+  hut up on the back step, a row of huts on the front step's lip over the
+  street, a stair at each end of each step. The square low between them
+  with the fire, a tower on its corner and the town's great tree; the
+  street's south row of huts by the shore; an alley north off the square to
+  the first stair, huts either side and lanterns paired up it; the town's
+  gnome crowd. No foe stands in
   the town: the slingers start on the Works.
 - **Hooks:** a tinker selling gnome work (bombs, a crossbow); the
   lift-keeper's family, who say Old Bamboo stopped walking the wheel and
