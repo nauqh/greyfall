@@ -316,7 +316,12 @@ textarea {
 	inset: 0;
 	z-index: 2;
 	background: var(--sea);
-	transition: opacity 700ms ease;
+	transition: opacity 500ms ease;
+}
+
+/* The title's island, kept while another page is up (Island.tsx). */
+.island.away {
+	visibility: hidden;
 }
 
 .backSea.off {

@@ -267,7 +267,7 @@ export class IntroAtlasScene extends Phaser.Scene {
 // Back from creation the paper folds away over open sea, so the island comes up without its cloud bank.
 let clearSky = false;
 
-export function startIntro(parent: HTMLElement, clear = false): { destroy: () => void; ready: Promise<void> } {
+export function startIntro(parent: HTMLElement, clear = false): ReturnType<typeof startGame> {
   clearSky = clear;
   return startGame(parent, "intro-atlas", IntroAtlasScene);
 }

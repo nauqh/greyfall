@@ -68,7 +68,7 @@ export function startGame(
   key: string,
   Scene: new () => Phaser.Scene,
   data?: object,
-): { destroy: () => void; ready: Promise<void> } {
+): { destroy: () => void; ready: Promise<void>; pause: (on: boolean) => void } {
   let game: Phaser.Game | null = null;
   let cancelled = false;
   let done = (): void => {};
@@ -121,5 +121,7 @@ export function startGame(
       game?.destroy(true);
     },
     ready,
+    // Stops the loop, so a game kept for later (the title's island) costs nothing while another page is up.
+    pause: (on) => (on ? game?.pause() : game?.resume()),
   };
 }

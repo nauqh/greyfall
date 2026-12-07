@@ -7,9 +7,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
-import { useCloudExit } from "../game/Clouds";
-import { foldDone, menuUp, openFold, peekFold, settle } from "./Fold";
-import { GameCanvas } from "../game/GameCanvas";
+import { Clouds, useCloudExit } from "../game/Clouds";
+import { menuUp, openFold, peekFold, settle } from "./Fold";
+import { peekIslandReady, useIslandReady } from "./Island";
 import { KeyHints } from "./atlas/SidePanel";
 import { Settings } from "./settings/Settings";
 import { MENU, TITLE_KEYS } from "./menu";
@@ -18,7 +18,9 @@ import { LANDING_MUSIC, loop, useTick } from "./sound";
 export default function Page() {
   const router = useRouter();
   const exit = useCloudExit();
-  const [ready, setReady] = useState(false);
+  // The island itself is kept in the layout (Island.tsx); warm, it was already drawn when this page came up.
+  const ready = useIslandReady();
+  const [warm] = useState(peekIslandReady);
   const [pick, setPick] = useState(0);
   const [settings, setSettings] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -59,8 +61,8 @@ export default function Page() {
   useEffect(() => router.prefetch("/atlas/landing"), [router]);
 
   // Back from creation the sheet has already folded into a copy of this menu (Fold.tsx): the menu is drawn at once, over
-  // its own sea and with no entrance, so it takes the copy's place unseen. The island boots after, and the sea lifts off
-  // it once it draws smoothly, its cloud bank skipped.
+  // its own sea and with no entrance, so it takes the copy's place unseen. The sea lifts off the kept island at once; off
+  // one first built now, once it draws smoothly.
   const [back] = useState(() => peekFold()?.dir === "close");
   const up = ready || back;
   const [sea, setSea] = useState<"on" | "off" | null>(back ? "on" : null);
@@ -70,8 +72,11 @@ export default function Page() {
   }, []);
   useEffect(() => {
     if (!ready || !back) return;
-    void settle().then(() => setSea(matchMedia("(prefers-reduced-motion: reduce)").matches ? null : "off"));
-  }, [ready, back]);
+    const lift = (): void => setSea(matchMedia("(prefers-reduced-motion: reduce)").matches ? null : "off");
+    if (!warm) return void settle().then(lift);
+    const id = requestAnimationFrame(() => requestAnimationFrame(lift));
+    return () => cancelAnimationFrame(id);
+  }, [ready, back, warm]);
 
   // Arrow keys and WASD step the pick, wrapping; E or Enter presses the focused entry.
   useEffect(() => {
@@ -97,13 +102,9 @@ export default function Page() {
 
   return (
     <main className="stage">
-      <GameCanvas
-        start={(el) =>
-          foldDone().then(() => import("../game/introAtlas")).then(({ startIntro }) => startIntro(el, back))
-        }
-        onReady={() => setReady(true)}
-        bare={back}
-      >
+      <div className="canvas">
+        {/* Come back another way to the kept island, the clouds the page left on part over it, as a new one's would. */}
+        {warm && !back && <Clouds mode="open" />}
         {sea && <div className={`backSea${sea === "off" ? " off" : ""}`} onTransitionEnd={() => setSea(null)} />}
         {up && settings && <Settings leaving={leaving} back={() => swap(false)} />}
         {up && !settings && (
@@ -165,7 +166,7 @@ export default function Page() {
             Not available yet
           </p>
         )}
-      </GameCanvas>
+      </div>
       {exit.cover}
     </main>
   );

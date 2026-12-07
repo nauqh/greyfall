@@ -6,6 +6,7 @@ import "@fontsource/eb-garamond/latin-700.css";
 import "@fontsource/eb-garamond/latin-800.css";
 import { Clicks } from "./Clicks";
 import { FoldLayer } from "./Fold";
+import { IslandHost } from "./Island";
 import "./globals.css";
 
 // Served from the packages, not fetched from Google Fonts at build: that fetch failed CI whenever Google's answer
@@ -22,6 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" style={fonts}>
       <body>
         <Clicks />
+        <IslandHost />
         {children}
         <FoldLayer />
       </body>
