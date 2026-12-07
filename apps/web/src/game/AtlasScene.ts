@@ -919,8 +919,12 @@ const KEYS = "greyfall.keys";
 /** Bosses met, whose first-meeting scene has played; it plays once, as in the Souls games. */
 const MET = "greyfall.met";
 const BOSS_KEY: Partial<Record<string, string>> = { minotaur: "Ember Key", barrowKing: "Horned Key", weaver: "Silk Key", sunSentinel: "Sun Key" };
+/** The old kings' crown, a piece to every hold, each dropped with its lord's key: docs/world/purpose.md. */
+const PIECE: Partial<Record<string, string>> = { minotaur: "Highward's Piece", barrowKing: "Kingsrest's Piece", weaver: "Lanternport's Piece", oldBamboo: "Citadel's Piece", sunSentinel: "Stiltwater's Piece" };
+/** All a boss drops, key and piece, as one name; empty for one that drops neither. */
+const dropName = (kind: string): string => [BOSS_KEY[kind], PIECE[kind]].filter(Boolean).join(" and ");
 /** What a boss's fall proves, raised from SLAIN on each entry so old saves have it too. */
-const BOSS_FLAG: Partial<Record<string, WorldFlag>> = { minotaur: "trollKey", barrowKing: "hornedKey", warlord: "warlordDead", shellBelow: "shellDead", oldBamboo: "bambooDead", sunSentinel: "sentinelDead" };
+const BOSS_FLAG: Partial<Record<string, WorldFlag>> = { minotaur: "trollKey", barrowKing: "hornedKey", weaver: "weaverDead", warlord: "warlordDead", shellBelow: "shellDead", oldBamboo: "bambooDead", sunSentinel: "sentinelDead" };
 const BOSSES = new Set(["troll", "minotaur", "rampartBull", "stoneWarden", "barrowKing", "weaver", "shellBelow", "warlord", "oldBamboo", "sunSentinel"]);
 /** The exit last gone through, so a crossing lands at the way of the same name when two ways join the same areas. */
 const VIA = "greyfall.via";
@@ -995,7 +999,7 @@ function statWords(k: keyof Kit, gear: Kit): string {
 /** The keys a locked way still wants, by the names they carry. */
 function missingKeys(e: Exit): string[] {
   const keys = remembered(KEYS);
-  return (e.keys ?? []).filter((k) => !keys.has(k)).map((k) => BOSS_KEY[k] ?? "key");
+  return (e.keys ?? []).filter((k) => !keys.has(k)).map((k) => (e.crown ? PIECE[k] : BOSS_KEY[k]) ?? "key");
 }
 function barred(e: Exit): boolean {
   if (e.shut && !remembered(FLAGS).has(e.shut)) return true;
@@ -1559,7 +1563,7 @@ export class AtlasScene extends Phaser.Scene {
       if (lost?.area === local.area) this.dropGold({ col: lost.col, row: lost.row }, lost.gold, { lost: true });
       for (const t of stored<Thrown[]>(THROWN, [])) if (t.area === local.area) this.dropItem({ col: t.col, row: t.row }, t.item);
       const boss = local.arena?.boss;
-      if (boss && BOSS_KEY[boss] && remembered(SLAIN).has(boss) && !remembered(KEYS).has(boss) && local.bosses[0]) this.dropKey(local.bosses[0], boss);
+      if (boss && dropName(boss) && remembered(SLAIN).has(boss) && !remembered(KEYS).has(boss) && local.bosses[0]) this.dropKey(local.bosses[0], boss);
       this.input.keyboard?.on("keydown-R", (e: KeyboardEvent) => !e.repeat && this.quaff());
       // K strikes the way the hero faces, L strikes strong; O held raises the shield; a bow draws while K is held, and O
       // aims a fire arrow.
@@ -1696,6 +1700,7 @@ export class AtlasScene extends Phaser.Scene {
     if (barred(e) && e.name.includes("Lift")) return "Activate";
     if (barred(e)) {
       const missing = missingKeys(e);
+      if (missing.length && e.crown) return "Too cold to go on: the crown is not whole";
       return missing.length ? `Locked: the ${missing.join(" and the ")} ${missing.length > 1 ? "open" : "opens"} it` : "Barred";
     }
     const there = AREAS.find((a) => a.id === e.to)?.name;
@@ -2451,7 +2456,7 @@ export class AtlasScene extends Phaser.Scene {
       const loot = lootDrop((b as Foe).kind, Math.random(), this.gear.find);
       if (loot) this.dropLoot(b.at, loot);
       if (this.isBoss(b as Foe)) this.felled(b as Foe);
-      if (this.isBoss(b as Foe) && BOSS_KEY[(b as Foe).kind]) this.dropKey(b.at, (b as Foe).kind);
+      if (this.isBoss(b as Foe) && dropName((b as Foe).kind)) this.dropKey(b.at, (b as Foe).kind);
       return;
     }
     const hero = this.hero!;
@@ -2614,7 +2619,7 @@ export class AtlasScene extends Phaser.Scene {
         p.shine?.destroy();
         p.s.destroy();
         play(LATCH);
-        this.herald(`${BOSS_KEY[p.key]} gained`);
+        this.herald(`${dropName(p.key)} gained`);
         continue;
       }
       this.setGold(this.gold + p.gold);

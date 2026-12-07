@@ -28,9 +28,14 @@ export interface AreaExit {
   unpaved?: boolean;
   /** Bosses' kinds: shut until every key those bosses drop is carried. */
   keys?: readonly string[];
+  /** Its keys are the crown's pieces, and what turns the wanderer back is the cold, not a lock. */
+  crown?: boolean;
   /** Where a traveller come through it stands, when not on it: a way out just past a table's edge lands them on top. */
   arrive?: Cell;
 }
+
+/** The four lords who hold a piece of the old kings' crown past the Ember Bull: the Grey Keep opens to all four. */
+export const LORDS: readonly string[] = ["barrowKing", "weaver", "oldBamboo", "sunSentinel"];
 
 /** A quarter of an area with its own ground, dressing and name on the land. */
 export interface District {
@@ -3446,7 +3451,7 @@ function greyfall(): AreaMap {
   const exits: AreaExit[] = [
     { to: "barrowmoor", name: "Grey Gate", kind: "locked", at: { col: 1, row: 44 } },
     { to: "crags", name: "Sky Bridge", kind: "high", at: { col: 1, row: 8 } },
-    { to: "throne", name: "The Grey Keep", kind: "open", at: { col: 78, row: 8 } },
+    { to: "throne", name: "The Grey Keep", kind: "open", at: { col: 78, row: 8 }, keys: LORDS, crown: true },
   ];
   // The rock's tiers alternate stone colours so each step reads; the marsh below in its own; the fields their own.
   const districts: District[] = [
@@ -3589,7 +3594,7 @@ function gilded(): AreaMap {
   const exits: AreaExit[] = [
     { to: "steps", name: "Cloud Bridge", kind: "open", at: { col: 1, row: 36 } },
     { to: "peak", name: "Gnome Lift", kind: "lift", at: { col: 26, row: 58 } },
-    { to: "throne", name: "Throne Stair", kind: "lift", at: { col: 99, row: 34 } },
+    { to: "throne", name: "Throne Stair", kind: "lift", at: { col: 99, row: 34 }, keys: LORDS, crown: true },
     { to: "sunhall", name: "The Sun Hall", kind: "open", at: { col: 65, row: 27 } },
     { to: "sunhall", name: "The Gilded Span", kind: "open", at: { col: 95, row: 32 } },
   ];

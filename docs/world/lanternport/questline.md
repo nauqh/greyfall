@@ -20,8 +20,8 @@ Greets you: *"Ahh. Another one."* Walked away from: *"Mind the dark, then."*
   1. Ahh, so the tide's brought you back to me. It was the troll in the Ring, I'd wager.
   2. There's no shame in it. He's sat in that ring a long while and he'll sit a while longer. That boat only comes the one way.
   3. Let him keep whatever he's sitting on. Hm.
-- **goal**
-  1. You'll be wanting the Grey Gate, east past the moor. Everyone does, in the end.
+- **goal** (once, after meeting, when **crownTold**)
+  1. So old Bede's come down off his bell and put you to his crown. Hm. You'll be wanting the Grey Gate, then, east past the moor.
   2. Two locks it has, and two keys. Kingsrest buried one under its barrows with its king, and he's not known for giving things back.
   3. The other key we threw down our own Old Well, so nobody would fetch it. It caught in the Weaver's web, they say, further down than anyone knew the well went.
 - **castle**

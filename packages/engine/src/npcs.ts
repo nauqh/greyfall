@@ -41,6 +41,9 @@ export type WorldFlag =
   | "hoistOpen"
   | "bambooDead"
   | "shellDead"
+  | "weaverDead"
+  // Bede has named the crown's pieces: the wanderer's purpose, and Ferrow's word on the Grey Gate after it.
+  | "crownTold"
   // Set by a talk, not by the world.
   | "tobinDown"
   | "tobinDeeper"
@@ -207,8 +210,9 @@ export const NPCS: readonly Npc[] = [
       },
       {
         id: "goal",
+        when: "crownTold",
         lines: [
-          "You'll be wanting the Grey Gate, east past the moor. Everyone does, in the end.",
+          "So old Bede's come down off his bell and put you to his crown. Hm. You'll be wanting the Grey Gate, then, east past the moor.",
           "Two locks it has, and two keys. Kingsrest buried one under its barrows with its king, and he's not known for giving things back.",
           "The other key we threw down our own Old Well, so nobody would fetch it. It caught in the Weaver's web, they say, further down than anyone knew the well went.",
         ],
@@ -1244,6 +1248,51 @@ export const NPCS: readonly Npc[] = [
     ],
   },
   {
+    // After Frampt: names the purpose once the Ember Bull is dead, which is the only way through the Keep Gate.
+    id: "bede",
+    name: "Bede the Sexton",
+    short: "Bede",
+    area: "keep",
+    at: { col: 29, row: 30 },
+    kind: "monk",
+    color: "purple",
+    flip: true,
+    greet: "Ahh. Thou'rt come.",
+    part: "Ring true, child.",
+    voice: { letter: 40, stop: 540, comma: 220 },
+    talks: [
+      {
+        id: "first",
+        sets: "crownTold",
+        lines: [
+          "Ahh... So 'twas thee that rang it. I heard it down here, and thought, the one who rang it will come through that gate, or no one will.",
+          "I am Bede, sexton of the bell above us. That warm thing in thy sack, child, is no coal. When the last king died his lords broke his crown, a piece to every hold. Thou carriest Highward's.",
+          "There are four more, and every one is held by something that will not give it up. Lords, folk call them, man or beast. Thou must take each piece from the hand that holds it.",
+        ],
+      },
+      {
+        id: "why",
+        lines: [
+          "Why? Because the cold round the Grey Keep turns back all else, and only a whole crown is warm enough to climb into it.",
+          "And why thee? The Grey hath no hold on what the tide gives back. Thou'rt warm, child, and warm thou'lt stay.",
+          "Make the crown whole and carry it to the Hearth, and it may be lit again. That is the Keepers' hope, and it is all the hope I have.",
+        ],
+      },
+      {
+        id: "where",
+        lines: [
+          "Kingsrest buried theirs with the eldest of its wardens. Lanternport threw theirs down the Old Well, and will not say so.",
+          "The Citadel's went west to the gnomes as wages, and Stiltwater sold theirs up to the sky and called it a fair weight.",
+          "Every piece, child. Leave the Warlord till thou hast them all.",
+        ],
+      },
+      { id: "barrow", when: "hornedKey", lines: ["Kingsrest's piece. I can feel it from here, child, like a hearth through a wall.", "The eldest warden kept it longer than any king would have. Let him lie now."] },
+      { id: "web", when: "weaverDead", lines: ["Lanternport's piece, up out of the dark.", "Say nothing of it at Ferrow's fire. He knoweth, I'd think, and would rather not."] },
+      { id: "wheel", when: "bambooDead", lines: ["The Citadel's piece, out of the gnomes' wheel.", "They will wind their lift by hand now. They were paid for it once already."] },
+      { id: "sky", when: "sentinelDead", lines: ["Stiltwater's piece, back down from the sky. Sunhold sinketh a little for it.", "A fair weight, they called it. Let them weigh it now."] },
+    ],
+  },
+  {
     // The Landing's castaway, a knight of Lanternport washed in before the wanderer on a broken leg: drawn as a lancer,
     // the fishers' gaff for his lance. The sack and the map are learned from him.
     id: "hollis",
@@ -1264,6 +1313,14 @@ export const NPCS: readonly Npc[] = [
           "...Oh. Another one off the tide. You've your colour yet, and someone home behind your eyes. Good.",
           "I am Hollis, of Lanternport's watch, once. How I came into the water I don't ask, and I'll not ask it of you.",
           "Here, take my gaff. Only a loan, mind. The sea takes back what it lends.",
+        ],
+      },
+      {
+        id: "bell",
+        lines: [
+          "There's a saying on the watch I never had cause to use. What the tide gives back, it gives back for something.",
+          "Up in Highward there's a bell the Keepers rang every evening of my life. One evening it stopped. Ring it, they said, and you'll know what you're for.",
+          "Well. Now you know as much as I do.",
         ],
       },
       {

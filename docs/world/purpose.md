@@ -1,8 +1,8 @@
 # The wanderer's purpose
 
-How the wanderer learns what they are for. Proposed 2026-12-07 (GRE-174);
-where this and [reach.md](reach.md) disagree, reach.md wins until this is
-folded into it.
+How the wanderer learns what they are for. Settled 2026-12-07 (GRE-174) and
+built (GRE-175, GRE-176); the canon is folded into [reach.md](reach.md),
+which wins where the two disagree.
 
 Today the game hands the player its goal from the first screen: the menu
 says "hunt the Grey Warlord" and the quest log lists the road to him at once.

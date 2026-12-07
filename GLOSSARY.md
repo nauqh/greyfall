@@ -24,6 +24,14 @@ The kings' law against deep digging: "no deeper than a grave".
 The old kings' crown, split between the holds.
 _Avoid_: the Shattering
 
+**A piece**, **Highward's piece** (and so on):
+One hold's share of the Broken Crown, Hearth gold. Named by its hold: Highward's, Kingsrest's, Lanternport's, the Citadel's, Stiltwater's. Five in all; the Warlord's crown is not one.
+_Avoid_: shard, fragment, relic
+
+**A lord**:
+Whoever holds a piece now, man or beast: the Ember Bull, the Barrow King, the Weaver, Old Bamboo, the Sun Sentinel. Also the old rulers of the holds.
+_Avoid_: Lord Soul, lordling, boss
+
 **The Deep Cut**, **the Cut**:
 The Citadel's last shaft, into the Hearth.
 

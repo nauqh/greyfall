@@ -172,6 +172,7 @@ describe("the questline", () => {
       anselHeld: "ansel.ahead",
       tobinStays: "tobin.stay",
       tobinHome: "tobin.stay",
+      crownTold: "bede.first",
     });
   });
 });

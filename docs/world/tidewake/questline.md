@@ -10,6 +10,10 @@ Who lives here, and every line they say. How talks, flags and moving on work is 
   1. ...Oh. Another one off the tide. You've your colour yet, and someone home behind your eyes. Good.
   2. I am Hollis, of Lanternport's watch, once. How I came into the water I don't ask, and I'll not ask it of you.
   3. Here, take my gaff. Only a loan, mind. The sea takes back what it lends.
+- **bell**
+  1. There's a saying on the watch I never had cause to use. What the tide gives back, it gives back for something.
+  2. Up in Highward there's a bell the Keepers rang every evening of my life. One evening it stopped. Ring it, they said, and you'll know what you're for.
+  3. Well. Now you know as much as I do.
 - **sack**
   1. Still here? Turn that sack out now and then. Every scrap in it says plainly what it's good for, if you'll read it.
   2. A crust at the right hour has kept better men than me on their feet.

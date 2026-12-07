@@ -8,7 +8,7 @@ The Grey is the cold that came up the Citadel's Deep Cut when the Hearth under A
 
 ## How it works
 
-After Dark Souls, the wanderer never speaks. After The Witcher, a few talks end on a choice all the same: not words, but deeds (below). The one help is the quest log (below), which shows the road to the Grey Warlord.
+After Dark Souls, the wanderer never speaks. After The Witcher, a few talks end on a choice all the same: not words, but deeds (below). The one help is the quest log (below). It names no goal until Bede, in Highward's Keep, names the crown's pieces ([purpose.md](purpose.md)); from then on it shows the road to the Grey Warlord.
 
 - **Talks.** Each talk to someone plays their next conversation, a few short pages; once all are heard the last one repeats. A remark marked "once ... when" plays once, after the first talk there, when its flag has happened.
 - **Moving on.** Where someone stands depends on world flags. Each NPC has a home and a list of later stations; the last station whose flags have all happened wins. A station with no place means they are gone for good; a dead one lies there and says nothing.
@@ -37,6 +37,8 @@ After Dark Souls, the wanderer never speaks. After The Witcher, a few talks end 
 | bambooDead | Old Bamboo (kind `oldBamboo`) slain, raised on entering any area |
 | trollKey | the Ember Bull (kind `minotaur`) slain, raised on entering any area: the Ember Key |
 | hornedKey | the Barrow King (kind `barrowKing`) slain, raised on entering any area |
+| weaverDead | the Weaver (kind `weaver`) slain, raised on entering any area |
+| crownTold | hearing Bede's first talk to its end, in the Keep: the purpose named, and Ferrow's word on the Grey Gate after it |
 | warlordDead | the Grey Warlord (kind `warlord`) slain, raised on entering any area |
 | shellDead | the Shell Below (kind `shellBelow`) slain, raised on entering any area |
 | sentinelDead | the Sun Sentinel (kind `sunSentinel`) slain, raised on entering any area |
@@ -62,7 +64,8 @@ After Dark Souls, the wanderer never speaks. After The Witcher, a few talks end 
 | Wren | the Ember Key | Emberwood, at Smoke Bluff's foot | Stays, shooting; remarks on Penny gone |
 | Dunn of the Gate Watch | the Ember Gate opened from the wood | Emberwood, the Palisade, at the gate | Finds the steward's note, and stands the gate he barred on him |
 | Brother Fenn | | | Stays in Old Pines; points the way to the Drawn Plank and the East Bridge |
-| Old Ferrow | | | Stays; walks you to the cold fire, and remarks on the folk's news |
+| Old Ferrow | | | Stays; walks you to the cold fire, and remarks on the folk's news; tells of the Grey Gate once Bede has spoken |
+| Bede the Sexton | | | Stays by the Keep's fire; names the crown's pieces, and remarks on each one taken |
 | Brenna, Mags, Jory, Nim | | | Merchants: one talk each, never move; their stock is what the questlines turn up |
 | Hale | | | Stays at his post in the Burg |
 | Moss | Old Bamboo dead | Brasscrag, Tinker Peak, at the Gnome Lift's head | Keeps the lift in Wick's place; gives the Wheel Cog |
@@ -88,10 +91,11 @@ A pane on J (`apps/web/src/app/atlas/Quests.tsx`); the list is kept in `../../pa
 | --- | --- | --- | --- | --- |
 | Ashore | Tidewake | | `embersGiven` | hear out the castaway (`hollis.first`); leave the shore (`troll` slain, or `bullWon`); make it to Lanternport (`lanternportReached`); warm your hands at Ferrow's fire (`embersGiven`) |
 | Highward Climb | Highward | Ashore | `stoneWarden` slain | in under the walls (`burgReached`); sit with the last of the Watch (`hale.first`); top of the Ramparts (`rampartBull`); on toward the silent bell (`chapelReached`); the way out of the Belfry (`stoneWarden`) |
-| The Ember Key | Emberwood | Ashore | every task | down into the wood (`emberwoodReached`); the road the steward took (`trollpitReached`); what the steward ran off with (`minotaur`); what the key was cut for (`keepReached`) |
-| The Horned Key | Kingsrest | Ashore | `barrowKing` slain | over the water (`saltreachReached`); the causeway (`fenReached`); onto the moor (`barrowmoorReached`); the Horned Key up out of the barrow (`barrowKing`) |
-| The Silk Key | Graveroad | Ashore | `weaver` slain | down after what Lanternport threw away (`wellDescended`); deeper than the cisterns (`deepsReached`); cut the Silk Key loose (`weaver`) |
-| The Grey Warlord | Greyfall | `barrowKing` and `weaver` slain | `warlord` slain | turn both keys at the Grey Gate (`greyfallReached`); trail the taken (`throneReached`); put out what they climb toward (`warlord`) |
+| The Ember Key | Emberwood | Ashore | every task | down into the wood (`emberwoodReached`); the road the steward took (`trollpitReached`); what the steward ran off with (`minotaur`); what the key was cut for (`keepReached`); the sexton by the Keep's fire (`bede.first`) |
+| The Broken Crown | Highward | `bede.first` | every task | Kingsrest's piece (`barrowKing`); Lanternport's (`weaver`); the Citadel's (`oldBamboo`); Stiltwater's (`sunSentinel`) |
+| The Horned Key | Kingsrest | `bede.first` | `barrowKing` slain | over the water (`saltreachReached`); the causeway (`fenReached`); onto the moor (`barrowmoorReached`); the Horned Key up out of the barrow (`barrowKing`) |
+| The Silk Key | Graveroad | `bede.first` | `weaver` slain | down after what Lanternport threw away (`wellDescended`); deeper than the cisterns (`deepsReached`); cut the Silk Key loose (`weaver`) |
+| The Grey Warlord | Greyfall | The Broken Crown | `warlord` slain | turn both keys at the Grey Gate (`greyfallReached`); trail the taken (`throneReached`); put out what they climb toward (`warlord`) |
 
 Side roads:
 

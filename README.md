@@ -15,8 +15,10 @@ Aurum is going cold. The Grey rose in the east, and Sunhold, the city in the
 sky, sent no aid. One fire remains, and a nameless survivor wakes beneath it.
 
 The Atlas is the focus: a Souls-structured action RPG in Aurum.
-Come ashore at Lanternport with no name and no lord, take the boss keys, open
-the Grey Gate, and put an end to the Grey Warlord. The design is in
+Come ashore at Lanternport with no name and no purpose, climb Highward on a
+dead man's saying, and learn in its Keep what the tide gave you back for: take
+the old kings' crown back, piece by piece, from the lords who hold it, then
+put an end to the Grey Warlord. The design is in
 [ATLAS.md](ATLAS.md); the world and its folk are in
 [docs/world](docs/world/README.md).
 

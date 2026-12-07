@@ -17,6 +17,39 @@ Sells, cheaper by Lanternport's standing: Brenna's Edge; Keener Edge (once the S
   2. I'm Brenna. Smith to the Ward, for what's left of it.
   3. Off into all that grey, are y'? Then you'll want a proper edge. Bring me gold, and I'll do the smithing.
 
+## Bede the Sexton
+
+Greets you: *"Ahh. Thou'rt come."* Walked away from: *"Ring true, child."*
+
+The bell's sexton, one of the Keepers, after Frampt: he names the wanderer's purpose ([../purpose.md](../purpose.md)). The Keep Gate opens only to the Ember Key, so he is met only after the Ember Bull.
+
+### Home: The Keep, the Square, by the fire under the great oak (29, 30)
+
+- **first** (heard to the end, sets **crownTold**)
+  1. Ahh... So 'twas thee that rang it. I heard it down here, and thought, the one who rang it will come through that gate, or no one will.
+  2. I am Bede, sexton of the bell above us. That warm thing in thy sack, child, is no coal. When the last king died his lords broke his crown, a piece to every hold. Thou carriest Highward's.
+  3. There are four more, and every one is held by something that will not give it up. Lords, folk call them, man or beast. Thou must take each piece from the hand that holds it.
+- **why**
+  1. Why? Because the cold round the Grey Keep turns back all else, and only a whole crown is warm enough to climb into it.
+  2. And why thee? The Grey hath no hold on what the tide gives back. Thou'rt warm, child, and warm thou'lt stay.
+  3. Make the crown whole and carry it to the Hearth, and it may be lit again. That is the Keepers' hope, and it is all the hope I have.
+- **where**
+  1. Kingsrest buried theirs with the eldest of its wardens. Lanternport threw theirs down the Old Well, and will not say so.
+  2. The Citadel's went west to the gnomes as wages, and Stiltwater sold theirs up to the sky and called it a fair weight.
+  3. Every piece, child. Leave the Warlord till thou hast them all.
+- **barrow** (once, after meeting, when **hornedKey**)
+  1. Kingsrest's piece. I can feel it from here, child, like a hearth through a wall.
+  2. The eldest warden kept it longer than any king would have. Let him lie now.
+- **web** (once, after meeting, when **weaverDead**)
+  1. Lanternport's piece, up out of the dark.
+  2. Say nothing of it at Ferrow's fire. He knoweth, I'd think, and would rather not.
+- **wheel** (once, after meeting, when **bambooDead**)
+  1. The Citadel's piece, out of the gnomes' wheel.
+  2. They will wind their lift by hand now. They were paid for it once already.
+- **sky** (once, after meeting, when **sentinelDead**)
+  1. Stiltwater's piece, back down from the sky. Sunhold sinketh a little for it.
+  2. A fair weight, they called it. Let them weigh it now.
+
 ## Sergeant Corwin
 
 Greets you: *"Halt. You're not one of mine."* Walked away from: *"Dismissed."*

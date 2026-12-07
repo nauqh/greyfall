@@ -17,11 +17,16 @@ describe("questLog", () => {
   });
 
   it("opens the lands from the fire", () => {
-    expect(ids(["lanternportReached", "embersGiven"])).toEqual(["highward", "emberKey", "hornedKey", "silkKey", "ashore+"]);
+    expect(ids(["lanternportReached", "embersGiven"])).toEqual(["highward", "emberKey", "ashore+"]);
+  });
+
+  it("gives the lords' roads only once Bede has named the crown", () => {
+    expect(ids(["lanternportReached", "embersGiven", "minotaur", "keepReached"])).not.toContain("crown");
+    expect(ids(["lanternportReached", "embersGiven", "minotaur", "keepReached", "bede.first"])).toEqual(expect.arrayContaining(["crown", "hornedKey", "silkKey"]));
   });
 
   it("lists the side roads after the road", () => {
-    expect(ids(["lanternportReached", "embersGiven", "minotaur", "wellDescended", "tobinDown"])).toEqual(["highward", "emberKey", "hornedKey", "silkKey", "wheel", "brother", "ashore+"]);
+    expect(ids(["lanternportReached", "embersGiven", "minotaur", "wellDescended", "tobinDown"])).toEqual(["highward", "emberKey", "wheel", "brother", "ashore+"]);
   });
 
   it("opens a side road on a talk heard", () => {
@@ -66,27 +71,29 @@ describe("questLog", () => {
     expect(told(["lanternportReached", "wellDescended", "tobinDown", "tobin.nook", "tobinDeeper"])).toBe(3);
   });
 
-  it("asks for the Grey Gate only with both keys", () => {
-    expect(ids(["lanternportReached", "barrowKing"])).not.toContain("warlord");
-    expect(ids(["lanternportReached", "barrowKing", "weaver"])).toContain("warlord");
+  it("asks for the Warlord only once the crown is whole", () => {
+    const told = ["lanternportReached", "bede.first", "barrowKing", "weaver"];
+    expect(ids(told)).not.toContain("warlord");
+    expect(ids([...told, "oldBamboo", "sunSentinel"])).toContain("warlord");
   });
 
   it("ticks each task off on its own", () => {
-    const silk = questLog(new Set(["lanternportReached", "embersGiven", "wellDescended"])).find((s) => s.quest.id === "silkKey")!;
+    const silk = questLog(new Set(["lanternportReached", "embersGiven", "bede.first", "wellDescended"])).find((s) => s.quest.id === "silkKey")!;
     expect(silk.tasks).toEqual([true, false, false]);
     expect(silk.done).toBe(false);
   });
 
   it("counts a place on the road reached once a later task is done, and nothing else", () => {
     const of = (id: string, facts: string[]) => questLog(new Set(["embersGiven", ...facts])).find((s) => s.quest.id === id)!;
-    expect(of("emberKey", ["minotaur"]).tasks).toEqual([true, true, true, false]);
+    expect(of("emberKey", ["minotaur"]).tasks).toEqual([true, true, true, false, false]);
     expect(of("highward", ["rampartBull"]).tasks).toEqual([true, false, true, false, false]);
   });
 
   it("is done once every task is, when it names no end of its own", () => {
     const ember = (facts: string[]) => questLog(new Set(["embersGiven", ...facts])).find((s) => s.quest.id === "emberKey")!;
     expect(ember(["minotaur"]).done).toBe(false);
-    expect(ember(["minotaur", "keepReached"]).done).toBe(true);
+    expect(ember(["minotaur", "keepReached"]).done).toBe(false);
+    expect(ember(["minotaur", "keepReached", "bede.first"]).done).toBe(true);
   });
 
   it("runs Ansel's road past the choice, and closes it once every task is done", () => {
@@ -115,7 +122,7 @@ describe("questLog", () => {
   });
 
   it("heads the compass for the task it is on", () => {
-    const silk = (facts: string[]) => heading(questLog(new Set(["embersGiven", ...facts])).find((s) => s.quest.id === "silkKey")!);
+    const silk = (facts: string[]) => heading(questLog(new Set(["embersGiven", "bede.first", ...facts])).find((s) => s.quest.id === "silkKey")!);
     expect([silk([]), silk(["wellDescended"]), silk(["wellDescended", "deepsReached"])]).toEqual(["undercroft", "deeps", "web"]);
   });
 
@@ -135,9 +142,14 @@ describe("questLog", () => {
   });
 
   it("can reach every quest's area from Lanternport once its after holds", () => {
-    const facts = new Set<string>(["troll", "minotaur", "barrowKing", "weaver", "greyfallReached", "oldBamboo", "bambooDead"]);
+    const facts = new Set<string>(["troll", "minotaur", "barrowKing", "weaver", "greyfallReached", "oldBamboo", "bambooDead", "sunSentinel", "bede.first"]);
     for (const t of QUESTS) if (t.to !== "harbour") expect(wayOn("harbour", t.to, facts), t.id).not.toBeNull();
     // Builds every area's map on the way.
+  }, 20_000);
+
+  it("keeps the Grey Keep shut, by the Grey Gate, the Sky Bridge or the Throne Stair, while any lord lives", () => {
+    const all = ["troll", "minotaur", "barrowKing", "weaver", "oldBamboo", "bambooDead", "sunSentinel"];
+    for (const lord of ["barrowKing", "weaver", "oldBamboo", "sunSentinel"]) expect(wayOn("harbour", "throne", new Set(all.filter((f) => f !== lord))), lord).toBeNull();
   }, 20_000);
 });
 

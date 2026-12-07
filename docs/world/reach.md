@@ -57,6 +57,26 @@ Stiltwater, Kingsrest, the Citadel on its crag in the east. No crown has sat
 in the land since, and the lords swore oaths to one another instead of to a
 king.
 
+Each piece is Hearth gold, warm as anything left in Aurum. After the Cold
+Year that made it dangerous to keep, because the taken walk toward warmth, so
+every hold got rid of its own, and each piece ended in the hands of something
+that will not let it go. Folk call whoever holds one a lord, man or beast:
+
+- **Highward's** went down the Emberwood road with the steward who ran, with
+  the Ember Key. The Ember Bull lies on both.
+- **Kingsrest's** was buried in the King's Barrow with the eldest warden,
+  beside the Horned Key. It is why the Barrow King walks warm.
+- **Lanternport's** was thrown down the Old Well with the Silk Key, and the
+  Weaver keeps it. Lanternport does not say so.
+- **The Citadel's** was paid west over the Sky Bridge to the gnomes, who set
+  it in the Gnome Lift's wheel, where warm gold makes a lift light. The Grey
+  came over the bridge after its warmth and took Old Bamboo at the wheel.
+- **Stiltwater's** was sold up to Sunhold for the salt contract, and lies in
+  the Sun Hall's hoard behind the Sun Sentinel.
+
+The Warlord holds no piece. How the wanderer comes to hunt them is in
+[purpose.md](purpose.md).
+
 The land is Aurum, "gold" in the old kings' tongue. The lords say it was
 named for its riches. The barrows say the kings meant the warm stone under
 it, and that a gold you spend was never what the name was for.
@@ -159,6 +179,11 @@ steward barred the Keep behind him and ran with it for the Emberwood road,
 and the Ember Bull has it now. It opens nothing in the east, only Highward's
 own Keep, the Watch Lift, and the way to the sky.
 
+Past the gate, the Grey Keep is shut by nothing but cold: the crown drinks
+the warmth of whoever climbs toward it. Only someone carrying all five pieces
+is warm enough to get in, by the Keep's gate or down the Throne Stair from
+Sunhold.
+
 To end the Grey someone has to open the door Aurum shut. Not every one of
 the folk will thank the wanderer for it.
 
@@ -210,13 +235,17 @@ end, shows the same warm water. The player puts it together or does not.
 ### Now
 
 Lanternport held because it is on the salt, because Highward stood
-between it and Emberwood, and because Old Ferrow never let its fire go
-out. No ship has put in for three winters. The wanderer comes up out of the
+between it and Emberwood, because it threw its piece of the crown down its
+own well, and because Old Ferrow never let its fire go out. No ship has put in for three winters. The wanderer comes up out of the
 sea cave beneath it.
 
-From its fire every road goes out and comes back: up through Highward and its Keep
-to the sky, over Kingsrest for the Horned Key, down the Old Well and under
-Kingsrest for the Silk Key, through the Grey Gate to the Warlord.
+The wanderer comes with no purpose. Hollis passes on a saying about
+Highward's bell, and they climb Highward on the strength of it. In the Keep,
+past the Ember Bull, Bede the sexton names what they carry and what it is
+for. From then every road out of Lanternport ends at a lord: over Kingsrest
+for the Barrow King, down the Old Well for the Weaver, east to Brasscrag for
+Old Bamboo, up the Gnome Lift for the Sun Sentinel; and last, with the whole
+crown, through the Grey Gate to the Warlord.
 
 ### The end, and what is left open
 
@@ -264,6 +293,11 @@ Rule 4 in one table: what each voice may say.
 | The crown drains Aurum | No | No: they think the Warlord is the Grey | Greyfall's notes, the Throne Isle |
 | Sunhold floats on the same gold | No: "it sent no aid" | Grumbled in Stiltwater | The barge wreck, the Sun Hall |
 | The wanderer is one of the drowned | No: "a survivor" | Ferrow suspects, never says | Tidewake's notes; Hearthdeep |
+| Each hold had a piece of the crown | Yes: the prologue says it | Yes | Yes |
+| Each hold got rid of its piece, and who holds it now | No | Bede; Tare boasts of Stiltwater's price | Underwell's Dig, the Sun Hall |
+| Lanternport threw its piece down the well | No | Bede alone: Lanternport "will not say so" | A note at the Old Well's foot |
+| Only the whole crown gets into the Grey Keep | No | Bede | The cold at the Keep's door |
+| A whole crown could light the Hearth | No | Bede hopes it; the Stilled deny it | Never confirmed |
 
 ## What the art can carry
 
@@ -454,7 +488,7 @@ Hollis) and `docs/research/dark-souls-3-npc-dialogue.txt` (the Dark Souls 3
 folk).
 
 - **Two registers.** The faithful speak the old way, as the Fire Keeper and
-  Yuria do: "thee", "thou'rt", "'tis", "-eth". That is Mother Ysolde; Brother Fenn, who left the Order, keeps only its
+  Yuria do: "thee", "thou'rt", "'tis", "-eth". That is Mother Ysolde and Bede; Brother Fenn, who left the Order, keeps only its
   formality, and Mags keeps a "thee" or two for selling. Everyone else talks
   plain and northern.
 - **Introductions.** First talks give a name and where or what from: "I am
@@ -490,3 +524,4 @@ folk).
 | Tally | Siegward: one stubborn errand, then rest |
 | Nim the Tinker | Karla: scornful, "the truth remains the truth" |
 | Tare the Salt-Weigher | Cornyx of the Great Swamp: gruff, wry, an old hand's "Hm" |
+| Bede the Sexton | Kingseeker Frampt (Dark Souls 1): waits for the bell, names the purpose; "Ring true, child", "every piece" |
