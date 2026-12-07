@@ -1846,18 +1846,20 @@ textarea {
 	margin-right: -1px;
 }
 
-/* A note on the ground, read: its words in ink on the title's key slip paper, edge inked all round. */
+/* A note on the ground, read: a square slip of bare paper, its ink edge taken off, pinned up at the left. */
 .noteRead {
 	position: absolute;
-	left: 50%;
-	bottom: 28px;
+	left: 32px;
+	top: 50%;
 	z-index: 5;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
-	width: min(520px, calc(100% - 32px));
-	padding: 48px;
-	transform: translateX(-50%);
+	justify-content: center;
+	width: min(280px, calc(100% - 32px));
+	aspect-ratio: 1;
+	padding: 44px;
+	transform: translateY(-50%) rotate(-2deg);
 	border: 0;
 	isolation: isolate;
 	background: none;
@@ -1875,12 +1877,12 @@ textarea {
 	position: absolute;
 	inset: 0;
 	z-index: -1;
-	border-image: url("/tiny-swords/ui/paper.png") 32 fill / 32px stretch;
+	border-image: url("/tiny-swords/ui/paperBare.png") 32 fill / 32px stretch;
 	image-rendering: pixelated;
 	filter: sepia(0.35) saturate(1.2) brightness(0.96);
 }
 
-/* The sprite's top edge is light, made to sit under a ribbon: its inked bottom edge, flipped, stands in for it. */
+/* The sprite's top edge carries a light rule; the plain bottom edge, flipped, stands in for it. */
 .noteRead::before {
 	clip-path: inset(32px 0 0 0);
 }
@@ -1888,6 +1890,19 @@ textarea {
 .noteRead::after {
 	transform: scaleY(-1);
 	clip-path: inset(calc(100% - 32px) 0 0 0);
+}
+
+/* The pin that holds the slip up, as on a notice board. */
+.notePin {
+	position: absolute;
+	top: 14px;
+	left: 50%;
+	width: 18px;
+	height: 18px;
+	translate: -50% 0;
+	border-radius: 50%;
+	background: radial-gradient(circle at 35% 30%, var(--onPicked) 0 2px, var(--bad) 4px, var(--brown) 100%);
+	box-shadow: 3px 4px 3px rgb(30 20 10 / 0.45);
 }
 
 .noteText {
@@ -1905,15 +1920,32 @@ textarea {
 @keyframes noteRead {
 	from {
 		opacity: 0;
-		transform: translate(-50%, 10px);
+		transform: translate(-12px, -50%) rotate(-4deg);
+	}
+}
+
+.noteRead.noteOut {
+	pointer-events: none;
+	animation: noteOut 200ms ease-in both;
+}
+
+@keyframes noteOut {
+	to {
+		opacity: 0;
+		transform: translate(-12px, -50%) rotate(-4deg);
 	}
 }
 
 @media (prefers-reduced-motion: reduce) {
 	.talkText,
 	.talkPrompt,
-	.noteRead {
+	.noteRead,
+	.noteRead.noteOut {
 		animation: none;
+	}
+
+	.noteRead.noteOut {
+		opacity: 0;
 	}
 }
 

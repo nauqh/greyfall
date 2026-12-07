@@ -4733,7 +4733,7 @@ function landing(): AreaMap {
     { at: { col: 46, row: 12 }, text: "From ash, seek fire" },
     { at: { col: 32, row: 37 }, text: "Hold Space: Run" },
     { at: { col: 27, row: 31 }, text: "K: Attack" },
-    { at: { col: 22, row: 30 }, text: "L: Strong blow" },
+    { at: { col: 22, row: 30 }, text: "L: Strong attack" },
     { at: { col: 18, row: 24 }, text: "Tap Space: Dash" },
     { at: { col: 18, row: 21 }, text: "Hold O: Guard" },
     { at: { col: 19, row: 18 }, text: "P: Parry" },

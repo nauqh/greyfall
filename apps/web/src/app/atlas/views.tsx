@@ -222,6 +222,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   const [mapPanel, mapOut] = useLinger(atlas || null, 450);
   const [shopPanel, shopOut] = useLinger(menu, 250);
   const [boardPanel, boardOut] = useLinger(board, 250);
+  const [slip, noteOut] = useLinger(say?.note ? say : null, 200);
   const sat = firePanel ? api.current?.levels() : undefined;
   const level = firePanel?.screen === "level" ? sat : undefined;
   const menuBack = (pick: number) => setFire((f) => f && { ...f, pick, screen: undefined, held: undefined });
@@ -538,10 +539,11 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
         <div className={boardOut ? "leaving" : undefined}>
           {boardPanel && <Board board={boardPanel} onHover={(i) => api.current?.hover(i)} onChoose={(i) => api.current?.choose(i)} />}
         </div>
-        {say?.note ? (
-          // A note on the ground: its words on the same paper it lies on.
-          <button key={say.text} type="button" className="noteRead" onClick={() => api.current?.next()} aria-live="polite">
-            <span className="noteText">{noteKeys(say.text)}</span>
+        {slip && (!say || say.note) ? (
+          // A note on the ground: its words on a square slip held up at the left.
+          <button key={slip.text} type="button" className={noteOut ? "noteRead noteOut" : "noteRead"} onClick={() => api.current?.next()} aria-live="polite">
+            <span className="notePin" aria-hidden />
+            <span className="noteText">{noteKeys(slip.text)}</span>
           </button>
         ) : say ? (
           // A talk, after the Souls games: one page at a time across the foot of the screen, unnamed; the name is over their head.
@@ -924,7 +926,7 @@ function Talk({
 function noteKeys(text: string): React.ReactNode {
   const i = text.indexOf(": ");
   if (i < 0) return text;
-  const keys = text.slice(0, i).split(/\b(W|A|S|D|E|R|K|O|P|Space|Tab|Esc)\b/);
+  const keys = text.slice(0, i).split(/\b(W|A|S|D|E|R|K|L|O|P|Space|Tab|Esc)\b/);
   return (
     <>
       {keys.map((p, j) =>
