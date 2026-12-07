@@ -1846,7 +1846,7 @@ textarea {
 	margin-right: -1px;
 }
 
-/* A note on the ground, read: its words in ink on the paper it lies on: the same sprite, its ink edge taken off. */
+/* A note on the ground, read: its words in ink on the title's key slip paper, edge inked all round. */
 .noteRead {
 	position: absolute;
 	left: 50%;
@@ -1856,8 +1856,7 @@ textarea {
 	flex-direction: column;
 	align-items: center;
 	width: min(520px, calc(100% - 32px));
-	/* A touch more above than the sprite's own margin, since the flipped top sits 3px lower: the words stay centred. */
-	padding: 47px 48px 48px;
+	padding: 48px;
 	transform: translateX(-50%);
 	border: 0;
 	isolation: isolate;
@@ -1876,11 +1875,12 @@ textarea {
 	position: absolute;
 	inset: 0;
 	z-index: -1;
-	border-image: url("/tiny-swords/ui/paperBare.png") 32 fill / 32px stretch;
+	border-image: url("/tiny-swords/ui/paper.png") 32 fill / 32px stretch;
 	image-rendering: pixelated;
+	filter: sepia(0.35) saturate(1.2) brightness(0.96);
 }
 
-/* The sprite's top edge carries a light rule; the plain bottom edge, flipped, stands in for it. */
+/* The sprite's top edge is light, made to sit under a ribbon: its inked bottom edge, flipped, stands in for it. */
 .noteRead::before {
 	clip-path: inset(32px 0 0 0);
 }
