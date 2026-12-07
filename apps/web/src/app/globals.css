@@ -1770,16 +1770,39 @@ textarea {
 	}
 }
 
-/* What E does here, on the key slip low in the middle; centred by layout, which lands on whole pixels where a
-   -50% shift would blur the slip's thin inked edge. */
+/* What E does here: the map labels' lettering, the key on the kit's own tiny button. */
 .talkPrompt {
 	position: absolute;
-	inset: auto 0 72px;
-	width: max-content;
-	margin-inline: auto;
+	left: 50%;
+	bottom: 72px;
 	z-index: 5;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	transform: translateX(-50%);
+	color: #fdfaf0;
+	font-family: var(--display), serif;
+	font-weight: 800;
+	font-size: 19px;
+	letter-spacing: 0.04em;
+	white-space: nowrap;
+	-webkit-text-stroke: 5px var(--outline);
+	paint-order: stroke fill;
 	pointer-events: none;
 	animation: talkText 240ms ease-out both;
+}
+
+/* The action over the keys that switch it, after Elden Ring's prompt. */
+.talkPromptRow {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.talkPromptSwitch {
+	font-size: 15px;
+	opacity: 0.85;
 }
 
 /* Every key on screen, the field's E prompt first: the pack's tiny blue button, stretched at the sides for a named key. */

@@ -544,7 +544,16 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
           !fire &&
           !atlas &&
           !drawer && (
-            <KeyHints className="keySlip talkPrompt" keys={`E ${near}${nearMore ? "   W/S switch action" : ""}`} live />
+            <div className="talkPrompt" role="status">
+              <span className="talkPromptRow">
+                <kbd className="keyCap">E</kbd> {near}
+              </span>
+              {nearMore && (
+                <span className="talkPromptRow talkPromptSwitch">
+                  <kbd className="keyCap wide">W/S</kbd> Switch action
+                </span>
+              )}
+            </div>
           )
         )}
         {died && (

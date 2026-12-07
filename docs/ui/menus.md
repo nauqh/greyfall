@@ -90,8 +90,9 @@ colour that is truly the screen's own carries an `/* own colour: why */` note.
   keys and the word capitalised.
 - **A key message with no screen of its own is a `.keySlip`** (`globals.css`):
   a `KeyHints` strip on a slip of the menu's paper, its top edge inked like the
-  rest. The title's keys, the field's E prompt and the sack nudge are one. Place
-  it by layout, not a `-50%` shift: off the pixel grid its thin ink blurs.
+  rest. The title's keys and the sack nudge are one; the field's E prompt is not,
+  it keeps the map labels' outlined lettering. Place a slip by layout, not a
+  `-50%` shift: off the pixel grid its thin ink blurs.
 - **Every screen's keys sit inside it**, never apart over the world. A panel's
   are its footer (`.panelKeys`, through `SidePanel`'s or `TravelPane`'s
   `foot`): inside the paper, left-aligned, in the panel's ink under one rule.
