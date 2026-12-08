@@ -4512,6 +4512,23 @@ function fen(): AreaMap {
     const a = near(c, r).a;
     return a < 1.5 * Math.PI ? 0 : a < 2.5 * Math.PI ? 1 : a < 3.5 * Math.PI ? 2 : 3;
   };
+  // The coil's arcs run smooth at its tops, bottoms and sides: the water bites their shores in bays, never so deep it
+  // cuts the causeway or joins two turns, and clear of the stairs, the mound and the walks.
+  const shoal = noise("fen:shoal", 2.5);
+  const stairAt = steps.map((st) => coil.find((q) => q.a >= st.a)!);
+  const keep = (c: number, r: number) => t.paths.has(`${c},${r}`) || Math.hypot(c - cx, (r - cy) * 1.3) < 14 || stairAt.some((p) => Math.hypot(c - p.c, r - p.r) < 6);
+  const beside = (c: number, r: number, ch: string) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dc, dr]) => t.at(c + dc!, r + dr!) === ch);
+  for (const bite of [0, -0.3]) {
+    const shore: [number, number][] = [];
+    t.grid.forEach((line, r) => line.forEach((ch, c) => ch === "." && shoal(c, r) < bite && !keep(c, r) && beside(c, r, "~") && shore.push([c, r])));
+    for (const [c, r] of shore) t.put(c, r, "~");
+  }
+  // Out on the open water west and north, well off the coil, the two causeways swell and pinch as shoal.
+  for (const grow of [0, 0.4]) {
+    const bank: [number, number][] = [];
+    t.grid.forEach((line, r) => line.forEach((ch, c) => ch === "~" && (c < 11 || r < 7) && shoal(c, r) > grow && beside(c, r, ".") && bank.push([c, r])));
+    for (const [c, r] of bank) t.put(c, r, ".");
+  }
   const tierNames = ["Causeway Landing", "Eel Shallows", "The Drowned Village", "Lizard Warren"];
   for (let k = 1; k <= 3; k++) {
     const keys = new Set<string>();
@@ -4589,7 +4606,7 @@ function fen(): AreaMap {
   for (const [turns, out, art] of [[0.82, 2, "house1"], [0.86, -2, "house2"], [0.9, 2, "house3"], [0.94, -2, "house1"], [0.98, 2, "house2"]] as const) prop(art, ...spot(turns, 0, out), purple);
   for (const turns of [0.84, 0.96]) prop("deadTree", ...spot(turns, 0, -3.5), { scale: 0.6 });
   prop("bones", ...spot(0.92, 0, 0));
-  who("skull", ...spot(0.83, 0, 0), { to: to(spot(0.97, 0, 0)) });
+  who("skull", ...spot(0.83, 0, 0), { to: to(spot(0.95, 0, 0)) });
   who("skull", ...spot(0.9, 2, 0));
   for (const turns of [1.08, 1.16]) who("snake", ...spot(turns, 0, -1));
 
@@ -4602,7 +4619,7 @@ function fen(): AreaMap {
   for (const [along, out] of [[-1, 1], [1, 1]] as const) prop("meat", ...spot(1.47, along, out));
   for (const [along, out] of [[-2, -1], [2, -1]] as const) prop("bones", ...spot(1.47, along, out));
   who("shaman", ...spot(1.47, 1, 0));
-  crowd(t, rng, "lizard", to(spot(1.47, 0, 0)), 3, 3);
+  crowd(t, rng, "lizard", to(spot(1.47, 0, 0)), 3, 2);
   for (const out of [-1.5, 1.5]) who("lizard", ...spot(1.32, 0, out));
   who("monk", ...spot(1.6, 0, 0), { ...purple, to: to(spot(1.66, 0, 0)) });
 
