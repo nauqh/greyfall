@@ -2876,16 +2876,16 @@ const TINKER_ROCK = [
   "...^^^^^^^444444^^44444444^^^4444^^^^44444444wwww^44444^^^#>",
   "...^^^^^^^44444^^^^^44444^^^^^44^^^^^^4444444wwww^^4444^^##.",
   "...^^^^^^^444^^^^^^^^444^^^^^^^^^^^^^^^444444wwww^^444^^^##.",
-  "....^^^^^{444^^^^^^^^^^^^^^^^^^^^^^^^^^^^4444wwww^^^4444^##.",
-  "....^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^wwww^^4444^^##.",
-  ".....^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^wwww^^44444^^#.",
+  "....^^^^^{444^^^^^^^^^^^^^^^^^^^^^^^^^^^^4444wwwww^^4444^^##",
+  "....^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^wwww^^4444^^^^#",
+  ".....^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^www^^^44444^^##",
   ".....^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^##ww^^4444^^^##",
   "...#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^##ww^^44444}^##",
   "...#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^]#www^^^^^^^^#.",
   "..##^^^^^^^^^^^^^^^^^^^^^^^^^##^^^^^^^^^^^^^###www^^^^^^^##.",
-  "..##^^^^^^^^^^^^^^^^##^^^^^^####^^^^^^###^^^###ww^^^^^^^^^#.",
-  "..##^^^^^^^^^##^^^^####^^^^######^^^^####^^^##www^^^^^^^^###",
-  "..#[^^^^^^^^^###^^######^^########^^#####^^^##www^^^^^^^^^##",
+  "..##^^^^^^^^^^^^^^^^##^^^^^^####^^^^^^###^^^###w^^^^^^^##...",
+  "..##^^^^^^^^^##^^^^####^^^^######^^^^####^^^##wwww^^^^^.....",
+  "..#[^^^^^^^^^###^^######^^########^^#####^^^##wwww^^^^^^^^##",
   "..#######^^^#################################wwww^^^^^^^^^]#",
   "..###########################################www############",
   "...##########################################www##########..",
@@ -3105,7 +3105,7 @@ function crags(): AreaMap {
   for (const r of [21, 27]) prop("cannonSide", 100, r);
   prop("gnomeHut", 97, 26, pinned);
   prop("woodPile", 99, 27);
-  who("slingshot", 101, 32, { to: { col: 103, row: 33 } });
+  who("slingshot", 98, 32, { to: { col: 101, row: 33 } });
 
   // The Southern Spur: the gnomes' farms and the far watch over the sea.
   prop("watchtower", 70, 83);
@@ -4179,7 +4179,7 @@ function hollow(): AreaMap {
   t.shape(2, 54, 39, 7, 3.5, 0.55, "The Shell Isle");
   // The causeways draw as floor, so their sides read as a ruled shore: the lake's shores frayed, the causeways never cut.
   const raised = nearRaised(t);
-  fray(t, "hollow:shoal", 0, -0.3, (c, r) => raised.has(`${c},${r}`) || t.paths.has(`${c},${r}`));
+  for (let i = 0; i < 2; i++) fray(t, "hollow:shoal", 0, -0.3, (c, r) => raised.has(`${c},${r}`) || t.paths.has(`${c},${r}`));
 
   // The Stair Foot: where the Sinking Stair comes down from the tombs; the last fire before the water.
   t.fires.push({ col: 52, row: 9 });
@@ -5229,16 +5229,22 @@ function trollpit(): AreaMap {
   edgeWay(t, { col: 30, row: 6 }, { col: 30, row: 1 });
   const hollow = { col: 30, row: 22, rx: 18, ry: 13 };
   const ragged = noise("trollpit:hollow", 3);
+  const jag = noise("trollpit:jag", 2);
+  const sway = noise("trollpit:sway", 2);
   // Stands of pine left in the hollow, a rush broken on each, and the rim's pines pressing in at its middle.
   const stands = [[21, 17, 4, 2.6], [39, 28, 4, 2.6], [22, 28, 3, 2], [12, 22, 8, 2.8], [48, 22, 8, 2.8]] as const;
   // The pines wall all but the hollow and the road through it.
   // The roads in and out wander through the pines, straight only at the map's edge where they leave it.
   const bend = (r: number) => (r <= 3 || r >= 42 ? 0 : Math.round(Math.sin(r * 0.55) * 1.6));
-  // The hollow's own ellipse rounds its ends: a cut at fixed rows would rule them.
-  const open = (c: number, r: number): boolean =>
-    ((r < 14 || r > 30) && Math.abs(c - 30 - bend(r)) <= 1) ||
-    (((c - hollow.col) / hollow.rx) ** 2 + ((r - hollow.row) / hollow.ry) ** 2 < 1 + ragged(c, r) * 0.3 &&
-      stands.every(([x, y, rx, ry]) => ((c - x) / rx) ** 2 + ((r - y) / ry) ** 2 > 1 + ragged(c, r) * 0.1));
+  // The hollow's own ellipse rounds its ends: a cut at fixed rows would rule them. Each tile is read a couple of
+  // tiles off where it is, so the long flanks and the stands' flat crowns wander, and the road's verge with them.
+  const open = (c0: number, r0: number): boolean => {
+    // Skewed reads: noise() barely changes from one row to the next, which would leave the flanks ruled.
+    const [c, r] = [c0 + jag(c0 + r0 * 3, r0) * 3, r0 + sway(c0, r0 + c0 * 3) * 2.5];
+    return ((r < 14 || r > 30) && Math.abs(c - 30 - bend(r0)) <= 1.5) ||
+      (((c - hollow.col) / hollow.rx) ** 2 + ((r - hollow.row) / hollow.ry) ** 2 < 1 + ragged(c, r) * 0.3 &&
+        stands.every(([x, y, rx, ry]) => ((c - x) / rx) ** 2 + ((r - y) / ry) ** 2 > 1 + ragged(c, r) * 0.1));
+  };
   // A knoll of ash at the north-east, its stairs found at its flanks: no rush climbs it.
   t.shape(2, 37, 14, 4, 2.5, 0.35);
 
@@ -5248,9 +5254,9 @@ function trollpit(): AreaMap {
   }
   prop("bones", 36, 25);
   // The goblins who keep the bull: their huts and woodpiles on the rim, their spikes, and the vents glowing in the ash.
-  for (const [c, r] of [[17, 13], [44, 31]] as const) prop("goblinHut", c, r);
-  for (const [c, r] of [[20, 12], [41, 32], [15, 27]] as const) prop("woodPile", c, r);
-  for (const [c, r] of [[24, 11], [36, 11], [18, 31], [43, 13]] as const) prop("skullSpike", c, r);
+  for (const [c, r] of [[17, 13], [44, 29]] as const) prop("goblinHut", c, r);
+  for (const [c, r] of [[20, 12], [40, 30], [15, 27]] as const) prop("woodPile", c, r);
+  for (const [c, r] of [[24, 11], [36, 11], [18, 30], [43, 13]] as const) prop("skullSpike", c, r);
   for (const [c, r] of [[25, 21], [35, 18], [33, 29]] as const) prop("flame", c, r);
   for (const [c, r] of [[14, 18], [46, 26]] as const) prop("steam", c, r);
   // A dead pine alone mid-floor, south of where he waits: the nearest thing to break a rush on.
