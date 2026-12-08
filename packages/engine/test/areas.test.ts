@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { FLYING, MAPPED_AREAS, NPCS, STRAT_COLS, canStep, SEA_KINDS, areaMap, cellKey, footprint, isSlope, isWalkable, level, solidCells, stairLean, stepsFrom, useIsland, type Cell } from "../src/index.ts";
+import { FLYING, MAPPED_AREAS, NPCS, STRAT_COLS, canStep, clearOfHigher, SEA_KINDS, areaMap, cellKey, footprint, isSlope, isWalkable, level, solidCells, stairLean, stepsFrom, useIsland, type Cell } from "../src/index.ts";
 
 function reach(from: Cell, shut: ReadonlySet<number> = new Set()): Set<number> {
   const seen = new Set([cellKey(from)]);
@@ -68,6 +68,13 @@ describe.each(MAPPED_AREAS)("the %s area map", (id) => {
     const near = (col: number, row: number) => [-1, 0, 1].some((dr) => [-1, 0, 1].some((dc) => isSlope(col + dc, row + dr)));
     const on = m.props.filter((p) => ["tree", "rock", "bush"].includes(p.art) && near(Math.round(p.col), Math.round(p.row)));
     expect(on.map((p) => `${p.art} at ${p.col},${p.row}`)).toEqual([]);
+  });
+
+  it("keeps its rocks clear of higher ground, off the edge above or beside them", () => {
+    if (m.base === "rock") return;
+    useIsland(m.island);
+    const on = m.props.filter((p) => p.art === "rock" && !clearOfHigher(p.col, p.row));
+    expect(on.map((p) => `rock at ${p.col},${p.row}`)).toEqual([]);
   });
 
   it("walks every walker's beat on foot, round the cliffs and by the stairs", () => {

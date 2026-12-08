@@ -14,6 +14,7 @@ export {
   isForest,
   isHigh,
   isLand,
+  clearOfHigher,
   isSlope,
   isWalkable,
   level,

@@ -146,7 +146,7 @@ import { CELL, buildMap, loadGroundColours, trailTiles } from "./islandMap";
 import { gives, sackItem } from "./goods";
 import { ITEM_ICON } from "./itemIcons";
 import { runDeath, runEnter, runFelled, runKill, runOff, runTick } from "./runlog";
-import { STRAT_COLS, STRAT_ROWS, at, climbsStair, findPath, isForest, isLand, isSlope, isWalkable, level, stairLean } from "./stratMap";
+import { STRAT_COLS, STRAT_ROWS, at, clearOfHigher, climbsStair, findPath, isForest, isLand, isSlope, isWalkable, level, stairLean } from "./stratMap";
 import { DEPTH, addDecor, cloudCover, loadTerrain, prepareTerrain, standing } from "./terrain";
 import { HAND } from "./ui";
 import { BLOCK, BONES, BOSS_MUSIC, CLASH, CLICK, COINS, CONFIRM, CRACKLE, DASH, ERROR, FALL, GLASS, GUARD_BREAK, HERALD, HIT, HURT, LATCH, LEATHER, LIT, loop, ONWARD, PAGE, play, STEP, SWING, TROLL_CHARGE, TROLL_DAZED, TROLL_FALL, TROLL_GROWL, TROLL_LAND, TROLL_ROAR, TROLL_ROCK, TROLL_SLAM, TROLL_STEP, TROLL_TELL } from "../app/sound";
@@ -610,21 +610,6 @@ const PAWN_ACT: Record<string, { idle: string; move?: string; work?: string; hau
   wood: { idle: "Pawn/Pawn_Idle Wood.png", move: "Pawn/Pawn_Run Wood.png" },
   gold: { idle: "Pawn/Pawn_Idle Gold.png", move: "Pawn/Pawn_Run Gold.png" },
 };
-
-/** Whether a rock on this tile stands clear of higher ground: nothing higher, and no cliff face, beside it or in the
- *  row above, where its stone would reach up onto the higher ground's edge. */
-function clearOfHigher(col: number, row: number): boolean {
-  const [c, r] = [Math.floor(col), Math.floor(row)];
-  const own = level(c, r);
-  for (let dr = -1; dr <= 0; dr++) {
-    for (let dc = -1; dc <= 1; dc++) {
-      const [x, y] = [c + dc, r + dr];
-      if (!isLand(x, y)) continue;
-      if (level(x, y) > own || (level(x, y) === own && level(x, y - 1) > own)) return false;
-    }
-  }
-  return true;
-}
 
 /** Trees by area: the big animated pines in the Emberwood, dead wood on the moor and in the grey. */
 const BIG_TREE: Sheet[] = [

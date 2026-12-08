@@ -69,6 +69,7 @@ export {
   isOpen,
   isSlope,
   isWalkable,
+  clearOfHigher,
   level,
   buildSlots,
   mineSlots,

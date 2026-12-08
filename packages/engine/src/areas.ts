@@ -1141,7 +1141,7 @@ function chapel(): AreaMap {
   prop("house2", 80, 32, home);
   // The casting pit, where the bells were cast and lowered down the pier: the mould, the founders' tools, a Keeper
   // breaking the old bell.
-  prop("rock", 67.4, 35.6, { scale: 1.2, fixed: true });
+  prop("rock", 67.4, 36.6, { scale: 1.2, fixed: true });
   prop("tools", 65, 38);
   who("pawn", 66, 36, { ...keeper, act: "hammer" });
   // The pier: lanterns at the lift's head, the watchtower over the Harbour road; the lift running, Brenna's work goes
@@ -1913,7 +1913,7 @@ function harbour(): AreaMap {
   for (const x of [41.4, 44.4, 47.4]) prop("tree", x, 19.6, { fixed: true });
   // Under the spur: the sisters' headstones in a row along the ledge; their pool at the foot, and the door under the
   // altar staked shut till Ysolde tells of the way.
-  for (const x of [36.4, 37.8, 41.2, 44.2]) prop("rock", x, 25.4, { scale: 0.55, fixed: true });
+  for (const x of [36.4, 37.8, 41.2, 44.2]) prop("rock", x, 26.4, { scale: 0.55, fixed: true });
   for (const [c, r] of [[37, 30], [42, 28]] as const) prop("bush", c, r);
   prop("bones", 44, 30);
   for (const r of [28, 30]) prop("skullSpike", 35, r, { unless: "sistersStair" });
@@ -2101,7 +2101,7 @@ function harbour(): AreaMap {
   prop("cave", 100, 20, { fixed: true });
   // The upper bench: the old mine in the crest's face, in its west corner.
   prop("goldMine", 91, 21, { fixed: true });
-  for (const [c, r, scale] of [[88.4, 21.3, 1], [93.3, 21.3, 0.6]] as const) prop("rock", c, r, { scale, fixed: true });
+  for (const [c, r, scale] of [[88.4, 22.3, 1], [93.3, 22.3, 0.6]] as const) prop("rock", c, r, { scale, fixed: true });
   // The draws of the crowd that stood here once, so the woods grown after keep their places.
   for (let i = 0; i < 12; i++) rng.next();
   // The crest, split by a gully under the crag: its west half up the west stair, its east half only by the long way round
@@ -2110,14 +2110,14 @@ function harbour(): AreaMap {
   prop("watchtower", 97, 13, { fixed: true });
   who("archer", 97, 13.25, { ...blue, perch: 1.85 });
   for (const c of [93, 99]) prop("goldMine", c, 17, { fixed: true });
-  for (const [c, r] of [[90.6, 17.4], [101.4, 17.4]] as const) prop("rock", c, r, { fixed: true });
+  for (const [c, r] of [[90.6, 18.4], [101.4, 18.4]] as const) prop("rock", c, r, { fixed: true });
   // The lower bench: the new mine in the corner between the upper bench's face and the sea, and a shed for the tools.
   prop("goldMine", 98, 26, { fixed: true });
   for (const [c, r] of [[95.6, 26.4], [96.3, 27.3]] as const) prop("rock", c, r, { fixed: true });
   prop("house3", 99, 29, blue);
   // The far shelf down the east stair, a step off the lower bench's corner: a mine over the sea.
   prop("goldMine", 104, 24, { fixed: true });
-  prop("rock", 106.4, 23.4, { fixed: true });
+  prop("rock", 106.4, 24.4, { fixed: true });
   // Trees in clumps where the work leaves room: on the crag and its north slope, the east crest's end, the upper bench
   // below the cave, and the lower bench's corners.
   for (const [c, r] of [[95, 12], [99.2, 12.3], [93, 12], [101.6, 13.3], [101, 15], [102.2, 15.3], [101, 22], [102.3, 22.4], [99.2, 23.1],
@@ -2271,7 +2271,7 @@ function harbour(): AreaMap {
   // stones a row down off the cliff faces they would land on here.
   for (const [c, r] of [[18.6, 3.5], [5.2, 6.6], [19.9, 4.8], [22.4, 6.2], [12.4, 10.8]] as const) prop("tree", sx(c), 41 + r, pinned);
   for (const [c, r] of [[9.4, 10.6], [18.6, 12.5], [3.3, 12.6], [21.4, 10.6]] as const) prop("bush", sx(c), 41 + r, pinned);
-  for (const [c, r] of [[23, 12.6], [14.6, 10.3]] as const) prop("rock", sx(c), 41 + r, pinned);
+  for (const [c, r] of [[23, 13.6], [14.6, 10.3]] as const) prop("rock", sx(c), 41 + r, pinned);
   for (const [c, r] of [[12.2, 16.8], [16.4, 16.4], [8.6, 17.4], [24.6, 17]] as const) prop("waterRock", sx(c), 41 + r, pinned);
   // Each at its post, as the title has them, set off their buildings here by the title's own offsets (the town is wider,
   // its buildings are not): the monk before the chapel, a warrior before the barracks, an archer at the butts, a lancer
@@ -2495,7 +2495,7 @@ function emberwood(): AreaMap {
   for (const [c, r] of [[109, 59], [111, 60], [107, 60], [113, 61]] as const) prop("bones", c, r);
   // What the escort carried for the road, where they fell.
   prop("goldStone", 116, 61, pinned);
-  for (const [c, r] of [[104, 58], [119, 58], [116, 64]] as const) prop("rock", c, r);
+  for (const [c, r] of [[104, 58], [120, 58], [116, 64]] as const) prop("rock", c, r);
   crowd(t, rng, "spear", { col: 103, row: 61 }, 3, 2);
   prop("skullSpike", 103, 60);
 
@@ -2583,7 +2583,7 @@ function emberwood(): AreaMap {
   // boulders, shooting down on the Pine Ford road, their dens in a row at the back; the Grey has the bluff's trees.
   for (const [c, r] of [[22, 48], [26, 49], [30, 48]] as const) prop("goblinHut", c, r, pinned);
   for (const [c, r] of [[21, 43], [24, 43], [31, 44]] as const) who("gnoll", c, r);
-  for (const [c, r] of [[22, 42], [25, 42], [32, 43]] as const) prop("rock", c, r, pinned);
+  for (const [c, r] of [[22, 42], [25, 42], [33, 43]] as const) prop("rock", c, r, pinned);
   crowd(t, rng, "spear", { col: 26, row: 46 }, 3, 2);
   t.campfires.push({ col: 27, row: 46 });
   prop("skullSpike", 26, 43);
@@ -2962,7 +2962,7 @@ function crags(): AreaMap {
   for (const [c, r] of [[31, 31], [33, 31]] as const) prop("logPile", c, r);
   for (const c of [34, 38]) prop("cannon", c, 24);
   for (const [c, r] of [[36, 27], [11, 29]] as const) prop("goldStone", c, r);
-  for (const [c, r] of [[40, 22], [27, 21], [8, 24]] as const) prop("rock", c, r);
+  for (const [c, r] of [[42, 22], [27, 21], [8, 24]] as const) prop("rock", c, r);
 
   // Tinker Town at the rock's foot, after Lanternport: a terrace either side of the square in two steps, the yard and a
   // hut up on the back step and a row of huts on the front step's lip over the street, a stair at each end of each; the square with the fire and the
@@ -3017,7 +3017,7 @@ function crags(): AreaMap {
   for (const [c, r] of [[42, 37], [44, 38], [42, 40], [44, 41]] as const) prop("logPile", c, r);
   who("panda", 40, 39, { to: { col: 45, row: 40 } });
   who("panda", 38, 42, { to: { col: 43, row: 38 } });
-  for (const [c, r] of [[49, 18], [48, 24], [49, 27], [47, 30], [46, 43]] as const) prop("rock", c, r);
+  for (const [c, r] of [[49, 18], [48, 24], [49, 27], [47, 30], [44, 43]] as const) prop("rock", c, r);
   for (const [c, r] of [[45, 21], [46, 27], [44, 31]] as const) prop("bush", c, r);
   t.grove(43, 23, 3, 4, 0.55);
 
@@ -3081,7 +3081,7 @@ function crags(): AreaMap {
   prop("sconce", 72, 82);
   for (const [c, r] of [[61, 70], [66, 72]] as const) prop("gnomeHut", c, r);
   for (const [c, r] of [[60, 81], [63, 84], [74, 85]] as const) prop("bush", c, r);
-  for (const [c, r] of [[57, 82], [76, 80]] as const) prop("rock", c, r);
+  prop("rock", 76, 80);
   prop("goldStone", 64, 79);
   who("gnome", 66, 80, { to: { col: 74, row: 82 } });
 

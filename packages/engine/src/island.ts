@@ -110,6 +110,21 @@ export function isWalkable(col: number, row: number): boolean {
   return isLand(col, row) && !isForest(col, row) && !castsCliff(col, row - 1);
 }
 
+/** Whether a rock on this tile stands clear of higher ground: nothing higher, and no cliff face, beside it or in the
+ *  row above, where its stone would reach up onto the higher ground's edge. */
+export function clearOfHigher(col: number, row: number): boolean {
+  const [c, r] = [Math.floor(col), Math.floor(row)];
+  const own = level(c, r);
+  for (let dr = -1; dr <= 0; dr++) {
+    for (let dc = -1; dc <= 1; dc++) {
+      const [x, y] = [c + dc, r + dr];
+      if (!isLand(x, y)) continue;
+      if (level(x, y) > own || (level(x, y) === own && level(x, y - 1) > own)) return false;
+    }
+  }
+  return true;
+}
+
 /** One move to a neighbouring cell. The level only changes on a ramp, one
  *  level at a time, from a slope's top straight down to its foot or back up,
  *  or on a diagonal-stairs island only along the slope. Other diagonals stay
