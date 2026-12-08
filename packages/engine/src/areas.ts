@@ -2495,7 +2495,9 @@ function emberwood(): AreaMap {
   for (const [c, r] of [[109, 59], [111, 60], [107, 60], [113, 61]] as const) prop("bones", c, r);
   // What the escort carried for the road, where they fell.
   prop("goldStone", 116, 61, pinned);
-  for (const [c, r] of [[104, 58], [120, 58], [116, 64]] as const) prop("rock", c, r);
+  for (const [c, r] of [[104, 58], [116, 64]] as const) prop("rock", c, r);
+  // A dead tree shuts the step's east end against the ledge, where a rock would lean on its face.
+  prop("deadTree", 119, 58, { scale: 0.7 });
   crowd(t, rng, "spear", { col: 103, row: 61 }, 3, 2);
   prop("skullSpike", 103, 60);
 
@@ -2583,7 +2585,8 @@ function emberwood(): AreaMap {
   // boulders, shooting down on the Pine Ford road, their dens in a row at the back; the Grey has the bluff's trees.
   for (const [c, r] of [[22, 48], [26, 49], [30, 48]] as const) prop("goblinHut", c, r, pinned);
   for (const [c, r] of [[21, 43], [24, 43], [31, 44]] as const) who("gnoll", c, r);
-  for (const [c, r] of [[22, 42], [25, 42], [33, 43]] as const) prop("rock", c, r, pinned);
+  for (const [c, r] of [[22, 42], [25, 42]] as const) prop("rock", c, r, pinned);
+  prop("deadTree", 32, 43, { scale: 0.7, fixed: true });
   crowd(t, rng, "spear", { col: 26, row: 46 }, 3, 2);
   t.campfires.push({ col: 27, row: 46 });
   prop("skullSpike", 26, 43);
