@@ -4177,6 +4177,9 @@ function hollow(): AreaMap {
 
   // The Shell Isle rises in one step, a stair at each front corner; the Shell Below sleeps on top.
   t.shape(2, 54, 39, 7, 3.5, 0.55, "The Shell Isle");
+  // The causeways draw as floor, so their sides read as a ruled shore: the lake's shores frayed, the causeways never cut.
+  const raised = nearRaised(t);
+  fray(t, "hollow:shoal", 0, -0.3, (c, r) => raised.has(`${c},${r}`) || t.paths.has(`${c},${r}`));
 
   // The Stair Foot: where the Sinking Stair comes down from the tombs; the last fire before the water.
   t.fires.push({ col: 52, row: 9 });
@@ -4202,7 +4205,8 @@ function hollow(): AreaMap {
   prop("monastery", 95, 40, purple);
   t.fires.push({ col: 90, row: 46 });
   crowd(t, rng, "monk", { col: 92, row: 44 }, 2, 3, purple);
-  who("shaman", 97, 45);
+  // The shaman keeps up the shore from them, so the Pilgrims' fire can be rested at.
+  who("shaman", 99, 37);
   prop("goldStone", 98, 47);
 
   // Sinkhole Landing: a dead end where the Fen's water falls in, and whatever fell with it.
@@ -5341,6 +5345,9 @@ function web(): AreaMap {
   t.shape(2, 44, 22, 3, 2, 0.3);
   prop("bones", 26, 29);
   for (const [c, r] of [[29, 4], [29, 39]] as const) prop("sconce", c, r);
+  // What fell in, sucked dry, round the hollows' walls; the gold she keeps as she keeps anything, up on her shelves.
+  for (const [c, r] of [[22, 13], [37, 13], [15, 20], [45, 26], [19, 30], [40, 30], [24, 33], [36, 33], [13, 23], [47, 25]] as const) prop("bones", c, r);
+  for (const [c, r] of [[15, 25], [44, 21], [21, 16], [39, 16]] as const) prop("goldStone", c, r);
   who("weaver", 30, 23, { scale: 2.2 });
   t.bosses.push({ name: "The Weaver", area: "web", col: 30, row: 23 });
 
@@ -5489,6 +5496,10 @@ function peak(): AreaMap {
   for (const [c, r] of [[33, 9], [24, 11]] as const) prop("logPile", c, r);
   prop("woodPile", 32, 11);
   for (const [c, r] of [[17, 25], [38, 13], [25, 32], [39, 30]] as const) prop("stump", c, r);
+  // Round the rim, the bamboo he cut and left, the scrub, the crane's spare timber and tools.
+  for (const [c, r] of [[16, 30], [43, 19], [36, 32]] as const) prop("stump", c, r);
+  for (const [c, r] of [[13, 18], [44, 26], [12, 25], [42, 15]] as const) prop("bush", c, r);
+  for (const [c, r, art] of [[29, 8, "logStack"], [27, 9, "tools"], [14, 15, "woodPile"]] as const) prop(art, c, r);
   who("oldBamboo", 28, 22);
   t.bosses.push({ name: "Old Bamboo", area: "peak", col: 28, row: 22 });
 
