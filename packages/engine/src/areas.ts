@@ -3812,6 +3812,21 @@ function steps(): AreaMap {
   const decks = t.span(3, 63, 17, 13, 2);
   // The Bell Isle: a raised ruin on its own mound.
   t.shape(2, 36, 30, 6, 4, 0.35, "The Bell Isle");
+  // The isles' rims run smooth on their blobs: every rim swells and is bitten in bays, two tiles clear of the raised
+  // ground and the span, whose stairs finish() needs left as they are. The bridges come after, so are never cut.
+  const cloud = noise("steps:rim", 2.5);
+  const beside = (c: number, r: number, ch: string) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dc, dr]) => t.at(c + dc!, r + dr!) === ch);
+  const raised = new Set<string>();
+  const near = (x: number, y: number) => { for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) raised.add(`${x + dc},${y + dr}`); };
+  for (const sh of t.shapes) for (const k of sh.keys) near(...(k.split(",").map(Number) as [number, number]));
+  for (const d of decks) near(d.col, d.row);
+  const rim: [number, number, string][] = [];
+  t.grid.forEach((line, r) => line.forEach((ch, c) => {
+    if (raised.has(`${c},${r}`)) return;
+    if (ch === "~" && cloud(c, r) > 0.2 && beside(c, r, ".")) rim.push([c, r, "."]);
+    if (ch === "." && cloud(c, r) < -0.3 && beside(c, r, "~")) rim.push([c, r, "~"]);
+  }));
+  for (const [c, r, ch] of rim) t.put(c, r, ch);
 
   // Every bridge runs from well inside one isle to a stair's foot or deep into the next: a ragged rim never leaves one short.
   t.bridge({ col: 100, row: 16 }, { col: 110, row: 16 }, 3);
@@ -3830,8 +3845,10 @@ function steps(): AreaMap {
   // Cloud Pier: where the rope bridge from the Gilded City lands; the guard's last post.
   t.fires.push({ col: 99, row: 18 });
   prop("tower", 103, 13, gold);
-  who("archer", 102, 15, gold);
-  who("bee", 96, 13);
+  who("archer", 103.25, 13.25, { ...gold, perch: 1.85 });
+  // The pier the barges tied up at: its lanterns, the last barge's timber, the toll in gold nobody came for.
+  for (const r of [14, 18]) prop("sconce", 107, r);
+  for (const [c, r, art] of [[104, 20, "logStack"], [95, 21, "woodPile"], [98, 13, "goldStone"]] as const) prop(art, c, r);
 
   // The Broken Stair: a ruined way-tower on each step, the wind's harpies (bats) about it.
   prop("tower", 75, 25, blue);
@@ -3840,12 +3857,18 @@ function steps(): AreaMap {
   who("bat", 82, 18);
   who("bat", 78, 28);
   who("skull", 84, 25, { to: { col: 76, row: 25 } });
+  // What fell off the way-towers, and the dead on the steps under them.
+  prop("rock", 86, 21);
+  for (const [c, r] of [[76, 21], [81, 24], [88, 24], [72, 24], [83, 27]] as const) prop("bones", c, r);
 
   // The Windward Rest: a fire on the high isle, an old house where the steps' keepers slept.
   t.fires.push({ col: 58, row: 18 });
   prop("house3", 55, 15, gold);
   prop("goldStone", 62, 15);
   who("monk", 60, 17, { ...gold, to: { col: 56, row: 19 } });
+  // The keepers' bunkhouse under the rest, their wood and tools, the isle gone back to scrub.
+  prop("house1", 54, 23, gold);
+  for (const [c, r, art] of [[61, 21, "woodPile"], [57, 25, "tools"], [50, 24, "bush"], [64, 25, "bush"]] as const) prop(art, c, r);
 
   // The Hanging Graves: the fallen of the Steps, laid out on a drifting field.
   for (const [c, r] of [[52, 38], [56, 36], [60, 37], [64, 39], [54, 43], [62, 44]] as const) prop("skullSpike", c, r);
@@ -3853,12 +3876,16 @@ function steps(): AreaMap {
   for (const [c, r] of [[50, 36], [67, 38]] as const) prop("deadTree", c, r, { scale: 0.7 });
   crowd(t, rng, "skull", { col: 58, row: 40 }, 4, 5);
   who("skullGuard", 58, 44);
+  for (const [c, r] of [[56, 46], [60, 46], [64, 46], [66, 36]] as const) prop("skullSpike", c, r);
+  for (const [c, r] of [[55, 39], [63, 41]] as const) prop("bones", c, r);
 
   // The Bell Isle: the ruin of the Steps' bell tower, its warden on the raised floor.
   prop("monastery", 36, 30, blue);
   for (const [c, r] of [[33, 29], [40, 29]] as const) prop("tower", c, r, blue);
   who("warrior", 36, 32, { ...blue, to: { col: 38, row: 32 } });
   who("bat", 32, 36);
+  prop("rock", 29, 34);
+  for (const [c, r] of [[34, 35], [39, 36], [43, 33]] as const) prop("bones", c, r);
 
   // Watch Isle: the Watch Lift down to the Keep, chained from here.
   t.fires.push({ col: 12, row: 47 });
@@ -3868,18 +3895,26 @@ function steps(): AreaMap {
   who("lancer", 11, 49, { ...blue, to: { col: 18, row: 49 } });
   // A watchman at the lift's chain, keeping it fast.
   who("pawn", 16, 47, { ...blue, act: "hammer", flip: true });
+  // The watch's quarters and its wood; a second man at the chain, another feeding the fire, none of them relieved.
+  prop("house1", 19, 50, blue);
+  for (const [c, r, art] of [[8, 48, "woodPile"], [18, 46, "logStack"]] as const) prop(art, c, r);
+  for (const [c, r] of [[13, 43], [19, 48]] as const) prop("sconce", c, r);
+  who("pawn", 12, 45, { ...blue, act: "hammer" });
+  who("pawn", 9, 49, { ...blue, act: "wood", to: { col: 12, row: 48 } });
 
   // The Hermit's Rock: an old monk who never went down, and what he kept.
   prop("house1", 26, 9, gold);
   prop("goldStone", 29, 12);
   who("monk", 24, 11, { ...gold, to: { col: 28, row: 12 } });
+  for (const [c, r, art] of [[23, 8, "bush"], [30, 9, "bush"], [22, 12, "woodPile"], [28, 8, "tools"]] as const) prop(art, c, r);
 
   // The Gold Wreck: a gnome barge that fell short of the isle and hangs off its edge in the sky, its timbers and gold
   // spilt across the rock, the imps picking it over.
   prop("boat", 97, 55, { scale: 1.6 });
   for (const [c, r] of [[86, 52], [90, 55], [84, 56], [92, 51], [93, 56]] as const) prop("goldStone", c, r);
   for (const [c, r] of [[88, 53], [92, 54], [86, 57]] as const) prop("woodPile", c, r);
-  crowd(t, rng, "imp", { col: 89, row: 55 }, 3, 3);
+  crowd(t, rng, "imp", { col: 89, row: 55 }, 3, 3, { act: "hammer", walk: false });
+  for (const [c, r, art] of [[84, 53, "goldStone"], [89, 58, "goldStone"], [95, 52, "rock"]] as const) prop(art, c, r);
 
   const exits: AreaExit[] = [
     { to: "gilded", name: "Cloud Bridge", kind: "open", at: { col: 110, row: 16 } },
