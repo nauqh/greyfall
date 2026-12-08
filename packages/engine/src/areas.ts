@@ -755,6 +755,31 @@ function heap(t: Builder, col: number, row: number): void {
 }
 
 /**
+ * A rim the blobs drew smooth, frayed in bays and bulges: wall beside land becomes land where `seed`'s noise is over
+ * `grow`, land beside wall becomes wall where it is under `bite`, except where `spare` holds. Run it before finish().
+ */
+function fray(t: Builder, seed: string, grow: number, bite: number, spare: (c: number, r: number) => boolean = () => false): void {
+  const n = noise(seed, 2.5);
+  const beside = (c: number, r: number, ch: string) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dc, dr]) => t.at(c + dc!, r + dr!) === ch);
+  const out: [number, number, string][] = [];
+  t.grid.forEach((line, r) => line.forEach((ch, c) => {
+    if (spare(c, r)) return;
+    if (ch === "~" && n(c, r) > grow && beside(c, r, ".")) out.push([c, r, "."]);
+    if (ch === "." && n(c, r) < bite && beside(c, r, "~")) out.push([c, r, "~"]);
+  }));
+  for (const [c, r, ch] of out) t.put(c, r, ch);
+}
+
+/** Every tile within two of raised ground or a deck: ground moved round a table's stairs makes finish() flatten it. */
+function nearRaised(t: Builder, decks: readonly Cell[] = []): Set<string> {
+  const near = new Set<string>();
+  const add = (x: number, y: number) => { for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) near.add(`${x + dc},${y + dr}`); };
+  for (const sh of t.shapes) for (const k of sh.keys) add(...(k.split(",").map(Number) as [number, number]));
+  for (const d of decks) add(d.col, d.row);
+  return near;
+}
+
+/**
  * The Keep, the castle's crown: the castle between the Harbour and the Burg, its
  * gate off the Burg's west ward shut until the Ember Key is carried, and the one
  * ward of Highward that held. In through the Keep Gate's bastion on the east, along
@@ -3633,21 +3658,9 @@ function gilded(): AreaMap {
   // The Throne Isle, raised to the lower city's height and reached only by the Gilded Span.
   t.shape(2, 98, 34, 7, 6, 0.3, "The Throne Isle");
   const decks = t.span(2, 79, 33, 13, 2);
-  // The isles' rims run smooth on their blobs: every rim swells and is bitten in bays, the bridges never cut, and two
-  // tiles clear of the raised ground and the span, whose stairs finish() needs left as they are.
-  const cloud = noise("gilded:rim", 2.5);
-  const beside = (c: number, r: number, ch: string) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dc, dr]) => t.at(c + dc!, r + dr!) === ch);
-  const raised = new Set<string>();
-  const near = (x: number, y: number) => { for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) raised.add(`${x + dc},${y + dr}`); };
-  for (const sh of t.shapes) for (const k of sh.keys) near(...(k.split(",").map(Number) as [number, number]));
-  for (const d of decks) near(d.col, d.row);
-  const rim: [number, number, string][] = [];
-  t.grid.forEach((line, r) => line.forEach((ch, c) => {
-    if (raised.has(`${c},${r}`) || t.paths.has(`${c},${r}`)) return;
-    if (ch === "~" && cloud(c, r) > 0.2 && beside(c, r, ".")) rim.push([c, r, "."]);
-    if (ch === "." && cloud(c, r) < -0.3 && beside(c, r, "~")) rim.push([c, r, "~"]);
-  }));
-  for (const [c, r, ch] of rim) t.put(c, r, ch);
+  // The isles' rims run smooth on their blobs: frayed, the bridges never cut, clear of the raised ground and the span.
+  const raised = nearRaised(t, decks);
+  fray(t, "gilded:rim", 0.2, -0.3, (c, r) => raised.has(`${c},${r}`) || t.paths.has(`${c},${r}`));
 
   // The main way through the isles: landing, market, the capital's west stair.
   t.road([6, 36], [20, 36], [32, 35], [48, 34], [50, 43]);
@@ -3812,21 +3825,9 @@ function steps(): AreaMap {
   const decks = t.span(3, 63, 17, 13, 2);
   // The Bell Isle: a raised ruin on its own mound.
   t.shape(2, 36, 30, 6, 4, 0.35, "The Bell Isle");
-  // The isles' rims run smooth on their blobs: every rim swells and is bitten in bays, two tiles clear of the raised
-  // ground and the span, whose stairs finish() needs left as they are. The bridges come after, so are never cut.
-  const cloud = noise("steps:rim", 2.5);
-  const beside = (c: number, r: number, ch: string) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dc, dr]) => t.at(c + dc!, r + dr!) === ch);
-  const raised = new Set<string>();
-  const near = (x: number, y: number) => { for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) raised.add(`${x + dc},${y + dr}`); };
-  for (const sh of t.shapes) for (const k of sh.keys) near(...(k.split(",").map(Number) as [number, number]));
-  for (const d of decks) near(d.col, d.row);
-  const rim: [number, number, string][] = [];
-  t.grid.forEach((line, r) => line.forEach((ch, c) => {
-    if (raised.has(`${c},${r}`)) return;
-    if (ch === "~" && cloud(c, r) > 0.2 && beside(c, r, ".")) rim.push([c, r, "."]);
-    if (ch === "." && cloud(c, r) < -0.3 && beside(c, r, "~")) rim.push([c, r, "~"]);
-  }));
-  for (const [c, r, ch] of rim) t.put(c, r, ch);
+  // The isles' rims run smooth on their blobs: frayed, clear of the raised ground and the span. The bridges come after.
+  const raised = nearRaised(t, decks);
+  fray(t, "steps:rim", 0.2, -0.3, (c, r) => raised.has(`${c},${r}`));
 
   // Every bridge runs from well inside one isle to a stair's foot or deep into the next: a ragged rim never leaves one short.
   t.bridge({ col: 100, row: 16 }, { col: 110, row: 16 }, 3);
@@ -5176,6 +5177,8 @@ function belfry(): AreaMap {
   t.shape(2, 22, 5, 2.5, 2, 0.3);
   edgeWay(t, { col: 23, row: 11 }, { col: 28, row: 11 });
   edgeWay(t, { col: 6, row: 11 }, { col: 1, row: 11 });
+  const raised = nearRaised(t);
+  fray(t, "belfry:rim", 0.2, -0.3, (c, r) => raised.has(`${c},${r}`) || t.roadSet.has(`${c},${r}`));
   t.fences.push({ col: 12, row: 7, w: 5, h: 3 });
   for (const c of [8, 22]) prop("tower", c, 5, { ...blue, fixed: true });
   // What the roof dropped: its stones and the frame's spare timbers, heaped at the rim.
@@ -5224,11 +5227,11 @@ function trollpit(): AreaMap {
   // The pines wall all but the hollow and the road through it.
   // The roads in and out wander through the pines, straight only at the map's edge where they leave it.
   const bend = (r: number) => (r <= 3 || r >= 42 ? 0 : Math.round(Math.sin(r * 0.55) * 1.6));
+  // The hollow's own ellipse rounds its ends: a cut at fixed rows would rule them.
   const open = (c: number, r: number): boolean =>
-    r < 11 || r > 33
-      ? Math.abs(c - 30 - bend(r)) <= 1
-      : ((c - hollow.col) / hollow.rx) ** 2 + ((r - hollow.row) / hollow.ry) ** 2 < 1 + ragged(c, r) * 0.12 &&
-        stands.every(([x, y, rx, ry]) => ((c - x) / rx) ** 2 + ((r - y) / ry) ** 2 > 1 + ragged(c, r) * 0.1);
+    ((r < 14 || r > 30) && Math.abs(c - 30 - bend(r)) <= 1) ||
+    (((c - hollow.col) / hollow.rx) ** 2 + ((r - hollow.row) / hollow.ry) ** 2 < 1 + ragged(c, r) * 0.3 &&
+      stands.every(([x, y, rx, ry]) => ((c - x) / rx) ** 2 + ((r - y) / ry) ** 2 > 1 + ragged(c, r) * 0.1));
   // A knoll of ash at the north-east, its stairs found at its flanks: no rush climbs it.
   t.shape(2, 37, 14, 4, 2.5, 0.35);
 
@@ -5531,6 +5534,9 @@ function sunhall(): AreaMap {
   // Two plinths either side of where it stands, cover to circle round to its back.
   t.shape(2, 26, 16, 2, 1.5, 0.3);
   t.shape(2, 42, 15, 2, 1.5, 0.3);
+  // The isles' rims frayed, the spans and the road never cut, clear of the gallery and the plinths.
+  const raised = nearRaised(t);
+  fray(t, "sunhall:rim", -0.1, -0.3, (c, r) => raised.has(`${c},${r}`) || t.paths.has(`${c},${r}`) || t.roadSet.has(`${c},${r}`));
   for (const [c, r] of [[23, 11], [45, 11], [23, 20], [45, 20]] as const) prop("tower", c, r, { ...gold, fixed: true });
   for (const [c, r] of [[8, 12], [8, 18], [57, 12], [57, 18]] as const) prop("sconce", c, r);
   for (const [c, r] of [[12, 13], [29, 12], [41, 18]] as const) prop("goldStone", c, r);
