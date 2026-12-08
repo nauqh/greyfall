@@ -58,7 +58,7 @@ then the status, its numbers alone. The
 quests run list, the picked quest's story and tasks, then where its task on hand
 leads: the place, its land, its blurb and the road there, as The Witcher 3's
 journal names a quest's region. The bestiary runs every kind down the left under
-framed family bars with how many of each are met (an unmet one a blurred shadow named Unknown), the picked one stood
+framed family bars with how many of each are felled (a kind never felled is not listed at all), the picked one stood
 in the middle as the sack stands its captain: its name over it, the figure, its oil in a slot under it, and its numbers
 two to a line ending on the list's last line, how many more falls learn them at the right of their head. Every
 ordinary kind is drawn at one pixel scale (a goblin as tall as the sack's captain) and a keeper of a way half again;

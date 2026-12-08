@@ -10,7 +10,6 @@ export const FAMILIES = {
   beast: "Beasts",
   dead: "The dead",
   taken: "The Grey's",
-  gnome: "Gnomes",
   stone: "Stone",
   masks: "The masks",
   outlaw: "Outlaws",
@@ -26,6 +25,8 @@ export const BEASTS: Record<string, { name: string; family: Family; about: strin
   boarChief: { name: "Goblin Chief", family: "goblin", about: "The rider off the Rampart Boar, afoot. It fights on after its mount." },
   thief: { name: "Thief", family: "outlaw", about: "A cutpurse who waits on the roads for whoever comes alone. Quick on its feet, and quicker with the knife." },
   skull: { name: "Skull", family: "dead", about: "The dead of the barrows, up and walking. They keep to the old kings' ground." },
+  skullGuard: { name: "Skull Guard", family: "dead", about: "One of the dead still crouched behind his shield where he fell. He holds the spot, and nothing past it." },
+  minotaurGuard: { name: "Bullman", family: "taken", about: "One of the horned, sworn to the Citadel's lords and taken at his post. The oath outlived him." },
   graveTotem: { name: "Grave Totem", family: "dead", about: "A totem set round the King's hall. While one stands, nothing reaches him." },
   taken: { name: "The Taken", family: "taken", about: "Soldiers the Grey took at their posts: no colour left, no one behind the eyes. They walk toward any warmth." },
   gnoll: { name: "Gnoll", family: "taken", about: "The Grey's dogs, folk call them. It keeps its distance and throws." },
@@ -35,10 +36,10 @@ export const BEASTS: Record<string, { name: string; family: Family; about: strin
   bat: { name: "Giant Bat", family: "beast", about: "A bat as wide as a man's arms. It keeps to the air." },
   bee: { name: "Bee", family: "beast", about: "A bee from Sunhold's gardens, the size of a fist. Where there is one, there are more." },
   bear: { name: "Bear", family: "beast", about: "A bear off the Northwood crag. They kept to the high ground, until one did not." },
+  panda: { name: "Bamboo-folk", family: "beast", about: "A keeper of a Brasscrag grove. They want nothing from anyone, and fight for their bamboo." },
   pandaCub: { name: "Panda Cub", family: "beast", about: "One of Old Bamboo's cubs. It runs at the first blow." },
   lizard: { name: "Lizard", family: "fen", about: "One of the lizard-folk of Stillmere, who stake their ground at the top of the stair." },
   shaman: { name: "Hex Shaman", family: "masks", about: "A mask of the barrows, who keeps the Old Law. It hexes from afar." },
-  slingshot: { name: "Slingshot Gnome", family: "gnome", about: "A gnome with a sling and a bag of stones, from the works under Sunhold. It shoots from the rocks." },
   gargoyle: { name: "Gargoyle", family: "stone", about: "A stone watcher on the belfry's far turret. It wakes when the Stone Warden is half broken." },
   troll: { name: "Cinder Troll", family: "beast", about: "The troll that keeps the Bull's Ring. A charge that meets the rocks leaves it dazed." },
   minotaur: { name: "Ember Bull", family: "beast", about: "The bull of the Ember Hollow. It lay on the goblins' fire, and kept the Ember Key." },
@@ -118,6 +119,18 @@ export const LORE: Record<string, string[]> = {
     "The bears kept to the Northwood crag's high ground, until the high ground went cold. One came down. The Lane House pays for it now, which tells you how the last few who met it fared.",
     "Its hide turns a plain swing; a strong attack lands whole. It does not flinch, and its blow is heavy and late. Roll away from the swipe, then step in with a strong attack while it recovers. Hunter's Oil bites deep.",
   ],
+  skullGuard: [
+    "Not every one of the dead got up to walk. Some never lay down: the last of a rank, the one at the crypt door, the man on the stair he was told to hold. The Grey or the cold or the Old Law, nobody agrees which, keeps them crouched there behind their shields. Keepers stake the ones they can reach.",
+    "It waits behind its shield until you are close, and the shield turns a plain blow. A strong attack breaks the guard. It will not follow far from its post; step back out of reach to catch your breath. Grave Oil bites into it.",
+  ],
+  minotaurGuard: [
+    "The horned were a herding people of the high pastures, who swore themselves to the Citadel's lords a long age ago and kept the walls for them. A bullman's oath is to a house, not a man. When the Citadel went grey its bullmen went grey with it, at their posts, and kept the oath. Highward's lords used to hire them.",
+    "Slow, and every blow heavy and late. It does not flinch at a plain blow; roll the swing and strike while it recovers. Salt Oil bites into it, as into any of the Grey's own.",
+  ],
+  panda: [
+    "The bamboo-folk came with the gold trade, when ships still put in, and stayed on Brasscrag's warm terraces. They grow bamboo for the gnomes' scaffolds and want nothing from anyone. Since the Grey took their grandsire they let no one in among the bamboo.",
+    "Heavy, and its fur turns a plain blow. It will not come out of its grove after you; leave by the way you came and it lets you go.",
+  ],
   pandaCub: [
     "The bamboo-folk came with the gold trade, when ships still put in, and stayed on Brasscrag's warm terraces. They grow bamboo for the gnomes' scaffolds and want nothing from anyone. They fight only for their bamboo, and for their own. The cubs fight for their grandsire.",
     "It runs at the first blow. Let it run; do not chase the ones that go. Every one that stays stands between you and the grandsire.",
@@ -133,10 +146,6 @@ export const LORE: Record<string, string[]> = {
   shaman: [
     "The masks keep the Old Law, an order older than the Order of the Hearth. They wear the old kings' faces, carved in bone, and they hex anyone who digs. Folk on the moor give them the road.",
     "It hexes from afar, and a hex slows whatever it bursts on: close the distance. Up close it is a man in a mask, and a man in a mask falls like any other.",
-  ],
-  slingshot: [
-    "Gnomes built Sunhold, and own none of it. Since no pay comes down from the sky, Brasscrag points every cannon on every rim at whoever comes up the road, and its young carry slings before they carry tools.",
-    "It shoots from the rocks, five tiles off. Get under its stones and it has little else, and little health. Where there is one sling there is often a cannon behind it.",
   ],
   gargoyle: [
     "Two bats roosted in the warm loft of Highward's belfry. Both of them are stone now. The one on the far turret wakes only when the Stone Warden is half broken.",

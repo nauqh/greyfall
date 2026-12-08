@@ -20,6 +20,12 @@ fight men for a fire. Each people answers the cold in its own way, and each
 answer is one of the answers men gave too: keep it, take it, wear it, let it
 go out.
 
+Each people stands on one side of the wanderer: folk who work and talk, or
+foes who fight. Never both, in any land. Gnomes and finfolk are folk.
+Goblins, gnolls, fenfolk, trolls, the horned, bamboo-folk and imps are foes,
+and none of them is a bystander or a named NPC anywhere. Only men are on both
+sides (thieves, the masks, the taken), each in their own colours.
+
 Men in Aurum do not have a word for all of them together. Lanternport says
 "the other folk" when it is being polite, and nothing when it is not.
 
@@ -27,7 +33,7 @@ Men in Aurum do not have a word for all of them together. Lanternport says
 
 | People | Folk call them | Country | What the cold did | What they want now | Art |
 | --- | --- | --- | --- | --- | --- |
-| Gnomes | tinkers | Brasscrag | Lost their kin to the sky, then their pay | Their share, owed for a hundred years | Gnome, Slingshot Gnome, huts, towers, cannons |
+| Gnomes | tinkers | Brasscrag | Lost their kin to the sky, then their pay | Their share, owed for a hundred years | Gnome, huts, towers, cannons |
 | Goblins | diggers | Emberwood | Ran up the Cut ahead of the cold | Fire, and never to go underground again | Torch Goblin, Spear Goblin, pig riders |
 | Gnolls | dogs | wherever the Grey is | Nothing: they followed it | Whatever the Grey leaves | Gnoll |
 | Lizard-folk | fenfolk | Stillmere | Slowed them, and the Stilled took their eggs | Their eggs back | Lizard |
@@ -49,8 +55,8 @@ and the Sky Bridge running and were paid in the leavings.
 
 Since the Cut no gold goes up and no pay comes down. Brasscrag is a rock full
 of gnomes who built a city in the sky, own none of it, and have every cannon
-on every rim pointed at whoever comes up the road. Their young carry
-slingshots before they carry tools.
+on every rim turned on the Sky Bridge, where the Grey's dogs came over in the
+fog. They do not fight the wanderer. They tell the wanderer what Sunhold owes.
 
 They count everything, and they remember every debt. Ask a gnome what Sunhold
 owes them and they will tell you to the coin.
@@ -136,8 +142,8 @@ where the gnomes' furnaces keep the ground warm, and sell it to the gnomes for
 scaffolds and lift-poles.
 
 They have not gone cold, because the groves are warm, and they want nothing
-from anybody. They fight only when someone cuts their bamboo, or comes at
-their own. Their grandsire, Old Bamboo, walked the wheel that winds the
+from anybody. Since the Grey took their grandsire they let no one in among
+the bamboo, and fight whoever comes. Their grandsire, Old Bamboo, walked the wheel that winds the
 gnomes' lift, up on the Tinker Peak, for bamboo. The Grey came over the Sky
 Bridge and took him at it. He sits on the peak and eats from habit, and his
 cubs stand round him and will not leave.
@@ -219,8 +225,7 @@ The other folk's names are in [GLOSSARY.md](../../GLOSSARY.md).
 1. **Can any of them join the band?** The band is Lancer, Archer, Monk, all
    men in blue. A fenfolk, one of the horned or a bamboo-folk can now be the hero, washed blue (see
    As the hero); the same wash would serve a companion.
-2. **Do any of them talk to the wanderer?** Today no folk who is not a man
-   speaks. One gnome trader in Brasscrag, or a fenfolk at the chapel stair,
-   would carry most of this file in two talks.
+2. **Do any of them talk to the wanderer?** Of the other folk only gnomes
+   do (Nim, Moss). The foe peoples never speak.
 3. **What is the finfolk word for the drowned who come back?** Keep it
    unsaid, or let it be the one thing a finfolk ever tells the wanderer?

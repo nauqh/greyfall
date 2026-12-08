@@ -17,7 +17,7 @@ Greets you: *"Not one step down. Not one."* Walked away from: *"Count's not done
   2. It's all written down. The paymaster wrote everything in his books, up in the Counting House.
   3. Get me that page and I'll know I'm not mad. Then I'll go home. Tally promises.
 - **lip**
-  1. Men say we goblins dug that hole. We did, every shovel of it. Men ask why. Go ask who paid.
+  1. Up top they say the goblins dug that hole. Goblins and me, every shovel of it. Go ask who paid.
   2. Not one step down. Count's not done.
 
 ### At Greyfall, the Pits, at the Crater's lip (39, 52), once **ledgerBurned**

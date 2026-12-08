@@ -1624,7 +1624,7 @@ function surface(rng: Rng): AtlasTier {
   for (const [c, r] of [[60, 9], [75, 9]] as const) prop("goldStone", c, r);
   t.fires.push({ col: 54, row: 14 });
   who("gnome", 57, 15, { to: { col: 63, row: 15 } });
-  who("slingshot", 64, 13);
+  who("gnome", 64, 13, { act: "hammer" });
   who("bear", 70, 19);
   who("bee", 60, 20);
   who("panda", 76, 13);

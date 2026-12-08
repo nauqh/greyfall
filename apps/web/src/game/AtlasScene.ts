@@ -617,10 +617,9 @@ const BIG_TREE: Sheet[] = [
   { file: "Terrain/Resources/Wood/Trees/Tree2.png", frame: 192, frameH: 256, anchor: 0.87, scale: 0.85 },
 ];
 
-/** What a thrower or a shooter lets fly: a spinning bone, an acorn, a hex bolt; a companion archer's arrow. */
+/** What a thrower or a shooter lets fly: a spinning bone, a hex bolt; a companion archer's arrow. */
 const MISSILE: Record<string, { key: string; file: string; frame?: number }> = {
   gnoll: { key: "missile_gnoll", file: `${EP}Gnoll/Gnoll_Bone.png`, frame: 64 },
-  slingshot: { key: "missile_slingshot", file: `${EP}Slingshot Gnome/Acorn_Projectile.png`, frame: 64 },
   shaman: { key: "missile_shaman", file: `${EP}Hex Shaman/Hex Shaman_Projectile.png`, frame: 128 },
   archer: { key: "arrow", file: "Units/Blue Units/Archer/Arrow.png" },
 };
@@ -1057,7 +1056,7 @@ interface Pile {
   shine?: Phaser.GameObjects.Image;
 }
 const FLAGS = "greyfall.flags";
-const npcLook = (n: Npc): Dweller => ({ kind: n.kind, col: n.at.col, row: n.at.row, color: n.kind === "gnome" || n.kind === "torch" ? undefined : (n.color ?? "blue"), act: n.act });
+const npcLook = (n: Npc): Dweller => ({ kind: n.kind, col: n.at.col, row: n.at.row, color: n.kind === "gnome" ? undefined : (n.color ?? "blue"), act: n.act });
 /**
  * Each underground map lit its own way: the rock's own dark, how much the open floor shows unlit, the colour its
  * lights cast. The Undercroft is torchlit masonry, the Deeps the darkest and lit ghost-green, the Hollow the

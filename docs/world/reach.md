@@ -316,8 +316,9 @@ Castle, Tower, Barracks, Archery, Monastery and three houses.
 | Purple | The Order, all three ways | The Drowned Chapel, Pilgrims' Rest, Stillmere chapel, the Ruined Chapel |
 | Red | Unused in the Atlas | Proposed: Stiltwater's pirates |
 
-The Enemy Pack carries the other peoples and the beasts. Peoples (see
-[peoples.md](peoples.md)): gnomes and their huts, towers and cannons,
+The Enemy Pack carries the other peoples and the beasts. A people is folk or
+foe, never both (see [peoples.md](peoples.md)): gnomes and finfolk are folk,
+the rest fight. Peoples: gnomes and their huts, towers and cannons,
 goblins, gnolls, fenfolk (lizards), trolls, the horned (minotaurs),
 bamboo-folk (pandas), finfolk (sharks) and imps. Men: the masks (hex
 shamans) and thieves. The dead: skulls. Beasts: spiders, snakes, turtles,

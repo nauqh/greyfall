@@ -84,6 +84,12 @@ export const FOES: Partial<Record<string, FoeStats>> = {
   torch: { hp: 30, attack: 6, every: 2.4, windup: 0.6, parry: 0.22, aggro: 6, leash: 10, speed: 2.2, gold: 6 },
   spear: { hp: 40, attack: 8, every: 2.8, windup: 0.75, parry: 0.15, aggro: 6, leash: 10, speed: 2.2, gold: 9 },
   skull: { hp: 25, attack: 5, every: 2.2, windup: 0.55, parry: 0.18, aggro: 5, leash: 9, speed: 1.9, gold: 7 },
+  // The dead who kept their posts, crouched behind a shield: they wake only close, and never leave the spot they hold.
+  skullGuard: { hp: 45, attack: 7, every: 2.6, windup: 0.7, parry: 0.24, poise: true, aggro: 3, leash: 4, speed: 1.7, gold: 10 },
+  // The horned taken at their posts in the Citadel, keeping the oath: slow, and every blow a heavy one.
+  minotaurGuard: { hp: 110, attack: 16, every: 2.8, windup: 0.9, parry: 0.1, poise: true, aggro: 6, leash: 10, speed: 1.8, gold: 35 },
+  // The bamboo-folk in their groves: let alone until someone comes in among the bamboo.
+  panda: { hp: 60, attack: 9, every: 2.4, windup: 0.7, parry: 0.16, poise: true, aggro: 4, leash: 7, speed: 2.2, gold: 10 },
   // The Citadel's garrison, taken by the Grey at their posts and drawn to the Warlord's warmth.
   taken: { hp: 40, attack: 8, every: 2.4, windup: 0.65, parry: 0.2, poise: true, aggro: 6, leash: 10, speed: 1.8, gold: 6 },
   spider: { hp: 22, attack: 5, every: 2.0, windup: 0.5, parry: 0.14, aggro: 5, leash: 8, speed: 3, gold: 5 },
@@ -92,7 +98,6 @@ export const FOES: Partial<Record<string, FoeStats>> = {
   snake: { hp: 18, attack: 4, every: 2.2, windup: 0.5, parry: 0.16, aggro: 4, leash: 7, speed: 2.2, gold: 4 },
   // Throwers and shooters: they stop at range and let fly.
   gnoll: { hp: 45, attack: 9, every: 3.0, windup: 0.8, poise: true, aggro: 7, leash: 10, speed: 2.2, gold: 12, range: 4 },
-  slingshot: { hp: 18, attack: 5, every: 2.6, windup: 0.6, aggro: 7, leash: 10, speed: 2.2, gold: 7, range: 5 },
   // A grave totem in the King's Barrow: it never moves or strikes, only stands, and while one does the king is warded.
   graveTotem: { hp: 60, attack: 2, every: 99, windup: 1, poise: true, aggro: 0, leash: 0, speed: 0, gold: 0 },
   shaman: { hp: 35, attack: 9, every: 3.2, windup: 0.9, poise: true, aggro: 7, leash: 10, speed: 1.9, gold: 14, range: 5 },
@@ -835,7 +840,7 @@ export const LENT: readonly ItemName[] = ["Hollis's Gaff"];
  * with E, carried by the count, and sold to `buyer`, the one merchant whose trade it is, for `worth` gold each.
  */
 export const LOOT = {
-  "Scrap Iron": { worth: 10, buyer: "brenna", from: ["torch", "spear", "slingshot", "taken"], chance: 0.35, about: "Iron off a digger or one of the taken, pitted and bent out of true. Brenna buys it by weight, for the forge. Some of it was a soldier's, once." },
+  "Scrap Iron": { worth: 10, buyer: "brenna", from: ["torch", "spear", "taken"], chance: 0.35, about: "Iron off a digger or one of the taken, pitted and bent out of true. Brenna buys it by weight, for the forge. Some of it was a soldier's, once." },
   "Spider Silk": { worth: 8, buyer: "mags", from: ["spider"], chance: 0.4, about: "A hank of web, tougher than net twine. Mags buys it, and the fishers buy it off her. Nobody in Lanternport asks how big the spider was." },
   "Scaled Hide": { worth: 9, buyer: "mags", from: ["lizard", "snake"], chance: 0.35, about: "A hide in scales, off the fen, stiff with salt. Mags buys it for boot soles. She calls it snakeskin, whatever it came off." },
   "Stolen Ring": { worth: 20, buyer: "jory", from: ["thief"], chance: 0.3, about: "A ring a thief took off someone else's hand. Jory buys it and never asks whose. Most of the hands are cold now." },

@@ -1,4 +1,4 @@
-import { BEASTS, BOSS_KITS, FAMILIES, KNOWN, PARRY, bestiaryPage, oilFor, statsOf, type BestiaryPage as Page } from "@greyfall/engine";
+import { BEASTS, BOSS_KITS, KNOWN, PARRY, bestiaryPage, oilFor, statsOf, type BestiaryPage as Page } from "@greyfall/engine";
 import { useEffect, useRef, useState } from "react";
 
 import { packUrl } from "../../game/art";
@@ -20,6 +20,7 @@ const AVATAR: Record<string, string> = {
   rampartBull: "Enemy Pack/Spear Goblin/Spear Goblin_Avatar.png",
   thief: "Enemy Pack/Thief/Thief_Avatar.png",
   skull: "Enemy Pack/Skull/Skull_Avatar.png",
+  skullGuard: "Enemy Pack/Skull/Skull_Avatar.png",
   graveTotem: "Enemy Pack/Skull/Skull_Avatar.png",
   gnoll: "Enemy Pack/Gnoll/Gnoll_Avatar.png",
   imp: "Enemy Pack/Imp/Imp_Avatar.png",
@@ -31,14 +32,15 @@ const AVATAR: Record<string, string> = {
   stoneWarden: "Enemy Pack/Giant Bat/Giant Bat_Avatar.png",
   bee: "Enemy Pack/Bumblebee/Bumblebee_Avatar.png",
   bear: "Enemy Pack/Bear/Bear_Avatar.png",
+  panda: "Enemy Pack/Panda/Panda_Avatar.png",
   pandaCub: "Enemy Pack/Panda/Panda_Avatar.png",
   oldBamboo: "Enemy Pack/Panda/Panda_Avatar.png",
   lizard: "Enemy Pack/Lizard/Lizard_Avatar.png",
   shaman: "Enemy Pack/Hex Shaman/Hex Shaman_Avatar.png",
   barrowKing: "Enemy Pack/Hex Shaman/Hex Shaman_Avatar.png",
-  slingshot: "Enemy Pack/Slingshot Gnome/Slingshot Gnome_Avatar.png",
   troll: "Enemy Pack/Troll/Troll_Avatar.png",
   minotaur: "Enemy Pack/Minotaur/Minotaur__Avatar.png",
+  minotaurGuard: "Enemy Pack/Minotaur/Minotaur__Avatar.png",
   shellBelow: "Enemy Pack/Turtle/Turtle_Avatar.png",
   taken: "UI Elements/UI Elements/Human Avatars/Avatars_21.png",
   warlord: "UI Elements/UI Elements/Human Avatars/Avatars_21.png",
@@ -94,9 +96,9 @@ function body(sheet: HTMLImageElement, frame: number): { x: number; y: number; w
 
 /**
  * The kind's idle sheet looping over its shadow (a flyer's sheet draws its own), centred on its body and sized like every other kind, tinted as the
- * field draws it; only a dark shape until one has been met.
+ * field draws it.
  */
-function Stage({ kind, met }: { kind: string; met: boolean }) {
+function Stage({ kind }: { kind: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const b = BEAST[kind];
   useEffect(() => {
@@ -140,17 +142,12 @@ function Stage({ kind, met }: { kind: string; met: boolean }) {
         const cut = [f * b.frame + fit.x, fit.y, fit.w, fit.h] as const;
         s.globalCompositeOperation = "copy";
         s.drawImage(sheet, ...cut, 0, 0, sw, sh);
-        if (tint && met) {
+        if (tint) {
           s.globalCompositeOperation = "multiply";
           s.fillStyle = tint;
           s.fillRect(0, 0, sw, sh);
           s.globalCompositeOperation = "destination-in";
           s.drawImage(sheet, ...cut, 0, 0, sw, sh);
-        }
-        if (!met) {
-          s.globalCompositeOperation = "source-in";
-          s.fillStyle = "rgb(46 26 14 / 0.85)";
-          s.fillRect(0, 0, sw, sh);
         }
         const [cw, ch] = [c.canvas.width, c.canvas.height];
         const feet = ch - 10;
@@ -170,19 +167,16 @@ function Stage({ kind, met }: { kind: string; met: boolean }) {
       cancelAnimationFrame(raf);
       watch.disconnect();
     };
-  }, [b, met, kind]);
+  }, [b, kind]);
   if (!b) return <Avatar kind={kind} size={160} />;
-  return <canvas ref={ref} width={1} height={1} className={`beastStage${met ? "" : " unmet"}`} aria-hidden />;
+  return <canvas ref={ref} width={1} height={1} className="beastStage" aria-hidden />;
 }
 
-/** Every kind with numbers, felled or not: an unmet one keeps its family and nothing else. */
-function pages(felled: Record<string, number>): (Page & { met: boolean })[] {
-  return Object.entries(BEASTS).flatMap(([kind, b]): (Page & { met: boolean })[] => {
-    if (!statsOf(kind)) return [];
-    const p = bestiaryPage(kind, felled[kind] ?? 0);
-    return p
-      ? [{ ...p, met: true }]
-      : [{ kind, name: "Unknown", family: FAMILIES[b.family], about: "", lore: [], kills: 0, known: false, facts: [], met: false }];
+/** Only the kinds felled so far: one never met has no page, not even a shadow. */
+function pages(felled: Record<string, number>): Page[] {
+  return Object.keys(BEASTS).flatMap((kind) => {
+    const p = statsOf(kind) && bestiaryPage(kind, felled[kind] ?? 0);
+    return p ? [p] : [];
   });
 }
 
@@ -190,8 +184,8 @@ function pages(felled: Record<string, number>): (Page & { met: boolean })[] {
 const NUMBERED = ["Health", "Winds up", "A parry", "No blade"];
 
 /**
- * The bestiary's page of the field menu, after The Witcher 3's: every kind down the left under its family, a dark
- * blurred "Unknown" until one is felled; the picked one alive and large in the middle; its page on the right with its
+ * The bestiary's page of the field menu, after The Witcher 3's: every kind felled so far down the left under its
+ * family; the picked one alive and large in the middle; its page on the right with its
  * numbers once it has fallen `KNOWN` times, and the oil it is vulnerable to.
  */
 export function BestiaryPage() {
@@ -213,7 +207,7 @@ export function BestiaryPage() {
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
   }, [list.length]);
-  const oil = p?.met ? oilFor(BEASTS[p.kind]!.family) : undefined;
+  const oil = p ? oilFor(BEASTS[p.kind]!.family) : undefined;
   const s = p && statsOf(p.kind);
   const need = p && BOSS_KITS[p.kind] ? 1 : KNOWN;
   const numbers: [Stat, string, string | number][] = s
@@ -230,13 +224,12 @@ export function BestiaryPage() {
     <>
       <div className="packBody bestiary">
         <nav className="beastList" aria-label="Bestiary">
+          {list.length === 0 && <p className="beastLearn">Nothing felled yet. A kind's page is written the first time one falls.</p>}
           {families.map((f) => (
             <section key={f}>
               <h3>
                 {f}
-                <small>
-                  {list.filter((b) => b.family === f && b.met).length}/{list.filter((b) => b.family === f).length}
-                </small>
+                <small>{list.filter((b) => b.family === f).length}</small>
               </h3>
               {list.map((b, i) =>
                 b.family !== f ? null : (
@@ -244,7 +237,7 @@ export function BestiaryPage() {
                     key={b.kind}
                     type="button"
                     ref={i === at ? (el) => el?.scrollIntoView({ block: "nearest" }) : undefined}
-                    className={`beastRow${b.met ? "" : " unmet"}`}
+                    className="beastRow"
                     aria-pressed={i === at}
                     onMouseEnter={() => setPick(i)}
                     onMouseDown={(e) => e.preventDefault()}
@@ -252,7 +245,7 @@ export function BestiaryPage() {
                   >
                     <Avatar kind={b.kind} size={30} />
                     <b>{b.name}</b>
-                    {b.met && <span>{b.kills}</span>}
+                    <span>{b.kills}</span>
                   </button>
                 ),
               )}
@@ -263,10 +256,10 @@ export function BestiaryPage() {
           <section className="sackSheet sackCaptain beastMiddle" key={`${p.kind}-middle`} aria-label={p.name}>
             <header className="sackWho">
               {p.name}
-              <small>{p.met ? `${p.family}, felled ${p.kills}` : p.family}</small>
+              <small>{`${p.family}, felled ${p.kills}`}</small>
             </header>
             <div className="beastScene" aria-hidden>
-              <Stage kind={p.kind} met={p.met} />
+              <Stage kind={p.kind} />
             </div>
             {/* Kept in place when there is no oil, so every page leaves the figure the same room. */}
             <figure className="sackGear beastBane" style={oil ? undefined : { visibility: "hidden" }}>
@@ -304,24 +297,18 @@ export function BestiaryPage() {
         {p && (
           <article className="beastPage" key={p.kind} aria-live="polite">
             <h3>What is known</h3>
-            {p.met ? (
-              <>
-                <p className="beastAbout">{p.about}</p>
-                {p.lore.map((t) => (
-                  <p key={t}>{t}</p>
-                ))}
-                {p.known && (
-                  <ul className="beastTraits">
-                    {p.facts
-                      .filter((f) => !NUMBERED.some((n) => f.startsWith(n)) && !(oil && f.startsWith(oil)))
-                      .map((f) => (
-                        <li key={f}>{f}</li>
-                      ))}
-                  </ul>
-                )}
-              </>
-            ) : (
-              <p className="beastLearn">Not yet met. Its page is written the first time one falls.</p>
+            <p className="beastAbout">{p.about}</p>
+            {p.lore.map((t) => (
+              <p key={t}>{t}</p>
+            ))}
+            {p.known && (
+              <ul className="beastTraits">
+                {p.facts
+                  .filter((f) => !NUMBERED.some((n) => f.startsWith(n)) && !(oil && f.startsWith(oil)))
+                  .map((f) => (
+                    <li key={f}>{f}</li>
+                  ))}
+              </ul>
             )}
           </article>
         )}

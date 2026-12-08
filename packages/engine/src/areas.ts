@@ -1296,7 +1296,7 @@ function ramparts(): AreaMap {
   }
   for (const c of [3, 17]) prop("sconce", c, 44);
   prop("goldStone", 15, 42);
-  who("slingshot", 8, 41);
+  who("gnoll", 8, 41);
   prop("barracks", 5, 38, wall);
   for (const [c, r] of [[14, 37], [16, 38], [13, 39]] as const) prop("skullSpike", c, r);
   who("skull", 6, 39, { to: { col: 15, row: 40 } });
@@ -1305,9 +1305,9 @@ function ramparts(): AreaMap {
   prop("bones", 13, 27);
   prop("deadTree", 13, 23, { scale: 0.8 });
   who("spear", 9, 28, { to: { col: 9, row: 33 } });
-  // The gate tower's top: a slinger over the stair, its guns over the road in.
+  // The gate tower's top: a gnoll throwing down the stair, the taken's guns over the road in.
   prop("tower", 9, 9, wall);
-  who("slingshot", 13, 11);
+  who("gnoll", 13, 11);
   for (const [c, r] of [[6, 13], [11, 13]] as const) prop("cannon", c, r, pinned);
   // A row of houses, each a different front from its neighbours; a burned one gone, its plot left empty.
   const row = (cols: readonly number[], r: number, burned: readonly number[] = []): void =>
@@ -2631,7 +2631,7 @@ function emberwood(): AreaMap {
   for (const [c, r] of [[16, 17], [15, 21], [16, 25], [35, 18], [36, 22], [35, 26], [19, 28], [23, 28], [31, 28], [35, 29]] as const) prop("goblinHut", c, r, pinned);
   t.campfires.push({ col: 26, row: 24 });
   crowd(t, rng, "torch", { col: 25, row: 24 }, 5, 6);
-  who("slingshot", 27, 35, { to: { col: 28, row: 39 } });
+  who("spear", 27, 35, { to: { col: 28, row: 39 } });
   who("shaman", 27, 21);
   prop("watchtower", 31, 30);
   for (const [c, r] of [[22, 19], [29, 19]] as const) prop("goldStone", c, r);
@@ -2986,8 +2986,8 @@ function crags(): AreaMap {
   for (const r of [44, 48]) prop("sconce", 4, r, pinned);
   who("gnome", 9, 44, { to: { col: 16, row: 46 } });
 
-  // The Bamboo Grove: pandas in the thicket, their old one's cubs, the bees' bones; the cane they cut for the gnomes'
-  // gantry poles stacked where it was never fetched; two guns on the Shoulder's crown.
+  // The Bamboo Grove: the bamboo-folk keeping their thicket against all comers, the bees' bones; the cane they cut for
+  // the gnomes' gantry poles stacked where it was never fetched; two guns on the Shoulder's crown.
   for (const [c, r] of [[16, 22], [24, 24], [19, 30]] as const) who("panda", c, r, { to: { col: c + 3, row: r + 2 } });
   for (const [c, r] of [[10, 36], [28, 34]] as const) who("bee", c, r, { to: { col: c + 3, row: r - 2 } });
   for (const [c, r] of [[14, 26], [26, 28], [22, 31], [9, 32]] as const) prop("bones", c, r);
@@ -3028,7 +3028,7 @@ function crags(): AreaMap {
   for (const [c, r, art] of [[64, 42, "rock"], [72, 42, "logPile"]] as const) prop(art, c, r);
 
   // The Works, the second step: the miners' huts in its bays under the Batteries' face, ore and tools by their doors, a
-  // gun on each shoulder of its rim, the first slingers turned down the stair.
+  // gun on each shoulder of its rim, the gunners walking it.
   for (const [c, r] of [[59, 34], [66, 33], [75, 32], [85, 33]] as const) prop("gnomeHut", c, r, pinned);
   for (const [c, r] of [[56, 37], [79, 38]] as const) prop("gnomeHut", c, r);
   for (const [c, r] of [[62, 38], [80, 40], [88, 36], [68, 36]] as const) prop("goldStone", c, r);
@@ -3037,13 +3037,13 @@ function crags(): AreaMap {
   crowd(t, rng, "gnome", { col: 70, row: 38 }, 3, 3, { walk: false });
   // The ore broken small by the tools, for a lift that no longer takes it.
   for (const [c, flip] of [[76, true], [71, false]] as const) who("gnome", c, 37, { act: "hammer", flip });
-  who("slingshot", 82, 39, { to: { col: 88, row: 39 } });
-  who("slingshot", 58, 40, { to: { col: 64, row: 40 } });
+  who("gnome", 82, 39, { to: { col: 88, row: 39 } });
+  who("gnome", 58, 40, { to: { col: 64, row: 40 } });
   // The Hoist's foot on the Works' west strip, its tower, the stair up barred from the Batteries.
   prop("gnomeTower", 51, 38);
   // The rock's west face over the grove, a wall walk: guns out over the bamboo, a lantern at the Hoist's foot. Under
-  // it the cane yard, where the bamboo-folk stacked gantry poles for the gnomes and still do; scree off the face, a
-  // stand of cane by the stream.
+  // it the cane yard, where the bamboo-folk stacked gantry poles for the gnomes and let no one near; scree off the
+  // face, a stand of cane by the stream.
   for (const [c, r] of [[50, 22], [51, 30], [47, 39]] as const) prop("cannonSide", c, r);
   prop("sconce", 48, 35, pinned);
   for (const [c, r] of [[42, 37], [44, 38], [42, 40], [44, 41]] as const) prop("logPile", c, r);
@@ -3053,8 +3053,9 @@ function crags(): AreaMap {
   for (const [c, r] of [[45, 21], [46, 27], [44, 31]] as const) prop("bush", c, r);
   t.grove(43, 23, 3, 4, 0.55);
 
-  // The Batteries, the third step: a gun pair on each bastion jutting off the rim, the slingers' huts in the bays of
-  // the Wheel Step's face behind, their stores and shot between, a tower at each end.
+  // The Batteries, the third step, where the gnomes hold: a gun pair on each bastion jutting off the rim, the gunners'
+  // huts in the bays of the Wheel Step's face behind, their stores and shot between, a tower at each end; a gnoll come
+  // down off the Bridgehead at the west end, by the Hoist's head.
   for (const [c, r] of [[61, 32], [63, 32], [69, 32], [71, 32], [79, 32], [81, 32]] as const) prop("cannon", c, r);
   for (const c of [75, 86]) prop("cannonSide", c, 29);
   for (const [c, r] of [[62, 23], [73, 23], [80, 22]] as const) prop("gnomeHut", c, r, pinned);
@@ -3062,19 +3063,19 @@ function crags(): AreaMap {
   prop("gnomeTower", 52, 20);
   prop("gnomeTower", 85, 26, pinned);
   for (const [c, r] of [[62, 29], [70, 29], [80, 29]] as const) prop("woodPile", c, r);
-  who("slingshot", 60, 28, { to: { col: 72, row: 28 } });
-  who("slingshot", 76, 29, { to: { col: 88, row: 29 } });
-  who("slingshot", 52, 25, { to: { col: 52, row: 31 } });
+  who("gnome", 60, 28, { to: { col: 72, row: 28 } });
+  who("gnome", 76, 29, { to: { col: 88, row: 29 } });
+  who("gnoll", 52, 25, { to: { col: 52, row: 31 } });
 
   // The Wheel Step: the wheel-keepers' huts in the bays under the Bridgehead's face, the wheel's timbers laid out where
-  // the gnomes cut them loose, a gun on each of the rim's shoulders, the slingers' last post at its east end.
+  // the gnomes cut them loose, a gun on each of the rim's shoulders, a gnoll come down the stair at its east end.
   for (const [c, r] of [[58, 16], [65, 15], [76, 15]] as const) prop("gnomeHut", c, r, pinned);
   prop("gnomeHut", 82, 15);
   for (const c of [68, 70, 72, 74]) prop("logPile", c, 18);
   prop("bones", 78, 19);
   for (const [c, r] of [[68, 22], [85, 22], [62, 20]] as const) prop("cannon", c, r);
   prop("gnomeTower", 85, 19, pinned);
-  who("slingshot", 83, 20, { to: { col: 87, row: 22 } });
+  who("gnoll", 83, 20, { to: { col: 87, row: 22 } });
 
   // The Workshop on its knob: the master tinker's yard, the half-built cage in it, wood and tools.
   t.fences.push({ col: 50, row: 4, w: 5, h: 3, gate: 2, gateW: 1 });
@@ -3099,13 +3100,13 @@ function crags(): AreaMap {
   for (const [c, r] of [[71, 12], [77, 10]] as const) who("gnome", c, r, { when: "bambooDead", to: { col: c, row: r + 2 } });
 
   // The East Ridge: a watch the length of the ridge, its fire by the tower, guns over the shore, the watch's hut,
-  // slingers on the wind.
+  // a gnome on the watch.
   t.fires.push({ col: 99, row: 23 });
   prop("watchtower", 98, 20);
   for (const r of [21, 27]) prop("cannonSide", 100, r);
   prop("gnomeHut", 97, 26, pinned);
   prop("woodPile", 99, 27);
-  who("slingshot", 98, 32, { to: { col: 101, row: 33 } });
+  who("gnome", 98, 32, { to: { col: 101, row: 33 } });
 
   // The Southern Spur: the gnomes' farms and the far watch over the sea.
   prop("watchtower", 70, 83);
@@ -4999,10 +5000,10 @@ function landing(): AreaMap {
   t.fires.push({ col: 46, row: 10, name: "Castaway's Camp" });
   // The cleft off the camp: gold, for whoever looks.
   prop("goldStone", 58, 8);
-  // The flooded gallery: three together round the pool, one slinging from across it.
+  // The flooded gallery: three goblins round the pool, come down for the warm water.
   who("torch", 39, 29, { to: { col: 39, row: 26 } });
   who("spear", 49, 26);
-  who("slingshot", 51, 31);
+  who("torch", 51, 31);
   // The antechamber before the Ring: the dead who went in before.
   for (const [c, r] of [[63, 26], [66, 31], [64, 31]] as const) prop("bones", c, r);
   for (const [c, r] of [[69, 26], [69, 30]] as const) prop("skullSpike", c, r);

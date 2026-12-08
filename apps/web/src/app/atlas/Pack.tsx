@@ -119,7 +119,7 @@ export function Pack({ sack, gold, area, tracked, quests, game, esc, onOpen, onT
                   </span>
                 ) : view === "Bestiary" ? (
                   <span className="packAside">
-                    <b>{Object.keys(BEASTS).filter((k) => kills()[k]).length}</b> of {Object.keys(BEASTS).length} felled
+                    <b>{Object.keys(BEASTS).filter((k) => kills()[k]).length}</b> kinds felled
                   </span>
                 ) : null}
                 <span className="packLevel" title={`Level ${sack.xp.level}`}>

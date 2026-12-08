@@ -100,11 +100,10 @@ Heights are 1 (lowland) to 5.
   two guns and a gold stone on its crown. It does not join the rock: a way
   onto the Batteries from here would skip the Works and the Hoist.
 - **Stands there:** the bamboo thicket (`grove()`), the stream off the
-  rock's west face with its footbridge, pandas (bystanders), bees (foes),
+  rock's west face with its footbridge, bamboo-folk keeping it (foes), bees (foes),
   the West Shoulder around (36, 26).
 - **Hooks:** note by the bones: "They weren't eaten. The cubs just sit with
-  them." A place for an NPC who cuts bamboo, or a panda cub that follows a
-  flag (`when: <Bamboo dead>`) back to the grove.
+  them."
 - **Connects:** north road from Crag Gate; dead end.
 
 ### Tinker Town
@@ -122,7 +121,7 @@ Heights are 1 (lowland) to 5.
   street's south row of huts by the shore; an alley north off the square to
   the first stair, huts either side and lanterns paired up it; the town's
   gnome crowd. No foe stands in
-  the town: the slingers start on the Works.
+  the town or on the Works: the gnolls start at the Batteries' west end.
 - **Hooks:** a tinker selling gnome work (bombs, a crossbow); the
   lift-keeper's family, who say Old Bamboo stopped walking the wheel and
   never came down; the barred Hoist foot ("barred from up top since the
@@ -152,20 +151,22 @@ Heights are 1 (lowland) to 5.
 - **Stands there:** the gold mine cut into its face at the town's back
   (69, 44), its ore heap on the town ground in front and gnomes carrying
   out to it; on the ledge the miners' huts along its back, gold stones,
-  tools, a battery the length of the south rim, the first slingers.
+  tools, a battery the length of the south rim, gnome gunners walking it.
 - **Hooks:** note at the mine mouth, a miner who will not go higher.
 - **Connects:** stair on at the west end from Tinker Town, stair up at the
   east end to the Batteries.
 
 ### The Batteries (step 3)
 
-- **Job:** the gun line. Walked east to west under fire.
-- **Why go:** main route; the slingers' stores at the turns.
-- **Stands there:** a garrison in one line: the slingers' huts and stores
-  along the back, cannons the length of the south rim, a tower at each end,
-  woodpiles and shot, slingshot gnomes in twos; the Hoist's head at the west
-  end, barred from this side.
-- **Hooks:** none for NPCs; this is a fight.
+- **Job:** the gun line, where the gnomes hold. Its east end is theirs; the
+  gnolls that came down off the Bridgehead hold its west end.
+- **Why go:** main route; the gunners' stores at the turns.
+- **Stands there:** the gunners' huts and stores along the back, cannons
+  the length of the south rim, a tower at each end, woodpiles and shot,
+  gnome gunners at the guns; a gnoll at the west end by the Hoist's head,
+  barred from this side.
+- **Hooks:** a gunner NPC slot: the guns are turned the wrong way, on a
+  road nobody comes up any more.
 - **Connects:** on at the east end from the Works; up at the west end to
   the Wheel Step; the Hoist comes up at the west end from the Works.
 
@@ -177,8 +178,8 @@ Heights are 1 (lowland) to 5.
 - **Why go:** the main route crosses it west to east.
 - **Stands there:** the wheel-keepers' huts along the back; the Workshop
   gantry going off north-west; along the ledge the wheel's timbers laid out
-  where the gnomes cut them loose, bones, guns on the rim and the slingers'
-  last post, a tower; at the east end the East Ridge gantry and the open
+  where the gnomes cut them loose, the wheel-keepers' bones, guns on the
+  rim and a gnoll come down off the Bridgehead, a tower; at the east end the East Ridge gantry and the open
   stair up to step 5.
 - **Connects:** stair up from the Batteries (west); gantry to the Workshop;
   gantry to the East Ridge; stair up to the Bridgehead (east, open).
@@ -207,8 +208,8 @@ Heights are 1 (lowland) to 5.
   either side of the summit path's foot, lanterns up the path, guns on the
   south rim; at the east end, nine tiles off the fire so it rests clear,
   the gatehouse over the Sky Bridge's deck, towers and guns turned east,
-  held by gnolls come over the bridge from Greyfall (foes, the only
-  gnolls on Brasscrag); the summit path climbing north from the fire to
+  held by gnolls come over the bridge from Greyfall (foes; the rest came
+  down to the Wheel Step and the Batteries' west end); the summit path climbing north from the fire to
   the map's edge, the lift's ropes beside it.
 - **Hooks:** Moss's later spot; gnomes come back up once Old
   Bamboo is dead (`when:` his flag). Note at the gatehouse: "They came over

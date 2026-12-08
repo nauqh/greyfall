@@ -124,8 +124,8 @@ export interface Npc {
   area: AreaId;
   /** On the map as areaMap() gives it: a surface map is padded with sea, so not the builder's own grid. */
   at: Cell;
-  /** A gnome or a goblin (`torch`) is drawn as itself, in no colour. */
-  kind: "pawn" | "lancer" | "archer" | "monk" | "warrior" | "gnome" | "torch";
+  /** A gnome is drawn as itself, in no colour. */
+  kind: "pawn" | "lancer" | "archer" | "monk" | "warrior" | "gnome";
   act?: string;
   /** Blue, Highward's, unless they are from elsewhere. */
   color?: "blue" | "red" | "yellow" | "purple" | "black";
@@ -896,7 +896,8 @@ export const NPCS: readonly Npc[] = [
     name: "Tally",
     area: "greyfall",
     at: { col: 39, row: 52 },
-    kind: "torch",
+    kind: "pawn",
+    color: "black",
     greet: "Not one step down. Not one.",
     part: "Count's not done!",
     voice: { letter: 26, stop: 500, comma: 130 },
@@ -921,7 +922,7 @@ export const NPCS: readonly Npc[] = [
       {
         id: "lip",
         lines: [
-          "Men say we goblins dug that hole. We did, every shovel of it. Men ask why. Go ask who paid.",
+          "Up top they say the goblins dug that hole. Goblins and me, every shovel of it. Go ask who paid.",
           "Not one step down. Count's not done.",
         ],
       },
