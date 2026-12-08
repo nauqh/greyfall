@@ -4686,6 +4686,23 @@ function saltreach(): AreaMap {
   t.shape(3, 22, 40, 4, 2.6, 0.25, "The Militia Fort");
   t.shape(2, 13, 10, 6.5, 4.2, 0.3, "Lighthouse Rock");
   t.shape(3, 12, 8, 2.5, 1.6, 0.25, "Lighthouse Rock");
+  // The platforms and walks are drawn as shoal, so a ruled walk or a blob's flat top reads as a ruled coast: every
+  // shore swells and is bitten in bays, the walks themselves never cut.
+  const shoal = noise("saltreach:shoal", 2.5);
+  const side = (c: number, r: number, ch: string): boolean => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dc, dr]) => t.at(c + dc!, r + dr!) === ch);
+  // Clear of the raised rocks by two tiles: ground moved round a table's stairs makes finish() flatten it.
+  const rock = new Set<string>();
+  for (const sh of t.shapes) for (const k of sh.keys) {
+    const [x, y] = k.split(",").map(Number) as [number, number];
+    for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) rock.add(`${x + dc},${y + dr}`);
+  }
+  const fray: [number, number, string][] = [];
+  for (let r = 1; r < 59; r++) for (let c = 1; c < 91; c++) {
+    if (rock.has(`${c},${r}`)) continue;
+    if (t.at(c, r) === "~" && shoal(c, r) > 0 && side(c, r, ".")) fray.push([c, r, "."]);
+    if (t.at(c, r) === "." && shoal(c, r) < -0.3 && side(c, r, "~") && !t.paths.has(`${c},${r}`)) fray.push([c, r, "~"]);
+  }
+  for (const [c, r, ch] of fray) t.put(c, r, ch);
 
   // Old Bridge Landing: the toll post where the Harbour's road comes in, the carts loading the town's goods for it.
   prop("tower", 84, 11, yellow);
@@ -4769,9 +4786,9 @@ function saltreach(): AreaMap {
 
   // The Shingle Spit: the way out to the Fen, a militia post at its root, lizards coming up off the causeway.
   prop("watchtower", 54, 46);
-  t.fires.push({ col: 60, row: 49 });
+  t.fires.push({ col: 59, row: 46 });
   who("lancer", 56, 48, { ...yellow, to: { col: 62, row: 48 } });
-  who("lizard", 62, 52, { to: { col: 58, row: 55 } });
+  who("lizard", 58, 57, { to: { col: 58, row: 55 } });
 
   // The Eel Pens: an eel-hole off the east walk, its keeper's hut.
   prop("fishHut", 83, 41);
