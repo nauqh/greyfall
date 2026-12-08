@@ -3633,6 +3633,21 @@ function gilded(): AreaMap {
   // The Throne Isle, raised to the lower city's height and reached only by the Gilded Span.
   t.shape(2, 98, 34, 7, 6, 0.3, "The Throne Isle");
   const decks = t.span(2, 79, 33, 13, 2);
+  // The isles' rims run smooth on their blobs: every rim swells and is bitten in bays, the bridges never cut, and two
+  // tiles clear of the raised ground and the span, whose stairs finish() needs left as they are.
+  const cloud = noise("gilded:rim", 2.5);
+  const beside = (c: number, r: number, ch: string) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dc, dr]) => t.at(c + dc!, r + dr!) === ch);
+  const raised = new Set<string>();
+  const near = (x: number, y: number) => { for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) raised.add(`${x + dc},${y + dr}`); };
+  for (const sh of t.shapes) for (const k of sh.keys) near(...(k.split(",").map(Number) as [number, number]));
+  for (const d of decks) near(d.col, d.row);
+  const rim: [number, number, string][] = [];
+  t.grid.forEach((line, r) => line.forEach((ch, c) => {
+    if (raised.has(`${c},${r}`) || t.paths.has(`${c},${r}`)) return;
+    if (ch === "~" && cloud(c, r) > 0.2 && beside(c, r, ".")) rim.push([c, r, "."]);
+    if (ch === "." && cloud(c, r) < -0.3 && beside(c, r, "~")) rim.push([c, r, "~"]);
+  }));
+  for (const [c, r, ch] of rim) t.put(c, r, ch);
 
   // The main way through the isles: landing, market, the capital's west stair.
   t.road([6, 36], [20, 36], [32, 35], [48, 34], [50, 43]);
@@ -3640,8 +3655,10 @@ function gilded(): AreaMap {
   // Cloud Landing: where the rope bridge from the Steps comes in.
   t.fires.push({ col: 11, row: 38 });
   prop("tower", 14, 33, gold);
-  who("archer", 14, 34, gold);
-  who("bee", 9, 33);
+  who("archer", 14.25, 33.25, { ...gold, perch: 1.85 });
+  for (const r of [34, 38]) prop("sconce", 7, r);
+  prop("woodPile", 16, 40);
+  who("lancer", 8, 36, { ...gold, to: { col: 17, row: 36 } });
 
   // The Gold Market: the gnome-kings' traders, their gold in heaps, their stores.
   for (const [c, r, art] of [[26, 30, "house1"], [30, 28, "house2"], [37, 29, "house3"], [25, 39, "house2"], [36, 40, "house1"]] as const) prop(art, c, r, gold);
@@ -3655,6 +3672,12 @@ function gilded(): AreaMap {
   t.fires.push({ col: 33, row: 33 });
   crowd(t, rng, "gnome", { col: 32, row: 34 }, 5, 6);
   crowd(t, rng, "pawn", { col: 31, row: 35 }, 3, 5, { ...gold, act: "gold" });
+  for (const [c, r, art] of [[34, 27, "house1"], [23, 31, "house3"], [40, 39, "house2"]] as const) prop(art, c, r, gold);
+  for (const [c, r] of [[25, 33], [36, 32], [31, 37]] as const) prop("goldStone", c, r);
+  for (const [c, r, art] of [[37, 36, "meat"], [23, 37, "tools"], [41, 31, "woodPile"]] as const) prop(art, c, r);
+  for (const c of [21, 43]) for (const r of [34, 38]) prop("sconce", c, r);
+  // What the market takes in goes up to the Sun Hall's hoard, to keep the isles in the air.
+  for (const [c, r] of [[38, 34], [26, 35]] as const) who("pawn", c, r, { ...gold, act: "gold", to: { col: 60, row: 39 } });
 
   // The Bee Gardens: the kings' hives in a hanging grove.
   t.grove(36, 9, 10, 5, 0.35);
@@ -3662,6 +3685,9 @@ function gilded(): AreaMap {
   prop("house1", 41, 12, gold);
   crowd(t, rng, "bee", { col: 36, row: 10 }, 6, 6);
   who("monk", 38, 11, { ...gold, to: { col: 34, row: 12 } });
+  for (const [c, r, art] of [[30, 10, "woodPile"], [43, 13, "tools"], [27, 13, "bush"], [45, 7, "bush"], [29, 6, "bush"]] as const) prop(art, c, r);
+  for (const c of [31, 36]) prop("sconce", c, 16);
+  who("pawn", 42, 14, { ...gold, act: "wood", to: { col: 31, row: 10 } });
 
   // Gnome Landing: where the lift comes up off the Tinker Peak.
   prop("gnomeTower", 22, 56);
@@ -3672,6 +3698,11 @@ function gilded(): AreaMap {
   // Stiltwater's salt comes up the lift by the sack, carried in to pack the foundations; a gnome at the lift's gear.
   for (const [c, r] of [[30, 44], [34, 42]] as const) who("pawn", c, r, { ...gold, act: "fetch", to: { col: 27, row: 57 } });
   who("gnome", 24, 57, { act: "hammer" });
+  who("gnome", 29, 58, { act: "hammer", flip: true });
+  prop("gnomeHut", 19, 56);
+  for (const [c, r, art] of [[32, 59, "logStack"], [20, 62, "woodPile"]] as const) prop(art, c, r);
+  for (const c of [24, 28]) prop("sconce", c, 52);
+  for (const [c, r] of [[56, 44], [72, 44]] as const) who("pawn", c, r, { ...gold, act: "fetch", to: { col: 27, row: 57 } });
 
   // The Gilded Gate, north: the yellow guard's garrison isle, its barracks and drill yard, off the city's ways.
   prop("barracks", 66, 7, gold);
@@ -3680,6 +3711,11 @@ function gilded(): AreaMap {
   t.fires.push({ col: 72, row: 9 });
   for (let i = 0; i < 3; i++) who("lancer", 70 + i * 2, 7, { ...gold, act: "drill", to: { col: 70 + i * 2, row: 9 } });
   who("warrior", 74, 10, { ...gold, to: { col: 64, row: 10 } });
+  for (const c of [60, 78]) who("archer", c, 8.25, { ...gold, perch: 1.85 });
+  prop("archery", 75, 5, gold);
+  prop("house1", 62, 11, gold);
+  for (const [c, r, art] of [[80, 10, "woodPile"], [69, 11, "meat"]] as const) prop(art, c, r);
+  for (const c of [66, 70]) prop("sconce", c, 13);
 
   // The Sun Steps: the lower city, the guard's terrace, and the Sun Hall where the Sentinel stands.
   for (const [c, r, art] of [[54, 40, "house2"], [58, 41, "house1"], [71, 41, "house3"], [75, 40, "house2"], [54, 26, "house1"], [76, 26, "house3"]] as const) prop(art, c, r, gold);
@@ -3692,21 +3728,31 @@ function gilded(): AreaMap {
   for (const [c, r] of [[57, 23], [73, 23]] as const) who("archer", c, r, gold);
   who("warrior", 60, 38, { ...gold, to: { col: 70, row: 38 } });
   who("monk", 66, 33, gold);
+  for (const [c, r] of [[49, 40], [80, 40], [54, 34], [78, 34], [58, 30], [72, 30]] as const) prop("sconce", c, r);
+  for (const [c, r, art] of [[51, 31, "house2"], [80, 31, "house1"]] as const) prop(art, c, r, gold);
+  for (const [c, r] of [[62, 28], [68, 28]] as const) prop("goldStone", c, r);
+  for (const [c, r] of [[60, 39], [70, 39]] as const) who("pawn", c, r, { ...gold, act: "gold", to: { col: 65, row: 29 } });
 
   // The Sun Chapel, south: monks at the shrine fire under open sky.
   prop("monastery", 64, 60, gold);
   t.fires.push({ col: 64, row: 64 });
   for (const [c, r] of [[58, 62], [70, 62]] as const) prop("goldStone", c, r);
   crowd(t, rng, "monk", { col: 64, row: 63 }, 3, 4, gold);
+  for (const [c, r, art] of [[56, 58, "house1"], [72, 58, "house3"]] as const) prop(art, c, r, gold);
+  for (const [c, r] of [[61, 64], [67, 64], [62, 56], [66, 56]] as const) prop("sconce", c, r);
+  for (const [c, r] of [[57, 63], [71, 64]] as const) prop("bush", c, r);
+  who("pawn", 70, 65, { ...gold, act: "wood", to: { col: 65, row: 64 } });
 
   // The span's head: the guard hold the one way in from the Throne Isle, a tower either side, archers watching it.
   for (const [c, r] of [[83, 31], [81, 37]] as const) prop("tower", c, r, gold);
   for (const [c, r] of [[79, 32], [79, 35]] as const) who("archer", c, r, gold);
   who("lancer", 78, 34, { ...gold, to: { col: 75, row: 34 } });
+  for (const r of [31, 37]) prop("sconce", 79, r);
 
   // The Throne Isle: black stone over the gold, imps round a seat the Warlord does not sit in.
   for (const [c, r] of [[95, 31], [102, 31]] as const) prop("tower", c, r, black);
-  for (const [c, r] of [[94, 37], [98, 38], [102, 37]] as const) prop("skullSpike", c, r);
+  for (const [c, r] of [[94, 37], [98, 38], [102, 37], [92, 31], [104, 34]] as const) prop("skullSpike", c, r);
+  for (const [c, r] of [[96, 36], [100, 32], [101, 36]] as const) prop("bones", c, r);
   crowd(t, rng, "imp", { col: 98, row: 34 }, 3, 3);
   who("skullGuard", 93, 33);
 
