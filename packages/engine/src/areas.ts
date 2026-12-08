@@ -2498,6 +2498,8 @@ function emberwood(): AreaMap {
   for (const [c, r] of [[104, 58], [116, 64]] as const) prop("rock", c, r);
   // A dead tree shuts the step's east end against the ledge, where a rock would lean on its face.
   prop("deadTree", 119, 58, { scale: 0.7 });
+  // The wood comes down to the sea at the crag's east foot, so the shore lane ends below the boulders, not past them.
+  for (const [c, r] of [[120, 55], [121, 55], [122, 55], [123, 55], [121, 56], [122, 56], [123, 56], [122, 57], [123, 57]] as const) t.put(c, r, "T");
   crowd(t, rng, "spear", { col: 103, row: 61 }, 3, 2);
   prop("skullSpike", 103, 60);
 
@@ -2676,6 +2678,8 @@ function emberwood(): AreaMap {
     { name: "The Drawn Plank", cells: [{ col: 27, row: 35 }, { col: 28, row: 35 }], flag: "drawnPlankDown", from: { col: 28, row: 32 } },
     { name: "The Rockpile", cells: [38, 39].flatMap((row) => [43, 44, 45].map((col) => ({ col, row }))), flag: "rockpileDown", lever: { at: { col: 25, row: 18 }, verb: "Ring the bell" } },
   ];
+  // The Run whole beside the Rockpile, so its heap is the one way over and no bank goes round it.
+  t.pond(46, 38, 2, 1);
   // A notch of shore under Crag Foot's north face that no way reaches: sea.
   t.pond(90, 7, 3, 1);
   // The old cutting along the north coast, from Warren Hill's back to the Ash Road: a woodcutter who hid from the goblins
