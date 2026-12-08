@@ -4986,8 +4986,8 @@ function landing(): AreaMap {
   for (const [c, r] of [[29, 41], [39, 42]] as const) prop("flame", c, r);
   for (const [c, r, scale] of [[28.5, 46.9, 1], [38.5, 46.8, 0.8], [34.8, 47.6, 0.7]] as const) prop("waterRock", c, r, { scale, fixed: true });
   for (const [c, r, scale] of [[36.3, 40.6, 0.9], [37.1, 40.8, 0.5]] as const) prop("rock", c, r, { scale, fixed: true });
-  // Fish crowd to the warm water: in the tide's pool and the gallery's flood.
-  for (const [c, r, to] of [[29, 46, [34, 47]], [39, 47, [35, 48]], [43, 28, [46, 29]]] as const) who("bombFish", c, r, { to: { col: to[0], row: to[1] } });
+  // Fish crowd to the gallery's warm flood.
+  who("bombFish", 43, 28, { to: { col: 46, row: 29 } });
   // The goblins' chamber: one goblin, to learn the swing on.
   who("torch", 17, 30, { to: { col: 20, row: 29 } });
   for (const [c, r] of [[14, 33], [21, 28]] as const) prop("bones", c, r);
