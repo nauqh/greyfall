@@ -4701,6 +4701,9 @@ function fen(): AreaMap {
   for (const out of [-2.5, 2.5]) prop("skullSpike", ...spot(1.3, 0, out));
   const hearth = spot(1.47, 0, 0);
   t.fires.push(to(hearth));
+  // The Shell Stair's platform and the ground round it, kept clear as a road keeps clear: a hut fitted beside it would
+  // stand on its rail, its roof over the deck.
+  for (const r of [32, 33, 34, 35]) t.road([53, r], [57, r]);
   for (const [along, out] of [[-5, 2], [-3, -2.5], [3, -2.5], [5, 2], [0, 3]] as const) prop("goblinHut", ...spot(1.47, along, out));
   for (const [along, out] of [[-1, 1], [1, 1]] as const) prop("meat", ...spot(1.47, along, out));
   for (const [along, out] of [[-2, -1], [2, -1]] as const) prop("bones", ...spot(1.47, along, out));
