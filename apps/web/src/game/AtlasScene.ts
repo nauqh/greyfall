@@ -5817,7 +5817,11 @@ export class AtlasScene extends Phaser.Scene {
   private heavy(time: number): void {
     const hero = this.hero!;
     const strong = STRONG[this.cls];
-    if (!strong || !canHeavy(this.cls) || !this.playing || hero.dead || this.gone || this.menu || this.board || this.talk || this.guarding || this.skill < HEAVY.skill) return void (this.queued = false);
+    if (!strong || !canHeavy(this.cls) || !this.playing || hero.dead || this.gone || this.menu || this.board || this.talk || this.guarding) return void (this.queued = false);
+    if (this.skill < HEAVY.skill) {
+      this.queued = false;
+      return void this.float(hero.s.x, hero.s.y - hero.lift - 70, "Not ready", "#c8c2b8");
+    }
     if (time < hero.busy || time < hero.next) return void (this.queued = "strong");
     this.queued = false;
     this.combo = 0;
