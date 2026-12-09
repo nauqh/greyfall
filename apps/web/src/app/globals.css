@@ -214,19 +214,70 @@ textarea {
 	}
 }
 
+/* The painting over the clouds, after The Witcher 3 and Elden Ring: full
+   bleed, the tip low on the left in a band of shade. Held back a moment, so a
+   quick load never flashes it. */
+.loaderArt {
+	position: fixed;
+	inset: 0;
+	z-index: 301;
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: 32px;
+	padding: 0 clamp(16px, 5vw, 72px) clamp(24px, 6vh, 56px);
+	background: center / cover no-repeat;
+	animation: loaderIn 500ms ease-out 400ms both;
+}
+
+.loaderArt::before {
+	content: "";
+	position: absolute;
+	inset: 45% 0 0;
+	background: linear-gradient(transparent, color-mix(in srgb, var(--outline) 88%, transparent));
+}
+
+.loaderTip {
+	position: relative;
+	max-width: 46ch;
+	margin: 0;
+	font-family: var(--book), serif;
+	font-size: clamp(16px, 1.6vw, 21px);
+	line-height: 1.5;
+	color: var(--light);
+}
+
+.loaderTip .keyCap {
+	vertical-align: middle;
+	margin-right: 4px;
+}
+
 .loaderText {
 	position: relative;
-	z-index: 301;
-	font-size: 30px;
+	flex: none;
+	font-size: 20px;
 	font-family: var(--display), serif;
 	font-weight: 700;
 	letter-spacing: 0.08em;
-	/* The scenes' text-outline ink: #5b6577 at 22px was lost on the cream sky. */
-	color: var(--outline);
-	/* Held back a moment, so a quick load never flashes the word. */
-	animation:
-		loaderIn 300ms ease-out 400ms both,
-		loaderPulse 1.2s ease-in-out 700ms infinite;
+	color: var(--light);
+	animation: loaderPulse 1.2s ease-in-out 900ms infinite;
+}
+
+/* The scene has made its first frame: its own clouds are under the loader's,
+   so those go at once and the painting fades off onto them as they part. */
+.loader.done {
+	pointer-events: none;
+	animation: loaderOut 600ms ease-in both;
+}
+
+.loader.done .clouds {
+	display: none;
+}
+
+@keyframes loaderOut {
+	to {
+		opacity: 0;
+	}
 }
 
 @keyframes loaderIn {

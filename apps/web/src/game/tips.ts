@@ -1,0 +1,23 @@
+// The loading screen's paintings and tips, one of each per load. A tip says
+// its use first, as the field's ground notes do; keys are shown as key caps.
+
+export const LOADING_ART = ["/images/menu.webp"];
+
+export const TIPS: { keys?: string[]; text: string }[] = [
+  { keys: ["R"], text: "Burn an ember to mend. Rest at a fire and every ember is lit again." },
+  { text: "Rest at a fire, and all you felled on the way is back on its feet. Lanternport kept its fire through the Cold Year." },
+  { text: "Gold you carry stays where you fall. Fall again before you reach it, and it is gone." },
+  { text: "Every level brings a point, spent at a fire." },
+  { keys: ["L"], text: "A strong attack, once the skill bar is full. Some hides turn anything less." },
+  { keys: ["P"], text: "Parry. The Warrior and the Lancer only." },
+  { keys: ["O"], text: "Hold to guard. The Archer has no guard, and less blood to spare." },
+  { keys: ["Space"], text: "Tap to step back from a blow. Hold to run." },
+  { keys: ["1", "2", "3"], text: "The one walking with you follows, strikes what you strike, or holds." },
+  { text: "An oil on the blade lands harder on one kind: Pitch Oil on goblins, Grave Oil on the dead. Each merchant sells one." },
+  { text: "The Lane House pins notices by its door. Fell the count a notice asks, and the gold is paid at the door." },
+  { text: "Folk say more when you come back to them." },
+  { text: "What a hold's folk make of you sets their prices. Do right by Lanternport, and Brenna sells cheaper." },
+  { keys: ["J"], text: "Every road so far, and where each leads. Track one, and the compass points its way out." },
+  { text: "A bar lifted from the far side stays lifted. The long way round is long only once." },
+  { text: "Stiltwater lives on salt. The Grey will not cross it." },
+];
