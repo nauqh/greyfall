@@ -113,7 +113,7 @@ pines on the cold edge are left as they were.
 | The Palisade, low | The Ember Gate, the shortcut home to Lanternport's square; the woodcutters' note; the gate road north. Goblins camp in threes until the gate opens, then the yard works again. |
 | Old Pines, low | Brother Fenn by the pool, the wood's one keeper; gold behind the bears; the Pine Ford north for the west loop. |
 | The Ember Run, water | Bars the way north; every way across is a choice: the Pine Ford, the Treetop Walk, the Cinder Ford, the East Bridge. |
-| Smoke Bluff, raised | Gnolls to clear off its rim, and the Treetop Walk's south end: the short way onto Warren Hill once the Drawn Plank is down. Its back juts out under the three dens, a stair at each end. |
+| Smoke Bluff, raised | Gnolls to clear off its rim, and the Treetop Walk's south end: the short way onto Warren Hill once the Drawn Plank is down. Its back juts out under the three nests, a stair at each end. |
 | The Treetop Walk, raised deck | The Drawn Plank, dropped from the hill's side, joins the bluff to the warrens for good. |
 | Warren Hill, raised | The warrens to clear, along both rims and the north one over the cutting; the Drawn Plank's lever side; its east shoulder carries the stair down to the Cinder Ford road. |
 | Warren Hill's crest, high | The watch keep's bell, which rolls the Rockpile off the Cinder Ford's bridge; the warren hoard by the keep's door; the shaman at the larder. |

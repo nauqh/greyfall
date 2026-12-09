@@ -205,8 +205,8 @@ bend.
 - **Why go:** the Drawn Plank, once dropped, is the short way from the
   Palisade onto Warren Hill; the gnolls on it shoot down on the Pine Ford
   road.
-- **Stands there:** gnolls lying along the north rim behind boulders, a
-  goblin spear post round the fire, three dens in a row at the back, where
+- **Stands there:** gnolls lying along the north rim behind boulders, more
+  of them at the middle, three nests of gnawed bones in a row at the back, where
   the bluff juts out under them, the
   Grey's dead trees, a lookout over the walk. Wren stands at its foot once the bull is dead (26, 41).
 

@@ -2672,13 +2672,13 @@ function emberwood(): AreaMap {
   for (const [c, r] of [[20, 57], [5, 61]] as const) prop("bush", c, r);
 
   // Smoke Bluff: the gnolls' perch over the Run, the Treetop Walk's south end. They lie along the north rim behind
-  // boulders, shooting down on the Pine Ford road, their dens in a row at the back; the Grey has the bluff's trees.
-  for (const [c, r] of [[22, 48], [26, 49], [30, 48]] as const) prop("goblinHut", c, r, pinned);
+  // boulders, shooting down on the Pine Ford road, their nests in a row at the back: gnawed bones ringing a hollow,
+  // no roof, no fire; the Grey has the bluff's trees.
+  for (const [c, r] of [[22, 48], [26, 49], [30, 48]] as const) for (const [dc, dr] of [[-1, 0], [1, 0], [0, -0.6], [0, 0.6]] as const) prop("bones", c + dc, r + dr, pinned);
   for (const [c, r] of [[21, 43], [24, 43], [31, 44]] as const) who("gnoll", c, r);
   for (const [c, r] of [[22, 42], [25, 42]] as const) prop("rock", c, r, pinned);
   prop("deadTree", 32, 43, { scale: 0.7, fixed: true });
-  crowd(t, rng, "spear", { col: 26, row: 46 }, 3, 2);
-  t.campfires.push({ col: 27, row: 46 });
+  crowd(t, rng, "gnoll", { col: 26, row: 46 }, 2, 2);
   prop("skullSpike", 26, 43);
   prop("watchtower", 29, 42, pinned);
   for (const [c, r] of [[20, 46], [33, 47], [23, 45]] as const) prop("deadTree", c, r, { scale: 0.6, fixed: true });
@@ -2709,7 +2709,7 @@ function emberwood(): AreaMap {
   t.fires.push({ col: 48, row: 31 });
   // The old timber landing round it, where Highward's road met the ford: stumps, a stack nobody came back for.
   for (const [c, r, art] of [[45, 29, "stump"], [51, 30, "stump"], [46, 33, "stump"], [51, 32.4, "logPile"], [44, 31, "rock"]] as const) prop(art, c, r);
-  who("lizard", 56, 42, { to: { col: 63, row: 41 } });
+  who("pig", 56, 42, { to: { col: 63, row: 41 } });
   prop("goblinHut", 50, 46);
   crowd(t, rng, "spear", { col: 48, row: 45 }, 3, 2);
   // The toll on the south bank: a second hut, skulls either side of the bridge's foot, the post's watch fire.
@@ -3182,7 +3182,7 @@ function crags(): AreaMap {
   who("gnome", 66, 80, { to: { col: 74, row: 82 } });
 
   // The Foothills and the Windward Shore under the ridge: rock and scrub on the road, the fishers' huts and boats.
-  for (const [c, r] of [[78, 60], [86, 63]] as const) who("lizard", c, r, { to: { col: c - 6, row: r + 2 } });
+  for (const [c, r] of [[78, 60], [86, 63]] as const) who("turtle", c, r, { to: { col: c - 6, row: r + 2 } });
   who("snake", 92, 64);
   for (const [c, r] of [[76, 58], [88, 60], [92, 52], [84, 50]] as const) prop("rock", c, r);
   for (const [c, r] of [[80, 56], [90, 58], [74, 61]] as const) prop("bush", c, r);
@@ -3471,7 +3471,7 @@ function greyfall(): AreaMap {
   for (const [c, r] of [[38, 42], [27, 46], [35, 38], [22, 28]] as const) prop("bones", c, r);
   crowd(t, rng, "skull", { col: 38, row: 39 }, 3, 3);
   crowd(t, rng, "gnoll", { col: 45, row: 33 }, 3, 3);
-  who("troll", 46, 27, { to: { col: 47, row: 30 } });
+  prop("trollDead", 46, 28);
   for (const [c, r] of [[32, 37], [28, 22]] as const) who("snake", c, r);
 
   // The Ruined Chapel under the spur, the Stilled's now: the Order's chapel, their dead staked in rows either side, a
@@ -3563,6 +3563,7 @@ function greyfall(): AreaMap {
   // for the lords still watching from the gallery and the rim.
   const gallery = t.span(3, 72, 28, 2, 8);
   who("minotaurGuard", 69, 32, { to: { col: 70, row: 34 } });
+  who("minotaurGuard", 75, 33, { to: { col: 73, row: 31 } });
   for (const [c, r] of [[66, 27], [78, 27], [66, 36], [78, 36]] as const) prop("skullSpike", c, r, pinned);
   for (const [c, r] of [[69, 30], [76, 34]] as const) prop("bones", c, r);
   for (const [c, r] of [[72, 30], [73, 33], [69, 27], [76, 27], [70, 36]] as const) grey(c, r, { flip: c > 72 });
@@ -4790,6 +4791,9 @@ function fen(): AreaMap {
   who("shaman", ...spot(1.47, 1, 0));
   crowd(t, rng, "lizard", to(spot(1.47, 0, 0)), 3, 2);
   for (const out of [-1.5, 1.5]) who("lizard", ...spot(1.32, 0, out));
+  // Cold blood: one lies on a warm stone by the fire and does not stir till the sun reaches it.
+  prop("rock", ...spot(1.4, 0, 1.5), { fixed: true });
+  who("lizard", ...spot(1.4, 1, 1));
   who("monk", ...spot(1.6, 0, 0), { ...purple, to: to(spot(1.66, 0, 0)) });
 
   // The Chapel Mound: the purple chapel on its crown prays to the Grey over the sinkhole at its foot. A ring of stakes
@@ -4803,10 +4807,11 @@ function fen(): AreaMap {
   who("monk", cx - 5, cy + 5, { ...purple, to: { col: cx + 5, row: cy + 5 } });
   // Water carried from the coil's edge down to the sinkhole and poured in, the sisters and the fenfolk together.
   for (const [dc, kind] of [[-2, "monk"], [2, "monk"], [0, "lizard"]] as const) who(kind, cx + dc * 3, cy + 8, { ...(kind === "monk" && purple), to: { col: cx + dc, row: cy + 5 } });
+  for (const [c, r] of [[cx - 5, cy + 3], [cx + 8, cy + 6]] as const) who("lizard", c, r, { to: { col: cx + Math.sign(c - cx), row: cy + 5 } });
   who("skullGuard", cx + 4, cy + 1);
 
-  // The black water: sharks keep to the deep channels between the turns, out of the fishers' shallows.
-  for (const turns of [0.85, 1.35]) who("harpoonShark", ...spot(turns, 0, -6), { to: to(spot(turns + 0.05, 0, -6)) });
+  // The black water: fish in the deep channels between the turns, out of the fishers' shallows.
+  for (const turns of [0.85, 1.35]) who("bombFish", ...spot(turns, 0, -6), { to: to(spot(turns + 0.05, 0, -6)) });
 
   const exits: AreaExit[] = [
     { to: "saltreach", name: "Fen Causeway", kind: "open", at: { col: 1, row: cy } },
@@ -5147,6 +5152,8 @@ function ring(): AreaMap {
   for (const [c, r] of [[23, 22], [29, 17], [27, 24], [22, 18]] as const) prop("bones", c, r);
   for (const [c, r] of [[6, 19], [43, 18]] as const) prop("sconce", c, r);
   prop("boat", 48, 20);
+  // The warm water coming up through the floor where he sits.
+  for (const [c, r] of [[25, 21], [28, 20]] as const) prop("steam", c, r);
   t.bosses.push({ name: "Cinder Troll", area: "ring", col: 26, row: 20 });
   who("troll", 26, 20, { to: { col: 27, row: 20 } });
   // A note by the first rock in from the cave, (19,22) of the rubble: the lesson in the Ring's rocks.
