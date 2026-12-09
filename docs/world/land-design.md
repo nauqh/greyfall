@@ -50,6 +50,28 @@ Edges and purpose are the structure, and density passing does not make up for th
 - A fire is rested at only with no live foe within `REST_CLEAR` (8, Chebyshev) of it. Foes in range make it a fire to clear first, which many lands use; the fire a player arrives at, and the one before a boss, should be clear.
 - A camp's fire that is not a rest is a `campfire`: lit, no rest.
 
+## Foes and their ground
+
+A kind's camp stands on the ground its bestiary page (`packages/engine/src/bestiary.ts`) gives it, and that ground shows before the foe does, so a player who has read the page knows what is ahead and which oil to bring. No foe camp inside a place folk still live in (a gravedigger's plot, a city of the taken, a camp the gate clears are not lived in).
+
+| Kind | Ground | Shown by |
+|---|---|---|
+| Spider | dark, wet hollows | still pools, dead or stone trees in a clump, bones |
+| Snake | reeds, pool edges | bushes at the waterline, `waterRock` |
+| Lizard | the top of a stair it holds | a row of `skullSpike` |
+| Bee | flowers, groves, gardens | a live grove, bushes |
+| Bear | crags, high rock | rocks, logs, stumps |
+| Torch, spear goblin | burnt edges, their camps | `flame`, `goblinHut`, stumps, a campfire |
+| Thief | where the road narrows | a lone hut, a choke between trees or rocks |
+| Skull, skull guard | graves, barrows | `skullSpike` in rows, bones |
+| Hex shaman | barrow mounds, shrines | `hornTotem`, a shrine fire |
+| Gnoll | the edge of the Grey, ruins | bones, a hide hut, dead grass |
+| Taken, bullman | the Grey's posts, the old garrison | black towers, barracks |
+| Imp | gold left lying | `goldStone`, bones |
+| Bat | caves, lofts, tower tops | a cave mouth, a tower |
+
+The builder lays the small signs itself (`SIGNS` in `packages/engine/src/areas.ts`): a foe with none of its signs within five tiles gets one beside it. Goblins, the taken, bullmen, bats and thieves are left to the hand, since their ground is a camp, a building or a road's shape that one prop cannot make.
+
 ## Traps in the builder
 
 - A prop with a `color` is drawn from a building sheet; only buildings have one. A coloured `watchtower` crashed the scene (a test guards it now).

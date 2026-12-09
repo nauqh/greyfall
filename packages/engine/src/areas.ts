@@ -6,7 +6,8 @@
  * land is wild, authored blocks where it is built, like a fortress.
  */
 
-import { AREAS, footprint, noise, solidCells, tierBuilder, type AreaId, type AtlasTier, type Dweller, type GateKind, type LiftKind } from "./atlas.ts";
+import { AREAS, footprint, noise, solidCells, tierBuilder as anyTier, type AreaId, type AtlasTier, type Dweller, type GateKind, type LiftKind } from "./atlas.ts";
+import { FOES } from "./hero.ts";
 import { islandInUse, useIsland, type Cell } from "./island.ts";
 import { makeRng, type Rng } from "./rng.ts";
 
@@ -171,6 +172,11 @@ function ragged(seed: string, cx: number, cy: number, rx: number, ry: number, ea
 /** A lake: a ragged ellipse of water. */
 function lake(t: Builder, cx: number, cy: number, rx: number, ry: number): void {
   ragged("lake", cx, cy, rx, ry, (c, r) => t.pond(c, r, 1, 1));
+}
+
+/** A still pool on open floor, ragged as a lake's shore; rock and paths round it stay. */
+function pool(t: Builder, cx: number, cy: number, rx: number, ry: number): void {
+  ragged("pool", cx, cy, rx, ry, (c, r) => t.at(c, r) === "." && !t.paths.has(`${c},${r}`) && t.pond(c, r, 1, 1));
 }
 
 /** A cavern's chamber: a ragged ellipse of floor, no straight wall to it. */
@@ -589,7 +595,53 @@ function districtGrid(tier: AtlasTier, districts: readonly District[], t?: Build
   return grid.map((l) => l.map((i) => (i < 0 ? "-" : i.toString(36))).join(""));
 }
 
-type Builder = ReturnType<typeof tierBuilder>;
+type Builder = ReturnType<typeof anyTier>;
+
+/**
+ * What tells a foe's ground before the foe (docs/world/land-design.md "Foes and their ground"): the props, and water
+ * or wood tiles, any one of which within SIGN_REACH of a foe says what it is. The first is the one laid where none is.
+ * Goblins are left out: burnt ground takes a camp built by hand, a lone flame reads as a lantern.
+ */
+const SIGNS: Partial<Record<string, readonly string[]>> = {
+  spider: ["bones", "deadTree", "~"],
+  snake: ["bush", "waterRock", "~"],
+  lizard: ["skullSpike"],
+  bee: ["bush", "tree", "T"],
+  bear: ["rock", "logPile", "stump"],
+  skull: ["skullSpike", "bones"],
+  skullGuard: ["skullSpike", "bones"],
+  shaman: ["hornTotem", "skullSpike"],
+  gnoll: ["bones", "goblinHut"],
+  imp: ["bones", "goldStone"],
+};
+const SIGN_REACH = 5;
+
+/** A foe with none of its signs near gets the first of them a step off its spot, on its own ground, off the road. */
+function signFoes(t: Builder): void {
+  for (const d of t.dwellers) {
+    const signs = SIGNS[d.kind];
+    if (!signs || d.when || !FOES[d.kind]) continue;
+    const near = (c: number, r: number) => Math.max(Math.abs(c - d.col), Math.abs(r - d.row)) <= SIGN_REACH;
+    const shown =
+      t.props.some((p) => signs.includes(p.art) && near(p.col, p.row)) ||
+      t.grid.some((l, r) => Math.abs(r - d.row) <= SIGN_REACH && l.some((ch, c) => signs.includes(ch) && near(c, r)));
+    if (shown) continue;
+    const ground = t.at(Math.round(d.col), Math.round(d.row));
+    const step = d.flip ? -1 : 1;
+    const spot = [[step, 1], [-step, 1], [step * 2, 0], [-step * 2, 0], [0, 2]]
+      .map(([dc, dr]) => [Math.round(d.col) + dc!, Math.round(d.row) + dr!] as const)
+      .find(([c, r]) => ".#^456".includes(ground) && t.at(c, r) === ground && !t.props.some((p) => Math.abs(p.col - c) < 2 && Math.abs(p.row - r) < 2) && ![...t.fires, ...t.campfires].some((f) => Math.abs(f.col - c) < 3 && Math.abs(f.row - r) < 3) && !t.roadSet.has(`${c},${r}`) && !t.paths.has(`${c},${r}`));
+    if (spot) t.prop(signs[0]!, spot[0], spot[1]);
+  }
+}
+
+/** The atlas's builder, every foe's signs laid before the map is finished. */
+function tierBuilder(...args: Parameters<typeof anyTier>): Builder {
+  const t = anyTier(...args);
+  const finish = t.finish;
+  t.finish = (...a) => (signFoes(t), finish(...a));
+  return t;
+}
 
 /**
  * The Lower Town: the title screen's island (introAtlas.ts MAP, its rows 2 to 18), tile for tile. Its sea west, north
@@ -3065,7 +3117,7 @@ function crags(): AreaMap {
   for (const [c, r] of [[62, 29], [70, 29], [80, 29]] as const) prop("woodPile", c, r);
   who("gnome", 60, 28, { to: { col: 72, row: 28 } });
   who("gnome", 76, 29, { to: { col: 88, row: 29 } });
-  who("gnoll", 52, 25, { to: { col: 52, row: 31 } });
+  who("gnoll", 43, 28, { to: { col: 43, row: 25 } });
 
   // The Wheel Step: the wheel-keepers' huts in the bays under the Bridgehead's face, the wheel's timbers laid out where
   // the gnomes cut them loose, a gun on each of the rim's shoulders, a gnoll come down the stair at its east end.
@@ -3693,15 +3745,15 @@ function gilded(): AreaMap {
   // What the market takes in goes up to the Sun Hall's hoard, to keep the isles in the air.
   for (const [c, r] of [[38, 34], [26, 35]] as const) who("pawn", c, r, { ...gold, act: "gold", to: { col: 60, row: 39 } });
 
-  // The Bee Gardens: the kings' hives in a hanging grove.
+  // The Bee Gardens: the kings' hives in a hanging grove, the swarm in its east end, the keepers' houses at its west.
   t.grove(36, 9, 10, 5, 0.35);
   prop("house3", 32, 8, gold);
-  prop("house1", 41, 12, gold);
-  crowd(t, rng, "bee", { col: 36, row: 10 }, 6, 6);
-  who("monk", 38, 11, { ...gold, to: { col: 34, row: 12 } });
+  prop("house1", 30, 14, gold);
+  crowd(t, rng, "bee", { col: 43, row: 7 }, 6, 3);
+  who("monk", 32, 12, { ...gold, to: { col: 35, row: 15 } });
   for (const [c, r, art] of [[30, 10, "woodPile"], [43, 13, "tools"], [27, 13, "bush"], [45, 7, "bush"], [29, 6, "bush"]] as const) prop(art, c, r);
   for (const c of [31, 36]) prop("sconce", c, 16);
-  who("pawn", 42, 14, { ...gold, act: "wood", to: { col: 31, row: 10 } });
+  who("pawn", 37, 15, { ...gold, act: "wood", to: { col: 30, row: 10 } });
 
   // Gnome Landing: where the lift comes up off the Tinker Peak.
   prop("gnomeTower", 22, 56);
@@ -4009,8 +4061,10 @@ function undercroft(): AreaMap {
   prop("meat", 14, 14);
   crowd(t, rng, "thief", { col: 14, row: 12 }, 2, 2);
 
-  // The Spider Pillars: webs between the pillars, what they caught, bats in the roof.
-  crowd(t, rng, "spider", { col: 84, row: 20 }, 5, 6);
+  // The Spider Pillars: still pools between the pillars, stone trees in its corners, what they caught, bats in the roof.
+  for (const [x, y, rx, ry] of [[71.5, 13, 1.6, 1], [95.5, 19.5, 1.6, 1.5], [78.5, 25, 1.8, 1.1]] as const) pool(t, x, y, rx, ry);
+  for (const [c, r] of [[73, 19], [72, 21], [96, 13], [91, 25]] as const) prop("deadTree", c, r, { scale: 0.7 });
+  for (const [c, r] of [[73, 14], [85, 19], [93, 20], [80, 24], [90, 13]] as const) who("spider", c, r, { to: { col: c + 1, row: r + 1 } });
   for (const [c, r] of [[78, 19], [90, 25], [80, 29]] as const) prop("bones", c, r);
   who("bat", 88, 14);
 
@@ -4127,8 +4181,11 @@ function deeps(): AreaMap {
   prop("goldStone", 67, 64);
 
   // The Weaver's Web: the deepest vault, bones of what it caught, its brood, the Weaver at the heart.
+  // Still pools off the way through and stone trees round them, the brood at the water.
   for (const [c, r] of [[34, 76], [42, 76], [32, 80], [44, 81], [38, 84]] as const) prop("bones", c, r);
-  crowd(t, rng, "spider", { col: 38, row: 78 }, 5, 6);
+  for (const [x, y, rx, ry] of [[29.5, 75, 1.8, 1.1], [47.5, 82, 1.6, 1.1], [33.5, 83, 1.8, 1.1]] as const) pool(t, x, y, rx, ry);
+  for (const [c, r] of [[29, 78], [47, 77], [31, 73], [45, 84]] as const) prop("deadTree", c, r, { scale: 0.7 });
+  for (const [c, r] of [[31, 76], [41, 77], [46, 81], [35, 82], [44, 79]] as const) who("spider", c, r, { to: { col: c + 1, row: r + 1 } });
   for (const [c, r] of [[30, 79], [46, 79]] as const) prop("goldStone", c, r);
 
   const exits: AreaExit[] = [
@@ -4198,16 +4255,22 @@ function hollow(): AreaMap {
   who("lizard", 84, 16, { to: { col: 88, row: 18 } });
   prop("goldStone", 88, 19);
 
-  // The West Shallows: no fire, only the gold glowing in the rock and the water, snakes at the edge.
+  // The West Shallows: no fire, only the gold glowing in the rock and the water, snakes at the edge, bats over the lake.
   for (const [c, r] of [[18, 30], [20, 42], [16, 36], [24, 46], [20, 33]] as const) prop("goldStone", c, r);
   who("snake", 24, 34);
+  // Its north end off the way down: still pools in a clump of stone trees, the spiders' ground, bones round it.
+  for (const [x, y, rx, ry] of [[16.5, 30.5, 1.8, 1.5], [20.5, 26, 1.6, 1]] as const) pool(t, x, y, rx, ry);
+  for (const [c, r] of [[19, 31], [17, 33], [21, 27], [15, 29]] as const) prop("deadTree", c, r, { scale: 0.7 });
+  for (const [c, r] of [[20, 30], [18, 27]] as const) prop("bones", c, r);
+  for (const [c, r] of [[18, 28], [21, 29], [20, 33]] as const) who("spider", c, r, { to: { col: c + 1, row: r + 1 } });
+  for (const [c, r] of [[62, 18], [74, 17]] as const) who("bat", c, r, { to: { col: c + 4, row: r + 1 } });
 
   // Pilgrims' Rest: those come down to pray to what sleeps here, their shrine on the east shore.
   prop("monastery", 95, 40, purple);
   t.fires.push({ col: 90, row: 46 });
   crowd(t, rng, "monk", { col: 92, row: 44 }, 2, 3, purple);
-  // The shaman keeps up the shore from them, so the Pilgrims' fire can be rested at.
-  who("shaman", 99, 37);
+  // The shaman keeps the way down to them, so the Pilgrims' fire can be rested at.
+  who("shaman", 93, 31);
   prop("goldStone", 98, 47);
 
   // Sinkhole Landing: a dead end where the Fen's water falls in, and whatever fell with it.
@@ -4473,7 +4536,8 @@ function barrowmoor(): AreaMap {
   for (const [c, r] of [[100, 26], [98, 27]] as const) who("pawn", c, r, { ...paid, act: "fetch", to: { col: 94, row: 24 }, flip: true });
   for (const [c, r, flip] of [[91, 14, false], [95, 14, true], [105, 25, false], [88, 27, true]] as const) who("pawn", c, r, { ...paid, act: "pickaxe", flip });
   who("lancer", 86, 17, { ...paid, to: { col: 86, row: 23 } });
-  for (const [c, r] of [[96, 30], [91, 31]] as const) who("thief", c, r, { to: { col: c + 2, row: r + 2 } });
+  // Thieves where the road narrows below the Diggings, for the carriers who come down it alone.
+  for (const [c, r, tc, tr] of [[93, 37, 95, 39], [95, 36, 96, 38]] as const) who("thief", c, r, { to: { col: tc, row: tr } });
 
   // The Troll's Grave: a troll the dead brought down on its mound, its bones picked, the dead still round it.
   prop("trollDead", 87, 38, pinned);
@@ -4489,8 +4553,9 @@ function barrowmoor(): AreaMap {
   for (const [c, r] of [[75, 59], [69, 58]] as const) prop("woodPile", c, r);
   for (const [c, r, flip] of [[73, 54, false], [77, 53, true], [81, 54, false]] as const) who("pawn", c, r, { ...blue, act: "pickaxe", flip, when: "moorGateOpen" });
   for (const [c, r] of [[76, 56], [79, 57]] as const) who("pawn", c, r, { ...blue, act: "wood", to: { col: 74, row: 59 }, when: "moorGateOpen" });
-  for (const [c, r] of [[73, 62], [80, 57]] as const) who("lizard", c, r, { to: { col: c + 2, row: r } });
-  who("snake", 70, 61);
+  // The reeds' lizards and snake keep it till the cutters come back, and are gone from it after.
+  for (const [c, r] of [[73, 62], [80, 57]] as const) who("lizard", c, r, { to: { col: c + 2, row: r }, unless: "moorGateOpen" });
+  who("snake", 70, 61, { unless: "moorGateOpen" });
   who("bombFish", 82, 60, { to: { col: 85, row: 60 } });
 
   // The Grey Road: the Warlord's outpost before his gate, a tower on each rock either side of the road with the taken
@@ -4506,6 +4571,9 @@ function barrowmoor(): AreaMap {
   for (const c of [100, 108, 114]) for (const r of [34, 39]) prop("skullSpike", c, r);
   crowd(t, rng, "warrior", { col: 110, row: 37 }, 3, 2, black);
   who("lancer", 99, 37, { ...black, to: { col: 113, row: 37 } });
+  // The road itself held: the taken walk it, and a bullman sworn to the Warlord keeps its middle.
+  for (const [c, r] of [[103, 37], [110, 35]] as const) who("taken", c, r, { to: { col: c + 3, row: r + 1 } });
+  who("minotaurGuard", 106, 38, { to: { col: 106, row: 35 } });
 
   // The Fen Path: down off the moor to the duckboards, a fire at their head, reeds round the pool.
   t.fires.push({ col: 58, row: 71 });
