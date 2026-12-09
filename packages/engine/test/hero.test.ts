@@ -210,7 +210,7 @@ describe("a land's weight", () => {
   it("makes the rank and file harder the further they stand from the shore, and leaves a boss's kind alone", () => {
     expect(weighed("spear", FOES.spear!, "landing")).toBe(FOES.spear);
     const far = weighed("gnoll", FOES.gnoll!, "greyfall");
-    expect([far.hp, far.attack, far.gold]).toEqual([81, 16, 22]);
+    expect([far.hp, far.attack, far.gold]).toEqual([122, 16, 22]);
     expect(weighed("troll", FOES.troll!, "greyfall")).toBe(FOES.troll);
     const road = ["landing", "burg", "ramparts", "emberwood", "barrowmoor", "deeps", "greyfall"] as const;
     expect(road.map((a) => AREA_WEIGHT[a]!)).toEqual(road.map((a) => AREA_WEIGHT[a]!).sort((x, y) => x - y));
@@ -262,10 +262,10 @@ describe("levelling at a bonfire", () => {
     expect([quickest.swing, quickest.roll]).toEqual([0.7, 12]);
   });
 
-  it("swings heavy only with blade and shield: twice the blow, dearer, slower", () => {
+  it("swings heavy only with blade and shield: twice the blow, a full skill bar, slower", () => {
     expect((Object.keys(CLASSES) as (keyof typeof CLASSES)[]).filter(canHeavy)).toEqual(["warrior", "lancer"]);
     expect(heavyBlow(12)).toBe(24);
-    expect(HEAVY.stamina).toBeGreaterThan(STAMINA.swing);
+    expect(HEAVY.skill % HEAVY.earn).toBe(0);
     expect(heavyWait("warrior")).toBeGreaterThan(swingWait(3, "warrior"));
     expect(heavyWait("warrior", 0.8)).toBeCloseTo(heavyWait("warrior") * 0.8);
   });

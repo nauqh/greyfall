@@ -81,30 +81,30 @@ export const REST_CLEAR = 8;
 /** The monsters that fight, by dweller kind; everything else on a map is scenery or a bystander. Most are a little
  *  slower than the hero, so it can walk away from a fight; spiders and thieves are quicker. */
 export const FOES: Partial<Record<string, FoeStats>> = {
-  torch: { hp: 30, attack: 6, every: 2.4, windup: 0.6, parry: 0.22, aggro: 6, leash: 10, speed: 2.2, gold: 6 },
-  spear: { hp: 40, attack: 8, every: 2.8, windup: 0.75, parry: 0.15, aggro: 6, leash: 10, speed: 2.2, gold: 9 },
-  skull: { hp: 25, attack: 5, every: 2.2, windup: 0.55, parry: 0.18, aggro: 5, leash: 9, speed: 1.9, gold: 7 },
+  torch: { hp: 45, attack: 6, every: 2.4, windup: 0.6, parry: 0.22, aggro: 6, leash: 10, speed: 2.2, gold: 6 },
+  spear: { hp: 60, attack: 8, every: 2.8, windup: 0.75, parry: 0.15, aggro: 6, leash: 10, speed: 2.2, gold: 9 },
+  skull: { hp: 38, attack: 5, every: 2.2, windup: 0.55, parry: 0.18, aggro: 5, leash: 9, speed: 1.9, gold: 7 },
   // The dead who kept their posts, crouched behind a shield: they wake only close, and never leave the spot they hold.
-  skullGuard: { hp: 45, attack: 7, every: 2.6, windup: 0.7, parry: 0.24, poise: true, aggro: 3, leash: 4, speed: 1.7, gold: 10 },
+  skullGuard: { hp: 68, attack: 7, every: 2.6, windup: 0.7, parry: 0.24, poise: true, aggro: 3, leash: 4, speed: 1.7, gold: 10 },
   // The horned taken at their posts in the Citadel, keeping the oath: slow, and every blow a heavy one.
-  minotaurGuard: { hp: 110, attack: 16, every: 2.8, windup: 0.9, parry: 0.1, poise: true, aggro: 6, leash: 10, speed: 1.8, gold: 35 },
+  minotaurGuard: { hp: 165, attack: 16, every: 2.8, windup: 0.9, parry: 0.1, poise: true, aggro: 6, leash: 10, speed: 1.8, gold: 35 },
   // The bamboo-folk in their groves: let alone until someone comes in among the bamboo.
-  panda: { hp: 60, attack: 9, every: 2.4, windup: 0.7, parry: 0.16, poise: true, aggro: 4, leash: 7, speed: 2.2, gold: 10 },
+  panda: { hp: 90, attack: 9, every: 2.4, windup: 0.7, parry: 0.16, poise: true, aggro: 4, leash: 7, speed: 2.2, gold: 10 },
   // The Citadel's garrison, taken by the Grey at their posts and drawn to the Warlord's warmth.
-  taken: { hp: 40, attack: 8, every: 2.4, windup: 0.65, parry: 0.2, poise: true, aggro: 6, leash: 10, speed: 1.8, gold: 6 },
-  spider: { hp: 22, attack: 5, every: 2.0, windup: 0.5, parry: 0.14, aggro: 5, leash: 8, speed: 3, gold: 5 },
-  thief: { hp: 28, attack: 7, every: 2.0, windup: 0.45, parry: 0.15, aggro: 5, leash: 8, speed: 3, gold: 15 },
-  lizard: { hp: 35, attack: 7, every: 2.6, windup: 0.7, parry: 0, poise: true, aggro: 5, leash: 9, speed: 2.2, gold: 8 },
-  snake: { hp: 18, attack: 4, every: 2.2, windup: 0.5, parry: 0.16, aggro: 4, leash: 7, speed: 2.2, gold: 4 },
+  taken: { hp: 60, attack: 8, every: 2.4, windup: 0.65, parry: 0.2, poise: true, aggro: 6, leash: 10, speed: 1.8, gold: 6 },
+  spider: { hp: 33, attack: 5, every: 2.0, windup: 0.5, parry: 0.14, aggro: 5, leash: 8, speed: 3, gold: 5 },
+  thief: { hp: 42, attack: 7, every: 2.0, windup: 0.45, parry: 0.15, aggro: 5, leash: 8, speed: 3, gold: 15 },
+  lizard: { hp: 52, attack: 7, every: 2.6, windup: 0.7, parry: 0, poise: true, aggro: 5, leash: 9, speed: 2.2, gold: 8 },
+  snake: { hp: 27, attack: 4, every: 2.2, windup: 0.5, parry: 0.16, aggro: 4, leash: 7, speed: 2.2, gold: 4 },
   // Throwers and shooters: they stop at range and let fly.
-  gnoll: { hp: 45, attack: 9, every: 3.0, windup: 0.8, poise: true, aggro: 7, leash: 10, speed: 2.2, gold: 12, range: 4 },
+  gnoll: { hp: 68, attack: 9, every: 3.0, windup: 0.8, poise: true, aggro: 7, leash: 10, speed: 2.2, gold: 12, range: 4 },
   // A grave totem in the King's Barrow: it never moves or strikes, only stands, and while one does the king is warded.
   graveTotem: { hp: 60, attack: 2, every: 99, windup: 1, poise: true, aggro: 0, leash: 0, speed: 0, gold: 0 },
-  shaman: { hp: 35, attack: 9, every: 3.2, windup: 0.9, poise: true, aggro: 7, leash: 10, speed: 1.9, gold: 14, range: 5 },
+  shaman: { hp: 52, attack: 9, every: 3.2, windup: 0.9, poise: true, aggro: 7, leash: 10, speed: 1.9, gold: 14, range: 5 },
   // On the wing, over anything, quick: only an archer brings them down.
-  bat: { hp: 16, attack: 4, every: 2.2, windup: 0.5, parry: 0.14, aggro: 6, leash: 9, speed: 3, gold: 5, flies: true },
-  imp: { hp: 22, attack: 6, every: 2.4, windup: 0.6, parry: 0, aggro: 6, leash: 9, speed: 3, gold: 9, flies: true },
-  bee: { hp: 8, attack: 3, every: 2.0, windup: 0.45, parry: 0.12, aggro: 4, leash: 6, speed: 3.2, gold: 2, flies: true },
+  bat: { hp: 24, attack: 4, every: 2.2, windup: 0.5, parry: 0.14, aggro: 6, leash: 9, speed: 3, gold: 5, flies: true },
+  imp: { hp: 33, attack: 6, every: 2.4, windup: 0.6, parry: 0, aggro: 6, leash: 9, speed: 3, gold: 9, flies: true },
+  bee: { hp: 12, attack: 3, every: 2.0, windup: 0.45, parry: 0.12, aggro: 4, leash: 6, speed: 3.2, gold: 2, flies: true },
   // Bosses: never back once slain.
   // The Ember Hollow's boss, the Ember Bull: its moves are BOSS_KITS'. The Ember Key.
   minotaur: { hp: 340, attack: 24, every: 2.4, windup: 0.9, poise: true, aggro: 9, leash: 14, speed: 2.0, gold: 150 },
@@ -652,11 +652,12 @@ export function swingWait(step: number, cls: HeroClass = "warrior", swing = 1): 
 }
 
 /**
- * A strong attack, L: a longer swing landing `hit` seconds in at `blow` times a swing's weight, costing `stamina`, then
- * `wait` times the finisher's recovery. Once begun it is committed. It breaks any wind-up but a boss's, poise or none,
- * and counts `stagger` blows toward a reel.
+ * A strong attack, L: a longer swing landing `hit` seconds in at `blow` times a swing's weight, then `wait` times the
+ * finisher's recovery. It costs no stamina but a full skill bar, `skill` points, each plain blow that lands earning
+ * `earn`. Once begun it is committed. It breaks any wind-up but a boss's, poise or none, and counts `stagger` blows
+ * toward a reel.
  */
-export const HEAVY = { blow: 2, hit: 0.5, stamina: 30, wait: 1.5, stagger: 2 } as const;
+export const HEAVY = { blow: 2, hit: 0.5, skill: 100, earn: 25, wait: 1.5, stagger: 2 } as const;
 
 /** Only a class with a blade in hand and a shield on the arm swings heavy; a bow draws and a prayer is cast instead. */
 export function canHeavy(cls: HeroClass): boolean {
@@ -942,7 +943,7 @@ export function onOffer(stock: readonly Stock[], bought: ReadonlySet<string>, sl
  * Stamina, after Dark Souls: every swing, roll and blow on the shield spends it, sprinting drains it, and it comes back
  * quickly once nothing has been spent for a moment, a third as fast behind a raised shield. Seconds and points.
  */
-export const STAMINA = { max: 100, regen: 45, delay: 0.5, guarded: 1 / 3, swing: 14, roll: 22, sprint: 15, block: 2.5 } as const;
+export const STAMINA = { max: 100, regen: 45, delay: 1, guarded: 1 / 3, swing: 18, roll: 22, sprint: 15, block: 2.5 } as const;
 
 /** Whether an action can start: any stamina at all will do, as in Dark Souls; the cost may take it to nothing. */
 export function canAct(stamina: number): boolean {

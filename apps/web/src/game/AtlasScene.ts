@@ -420,6 +420,8 @@ export interface Vitals {
   max: number;
   stamina: number;
   staminaMax: number;
+  /** A blade's skill bar, 0 to 1: full, L swings strong. */
+  skill?: number;
   /** The archer's fire arrow: the share of its wait still to go, 0 once it can be loosed. */
   fire?: number;
   /** The compass: the bearing to the tracked task's way on, in degrees clockwise from up the screen, to the nearest 5. */
@@ -1120,6 +1122,8 @@ export class AtlasScene extends Phaser.Scene {
   private drawRing: Phaser.GameObjects.Graphics | null = null;
   private keys: Record<"up" | "down" | "left" | "right" | "w" | "a" | "s" | "d", Phaser.Input.Keyboard.Key> | null = null;
   private stamina: number = STAMINA.max;
+  /** Earned by plain blows that land, spent whole on a strong attack. */
+  private skill = 0;
   /** When stamina was last spent: it comes back only after a pause. */
   private spentAt = -1e9;
   /** When Space went down, -1 when it is up: a tap rolls, a hold sprints. */
@@ -2365,6 +2369,7 @@ export class AtlasScene extends Phaser.Scene {
     const dealt = stone * bite < 1 ? Math.max(1, Math.round(whole * stone * bite)) : whole;
     if (bite < 1) this.float(to.s.x, to.s.y - to.lift - 70, "Glanced off", "#c8c2b8");
     to.hp = struck(to.hp, dealt);
+    if (from === this.hero && foe && !heavy && !open) this.skill = Math.min(HEAVY.skill, this.skill + HEAVY.earn);
     if (to === this.hero && this.drawAt >= 0) (this.drawAt = -1), (to.busy = Math.max(to.busy, now + 400));
     if (blocked || to === this.hero || from === this.hero) play(blocked ? BLOCK : to === this.hero ? HURT : HIT, 0.6);
     to.s.setTintFill(blocked ? 0x9cc4e8 : 0xffffff);
@@ -5798,12 +5803,11 @@ export class AtlasScene extends Phaser.Scene {
   private heavy(time: number): void {
     const hero = this.hero!;
     const strong = STRONG[this.cls];
-    if (!strong || !canHeavy(this.cls) || !this.playing || hero.dead || this.gone || this.menu || this.board || this.talk || this.guarding || !canAct(this.stamina)) return void (this.queued = false);
+    if (!strong || !canHeavy(this.cls) || !this.playing || hero.dead || this.gone || this.menu || this.board || this.talk || this.guarding || this.skill < HEAVY.skill) return void (this.queued = false);
     if (time < hero.busy || time < hero.next) return void (this.queued = "strong");
     this.queued = false;
     this.combo = 0;
-    this.stamina = spend(this.stamina, HEAVY.stamina);
-    this.spentAt = time;
+    this.skill = 0;
     const rate = strong.hit / HEAVY.hit;
     hero.way = [];
     hero.next = time + heavyWait(this.cls, this.gear.swing) * 1000;
@@ -6142,6 +6146,7 @@ export class AtlasScene extends Phaser.Scene {
         const { every, fire } = CLASSES[this.cls];
         const wait = Math.max(this.hero.busy, this.hero.next) - time;
         const v: Vitals = { hp: this.hero.hp, max: this.hero.max, stamina: Math.round(this.stamina), staminaMax: this.gear.stamina, saves };
+        if (canHeavy(this.cls)) v.skill = this.skill / HEAVY.skill;
         if (fire) v.fire = !canAct(this.stamina) ? 1 : Math.round(100 * Phaser.Math.Clamp(wait / (every * fire.wait * this.gear.swing * 1000), 0, 1)) / 100;
         const goal = this.wayGoal();
         if (goal) v.way = (Math.round(Phaser.Math.RadToDeg(Math.atan2((goal.col + 0.5) * CELL - this.hero.s.x, -((goal.row + 0.5) * CELL - this.hero.s.y))) / 5) * 5 + 360) % 360;
@@ -6162,7 +6167,7 @@ export class AtlasScene extends Phaser.Scene {
             row: Math.round((2 * this.hero.s.y) / CELL) / 2 + CHART_PAD,
             ...(goal && { goal: { col: goal.col + CHART_PAD, row: goal.row + CHART_PAD } }),
           };
-        const key = `${v.hp},${v.max},${v.stamina},${v.staminaMax},${v.fire},${v.way},${v.saves},${v.chart?.url.length},${v.chart?.col},${v.chart?.row},${v.chart?.heading},${this.unlit.size},${goal?.col},${goal?.row}`;
+        const key = `${v.hp},${v.max},${v.stamina},${v.staminaMax},${v.skill},${v.fire},${v.way},${v.saves},${v.chart?.url.length},${v.chart?.col},${v.chart?.row},${v.chart?.heading},${this.unlit.size},${goal?.col},${goal?.row}`;
         if (key !== this.vitalsKey) {
           this.vitalsKey = key;
           this.hooks.onVitals?.(v);
