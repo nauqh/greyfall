@@ -1374,6 +1374,11 @@ function ramparts(): AreaMap {
   row([20, 23, 26, 29, 32, 35, 38, 41], 19, [35]);
   for (const c of [25, 38]) for (const r of [15, 18]) prop("sconce", c, r);
   for (const [c, flip] of [[27, false], [43, true]] as const) taken("pawn", c, 15, { act: "meat", flip });
+  // The burned plots still smoulder: charred timbers and the embers in them, the goblins' brands walking between.
+  for (const [c, r] of [[30, 13], [42, 13], [35, 19]] as const) {
+    prop("logPile", c - 0.4, r, { fixed: true });
+    prop("flame", c + 0.6, r + 0.2, { fixed: true });
+  }
   for (const [c, r] of [[24, 17], [37, 15]] as const) who("torch", c, r, { to: { col: c + 6, row: r } });
   who("thief", 45, 18, { to: { col: 45, row: 15 } });
   prop("goldStone", 50, 14);
@@ -1430,6 +1435,9 @@ function ramparts(): AreaMap {
   }
   for (const [c, r] of [[30, 5], [40, 9], [62, 5]] as const) who("spear", c, r);
   who("torch", 33, 8, { to: { col: 38, row: 8 } });
+  // Their fire on the walk, fed with what they pulled off the ward's roofs.
+  t.campfires.push({ col: 36, row: 7 });
+  prop("woodPile", 39, 6);
   for (const [c, r] of [[46, 7], [77, 8]] as const) prop("bones", c, r);
   prop("goldStone", 46, 4);
   prop("skullSpike", 64, 9);
@@ -2577,8 +2585,11 @@ function emberwood(): AreaMap {
   prop("deadTree", 119, 58, { scale: 0.7 });
   // The wood comes down to the sea at the crag's east foot, so the shore lane ends below the boulders, not past them.
   for (const [c, r] of [[120, 55], [121, 55], [122, 55], [123, 55], [121, 56], [122, 56], [123, 56], [122, 57], [123, 57]] as const) t.put(c, r, "T");
+  // Spears at the Burn's edge, the wood burnt back round them to its stumps, a fire still in the last of it.
   crowd(t, rng, "spear", { col: 103, row: 61 }, 3, 2);
   prop("skullSpike", 103, 60);
+  for (const [c, r] of [[100, 59], [106, 62], [99, 63]] as const) prop("stump", c, r);
+  prop("flame", 101, 63);
 
   // The Burn: the goblins' war camp in the ash, huts round one great fire, the plunder on the Chief's Mound.
   for (const [c, r] of [[62, 51], [70, 47], [66, 60], [86, 52], [90, 60]] as const) prop("goblinHut", c, r, pinned);
@@ -5057,13 +5068,16 @@ function landing(): AreaMap {
   for (const [c, r, scale] of [[36.3, 40.6, 0.9], [37.1, 40.8, 0.5]] as const) prop("rock", c, r, { scale, fixed: true });
   // Fish crowd to the gallery's warm flood.
   who("bombFish", 43, 28, { to: { col: 46, row: 29 } });
-  // The goblins' chamber: one goblin, to learn the swing on.
+  // The goblins' chamber: one goblin, to learn the swing on, at its fire and the driftwood it burns.
   who("torch", 17, 30, { to: { col: 20, row: 29 } });
+  t.campfires.push({ col: 16, row: 31 });
+  prop("woodPile", 13, 31);
   for (const [c, r] of [[14, 33], [21, 28]] as const) prop("bones", c, r);
   // The watch hall: two goblins together, to learn the roll and the guard.
   who("torch", 19, 11, { to: { col: 24, row: 11 } });
   who("spear", 25, 13);
   prop("woodPile", 15, 9);
+  t.campfires.push({ col: 18, row: 9 });
   // The castaway's camp: Hollis's fire, the first; whoever dies before lighting it wakes here all the same.
   t.fires.push({ col: 46, row: 10, name: "Castaway's Camp" });
   // The cleft off the camp: gold, for whoever looks.
