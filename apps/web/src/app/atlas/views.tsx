@@ -443,8 +443,8 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   const foot = firePanel && (
     <KeyHints
       className="panelKeys"
-      keys={firePanel.screen === "level" ? "E accept   Q back" : firePanel.screen ? "E travel   Q back" : "W/S pick   E choose"}
-      onKey={fire?.screen && { ...(level && { E: accept }), Q: () => menuBack(fire.screen === "level" ? 1 : 0) }}
+      keys={firePanel.screen === "level" ? "E accept   Esc back" : firePanel.screen ? "E travel   Esc back" : "W/S pick   E choose"}
+      onKey={fire?.screen && { ...(level && { E: accept }), Esc: () => menuBack(fire.screen === "level" ? 1 : 0) }}
     />
   );
   return (
@@ -917,8 +917,10 @@ function Talk({
   );
   if (deeds)
     return (
-      <div className="talk choosing" onClick={done ? undefined : next}>
-        {words}
+      <div className="talk choosing">
+        <button type="button" className="talkWords" disabled={done} onMouseDown={(e) => e.preventDefault()} onClick={next}>
+          {words}
+        </button>
         <div className="talkDeeds" role="menu" aria-label="What you do" style={done ? undefined : { visibility: "hidden" }}>
           {deeds.labels.map((label, i) => (
             <button

@@ -10,10 +10,12 @@ it shows.
 
 ## Layout
 
-- **One panel, centred** on the screen both ways, fixed height so it does not jump between pages. Built on `SidePanel` with a
-  `className`, on the field menu's paper: flat `--paperRaised` under the
-  shared `--grain`, no frame, no outline, a soft drop shadow, the world behind
-  blurred and never darkened. No head: the tab row is the head.
+- **A side panel** (the rest, the level up, a merchant) is built on `SidePanel` and
+  docks left in `.sideDock`, centred top to bottom, with the HUD off under it. It keeps
+  its brown frame and its framed sheets, as Dark Souls frames its sheet.
+- **Small caps for heads only**: a tab's name, a column's head (Status, Attributes), a
+  slot's name and a panel's kicker, as the Dark Souls sheets label theirs. Running text,
+  key strips and rows stay in sentence case.
 - **Tabs** as the field menu's (`.packTop` in `atlas/sack.css`): the pages
   in one row, each a large mark off the item icon sheet (a tied sack, a sealed
   notice, a dark tome; `TAB_ICON` in `Pack.tsx`, the closed pages' faded) over

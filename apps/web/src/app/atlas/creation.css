@@ -409,12 +409,6 @@
 	font: 700 15px var(--display), serif;
 }
 
-.crKey {
-	display: flex;
-	align-items: center;
-	gap: 6px;
-}
-
 /* A short screen: the rows and numbers close up so the sheet still fits. */
 @media (max-height: 700px) {
 	.crSheet {

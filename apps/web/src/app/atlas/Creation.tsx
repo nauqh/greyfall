@@ -9,6 +9,7 @@ import { closeFold, sheetUp, useFold } from "../Fold";
 import { CLICK, play, useTick } from "../sound";
 import { CreationScene } from "./CreationScene";
 import { ItemIcon } from "./ItemIcon";
+import { KeyHints } from "./SidePanel";
 import { STATS as ATTRIBUTE_ROWS } from "./LevelUp";
 import { StatIcon } from "./statIcons";
 import "./panel.css";
@@ -70,10 +71,6 @@ const NAMELESS = "Nameless";
 
 
 /** A keycap; the word keys (Esc, Enter) are drawn wide. */
-function Key({ k }: { k: string }) {
-  return <kbd className={k.length > 1 ? "keyCap wide" : "keyCap"}>{k}</kbd>;
-}
-
 /** A class's face for its row: its head and shoulders in its first idle frame, drawn at half. */
 function Thumb({ row }: { row: (typeof CLASS_ROWS)[number] }) {
   const style = {
@@ -267,27 +264,11 @@ export function Creation({ gifts: giftsNow, onBegin, onDone, onLeave }: { gifts:
         <CreationScene row={row} gift={giftShown} />
         <div className="crFoot">
           <span className="crKeys">
-            {step < 2 ? (
-              <>
-                <span className="crKey">
-                  <Key k="W" />
-                  <Key k="S" /> Move
-                </span>
-                <span className="crKey">
-                  <Key k="E" /> Choose
-                </span>
-              </>
-            ) : (
-              <>
-                <span className="crKey">Type a name</span>
-                <span className="crKey">
-                  <Key k="Enter" /> Come ashore
-                </span>
-              </>
-            )}
-            <span className="crKey">
-              <Key k={step < 2 ? "Q" : "Esc"} /> {step > 0 ? "Back" : "Title"}
-            </span>
+            {step === 2 && <span>Type a name</span>}
+            <KeyHints
+              className="crKeys"
+              keys={step < 2 ? `W/S move   E choose   Q ${step > 0 ? "back" : "title"}` : "Enter come ashore   Esc back"}
+            />
           </span>
         </div>
       </div>

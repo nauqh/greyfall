@@ -443,12 +443,9 @@
 	flex-wrap: wrap;
 	justify-content: center;
 	gap: 4px 18px;
-	font-size: 11px;
-	font-family: var(--display), serif;
-	font-weight: 800;
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
-	color: var(--mute);
+	font: 800 14px var(--display), serif;
+	letter-spacing: 0.02em;
+	color: var(--bark);
 }
 
 /* Narrow screens: the panel is the foot of the screen, the slots over the good, the about left out. */
