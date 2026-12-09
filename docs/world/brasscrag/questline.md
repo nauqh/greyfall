@@ -13,36 +13,36 @@ Sells, cheaper by Tinker Town's standing: Gnome Powder; Tinker's Buckler; Salt O
 ### Home: Brasscrag, Tinker Town, by the fire (47, 63)
 
 - **first**
-  1. Mind the fuses. No, that one. ...Fine. All of them.
+  1. No, that one. And that one. Stand on the rock, there's nothing on the rock.
   2. Nim, tinker. Powder, springs, brass. Gnome work. Finest in Aurum, and the only.
   3. Gnome work costs gold, at the old rate. The gnome-kings set it themselves, before they went up the lift with all of it.
 
 ## Moss, the Lift-Keeper's Wife
 
-Greets you: *"Wick? ...No."* Walked away from: *"If you see him..."*
+Greets you: *"Wick?"* Walked away from: *"If you see him..."*
 
 ### Home: Brasscrag, Tinker Town, at the Hoist's foot (61, 58)
 
 - **first**
-  1. Wick? ...No. You're too tall.
+  1. ...No. You're too tall.
   2. Moss. My Wick kept the lift, up on the wheel step, and Old Bamboo walked the wheel for him. One morning the wheel stopped, and neither came down.
   3. Have you seen him up there? A small fellow, with brass buttons all down his coat.
 - **hoist**
   1. The Hoist was how we came home of an evening, in a basket straight down the face of the rock.
   2. It's been barred from the top since the gnolls came over the bridge. If you happen up there, lift the bar for me.
-  3. Then I'll know the way down is open, if Wick should want it. Please, I beg of you.
+  3. Then I'll know the way down is open, if Wick should want it. Please.
 - **wait**
   1. I sit here at the Hoist's foot, because it's where he'd come down.
-  2. Wick is a careful gnome. He checks every rope twice, and he'd not leave me sitting here without a word. No. What a horrible thought.
+  2. Wick is a careful gnome. He checks every rope twice, and he'd not leave me sitting here without a word. He'd leave a note on the basket, at the least.
 - **hoisted** (once, after meeting, when **hoistOpen**)
   1. You lifted the bar. I heard it go, all the way down here.
-  2. ...Only you came down it, though.
+  2. I stood up for the basket. It was only you in it.
 
 ### At Brasscrag, Tinker Peak, by the fire under the lift (74, 17), once **bambooDead**
 
 - **coat**
   1. Wick's coat was on the wheel, brass buttons and all, and no Wick in it. He'd never have let Old Bamboo walk alone.
-  2. Someone has to keep the lift, and I watched him do it twenty winters. I'll keep it till he comes back for his coat.
+  2. I watched him keep the lift twenty winters. I know which rope squeals. I'll keep it till he comes back for his coat.
 - **cog** (heard to the end the first time, gives *Wheel Cog*)
   1. This was in his coat pocket, a cog off the wheel. Old Bamboo's feet wore it bright.
   2. Wick always kept a spare. Take it. The lift turns on the new one now.

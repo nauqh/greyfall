@@ -13,8 +13,8 @@ Sells, cheaper by Lanternport's standing: Brenna's Edge; Keener Edge (once the S
 ### Home: The Chapel Ward, the Forge Yard (73, 29)
 
 - **first**
-  1. Ahh, a newcomer. Don't stand so close. Sparks don't care whose eyes they find.
-  2. I'm Brenna. Smith to the Ward, for what's left of it.
+  1. A newcomer, is it? Don't stand so close. Sparks don't care whose eyes they find.
+  2. I'm Brenna, smith to the Ward. I've a rack of blades nobody came back for.
   3. Off into all that grey, are y'? Then you'll want a proper edge. Bring me gold, and I'll do the smithing.
 
 ## Bede the Sexton
@@ -52,34 +52,34 @@ The bell's sexton, one of the Keepers, after Frampt: he names the wanderer's pur
 
 ## Sergeant Corwin
 
-Greets you: *"Halt. You're not one of mine."* Walked away from: *"Dismissed."*
+Greets you: *"Halt. Who's your sergeant?"* Walked away from: *"Dismissed."*
 
 ### Home: The Keep, the Bailey, by the barracks (21, 29)
 
 - **first**
   1. You're not one of mine. No, mine are all gone, and I'd know their walk anywhere.
   2. I am Corwin, Sergeant of the Keep. I took forty spears onto the moor once. Forty.
-  3. Now I drill boys with broom handles and call it a garrison. Going out past the Moor Gate? Then I'll walk with you, as far as the barrows. Someone owes the forty that much.
+  3. Now I drill boys with broom handles and call it a garrison. Going out past the Moor Gate? Then I'll walk with you, as far as the barrows. I owe the forty that much.
 - **drill**
   1. Point forward. Feet back.
   2. If they're charging you, you've already done it wrong. Remember that, and you might live.
 - **died** (once, after meeting, when **died**)
-  1. You fell. Don't tell me where.
+  1. You fell. Your shield arm's hanging. Bind it.
   2. Next time I'll be at your side. I've names enough to carve as it is.
 - **warlord** (once, after meeting, when **warlordDead**)
-  1. The Warlord's down, then. Forty spears, and not one of them here to see it.
+  1. The Warlord's down. Forty spears, and not one of them here to see it.
   2. I'll carve their names into the Keep gate, every one. Leave me to it, soldier.
 - **post** (once, after meeting, when **watchmanOut**)
   1. The watchman on the Moor Gate's left his post. Good.
-  2. He'll tell you he barred it on my orders. I never gave him any. ...Fear gave them.
+  2. He'll tell you he barred it on my orders. I never gave him any. He was frightened, and called it orders.
 - **ansel** (once, after meeting, when **anselRoused**)
   1. Ansel's got his sword out. Took him long enough.
-  2. I lost forty men and stopped telling anyone to go out there. Don't tell him I'm glad.
+  2. I lost forty men and stopped sending anyone out there. Glad of him, all the same.
 
 ### At Kingsrest, Barrow Field (29, 22), once **hornedKey**
 
 - **barrows**
-  1. Ahh, you. The Barrow King is dead, and the barrows are only barrows now.
+  1. You. The Barrow King is dead, and the barrows are only barrows now.
   2. My forty went in after his key and never came out, so I'm digging them out myself, one at a time. As is proper.
 - **count**
   1. Twenty-two. Dace still had his pipe on him.
@@ -95,7 +95,7 @@ Greets you: *"Halt. You're not one of mine."* Walked away from: *"Dismissed."*
 ### At Kingsrest, Barrow Field (29, 22), once **hornedKey** and **watchmanOut**
 
 - **barrows**
-  1. Ahh, you. The Barrow King is dead, and the barrows are only barrows now.
+  1. You. The Barrow King is dead, and the barrows are only barrows now.
   2. My forty went in after his key and never came out, so I'm digging them out myself, one at a time. As is proper.
 - **count**
   1. Twenty-two. Dace still had his pipe on him.
@@ -117,39 +117,39 @@ Greets you: *"Look up."* Walked away from: *"Go on. I'll keep watch. It's all I'
 ### Home: The Keep, on the hall's terrace (43, 11)
 
 - **first**
-  1. Look up. See that glint, past the clouds?
+  1. See that glint, past the clouds?
   2. That's Sunhold. Gold walls and gold roofs, up where the Grey can't reach, and not a soul in it has ever bled for any of it.
-  3. I'm Ansel. Ansel of the Wall, they call me now. I was Ansel of something else once, but it doesn't matter now.
+  3. I'm Ansel. Ansel of the Wall, they call me now. I was Ansel of somewhere else, before. The name's on a sword under my bed.
 - **gates**
   1. When the Grey came, Sunhold shut its gates, and it never sent down one spear, or so much as a prayer.
 - **lift**
   1. The Watch Lift only comes down. Sunhold built it so, and Sunhold decides who goes up.
-  2. So far they've decided on nobody. Joyous bunch, really.
+  2. So far they've decided on nobody, and I've watched it nine winters.
 - **blue**
   1. I wore that blue once. Had a band, a banner. The fire knew my name.
-  2. Then one morning I didn't go out, and the next morning it was easier. You'd be surprised how easy it gets.
+  2. Then one morning I didn't go out, and the next morning I didn't either. The banner's under the bed with the sword.
 - **watch**
   1. Still here, still watching the sky city. Someone ought to.
   2. Go on. I'll keep watch. It's all I'm good for.
 - **lifted** (once, after meeting, when **watchLiftOpen**)
   1. So you went up. Were they kind?
-  2. No, don't tell me. The sky city never is.
+  2. I'll guess not. I've been guessing at them for years.
 - **roused** (once, after meeting, when **trollKey**; heard to the end, sets **anselRoused**)
   1. You killed the bull, with that? The Ember Key's on your belt, so you must have.
-  2. I had a sword once. It's under my bed, I think, if the rust hasn't had it.
-  3. Maybe I've sat long enough. Don't say anything. You'll talk me out of it.
+  2. My sword's still under my bed, if the rust hasn't had it.
+  3. Maybe I've sat long enough. I'll find out tonight if the scabbard still fits.
 
 ### At Greyfall, The Ashen Approach (14, 54), once **anselRoused**
 
 - **out**
-  1. Don't look at me like that. I said I'd come out, didn't I?
+  1. Here I am. I said I'd come out, didn't I?
   2. I'd forgotten the smell of the Grey. Cold ash and old iron.
   3. Talk to me again and I'll go on up. So don't. Not unless you mean it.
 - **ahead** (ends on a deed)
   1. The Warlord's Hall is up past the High City. I'll go first, this time.
-  2. I've decided to stop running from it. Let me have this one. You've had every other fight on the road here.
+  2. I ran from the last one. Let me have this one. You've had every other fight on the road here.
   - *Step aside* (sets **anselAhead**)
-    1. Thank you. ...Don't follow too close. I'd hate to be watched.
+    1. Thank you. Give me a head start. A short one.
   - *Stand in his road* (sets **anselHeld**)
     1. You'd stop me? You, of all of them?
     2. ...Fine. I'll go back to my wall and watch the road for you instead. Don't make me sorry for it.
@@ -164,7 +164,7 @@ Greets you: *"Look up."* Walked away from: *"Go on. I'll keep watch. It's all I'
 
 - **without**
   1. You went up without me. Good.
-  2. I'd only have been in the way. ...I'd only have been brave. What a bloody joke.
+  2. I'd only have been in the way. Brave, maybe, for an hour. What a bloody joke.
 - **wall** (heard to the end the first time, gives *Ansel's Edge*)
   1. Back on the wall, you see. It's a good wall, and it's never once asked me to be brave.
   2. Brenna was holding an edge I paid for. Here, it's yours. You can make better use of it.
@@ -185,9 +185,9 @@ Sells, cheaper by Lanternport's standing: Ember Shard; Smoked Haunch; Pine Resin
 ### Home: The Lower Burg, Market Row, in a nook under the wall (37, 39)
 
 - **first**
-  1. Hehe. A live one! Oh, don't mind old Mags, dearie. I'm but a humble peddler.
+  1. Don't mind old Mags, dearie. I'm but a humble peddler.
   2. The Grey took the Burg. Not my trade, though. Nor am I so charitable as to give my wares away. Hehe.
-  3. Little things, to ease a weary traveller, one of each. Kill whatever sits in Emberwood, and I'll find thee a warmer shard. Hehe.
+  3. Little things for the road: a shard, a haunch, a pot of resin, one of each. Kill whatever sits in Emberwood, and I'll find thee a warmer shard. Hehe.
 
 ## Hale of the Watch
 
@@ -196,7 +196,7 @@ Greets you: *"Living? Then sit a while."* Walked away from: *"Mind the bridges."
 ### Home: The Lower Burg, The Burg Square, by the fire (51, 32)
 
 - **first**
-  1. Living? Oh, thank the fire. Sit a while, then. I am Hale, of the Watch, and the last of it.
+  1. Thank the fire. I am Hale, of the Watch. The barracks key's mine now. Nobody's left to hand it to.
   2. I held this square with six men. Then the bell stopped, and one by one the colour went out of them.
 - **creek**
   1. You came over the creek? Then you've met the bridges' keepers.

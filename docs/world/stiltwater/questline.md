@@ -11,7 +11,7 @@ Greets you: *"Mind the scale."* Walked away from: *"Weigh twice, then."*
 ### Home: Stiltwater, The Saltworks (71, 30)
 
 - **first**
-  1. Hm. Off the bridge, are you? Mind the scale. It's older than the boardwalks.
+  1. Hm. Off the bridge, are you? That scale's older than the boardwalks.
   2. I'm Tare. I weigh the salt that goes up to Sunhold, and the gold that comes down for it.
   3. Every sack weighs right, and every coin. It weighs right.
 - **cold**
@@ -21,11 +21,11 @@ Greets you: *"Mind the scale."* Walked away from: *"Weigh twice, then."*
 - **ask**
   1. You've the look of someone who goes places. If you ever get up to the sky city, find their gold where it lies.
   2. Not to take it. Put a hand on it, and come and tell me if it's warm up there.
-  3. Someone ought to know, and it won't be me. I don't go higher than my stilts.
+  3. I'd like to know, and I'll not find out. I don't go higher than my stilts.
 - **gold** (once, after meeting, when **sentinelDead**)
-  1. You've been up. I can see it on you. No, don't say. Your hands tell me.
+  1. You've been up. Your hands are cold to the wrist.
   2. Cold up there too, then. Heaped to the roof, and cold. Hm.
   3. Then it isn't the coin that's gone cold. Weigh twice, then.
 - **pay**
   1. Lanternport says we went over to the sky. We went over to whoever pays.
-  2. The yellow coats keep the sea road, and the sea road keeps us. It weighs right.
+  2. The yellow coats keep the wreckers off the sea road, and we eat. It weighs right.

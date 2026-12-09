@@ -497,8 +497,16 @@ folk).
   plain and northern.
 - **Introductions.** First talks give a name and where or what from: "I am
   Hale, of the Watch", "Nim, tinker". Gnomes and goblins clip it.
-- **Openers and tails.** "Ahh,", "Oh,", "Hm," and "Well, well" open; "..."
-  trails off; a question tag closes ("isn't it?", "is it not?", "eh?").
+- **Openers and tails.** Each opener has its own speakers: "Ahh," for
+  Ferrow, the Drowned Sister and Bede; "Hm," for Ferrow, Dunn and Tare; "Oh,"
+  for Tobin, Wren and Quill; "Well, well" for Jory. "..." trails off where a
+  speaker loses the thread, never as a beat before a punchline. A question
+  tag closes ("isn't it?", "is it not?", "eh?"). ", then." is for sign-offs.
+- **Ticks to keep out.** Folk don't read the wanderer's face or tell them
+  not to speak ("Don't look at me like that", "Don't say anything"). No
+  mirrored aphorisms ("the accounts keep me") except Quill's one. No
+  one-word deflation after a line ("Mostly.", "...Much."). No moral spelled
+  out in abstract nouns.
 - **A sign-off each.** The `part` line is the speaker's blessing or habit,
   and it may close their talks too, as "May the flames guide your way" closes
   every Anri talk: "May the Hearth keep thee" (Ysolde), "Mind the dark, then"

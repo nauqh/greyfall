@@ -9,7 +9,7 @@ Greets you: *"Not one step down. Not one."* Walked away from: *"Count's not done
 ### Home: Greyfall, the Pits, at the Crater's lip (39, 52)
 
 - **first**
-  1. Not one step down. Not for you, not for nobody.
+  1. Back off the stair. Not for you, not for nobody.
   2. Tally, me. I dug here. Forty seasons, coal and fire for pay.
   3. The last season, the Citadel never paid us. I came back up for it. Tally always comes back.
 - **wage** (heard to the end, sets **wageOwed**)
@@ -46,21 +46,21 @@ Greets you: *"Close the door. The draught."* Walked away from: *"The door, pleas
 ### Home: Greyfall, the Counting House (65, 18)
 
 - **first**
-  1. Close the door. Every draught costs me a page.
+  1. Shut. Thank you. Every draught costs me a page.
   2. Well, this is unexpected. I don't often have visitors. I am Quill, Paymaster to the Citadel.
   3. I kept the accounts, and now the accounts keep me. Coal and fire, the goblins were paid in. I pay myself the same way.
 - **stove**
   1. I have forty years of ledgers and one small stove, and the arithmetic of that is not in my favour.
-  2. I started burning with the oldest year. Fair's fair. One must keep some kind of order.
+  2. I started burning with the oldest year, in the order they were filed.
 - **cold**
   1. The taken come to my window some nights, drawn to the stove's light.
-  2. They don't knock. They used to queue for their pay just like that. How very orderly.
+  2. They don't knock. They used to queue for their pay just like that, and never once out of turn.
 - **ledger** (once, after meeting, when **wageOwed**; ends on a deed)
   1. A goblin wants his page, after all this? Then he wants the last season, and that one I kept back.
   2. It is the season of the Deep Cut. I could not bring myself to burn that one. Nor to read it.
   3. There. It's in your hands now. He was owed, and it would keep my stove three nights. I'll not choose for you.
   - *Carry it to Tally* (sets **ledgerSaved**)
-    1. Then go. He was owed. They were all owed. Every account has its consequence, it seems.
+    1. Then go. He was owed. They were all owed.
   - *Feed it to the stove* (sets **ledgerBurned**)
     1. ...Oh. Oh, that's warm.
     2. Three nights, I said. I'm a paymaster. I'm rarely wrong about sums. Close the door behind you.
@@ -74,7 +74,7 @@ Greets you: *"Close the door. The draught."* Walked away from: *"The door, pleas
 ### At Greyfall, the Counting House (65, 18), once **warlordDead**
 
 - **thaw**
-  1. Oh, you're back, then. The stove's gone out, and my ink hasn't frozen in the pot. First time in years.
+  1. Oh, you're back. The stove's gone out, and my ink hasn't frozen in the pot. First time in years.
   2. The last ledger went in on the coldest night. I'm sorry for that one.
   3. All that's left of the Cut's accounts is what the goblins remember, and the hole itself. Hmph. Some paymaster I was.
 - **bell** (heard to the end the first time, gives *Stilled Bell*)
@@ -84,7 +84,7 @@ Greets you: *"Close the door. The draught."* Walked away from: *"The door, pleas
 ### At Greyfall, the Counting House (65, 18), once **warlordDead** and **ledgerSaved**
 
 - **thawed**
-  1. Oh, you're back, then. The stove's gone out, and my ink hasn't frozen in the pot. First time in years.
+  1. Oh, you're back. The stove's gone out, and my ink hasn't frozen in the pot. First time in years.
   2. The Cut's ledger went out of my door in your hands. I hear the goblin laughed. I'd not have called it a funny book.
   3. All that's left of the Cut's accounts is what the goblins remember, and one page. Hmph. Some paymaster I was.
 - **bell** (heard to the end the first time, gives *Stilled Bell*)
