@@ -2702,7 +2702,7 @@ textarea {
 	color: #f3ecd8;
 	text-shadow: 0 1px 0 #0b0c0f, 0 0 6px #0b0c0f, 0 0 2px #0b0c0f;
 	pointer-events: none;
-	animation: questNotice 4200ms linear both;
+	animation: questNotice 6000ms linear both;
 }
 
 /* The quest's land, hung beside its name as on the quest log's rows. */
@@ -2743,16 +2743,16 @@ textarea {
 @keyframes questNotice {
 	0% {
 		opacity: 0;
-		translate: -12px 0;
-		animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+		translate: -24px 0;
+		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	12% {
+	20% {
 		opacity: 1;
 		translate: 0 0;
 	}
-	82% {
+	78% {
 		opacity: 1;
-		animation-timing-function: ease-in;
+		animation-timing-function: ease-in-out;
 	}
 	100% {
 		opacity: 0;
