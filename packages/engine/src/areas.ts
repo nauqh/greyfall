@@ -2586,7 +2586,9 @@ function emberwood(): AreaMap {
   // The wood comes down to the sea at the crag's east foot, so the shore lane ends below the boulders, not past them.
   for (const [c, r] of [[120, 55], [121, 55], [122, 55], [123, 55], [121, 56], [122, 56], [123, 56], [122, 57], [123, 57]] as const) t.put(c, r, "T");
   // Spears at the Burn's edge, the wood burnt back round them to its stumps, a fire still in the last of it.
-  crowd(t, rng, "spear", { col: 103, row: 61 }, 3, 2);
+  // A pike pair either side of the skulls, facing the crown they watch, and one walking the step's edge.
+  for (const [c, r] of [[102, 60], [102, 62]] as const) who("spear", c, r);
+  who("spear", 105, 61, { to: { col: 105, row: 64 } });
   prop("skullSpike", 103, 60);
   for (const [c, r] of [[100, 59], [106, 62], [99, 63]] as const) prop("stump", c, r);
   prop("flame", 101, 63);
@@ -2596,8 +2598,13 @@ function emberwood(): AreaMap {
   for (const [c, r] of [[60, 46], [72, 64], [86, 48], [66, 64], [92, 54]] as const) prop("deadTree", c, r, { scale: 0.7 });
   for (const [c, r] of [[62, 62], [68, 44], [84, 62], [90, 50]] as const) prop("stump", c, r);
   t.campfires.push({ col: 68, row: 52 });
-  crowd(t, rng, "torch", { col: 68, row: 51 }, 6, 6);
-  crowd(t, rng, "thief", { col: 66, row: 58 }, 2, 4);
+  // A camp read from its edge in: a torch at each road's skulls, four round the fire facing in, thieves in the gaps
+  // between the huts, the shaman and his gnoll on the hoard.
+  who("torch", 60, 54, { flip: true });
+  who("torch", 80, 48);
+  for (const [c, r, flip] of [[66, 51, false], [66, 53, false], [70, 51, true], [70, 53, true]] as const) who("torch", c, r, { flip });
+  who("thief", 64, 59, { to: { col: 64, row: 62 } });
+  who("thief", 72, 61, { flip: true });
   who("shaman", 77, 55);
   who("gnoll", 80, 57, { to: { col: 75, row: 57 } });
   for (const [c, r] of [[78, 54], [79, 54]] as const) prop("goldStone", c, r);
@@ -2631,8 +2638,10 @@ function emberwood(): AreaMap {
   prop("tower", 36, 64, blue);
   prop("house1", 47, 64, { ...blue, ...pinned });
   for (const [c, r] of [[34, 56], [37, 53], [48, 57], [51, 62]] as const) prop("stump", c, r);
-  for (const [c, r] of [[42, 59], [44, 59], [43, 58]] as const) who("torch", c, r, { unless: "emberGateOpen" });
-  for (const [c, r] of [[37, 57], [38, 58], [36, 58]] as const) who("spear", c, r, { unless: "emberGateOpen" });
+  // Pikes across the gate road where it comes in from the north, a third walking the fence; torches round the fire.
+  for (const [c, r, flip] of [[38, 55, true], [42, 55, false]] as const) who("spear", c, r, { flip, unless: "emberGateOpen" });
+  who("spear", 46, 58, { to: { col: 51, row: 58 }, unless: "emberGateOpen" });
+  for (const [c, r, flip] of [[41, 61, false], [43, 59, false], [45, 62, true]] as const) who("torch", c, r, { flip, unless: "emberGateOpen" });
   // The woodcutters' huts in a row along the camp's back, their tools where they dropped them; once the gate is open
   // they come back and fell the wood's edge again.
   for (const c of [30, 34, 50]) prop(c % 4 === 2 ? "house2" : "house1", c, 60, { ...blue, ...pinned });
@@ -2678,7 +2687,9 @@ function emberwood(): AreaMap {
   for (const [c, r] of [[21, 43], [24, 43], [31, 44]] as const) who("gnoll", c, r);
   for (const [c, r] of [[22, 42], [25, 42]] as const) prop("rock", c, r, pinned);
   prop("deadTree", 32, 43, { scale: 0.7, fixed: true });
-  crowd(t, rng, "gnoll", { col: 26, row: 46 }, 2, 2);
+  // The rest off the rim at their nests: one gnawing, one walking the row.
+  who("gnoll", 27, 48, { flip: true });
+  who("gnoll", 23, 46, { to: { col: 30, row: 46 } });
   prop("skullSpike", 26, 43);
   prop("watchtower", 29, 42, pinned);
   for (const [c, r] of [[20, 46], [33, 47], [23, 45]] as const) prop("deadTree", c, r, { scale: 0.6, fixed: true });
@@ -2693,7 +2704,10 @@ function emberwood(): AreaMap {
   // The warrens in terraces: along both rims of the lower height, and built against the crest's face.
   for (const [c, r] of [[16, 17], [15, 21], [16, 25], [35, 18], [36, 22], [35, 26], [19, 28], [23, 28], [31, 28], [35, 29]] as const) prop("goblinHut", c, r, pinned);
   t.campfires.push({ col: 26, row: 24 });
-  crowd(t, rng, "torch", { col: 25, row: 24 }, 5, 6);
+  // A torch at the foot of each stair onto the crest, three round its fire.
+  who("torch", 17, 24, { flip: true });
+  who("torch", 32, 25);
+  for (const [c, r, flip] of [[24, 24, false], [28, 24, true], [26, 25, false]] as const) who("torch", c, r, { flip });
   who("spear", 27, 35, { to: { col: 28, row: 39 } });
   who("shaman", 27, 21);
   prop("watchtower", 31, 30);
@@ -2711,7 +2725,9 @@ function emberwood(): AreaMap {
   for (const [c, r, art] of [[45, 29, "stump"], [51, 30, "stump"], [46, 33, "stump"], [51, 32.4, "logPile"], [44, 31, "rock"]] as const) prop(art, c, r);
   who("pig", 56, 42, { to: { col: 63, row: 41 } });
   prop("goblinHut", 50, 46);
-  crowd(t, rng, "spear", { col: 48, row: 45 }, 3, 2);
+  // The toll: pikes either side of the bridge's foot, a third warming at the watch fire.
+  for (const [c, r, flip] of [[43, 45, false], [46, 45, true]] as const) who("spear", c, r, { flip });
+  who("spear", 55, 47);
   // The toll on the south bank: a second hut, skulls either side of the bridge's foot, the post's watch fire.
   t.campfires.push({ col: 56, row: 46 });
   prop("goblinHut", 53, 48, pinned);
@@ -2754,7 +2770,9 @@ function emberwood(): AreaMap {
   prop("goblinHut", 80, 26);
   prop("goblinHut", 76, 29, pinned);
   prop("goblinHut", 72, 28, pinned);
-  crowd(t, rng, "torch", { col: 82, row: 27 }, 3, 2);
+  // Two at the post's fire, one walking the road to the East Bridge's head.
+  for (const [c, r, flip] of [[83, 29, false], [85, 27, true]] as const) who("torch", c, r, { flip });
+  who("torch", 80, 24, { to: { col: 87, row: 26 } });
   t.campfires.push({ col: 84, row: 28 });
   prop("skullSpike", 78, 24);
 
