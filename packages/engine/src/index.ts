@@ -192,6 +192,7 @@ export {
   type TierId,
 } from "./atlas.ts";
 export { MAPPED_AREAS, areaMap, districtOf, fireName, groundColours, type AreaExit, type AreaMap, type District, type Note } from "./areas.ts";
+export { FIRES } from "./fires.ts";
 export { FOES, AREA_WEIGHT, weighed, GOLD_STONE, REST_CLEAR, HERO, CLASSES, type HeroClass, PACE, BOSS_KITS, bossAim, vary, type BossKit, type BossMove, mayEngage, STAMINA, PARRY, parries, block, canAct, clearLine, canReach, clearShot, comboStep, recover, spend, drink, foeIntent, swingWait, HEAVY, canHeavy, heavyBlow, heavyWait, drawn, drawnBlow, type Draw, type FireArrow, routeToward, smoothPath, struck, throughGuard, type FoeStats, type Intent, ITEMS, GIFTS, LENT, LOOT, lootDrop, type LootName, kit, onOffer, slotOf, toggleWorn, wearIfFree, baneOf, type Bane, CHARM_SLOTS, NOTHING_WORN, WEIGHT, type Arms, type Slot, type Worn, type ItemName, type Kit, type Stock, LEVEL_UP, NO_LEVELS, SOFT_CAP, ATTRIBUTES, type Attribute, savedLevels, heroLevel, levelXp, xpLevel, xpAt, killXp, type Levels } from "./hero.ts";
 export { NPCS, TALK_RANGE, nextTalk, talkKey, whereabouts, chosenDeed, type Deed, type Npc, type Station, type Talk, type Voice, type Whereabouts, type WorldFlag } from "./npcs.ts";
 export { HOLDS, RANKS, OFF, standings, holdOf, rankIn, price, greeting, type Hold, type Standing } from "./standing.ts";

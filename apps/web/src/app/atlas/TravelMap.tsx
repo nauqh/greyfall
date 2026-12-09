@@ -3,7 +3,7 @@
 // Travel from a bonfire: every bonfire in Aurum, lit or not, by tier and land (TravelPane), shown alone at the fire. The
 // map of Aurum beside it (TravelMap) is set aside for now, opened from the dev panel only.
 
-import { AREAS, MAPPED_AREAS, TIERS, TIER_INFO, areaMap, fireName, type AreaId, type TierId } from "@greyfall/engine";
+import { AREAS, FIRES, MAPPED_AREAS, TIERS, TIER_INFO, type AreaId, type TierId } from "@greyfall/engine";
 import { useEffect, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
 
 import type { AtlasApi, AtlasHooks } from "../../game/AtlasScene";
@@ -50,10 +50,7 @@ export function checkpoints(dev: boolean): Fire[] {
   // Lanternport, the town, heads the surface, and Tidewake, where the hero wakes, the Underneath.
   const head = (id: AreaId) => +(id === "harbour" || id === "landing");
   const lands = AREAS.filter((a) => MAPPED_AREAS.includes(a.id)).sort((a, b) => head(b.id) - head(a.id));
-  return lands.flatMap((a) => {
-    const m = areaMap(a.id);
-    return m.fires.map((f) => ({ area: a.id, col: f.col, row: f.row, name: fireName(m, f), lit: dev || lit.has(`${a.id}:${f.col},${f.row}`) }));
-  });
+  return lands.flatMap((a) => FIRES.filter((f) => f.area === a.id).map((f) => ({ ...f, lit: dev || lit.has(`${f.area}:${f.col},${f.row}`) })));
 }
 
 /** The bonfire last rested at, the one the map is opened from. */

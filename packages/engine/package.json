@@ -12,7 +12,8 @@
     "war": "node src/warCli.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "area": "node scripts/area-report.ts"
+    "area": "node scripts/area-report.ts",
+    "fires": "node scripts/fires.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.2",
