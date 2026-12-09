@@ -1100,6 +1100,8 @@ export class AtlasScene extends Phaser.Scene {
   private live: Tracked[] = [];
   /** The unlit bonfires of this area, by `area:col,row`, each with what lights it. */
   private unlit = new Map<string, () => void>();
+  /** Paints the dark of this underground map again, as a bonfire in it catches. */
+  private relight: (() => void) | null = null;
   private drag: { x: number; y: number; sx: number; sy: number; moved: boolean } | null = null;
   /** In an area's own map: that map. */
   private local: AreaMap | null = null;
@@ -4471,7 +4473,7 @@ export class AtlasScene extends Phaser.Scene {
     for (const f of tier.fences) this.fence(f.col, f.row, f.w, f.h, f.gate, f.gateW);
     for (const g of tier.gates) this.gatehouse(g.kind, g.cells);
     for (const f of tier.campfires) this.bonfire(f);
-    for (const f of tier.fires) this.bonfire(f, !!this.local && !remembered(KINDLED).has(this.fireKey(f)));
+    for (const f of tier.fires) this.bonfire(f, !!this.local && !remembered(KINDLED).has(this.fireKey(f)), true);
     // A walker goes round a building as round a fence: never through its walls, though into a cave. A house's or a mine's
     // art spans half of each tile beside its own and the row behind, wider than its footprint: a walker keeps off it all.
     const posts = solidCells({ props: tier.props.filter((p) => COVER_ART.has(p.art) && p.art !== "cave"), fences: tier.fences });
@@ -4895,11 +4897,11 @@ export class AtlasScene extends Phaser.Scene {
   }
 
   /** A bonfire: flames, a warm light that breathes, and stones round it. Unlit, cold logs in the ring until E lights it. */
-  private bonfire(f: Cell, unlit = false): void {
+  private bonfire(f: Cell, unlit = false, rest = false): void {
     const x = (f.col + 0.5) * CELL;
     const y = (f.row + 0.8) * CELL;
-    // In the Deeps the fires burn ghost-green: corpse-candles, not hearths.
-    const ghost = this.local?.area === "deeps";
+    // In the Deeps the camps burn ghost-green, corpse-candles; a bonfire to rest at burns as any other.
+    const ghost = !rest && this.local?.area === "deeps";
     const glow = this.add.image(x, y - 24, "glow").setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.55).setScale(1.3).setDepth(this.lightDepth());
     if (ghost) glow.setTint(0x7cf0b0);
     const breathe = (): void => void this.tweens.add({ targets: glow, scale: 1.5, alpha: 0.75, duration: 900 + Math.random() * 400, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
@@ -4926,7 +4928,7 @@ export class AtlasScene extends Phaser.Scene {
       this.tweens.add({ targets: fire, alpha: 1, scale: 0.7, duration: 1300, delay: 300, ease: "Back.easeOut" });
       this.tweens.add({ targets: glow, alpha: 0.55, scale: { from: 0.4, to: 1.3 }, duration: 1300, delay: 300, ease: "Sine.easeOut", onComplete: breathe });
       // Told as a new area is, in the big banner over the screen.
-      this.time.delayedCall(500, () => (play(LIT), this.hooks.onHerald?.("Bonfire Lit")));
+      this.time.delayedCall(500, () => (play(LIT), this.relight?.(), this.hooks.onHerald?.("Bonfire Lit")));
     });
   }
 
@@ -5387,13 +5389,20 @@ export class AtlasScene extends Phaser.Scene {
       const mix = (shift: number) => Math.round(((m >> shift) & 255) + (((to >> shift) & 255) - ((m >> shift) & 255)) * k);
       return k > 0 ? (mix(16) << 16) | (mix(8) << 8) | mix(0) : m;
     };
+    // A bonfire once lit shows the ground round it in its own colours; cold, it keeps the map's dim cast.
+    let kindled: Cell[] = [];
+    const clear = (c: number, r: number): number => Math.max(0, ...kindled.map((f) => Math.min(1, 1.6 * (1 - Math.hypot(c - f.col, r - f.row) / (9 * reach)))));
     const tone = (c: number, r: number): number => {
       if (tier.base === "rock" && (rows[r]?.[c] ?? "%") === "%") return under?.rock ?? ROCK_MOOD;
       if (lights && under) {
         // Open water has no area of its own: it shows a little more than the floor, so a lake reads as water in the dark.
         const water = AREAS[AREA_CODE.indexOf(tier.areaAt[r]?.[c] ?? "-")] === undefined;
         const k = Math.min(1, under.ambient + (water ? 0.08 : 0) + lit(c, r) * 1.1);
-        const mix = (shift: number) => Math.round(((under.rock >> shift) & 255) + (((under.glow >> shift) & 255) - ((under.rock >> shift) & 255)) * k);
+        const day = clear(c, r);
+        const mix = (shift: number) => {
+          const g = ((under.rock >> shift) & 255) + (((under.glow >> shift) & 255) - ((under.rock >> shift) & 255)) * k;
+          return Math.round(g + (255 - g) * day);
+        };
         return (mix(16) << 16) | (mix(8) << 8) | mix(0);
       }
       const k = (r + pad) * w + c + pad;
@@ -5403,19 +5412,24 @@ export class AtlasScene extends Phaser.Scene {
       const mix = (shift: number) => Math.round(((m >> shift) & 255) + (255 - ((m >> shift) & 255)) * f);
       return lean(c, r, (mix(16) << 16) | (mix(8) << 8) | mix(0));
     };
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        const m = tone(x - pad, y - pad);
-        const k = (y * w + x) * 4;
-        img.data[k] = (m >> 16) & 255;
-        img.data[k + 1] = (m >> 8) & 255;
-        img.data[k + 2] = m & 255;
-        img.data[k + 3] = 255;
+    const paint = (): void => {
+      kindled = this.local && under ? tier.fires.filter((f) => remembered(KINDLED).has(this.fireKey(f))) : [];
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const m = tone(x - pad, y - pad);
+          const k = (y * w + x) * 4;
+          img.data[k] = (m >> 16) & 255;
+          img.data[k + 1] = (m >> 8) & 255;
+          img.data[k + 2] = m & 255;
+          img.data[k + 3] = 255;
+        }
       }
-    }
-    tex.context.putImageData(img, 0, 0);
-    tex.refresh();
-    tex.setFilter(Phaser.Textures.FilterMode.LINEAR);
+      tex.context.putImageData(img, 0, 0);
+      tex.refresh();
+      tex.setFilter(Phaser.Textures.FilterMode.LINEAR);
+    };
+    paint();
+    if (this.local) this.relight = lights && under ? paint : null;
     // Above ground the light colours the land, not who stands on it, so the hero keeps its colours in every area;
     // underground and at dusk it lies over everything, as the dark it is.
     const over = under ? DEPTH.clouds - 3 : DEPTH.unit - 2;
