@@ -322,8 +322,6 @@ export interface AtlasHooks {
   onRest?: (area: AreaId) => void;
   /** Died: the page darkens and wakes the captain at the bonfire last rested at, in `area`. */
   onDeath?: (area: AreaId) => void;
-  /** The captain has walked into a named quarter of the area. */
-  onDistrict?: (name: string) => void;
   /** A word across the screen in gold, on the area name's banner: a bonfire lit, a boss fallen, a thing gained. */
   onHerald?: (text: string) => void;
   /** A boss's first meeting playing out: the screen's black bars in, or out. */
@@ -1235,8 +1233,6 @@ export class AtlasScene extends Phaser.Scene {
   private readonly blocks = (c: Cell): boolean => this.cover.has(`${c.col},${c.row}`) || isForest(c.col, c.row);
   /** Resting or dead: the page is darkening and nothing more is done here. */
   private gone = false;
-  /** The quarter the captain was last announced in, and one just stepped into, with when. */
-  private district = { name: "", next: "", since: 0, shown: new Set<string>() };
   private heard = new Set<string>();
   private flags = new Set<WorldFlag>();
   /** The tracked task's area, kept across crossings (the page sets it), and the compass's goal cached for this area. */
@@ -1355,7 +1351,6 @@ export class AtlasScene extends Phaser.Scene {
     this.heraldUntil = 0;
     this.cover = new Set();
     this.gone = false;
-    this.district = { name: "", next: "", since: 0, shown: new Set<string>() };
     this.dev = !!data.dev;
     if (this.dev || !data.area) runOff();
     else runEnter(data.area, this.gold, heroLevel(levels()));
@@ -1581,9 +1576,6 @@ export class AtlasScene extends Phaser.Scene {
       k?.on("keyup-O", () => (this.shieldUp = this.fireHeld = false));
       k?.on("keydown-P", (e: KeyboardEvent) => !e.repeat && this.parry(this.time.now));
       for (const [n, w] of this.folkHere()) this.addFolk(n, w);
-      // Arriving, the area's own name is shown; only the quarters walked into after are.
-      this.district.name = districtOf(local, near.col, near.row)?.name ?? "";
-      this.district.shown.add(this.district.name);
       this.input.keyboard?.on("keydown-E", (e: KeyboardEvent) => this.interact(e.repeat));
       this.setFree(false, this.hero!.at, true);
       if (this.hooks.arrive === "fall") {
@@ -5990,21 +5982,6 @@ export class AtlasScene extends Phaser.Scene {
     }
   }
 
-  /** A quarter's name the first time the captain walks into it on this visit, once they have kept to it a moment: walking
-   *  a border, or back and forth, never says it again. */
-  private whereabouts(time: number): void {
-    const hero = this.hero!;
-    // An unnamed patch, a field or a pasture, belongs to the quarter round it.
-    const here = districtOf(this.local!, hero.at.col, hero.at.row)?.name || this.district.name;
-    const d = this.district;
-    if (here !== d.next) Object.assign(d, { next: here, since: time });
-    else if (here !== d.name && time - d.since > 1200 && this.playing && !hero.dead) {
-      d.name = here;
-      if (!d.shown.has(here)) this.hooks.onDistrict?.(here);
-      d.shown.add(here);
-    }
-  }
-
   /** A tier's ground, every tile some area's, with a 3 tile margin, in px; rock and open sky are not ground. */
   private landBox(tier: AtlasTier): Phaser.Geom.Rectangle {
     let [c0, c1, r0, r1] = [Infinity, -Infinity, Infinity, -Infinity];
@@ -6156,7 +6133,6 @@ export class AtlasScene extends Phaser.Scene {
         // Done with a merchant, menu and talk both over: the camera draws back out.
         if (this.close === "folk" && !this.menu && !this.talk) this.closeUp(null);
         this.gather();
-        this.whereabouts(time);
         this.partMist();
       }
       for (const b of [this.hero, ...this.foes, ...this.band]) this.drawBar(b);

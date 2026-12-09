@@ -321,7 +321,6 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
       setReveal(null);
       setDied(to);
     },
-    onDistrict: (d) => !now.current.travelling && setReveal({ text: d }),
     onHerald: (text) => !now.current.travelling && setReveal({ text, gold: true }),
     onCinema: setCinema,
     opened: () => {
