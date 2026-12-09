@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { AREA_WEIGHT, weighed, BOSS_KITS, bossAim, vary, CLASSES, FOES, GIFTS, HERO, LENT, ITEMS, LOOT, lootDrop, NPCS, LEVEL_UP, NO_LEVELS, SOFT_CAP, savedLevels, heroLevel, swingWait, HEAVY, canHeavy, heavyBlow, heavyWait, drawn, drawnBlow, type Levels, kit, levelXp, xpLevel, xpAt, killXp, onOffer, NOTHING_WORN, toggleWorn, wearIfFree, WEIGHT, STAMINA, PARRY, parries, block, canAct, recover, spend, clearLine, clearShot, comboStep, drink, findPath, canReach, foeIntent, routeToward, smoothPath, struck, throughGuard, useIsland } from "../src/index.ts";
+import { AREA_WEIGHT, weighed, BOSS_KITS, bossAim, vary, CLASSES, FOES, GIFTS, HERO, LENT, ITEMS, LOOT, lootDrop, NPCS, LEVEL_UP, NO_LEVELS, SOFT_CAP, savedLevels, heroLevel, swingWait, HEAVY, canHeavy, heavyBlow, heavyWait, drawn, drawnBlow, type Levels, kit, levelXp, xpLevel, xpAt, killXp, onOffer, NOTHING_WORN, toggleWorn, wearIfFree, WEIGHT, STAMINA, swingCost, PARRY, parries, block, canAct, recover, spend, clearLine, clearShot, comboStep, drink, findPath, canReach, foeIntent, routeToward, smoothPath, struck, throughGuard, useIsland } from "../src/index.ts";
 
 const goblin = FOES.torch!;
 const home = { col: 10, row: 10 };
@@ -95,6 +95,20 @@ describe("stamina", () => {
     expect(block(100, 8)).toEqual({ stamina: 100 - 8 * STAMINA.block, broken: false });
     expect(block(10, 8)).toEqual({ stamina: 0, broken: true });
     expect(block(100, 8, 1.75)).toEqual({ stamina: 86, broken: false });
+  });
+
+  it("costs more for a slower blade, so no weapon wins on damage a bar", () => {
+    const perPoint = (cls: "warrior" | "lancer", weapon?: string) => {
+      const owned = new Set(weapon ? [weapon] : []);
+      const worn = { charms: [], weapon };
+      return kit(owned, NO_LEVELS, cls, worn).attack / swingCost(cls, worn, owned);
+    };
+    const plain = perPoint("warrior");
+    for (const weapon of [undefined, "Watch Hanger", "Bearded Axe", "Rampart Bill"]) expect(Math.abs(perPoint("warrior", weapon) / plain - 1)).toBeLessThan(0.1);
+    expect(Math.abs(perPoint("lancer") / plain - 1)).toBeLessThan(0.1);
+    expect(swingCost("warrior")).toBe(STAMINA.swing);
+    expect(swingCost("archer")).toBe(STAMINA.swing);
+    expect(swingCost("monk")).toBe(STAMINA.swing);
   });
 
   it("catches a blow only inside the parry's window", () => {

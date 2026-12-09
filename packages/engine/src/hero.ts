@@ -38,9 +38,10 @@ export const CLASSES: Record<HeroClass, { start: Levels; weapon: number; chain: 
 
 /**
  * The pace of a fight, after Dark Souls: a monster stands this long after striking, open to a punish, and no more
- * than `engage` close in on one mark at a time; the rest hold back and wait their turn.
+ * than `engage` close in on one mark at a time; the rest hold back and wait their turn. A wind-up broken by a hit tries
+ * again `retry` seconds on, so a steady swing cannot hold a monster off for good.
  */
-export const PACE = { recover: 0.45, engage: 2 } as const;
+export const PACE = { recover: 0.45, engage: 2, retry: 0.8 } as const;
 
 export interface FoeStats {
   hp: number;
@@ -872,6 +873,13 @@ function armsOf(cls: HeroClass, worn: Worn, bought: ReadonlySet<string>): Arms {
   const own = CLASSES[cls];
   const w = worn.weapon && bought.has(worn.weapon) && own.shield ? (ITEMS[worn.weapon as ItemName] as { arms?: Arms }).arms : undefined;
   return w ?? { attack: own.weapon, swing: 1, reach: own.reach, scales: own.scales };
+}
+
+/** Stamina a swing costs, after the Souls games: a slower blade costs more, so no weapon wins on damage a bar of
+ *  stamina. A bow's shot or a prayer costs a plain swing. */
+export function swingCost(cls: HeroClass, worn: Worn = NOTHING_WORN, bought: ReadonlySet<string> = new Set()): number {
+  const own = CLASSES[cls];
+  return own.shield ? Math.round(((STAMINA.swing * own.chain) / HERO.chain) * armsOf(cls, worn, bought).swing) : STAMINA.swing;
 }
 
 /** Whether `item` is on: a kept good always, a charm among the first `CHARM_SLOTS` worn, a weapon or coat if it is the one. */

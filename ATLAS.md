@@ -29,10 +29,10 @@ inside the area map.
 | Input | Action |
 | --- | --- |
 | W A S D or the arrows | Walk the way they point, diagonals too, sliding along walls; in a merchant's menu, W and S move the pick |
-| K | Attack the way the hero faces: the monster in reach nearest ahead. A Warrior or Lancer swings on letting go (the press raises the blade, below); a press made mid-swing is kept |
+| K | Attack the way the hero faces: the monster in reach nearest ahead. An Archer draws while it is held; a press made mid-swing is kept |
 | O (hold) | Guard: walk at your pace behind the shield, turned to the nearest monster, stamina coming back at a third the speed; a blow from the front lets a fifth through and costs stamina. Space rolls straight out of it |
 | P | Parry (Warrior, Lancer): the shield thrown out as a gold glint flashes on a monster's blade, through to its strike (0.12 to 0.22 s, by monster; a lizard's frill and an imp's breath cannot be caught), costing 12 stamina. A monster's blade landing then does nothing, breaks its swing and leaves it open 1.4 s, its next hit from you taken 2.5 times over (a riposte). Missiles and a boss's moves are not caught. A miss stands you open for 0.45 s |
-| K (hold) | Charged attack (Warrior, Lancer), after the Souls games' charged heavy: the press raises the blade and holds it (the Warrior's sword up behind the head, the Lancer's spear drawn back), the hero planted, and a bar over the head fills in 0.6 s. Full, it stays full for 1 s, the time to let go; held past that, the charge is spent and the blade comes down unswung. The hero keeps their colours throughout. Let go before it is full and the blade comes down in a plain swing; let go full and a heavy blow lands, twice a swing's weight for 30 stamina, with a longer recovery. It breaks any wind-up, a gnoll's or a lizard's too, and knocks back; on a boss it breaks nothing but counts two blows toward its stagger. A blow taken, a roll, the shield or a parry drops the charge |
+| L | Strong attack (Warrior, Lancer), after the Souls games' heavy: a longer swing at twice a swing's weight, with a longer recovery, committed once begun. It costs no stamina but a full skill bar, the gold bar under stamina; each plain blow that lands fills a quarter of it. It breaks any wind-up, a gnoll's or a lizard's too, and knocks back; on a boss it breaks nothing but counts two blows toward its stagger |
 | Space (tap) | Roll the way you walk, or backstep standing still: nothing lands during it, costs stamina |
 | Space (hold, moving) | Sprint, draining stamina |
 | E | Interact: talk and turn the page, light or rest at a bonfire, traverse the clouds at a way out (or ride the lift, or drop) |
@@ -56,7 +56,7 @@ beside play, so B still rolls there.
 | B | Roll on a tap, sprint held (Space) | Back (Esc) |
 | X | Burn an ember (R) | |
 | Y | The task log (J) | Close the task log (J) |
-| RB | Attack (K), held to charge | |
+| RB | Attack (K) | |
 | LB (hold) | Guard (O) | |
 | LT or RT | Parry (P) | |
 | View | The sack (Tab) | The sack (Tab) |
@@ -97,7 +97,7 @@ The gifts, one taken ashore, are goods like the merchants', never sold:
 | Stat | Start | Notes |
 | --- | --- | --- |
 | HP | 100 | The Warrior's; the class's Vigour sets it |
-| Stamina | 100 | As in Dark Souls: a swing 14, a roll 22, sprinting 15 a second, a blow on the shield 2.5 times its weight (too little left breaks the guard: it lands whole and staggers). Comes back 45 a second after half a second unspent, a third as fast behind the shield. At nothing, no swing or roll |
+| Stamina | 100 | As in Dark Souls: a swing 18 (a slower blade more: the Lancer's 25, the Bearded Axe 23, the Watch Hanger 15), a roll 22, sprinting 15 a second, a blow on the shield 2.5 times its weight (too little left breaks the guard: it lands whole and staggers). Comes back 45 a second after a second unspent, a third as fast behind the shield. At nothing, no swing or roll |
 | Attack | 12 a swing | The Warrior's. Combo of 3: the first two 0.65 s apart, the third knocks back and takes 1.1 s to recover |
 | Embers | 3 | Each heals 40 HP; refilled at a bonfire |
 
@@ -216,8 +216,8 @@ for a clear shot. Wren needs a clear line too.
 A monster winds up before it strikes, its attack playing out with a white
 flash at the start. Roll or raise the shield then, and strike back while it
 recovers. No more than two blades press one mark at a time; the rest hold
-back and wait their turn. A hit breaks a light monster's wind-up. Gnolls,
-lizards and shamans do not flinch, but a charged blow (K held) breaks theirs too.
+back and wait their turn. A hit breaks a light monster's wind-up, and it tries again 0.8 s on. Gnolls,
+lizards and shamans do not flinch, but a strong attack (L) breaks theirs too.
 
 Camps sit in the maze rooms. An enemy chases up to 10 tiles from its post,
 then walks back. The engine already has a guard leash.

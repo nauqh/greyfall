@@ -108,6 +108,7 @@ import {
   groundColours,
   struck,
   throughGuard,
+  swingCost,
   tileDistance,
   atlasMap,
   footprint,
@@ -4351,6 +4352,7 @@ export class AtlasScene extends Phaser.Scene {
     if (!f.windup || (f.stats.poise && !heavy)) return;
     f.windup = null;
     f.busy = Math.max(f.busy, time + ms);
+    f.next = Math.min(f.next, time + PACE.retry * 1000);
     this.play(f.s, f.idle);
   }
 
@@ -5789,7 +5791,7 @@ export class AtlasScene extends Phaser.Scene {
   private heroSwing(foe: Foe | null, time: number): void {
     const hero = this.hero!;
     const step = (this.combo = comboStep(this.combo, (time - hero.next) / 1000));
-    this.stamina = spend(this.stamina, STAMINA.swing);
+    this.stamina = spend(this.stamina, swingCost(this.cls, worn(), remembered(BOUGHT)));
     this.spentAt = time;
     const anim = step === 2 ? HERO_ART[this.cls].attack2.key : step === 3 && FINISHER[this.cls] ? `finisher_${this.cls}` : HERO_ART[this.cls].attack.key;
     this.swing(hero, foe, swingWait(step, this.cls, this.gear.swing), time, anim, true);
