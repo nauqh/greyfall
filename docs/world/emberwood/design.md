@@ -75,8 +75,8 @@ between, three jobs pull them across the wood:
    Lanternport's fire is then one step from the wood.
 2. **Rest before the bull.** The wood has two bonfires: one on the Postern
    Crag's crown, the rest after the Stone Warden, and the Cinder Ford's, on
-   the north bank where the Ash Road starts. Every other fire is a goblin
-   campfire: lit, no rest.
+   the north bank where the Ash Road starts. The goblins' other camps
+   have none: the fire sprite is a bonfire only.
 3. **Follow the steward.** He came out the same Postern with the Keep's key
    and never reached Lanternport. His notes run from the crag to the Ash
    Road, and the last one says where the key went.

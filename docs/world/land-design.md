@@ -48,7 +48,7 @@ Edges and purpose are the structure, and density passing does not make up for th
 
 - Place them by measured runback (`pnpm area`): Greyfall keeps its farthest walkable tile at 46, the Keep door 33 from a fire.
 - A fire is rested at only with no live foe within `REST_CLEAR` (8, Chebyshev) of it. Foes in range make it a fire to clear first, which many lands use; the fire a player arrives at, and the one before a boss, should be clear.
-- A camp's fire that is not a rest is a `campfire`: lit, no rest.
+- The fire sprite is a bonfire and nothing else: a camp that is not a rest shows its life with `flame`, wood piles and its folk, never a fire.
 
 ## Foes and their ground
 
@@ -61,7 +61,7 @@ A kind's camp stands on the ground its bestiary page (`packages/engine/src/besti
 | Lizard | the top of a stair it holds | a row of `skullSpike` |
 | Bee | flowers, groves, gardens | a live grove, bushes |
 | Bear | crags, high rock | rocks, logs, stumps |
-| Torch, spear goblin | burnt edges, their camps | `flame`, `goblinHut`, stumps, a campfire |
+| Torch, spear goblin | burnt edges, their camps | `flame`, `goblinHut`, stumps |
 | Thief | where the road narrows | a lone hut, a choke between trees or rocks |
 | Skull, skull guard | graves, barrows | `skullSpike` in rows, bones |
 | Hex shaman | barrow mounds, shrines | `hornTotem`, a shrine fire |

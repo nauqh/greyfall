@@ -4472,7 +4472,6 @@ export class AtlasScene extends Phaser.Scene {
     for (const p of tier.props) this.addProp(p, tier.base);
     for (const f of tier.fences) this.fence(f.col, f.row, f.w, f.h, f.gate, f.gateW);
     for (const g of tier.gates) this.gatehouse(g.kind, g.cells);
-    for (const f of tier.campfires) this.bonfire(f);
     for (const f of tier.fires) this.bonfire(f, !!this.local && !remembered(KINDLED).has(this.fireKey(f)), true);
     // A walker goes round a building as round a fence: never through its walls, though into a cave. A house's or a mine's
     // art spans half of each tile beside its own and the row behind, wider than its footprint: a walker keeps off it all.
@@ -4542,7 +4541,7 @@ export class AtlasScene extends Phaser.Scene {
     // Nor on a fence's line or the tile outside it, so no bush or rock tangles with the posts.
     for (const f of tier.fences) for (let r = f.row - 1; r <= f.row + f.h; r++) for (let c = f.col - 1; c <= f.col + f.w; c++) if (r <= f.row || r >= f.row + f.h - 1 || c <= f.col || c >= f.col + f.w - 1) built.add(r * STRAT_COLS + c);
     // Nor on a fire or the ring round it, where a rock would block the way to it.
-    for (const f of [...tier.fires, ...tier.campfires]) for (let r = f.row - 1; r <= f.row + 1; r++) for (let c = f.col - 1; c <= f.col + 1; c++) built.add(r * STRAT_COLS + c);
+    for (const f of tier.fires) for (let r = f.row - 1; r <= f.row + 1; r++) for (let c = f.col - 1; c <= f.col + 1; c++) built.add(r * STRAT_COLS + c);
     // Nor on a note or the two rows south of it, whose art would stand over the paper; woods keep their trees.
     for (const n of this.local?.notes ?? []) for (let r = n.at.row; r <= n.at.row + 2; r++) for (let c = n.at.col - 1; c <= n.at.col + 1; c++) if (!isForest(c, r)) built.add(r * STRAT_COLS + c);
     // Nor round a stair or a way out, where even scenery reads as a block.
@@ -5367,7 +5366,7 @@ export class AtlasScene extends Phaser.Scene {
     const reach = (this.local && DUSK[this.local.area]?.reach) ?? 1;
     const lights = this.local && under
       ? [
-          ...[...tier.fires, ...tier.campfires].map((f) => ({ c: f.col, r: f.row, reach: 9 })),
+          ...tier.fires.map((f) => ({ c: f.col, r: f.row, reach: 9 })),
           ...this.local.exits.map((e) => ({ c: e.at.col, r: e.at.row, reach: 7 })),
           ...tier.props.filter((p) => p.art === "goldStone").map((p) => ({ c: p.col, r: p.row, reach: under.gold })),
           ...tier.props.filter((p) => p.art === "sconce").map((p) => ({ c: p.col, r: p.row, reach: 5 })),

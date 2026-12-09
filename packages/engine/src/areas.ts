@@ -274,7 +274,6 @@ function openEdge(t: Builder, col: number, row: number): void {
 function passage(t: Builder, rng: Rng, a: AreaId, points: readonly (readonly [number, number])[]): void {
   tunnel(t, points);
   let side = rng.next() < 0.5 ? 1 : -1;
-  let lit = false;
   for (let i = 1; i < points.length; i++) {
     const [[x0, y0], [x1, y1]] = [points[i - 1]!, points[i]!];
     const len = Math.hypot(x1 - x0, y1 - y0);
@@ -282,8 +281,7 @@ function passage(t: Builder, rng: Rng, a: AreaId, points: readonly (readonly [nu
     for (let d = 4; d < len - 3; d += 6 + Math.floor(rng.next() * 3)) {
       const [c, r] = [Math.round(x0 + ((x1 - x0) * d) / len + nx * side * 3), Math.round(y0 + ((y1 - y0) * d) / len + ny * side * 3)];
       t.blob(a, c, r, 2, 2);
-      if (!lit && len > 12 && d > len / 3) (t.campfires.push({ col: c, row: r }), (lit = true));
-      else if (rng.next() < 0.6) t.prop(rng.next() < 0.75 ? "bones" : "skullSpike", c, r);
+      if (rng.next() < 0.6) t.prop(rng.next() < 0.75 ? "bones" : "skullSpike", c, r);
       side = -side;
     }
   }
@@ -359,7 +357,6 @@ function pad(m: AreaMap, n: number): AreaMap {
     props: m.props.map(at),
     dwellers: m.dwellers.map((d) => ({ ...at(d), ...(d.to && { to: at(d.to) }) })),
     fires: m.fires.map(at),
-    campfires: m.campfires.map(at),
     bosses: m.bosses.map(at),
     fences: m.fences.map(at),
     entry: at(m.entry),
@@ -630,7 +627,7 @@ function signFoes(t: Builder): void {
     const step = d.flip ? -1 : 1;
     const spot = [[step, 1], [-step, 1], [step * 2, 0], [-step * 2, 0], [0, 2]]
       .map(([dc, dr]) => [Math.round(d.col) + dc!, Math.round(d.row) + dr!] as const)
-      .find(([c, r]) => ".#^456".includes(ground) && t.at(c, r) === ground && !t.props.some((p) => Math.abs(p.col - c) < 2 && Math.abs(p.row - r) < 2) && ![...t.fires, ...t.campfires].some((f) => Math.abs(f.col - c) < 3 && Math.abs(f.row - r) < 3) && !t.roadSet.has(`${c},${r}`) && !t.paths.has(`${c},${r}`));
+      .find(([c, r]) => ".#^456".includes(ground) && t.at(c, r) === ground && !t.props.some((p) => Math.abs(p.col - c) < 2 && Math.abs(p.row - r) < 2) && !t.fires.some((f) => Math.abs(f.col - c) < 3 && Math.abs(f.row - r) < 3) && !t.roadSet.has(`${c},${r}`) && !t.paths.has(`${c},${r}`));
     if (spot) t.prop(signs[0]!, spot[0], spot[1]);
   }
 }
@@ -1408,7 +1405,6 @@ function ramparts(): AreaMap {
   prop("goldStone", 29, 44);
   for (const [c, flip] of [[32, true], [44, false], [51, true]] as const) taken("pawn", c, 37, { act: "hammer", flip });
   who("skull", 22, 40, { to: { col: 31, row: 40 } });
-  t.campfires.push({ col: 52, row: 42 });
   prop("goldStone", 50, 44);
   for (const [c, r] of [[50, 42], [54, 43], [53, 40]] as const) who("thief", c, r, { flip: c > 52 });
   // The Woodyard in the trees behind the ward: the taken fell at the wood's edge and stack it by their huts, and the
@@ -1435,8 +1431,6 @@ function ramparts(): AreaMap {
   }
   for (const [c, r] of [[30, 5], [40, 9], [62, 5]] as const) who("spear", c, r);
   who("torch", 33, 8, { to: { col: 38, row: 8 } });
-  // Their fire on the walk, fed with what they pulled off the ward's roofs.
-  t.campfires.push({ col: 36, row: 7 });
   prop("woodPile", 39, 6);
   for (const [c, r] of [[46, 7], [77, 8]] as const) prop("bones", c, r);
   prop("goldStone", 46, 4);
@@ -1621,7 +1615,6 @@ function burg(): AreaMap {
   // looking down, the thieves' camp in the yard between, a lane under it to a blind yard.
   for (const [c, r, art] of [[60, 55, "house1"], [64, 54, "house2"], [69, 55, "house3"], [72, 56, "house1"], [76, 55, "house2"], [80, 54, "house3"]] as const) prop(art, c, r, home);
   for (const c of [69, 73, 77, 81]) prop(["house3", "house1", "house2"][c % 3]!, c, 49, home);
-  t.campfires.push({ col: 72, row: 52 });
   prop("woodPile", 71, 51.6, pinned);
   prop("goldStone", 76, 52);
   for (const [c, r] of [[70, 52], [74, 52], [73, 53]] as const) who("thief", c, r, { flip: c > 72 });
@@ -2597,7 +2590,6 @@ function emberwood(): AreaMap {
   for (const [c, r] of [[62, 51], [70, 47], [66, 60], [86, 52], [90, 60]] as const) prop("goblinHut", c, r, pinned);
   for (const [c, r] of [[60, 46], [72, 64], [86, 48], [66, 64], [92, 54]] as const) prop("deadTree", c, r, { scale: 0.7 });
   for (const [c, r] of [[62, 62], [68, 44], [84, 62], [90, 50]] as const) prop("stump", c, r);
-  t.campfires.push({ col: 68, row: 52 });
   // A camp read from its edge in: a torch at each road's skulls, four round the fire facing in, thieves in the gaps
   // between the huts, the shaman and his gnoll on the hoard.
   who("torch", 60, 54, { flip: true });
@@ -2633,7 +2625,6 @@ function emberwood(): AreaMap {
 
   // The Palisade: the Harbour's lumber camp at the gate, overrun. Goblins camp in it in threes until the gate opens
   // (Dunn is in npcs.ts).
-  t.campfires.push({ col: 43, row: 61 });
   t.fences.push({ col: 45, row: 60, w: 6, h: 2 });
   prop("tower", 36, 64, blue);
   prop("house1", 47, 64, { ...blue, ...pinned });
@@ -2703,7 +2694,6 @@ function emberwood(): AreaMap {
   for (const [c, r, art] of [[29, 21, "meat"], [31, 21, "meat"], [23, 24, "woodPile"]] as const) prop(art, c, r, pinned);
   // The warrens in terraces: along both rims of the lower height, and built against the crest's face.
   for (const [c, r] of [[16, 17], [15, 21], [16, 25], [35, 18], [36, 22], [35, 26], [19, 28], [23, 28], [31, 28], [35, 29]] as const) prop("goblinHut", c, r, pinned);
-  t.campfires.push({ col: 26, row: 24 });
   // A torch at the foot of each stair onto the crest, three round its fire.
   who("torch", 17, 24, { flip: true });
   who("torch", 32, 25);
@@ -2729,7 +2719,6 @@ function emberwood(): AreaMap {
   for (const [c, r, flip] of [[43, 45, false], [46, 45, true]] as const) who("spear", c, r, { flip });
   who("spear", 55, 47);
   // The toll on the south bank: a second hut, skulls either side of the bridge's foot, the post's watch fire.
-  t.campfires.push({ col: 56, row: 46 });
   prop("goblinHut", 53, 48, pinned);
   prop("goblinHut", 46, 48, pinned);
   for (const c of [42, 47]) prop("skullSpike", c, 45);
@@ -2741,7 +2730,6 @@ function emberwood(): AreaMap {
   for (const [c, r] of [[58, 20], [56, 19]] as const) who("spear", c, r);
   // The goblins' own short way down from the post to the ford, under the road's bend.
   t.track([50, 29], [53, 25], [56, 21]);
-  t.campfires.push({ col: 57, row: 21 });
   prop("goblinHut", 67, 17, pinned);
   prop("goblinHut", 59, 17, pinned);
   for (const [c, r] of [[60, 17], [56, 11], [64, 22]] as const) prop("deadTree", c, r, { scale: 0.7 });
@@ -2773,7 +2761,6 @@ function emberwood(): AreaMap {
   // Two at the post's fire, one walking the road to the East Bridge's head.
   for (const [c, r, flip] of [[83, 29, false], [85, 27, true]] as const) who("torch", c, r, { flip });
   who("torch", 80, 24, { to: { col: 87, row: 26 } });
-  t.campfires.push({ col: 84, row: 28 });
   prop("skullSpike", 78, 24);
 
   // The Drawn Plank: the Treetop Walk barred at its north end, dropped for good from Warren Hill's side.
@@ -2863,7 +2850,7 @@ function emberwood(): AreaMap {
     for (let i = 0; i <= n; i++) hold(Math.round(d.col + ((to.col - d.col) * i) / Math.max(1, n)), Math.round(d.row + ((to.row - d.row) * i) / Math.max(1, n)), 1.5);
   }
   for (const f of t.fences) for (let r = f.row; r < f.row + f.h; r++) for (let c = f.col; c < f.col + f.w; c++) hold(c, r, 1.5);
-  for (const f of [...t.fires, ...t.campfires]) hold(f.col, f.row, 2.9);
+  for (const f of t.fires) hold(f.col, f.row, 2.9);
   for (const k of [...t.roadSet, ...t.paths]) hold(...(k.split(",").map(Number) as [number, number]), 1.5);
   for (let r = 0; r < 72; r++) for (let c = 0; c < 128; c++) if (lane(c, r)) hold(c, r, 0);
   // Glades where a lane would otherwise run ruled for ten tiles.
@@ -2894,7 +2881,7 @@ function emberwood(): AreaMap {
     for (let i = 0; i <= n; i++) near(Math.round(d.col + ((to.col - d.col) * i) / Math.max(1, n)), Math.round(d.row + ((to.row - d.row) * i) / Math.max(1, n)), 1);
   }
   for (const k of [...t.roadSet, ...t.paths]) near(...(k.split(",").map(Number) as [number, number]), 1);
-  for (const f of [...t.fires, ...t.campfires]) near(f.col, f.row, 2.2);
+  for (const f of t.fires) near(f.col, f.row, 2.2);
   for (const l of locks) for (const c of l.cells) near(c.col, c.row, 1.5);
   // The ford's camp round its fire, the post at the Ash Road's foot, the steward's end, the crag road's post, the
   // prospectors' yard.
@@ -3517,7 +3504,6 @@ function greyfall(): AreaMap {
   for (const [c, r] of [[25, 60], [39, 60]] as const) who("taken", c, r);
   who("minotaurGuard", 30, 60, { to: { col: 35, row: 60 } });
   for (const [c, r] of [[31, 57], [33, 58]] as const) who("bombFish", c, r);
-  t.campfires.push({ col: 35, row: 49 });
   prop("goblinHut", 39, 50, pinned);
 
   // The Lower City, Iron Keep's smelters along the foot of the High City's wall: a furnace house a bay, its furnace
@@ -3526,7 +3512,6 @@ function greyfall(): AreaMap {
   // goblins' quarter, a row of huts each side of its alley, empty since the night they ran.
   for (const c of [54, 60, 66, 72]) {
     prop("house1", c, 42, dark);
-    t.campfires.push({ col: c, row: 44 });
     grey(c - 1, 45, { act: "hammer" });
   }
   for (const c of [57, 69]) prop("woodPile", c, 43);
@@ -3659,7 +3644,6 @@ function greyfall(): AreaMap {
   prop("woodPile", 51, 63);
   prop("tools", 64, 64);
   for (const [c, art] of [[70, "house1"], [76, "house3"], [94, "house2"], [100, "barracks"]] as const) prop(art, c, Math.min(67, shore(c) - 1), black);
-  t.campfires.push({ col: 82, row: shore(82) - 1 });
   who("warrior", 78, 67, { ...black, to: { col: 90, row: 67 } });
   // The east shore, the sea the Citadel's barges put out on: two wrecks in the cove, gulls' bones on the strand.
   for (const [c, r] of [[112, 30], [115, 39]] as const) prop("boat", c, r, { flip: r > 35 });
@@ -4484,7 +4468,6 @@ function barrowmoor(): AreaMap {
   prop("rock", 24, 36, pinned);
   for (const c of [21, 27]) prop("sconce", c, 37);
   prop("bones", 23, 38);
-  t.campfires.push({ col: 31, row: 46 });
   for (const [c, r] of [[28, 45], [34, 45], [27, 47]] as const) prop("bones", c, r);
   who("skull", 34, 43, { to: { col: 43, row: 42 } });
   // The wayside barrow on the lane east, a skull staked on it.
@@ -4534,7 +4517,6 @@ function barrowmoor(): AreaMap {
   for (const r of [31, 36, 40]) for (const c of [57, 63]) prop("sconce", c, r);
   for (const [c, r] of [[54, 30], [54, 35], [66, 32], [66, 36]] as const) prop("skullSpike", c, r);
   prop("goldStone", 55, 32);
-  t.campfires.push({ col: 62, row: 43 });
   for (const [c, r] of [[60, 45], [65, 44]] as const) prop("bones", c, r);
   for (const [c, r] of [[59, 42], [61, 41]] as const) who("skull", c, r, { to: { col: c, row: r - 6 } });
 
@@ -5093,14 +5075,12 @@ function landing(): AreaMap {
   who("bombFish", 43, 28, { to: { col: 46, row: 29 } });
   // The goblins' chamber: one goblin, to learn the swing on, at its fire and the driftwood it burns.
   who("torch", 17, 30, { to: { col: 20, row: 29 } });
-  t.campfires.push({ col: 16, row: 31 });
   prop("woodPile", 13, 31);
   for (const [c, r] of [[14, 33], [21, 28]] as const) prop("bones", c, r);
   // The watch hall: two goblins together, to learn the roll and the guard.
   who("torch", 19, 11, { to: { col: 24, row: 11 } });
   who("spear", 25, 13);
   prop("woodPile", 15, 9);
-  t.campfires.push({ col: 18, row: 9 });
   // The castaway's camp: Hollis's fire, the first; whoever dies before lighting it wakes here all the same.
   t.fires.push({ col: 46, row: 10, name: "Castaway's Camp" });
   // The cleft off the camp: gold, for whoever looks.
@@ -5356,10 +5336,6 @@ function trollpit(): AreaMap {
   // A knoll of ash at the north-east, its stairs found at its flanks: no rush climbs it.
   t.shape(2, 37, 14, 4, 2.5, 0.35);
 
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
-    t.campfires.push({ col: Math.round(hollow.col + Math.cos(a) * 15), row: Math.round(hollow.row + Math.sin(a) * 10) });
-  }
   prop("bones", 36, 25);
   // The goblins who keep the bull: their huts and woodpiles on the rim, their spikes, and the vents glowing in the ash.
   for (const [c, r] of [[17, 13], [44, 29]] as const) prop("goblinHut", c, r);
