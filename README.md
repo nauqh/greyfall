@@ -119,6 +119,7 @@ pnpm test:assets                  # every sprite path the game asks for exists
 pnpm war -- --realtime --seed 3   # a real-time war, AI against AI, in the terminal
 pnpm war -- --map                 # print the island
 pnpm battle -- --seed 7 --moves   # one Skirmish battle in the terminal
+pnpm paper                        # the Atlas run on paper: level, blows and hits area by area, for tuning
 pnpm assets                       # fetch and unpack the art pack
 ```
 

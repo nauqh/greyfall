@@ -108,7 +108,7 @@ export const FOES: Partial<Record<string, FoeStats>> = {
   bee: { hp: 12, attack: 3, every: 2.0, windup: 0.45, parry: 0.12, aggro: 4, leash: 6, speed: 3.2, gold: 2, flies: true },
   // Bosses: never back once slain.
   // The Ember Hollow's boss, the Ember Bull: its moves are BOSS_KITS'. The Ember Key.
-  minotaur: { hp: 340, attack: 24, every: 2.4, windup: 0.9, poise: true, aggro: 9, leash: 14, speed: 2.0, gold: 150 },
+  minotaur: { hp: 400, attack: 30, every: 2.4, windup: 0.9, poise: true, aggro: 9, leash: 14, speed: 2.0, gold: 150 },
   // The Bull's Wall's boss, after the Taurus Demon: a goblin chief on a war boar, on a wall too narrow to circle. Its
   // moves are BOSS_KITS'; it sees the length of its wall.
   rampartBull: { hp: 260, attack: 24, every: 2.4, windup: 0.85, poise: true, aggro: 10, leash: 40, speed: 2.4, gold: 120 },
@@ -117,19 +117,19 @@ export const FOES: Partial<Record<string, FoeStats>> = {
   // The Landing's end, the Cinder Troll in the Bull's Ring: its moves are BOSS_KITS', warned long, to teach the roll.
   troll: { hp: 220, attack: 18, every: 2.0, windup: 0.8, poise: true, aggro: 7, leash: 9, speed: 1.5, gold: 80 },
   // The King's Barrow's hex-priest king, after Gaping Dragon's slowness: the Horned Key.
-  barrowKing: { hp: 480, attack: 28, every: 2.6, windup: 1.0, poise: true, aggro: 9, leash: 14, speed: 1.6, gold: 220 },
+  barrowKing: { hp: 600, attack: 36, every: 2.6, windup: 1.0, poise: true, aggro: 9, leash: 14, speed: 1.6, gold: 220 },
   // The bosses past the Ember Key, each in an arena of its own; their moves are BOSS_KITS'. The Weaver: the Silk Key.
-  weaver: { hp: 360, attack: 18, every: 1.8, windup: 0.6, poise: true, aggro: 9, leash: 16, speed: 2.6, gold: 200 },
+  weaver: { hp: 460, attack: 23, every: 1.8, windup: 0.6, poise: true, aggro: 9, leash: 16, speed: 2.6, gold: 200 },
   // Optional, asleep on its isle: a beast grown vast on the Hearth's warmth.
-  shellBelow: { hp: 600, attack: 32, every: 2.6, windup: 1.3, poise: true, aggro: 9, leash: 16, speed: 1.4, gold: 260 },
+  shellBelow: { hp: 720, attack: 42, every: 2.6, windup: 1.3, poise: true, aggro: 9, leash: 16, speed: 1.4, gold: 260 },
   // The last: the Citadel's lord, kept warm by his crown, quick for his weight.
-  warlord: { hp: 620, attack: 30, every: 2.0, windup: 0.75, poise: true, aggro: 10, leash: 18, speed: 2.2, gold: 400 },
-  oldBamboo: { hp: 400, attack: 22, every: 2.4, windup: 0.9, poise: true, aggro: 9, leash: 16, speed: 2.0, gold: 220 },
+  warlord: { hp: 850, attack: 48, every: 2.0, windup: 0.75, poise: true, aggro: 10, leash: 18, speed: 2.2, gold: 400 },
+  oldBamboo: { hp: 520, attack: 32, every: 2.4, windup: 0.9, poise: true, aggro: 9, leash: 16, speed: 2.0, gold: 220 },
   // The Belfry's other gargoyle, woken off the far turret when the Warden is half broken.
   gargoyle: { hp: 120, attack: 14, every: 2.2, windup: 0.7, parry: 0.18, poise: true, aggro: 12, leash: 16, speed: 2.4, gold: 30 },
   // The Rampart Boar's rider, thrown off it at half: a goblin chief afoot.
   boarChief: { hp: 90, attack: 12, every: 2.0, windup: 0.6, parry: 0.14, poise: true, aggro: 12, leash: 40, speed: 2.4, gold: 40 },
-  sunSentinel: { hp: 520, attack: 26, every: 2.4, windup: 0.9, poise: true, aggro: 9, leash: 16, speed: 2.0, gold: 280 },
+  sunSentinel: { hp: 640, attack: 38, every: 2.4, windup: 0.9, poise: true, aggro: 9, leash: 16, speed: 2.0, gold: 280 },
   // Old Bamboo's cubs, called down to fight beside him: not taken, they run at the first blow.
   pandaCub: { flees: true, hp: 30, attack: 6, every: 2.2, windup: 0.6, parry: 0.16, aggro: 7, leash: 14, speed: 2.4, gold: 4 },
 };
@@ -140,20 +140,20 @@ export const AREA_WEIGHT: Partial<Record<AreaId, number>> = {
   landing: 1,
   harbour: 1,
   burg: 1.1,
-  ramparts: 1.15,
-  chapel: 1.2,
-  emberwood: 1.3,
-  saltreach: 1.35,
-  crags: 1.4,
-  barrowmoor: 1.45,
-  undercroft: 1.45,
-  deeps: 1.55,
-  fen: 1.55,
-  keep: 1.6,
-  steps: 1.6,
-  hollow: 1.65,
-  gilded: 1.7,
-  greyfall: 1.8,
+  ramparts: 1.2,
+  chapel: 1.3,
+  emberwood: 1.4,
+  saltreach: 1.5,
+  crags: 1.6,
+  barrowmoor: 1.75,
+  undercroft: 1.85,
+  deeps: 1.95,
+  fen: 2,
+  keep: 2.1,
+  steps: 2.1,
+  hollow: 2.2,
+  gilded: 2.25,
+  greyfall: 2.4,
 };
 
 /** A monster's numbers where it stands: health, blow and gold weighed by its land; a boss's kind never. */
@@ -276,13 +276,13 @@ export const BOSS_KITS: Partial<Record<string, BossKit>> = {
   // him and leaves him blown, the long opening. Past half he bellows, rushes twice running, and bellows again up close after a second rush.
   minotaur: {
     moves: {
-      swipe: { shape: "front", windup: 0.7, radius: 1, damage: 18, then: "hook" },
-      hook: { shape: "front", windup: 0.4, radius: 1, damage: 12, then: "stomp" },
-      stomp: { shape: "self", windup: 1.3, radius: 2, damage: 20 },
-      rush: { shape: "line", windup: 1.0, tiles: 9, width: 1, speed: 11, damage: 22, past: 1, recover: 2, wake: { burn: 6, damage: 5 } },
-      again: { shape: "line", windup: 0.7, tiles: 9, width: 1, speed: 13, damage: 22, past: 1, recover: 2.4, wake: { burn: 6, damage: 5 } },
-      bellow: { shape: "self", windup: 0.6, radius: 3, damage: 12, then: "stomp" },
-      tremor: { shape: "wave", windup: 1.1, radius: 6, speed: 7, damage: 16, colour: 0xff7a3a },
+      swipe: { shape: "front", windup: 0.7, radius: 1, damage: 23, then: "hook" },
+      hook: { shape: "front", windup: 0.4, radius: 1, damage: 15, then: "stomp" },
+      stomp: { shape: "self", windup: 1.3, radius: 2, damage: 25 },
+      rush: { shape: "line", windup: 1.0, tiles: 9, width: 1, speed: 11, damage: 28, past: 1, recover: 2, wake: { burn: 6, damage: 6 } },
+      again: { shape: "line", windup: 0.7, tiles: 9, width: 1, speed: 13, damage: 28, past: 1, recover: 2.4, wake: { burn: 6, damage: 6 } },
+      bellow: { shape: "self", windup: 0.6, radius: 3, damage: 15, then: "stomp" },
+      tremor: { shape: "wave", windup: 1.1, radius: 6, speed: 7, damage: 20, colour: 0xff7a3a },
     },
     recover: 0.8,
     rage: { at: 0.5, haste: 0.75, opener: "bellow" },
@@ -353,16 +353,16 @@ export const BOSS_KITS: Partial<Record<string, BossKit>> = {
   // dirge, raises more, and after the second curse holds a doom over the mark a long while before it falls.
   barrowKing: {
     moves: {
-      hex: { shape: "mark", windup: 1.0, radius: 1, damage: 22, colour: 0x9a6ae0, then: "rehex" },
-      rehex: { shape: "mark", windup: 0.45, radius: 1, damage: 14, colour: 0x9a6ae0 },
-      curse: { shape: "mark", windup: 0.9, radius: 1, damage: 22, colour: 0x9a6ae0, then: "recurse" },
-      recurse: { shape: "mark", windup: 0.45, radius: 1, damage: 14, colour: 0x9a6ae0, then: "doom" },
-      doom: { shape: "mark", windup: 1.8, radius: 2, damage: 24, colour: 0x9a6ae0 },
-      gravefire: { shape: "trail", windup: 1.1, damage: 6, burn: 5, tick: 0.6, colour: 0x7cf0b0 },
+      hex: { shape: "mark", windup: 1.0, radius: 1, damage: 29, colour: 0x9a6ae0, then: "rehex" },
+      rehex: { shape: "mark", windup: 0.45, radius: 1, damage: 18, colour: 0x9a6ae0 },
+      curse: { shape: "mark", windup: 0.9, radius: 1, damage: 29, colour: 0x9a6ae0, then: "recurse" },
+      recurse: { shape: "mark", windup: 0.45, radius: 1, damage: 18, colour: 0x9a6ae0, then: "doom" },
+      doom: { shape: "mark", windup: 1.8, radius: 2, damage: 31, colour: 0x9a6ae0 },
+      gravefire: { shape: "trail", windup: 1.1, damage: 8, burn: 5, tick: 0.6, colour: 0x7cf0b0 },
       raise: { shape: "summon", windup: 1.4, damage: 0, summon: { kind: "skull", n: 2, cap: 3 } },
       rouse: { shape: "mark", windup: 2.2, radius: 0, damage: 0, revive: "graveTotem", colour: 0x8cf0b4 },
       dirge: { shape: "summon", windup: 0.8, damage: 0, summon: { kind: "skull", n: 3, cap: 4 } },
-      wail: { shape: "wave", windup: 1.2, radius: 7, speed: 5, damage: 14, colour: 0x9a6ae0 },
+      wail: { shape: "wave", windup: 1.2, radius: 7, speed: 5, damage: 18, colour: 0x9a6ae0 },
     },
     recover: 1.2,
     rage: { at: 0.66, haste: 0.75, opener: "dirge" },
@@ -385,11 +385,11 @@ export const BOSS_KITS: Partial<Record<string, BossKit>> = {
   // cavern with silk, bites no more, and only weaves and pounces.
   weaver: {
     moves: {
-      bite: { shape: "front", windup: 0.6, radius: 1, damage: 16, then: "nip" },
-      nip: { shape: "front", windup: 0.4, radius: 1, damage: 10, then: "fang" },
-      fang: { shape: "front", windup: 1.2, radius: 1, damage: 20 },
-      leap: { shape: "line", windup: 0.8, tiles: 7, width: 1, speed: 18, flies: true, damage: 18, recover: 1.6 },
-      pounce: { shape: "line", windup: 0.5, tiles: 9, width: 1, speed: 22, flies: true, damage: 26, recover: 1.8 },
+      bite: { shape: "front", windup: 0.6, radius: 1, damage: 21, then: "nip" },
+      nip: { shape: "front", windup: 0.4, radius: 1, damage: 13, then: "fang" },
+      fang: { shape: "front", windup: 1.2, radius: 1, damage: 26 },
+      leap: { shape: "line", windup: 0.8, tiles: 7, width: 1, speed: 18, flies: true, damage: 23, recover: 1.6 },
+      pounce: { shape: "line", windup: 0.5, tiles: 9, width: 1, speed: 22, flies: true, damage: 34, recover: 1.8 },
       web: { shape: "scatter", windup: 1.0, patches: 6, radius: 3, damage: 0, burn: 8, tick: 1, snare: 0.4, colour: 0xf0ece0, then: "leap" },
       shroud: { shape: "scatter", windup: 1.0, patches: 14, radius: 5, damage: 0, burn: 10, tick: 1, snare: 0.4, colour: 0xf0ece0 },
       brood: { shape: "summon", windup: 1.2, damage: 0, summon: { kind: "spider", n: 3, cap: 4 } },
@@ -413,11 +413,11 @@ export const BOSS_KITS: Partial<Record<string, BossKit>> = {
   // open. Past its line it spins twice running.
   shellBelow: {
     moves: {
-      bite: { shape: "front", windup: 0.9, radius: 1, damage: 26, then: "snap" },
-      snap: { shape: "front", windup: 0.45, radius: 1, damage: 18, then: "stamp" },
-      stamp: { shape: "self", windup: 1.5, radius: 2, damage: 22 },
-      spin: { shape: "line", windup: 1.2, tiles: 10, width: 3, speed: 13, damage: 28, stun: 3.5 },
-      respin: { shape: "line", windup: 0.7, tiles: 10, width: 3, speed: 15, damage: 28, stun: 3.5 },
+      bite: { shape: "front", windup: 0.9, radius: 1, damage: 34, then: "snap" },
+      snap: { shape: "front", windup: 0.45, radius: 1, damage: 23, then: "stamp" },
+      stamp: { shape: "self", windup: 1.5, radius: 2, damage: 29 },
+      spin: { shape: "line", windup: 1.2, tiles: 10, width: 3, speed: 13, damage: 36, stun: 3.5 },
+      respin: { shape: "line", windup: 0.7, tiles: 10, width: 3, speed: 15, damage: 36, stun: 3.5 },
     },
     recover: 1.2,
     rage: { at: 0.6, haste: 0.8, opener: "stamp" },
@@ -434,14 +434,14 @@ export const BOSS_KITS: Partial<Record<string, BossKit>> = {
   // cold rings out round him, the crown drinks from further off, and after each crown falls his taken garrison comes.
   warlord: {
     moves: {
-      cleave: { shape: "front", windup: 0.7, radius: 2, damage: 28, then: "backhand" },
-      backhand: { shape: "front", windup: 0.45, radius: 2, damage: 18, then: "crown" },
-      crown: { shape: "mark", windup: 1.3, radius: 1, damage: 30, recover: 1.8 },
-      lunge: { shape: "line", windup: 0.8, tiles: 7, width: 1, speed: 16, damage: 26, past: 1, then: "crown" },
-      grey: { shape: "trail", windup: 1.0, damage: 7, burn: 16, tick: 0.6, colour: 0x9c9fa8 },
-      cold: { shape: "ring", windup: 1.0, inner: 1, radius: 3, damage: 20, colour: 0x9c9fa8 },
+      cleave: { shape: "front", windup: 0.7, radius: 2, damage: 45, then: "backhand" },
+      backhand: { shape: "front", windup: 0.45, radius: 2, damage: 29, then: "crown" },
+      crown: { shape: "mark", windup: 1.3, radius: 1, damage: 48, recover: 1.8 },
+      lunge: { shape: "line", windup: 0.8, tiles: 7, width: 1, speed: 16, damage: 42, past: 1, then: "crown" },
+      grey: { shape: "trail", windup: 1.0, damage: 11, burn: 16, tick: 0.6, colour: 0x9c9fa8 },
+      cold: { shape: "ring", windup: 1.0, inner: 1, radius: 3, damage: 32, colour: 0x9c9fa8 },
       legion: { shape: "summon", windup: 1.0, damage: 0, summon: { kind: "taken", n: 3, cap: 4 } },
-      frost: { shape: "wave", windup: 0.9, radius: 7, speed: 8, damage: 20, colour: 0x9c9fa8 },
+      frost: { shape: "wave", windup: 0.9, radius: 7, speed: 8, damage: 32, colour: 0x9c9fa8 },
     },
     recover: 0.4,
     rage: { at: 0.7, haste: 0.7, opener: "cold" },
@@ -461,14 +461,14 @@ export const BOSS_KITS: Partial<Record<string, BossKit>> = {
   // run. Past half he shakes the peak, calls the cubs back, and hurls twice before he eats.
   oldBamboo: {
     moves: {
-      swat: { shape: "front", windup: 0.6, radius: 1, damage: 16, then: "slam" },
-      slam: { shape: "self", windup: 1.4, radius: 2, damage: 22 },
-      roll: { shape: "line", windup: 1.0, tiles: 8, width: 2, speed: 12, damage: 22, then: "tumble" },
-      tumble: { shape: "line", windup: 0.45, tiles: 8, width: 2, speed: 12, damage: 18, then: "slam" },
-      toss: { shape: "scatter", windup: 1.1, patches: 4, radius: 2, damage: 14 },
-      hail: { shape: "scatter", windup: 1.0, patches: 6, radius: 3, damage: 14, then: "toss" },
+      swat: { shape: "front", windup: 0.6, radius: 1, damage: 23, then: "slam" },
+      slam: { shape: "self", windup: 1.4, radius: 2, damage: 32 },
+      roll: { shape: "line", windup: 1.0, tiles: 8, width: 2, speed: 12, damage: 32, then: "tumble" },
+      tumble: { shape: "line", windup: 0.45, tiles: 8, width: 2, speed: 12, damage: 26, then: "slam" },
+      toss: { shape: "scatter", windup: 1.1, patches: 4, radius: 2, damage: 20 },
+      hail: { shape: "scatter", windup: 1.0, patches: 6, radius: 3, damage: 20, then: "toss" },
       eat: { shape: "self", windup: 0.6, radius: 0, damage: 0, recover: 4, feeds: 16, colour: 0x8cd080 },
-      quake: { shape: "self", windup: 0.9, radius: 3, damage: 18 },
+      quake: { shape: "self", windup: 0.9, radius: 3, damage: 26 },
       cubs: { shape: "summon", windup: 1.2, damage: 0, summon: { kind: "pandaCub", n: 3, cap: 3 } },
     },
     recover: 0.5,
@@ -490,15 +490,15 @@ export const BOSS_KITS: Partial<Record<string, BossKit>> = {
   // blow lands now, but it comes quicker, thrusts and turns to thrust back at once, and flares round it up close.
   sunSentinel: {
     moves: {
-      thrust: { shape: "line", windup: 0.9, tiles: 6, width: 1, speed: 22, damage: 26, past: 2 },
-      bash: { shape: "front", windup: 0.6, radius: 1, damage: 18, then: "rebash" },
-      rebash: { shape: "front", windup: 0.4, radius: 1, damage: 12, then: "sunburst" },
-      sunburst: { shape: "ring", windup: 1.4, inner: 2, radius: 4, damage: 22, colour: 0xffe080 },
-      sunfire: { shape: "scatter", windup: 1.2, patches: 5, radius: 3, damage: 6, burn: 3, tick: 0.5, colour: 0xffd040, then: "thrust" },
-      lance: { shape: "line", windup: 0.8, tiles: 6, width: 1, speed: 22, damage: 26, past: 2, then: "back" },
-      back: { shape: "line", windup: 0.45, tiles: 6, width: 1, speed: 22, damage: 22, past: 2, recover: 1.6 },
-      flare: { shape: "self", windup: 0.7, radius: 3, damage: 18, colour: 0xffe080 },
-      dawn: { shape: "wave", windup: 1.0, radius: 7, speed: 8, damage: 20, colour: 0xffe080 },
+      thrust: { shape: "line", windup: 0.9, tiles: 6, width: 1, speed: 22, damage: 38, past: 2 },
+      bash: { shape: "front", windup: 0.6, radius: 1, damage: 26, then: "rebash" },
+      rebash: { shape: "front", windup: 0.4, radius: 1, damage: 17, then: "sunburst" },
+      sunburst: { shape: "ring", windup: 1.4, inner: 2, radius: 4, damage: 32, colour: 0xffe080 },
+      sunfire: { shape: "scatter", windup: 1.2, patches: 5, radius: 3, damage: 9, burn: 3, tick: 0.5, colour: 0xffd040, then: "thrust" },
+      lance: { shape: "line", windup: 0.8, tiles: 6, width: 1, speed: 22, damage: 38, past: 2, then: "back" },
+      back: { shape: "line", windup: 0.45, tiles: 6, width: 1, speed: 22, damage: 32, past: 2, recover: 1.6 },
+      flare: { shape: "self", windup: 0.7, radius: 3, damage: 26, colour: 0xffe080 },
+      dawn: { shape: "wave", windup: 1.0, radius: 7, speed: 8, damage: 29, colour: 0xffe080 },
     },
     recover: 1.4,
     rage: { at: 0.35, haste: 0.6, opener: "flare", bare: true },

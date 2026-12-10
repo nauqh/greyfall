@@ -13,7 +13,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "area": "node scripts/area-report.ts",
-    "fires": "node scripts/fires.ts"
+    "fires": "node scripts/fires.ts",
+    "paper": "node scripts/paper-run.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.2",

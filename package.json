@@ -11,6 +11,7 @@
     "assets": "pnpm --filter @greyfall/web run assets",
     "dev": "pnpm --filter @greyfall/web dev",
     "area": "pnpm --filter @greyfall/engine area",
+    "paper": "pnpm --filter @greyfall/engine paper",
     "shot": "node scripts/shot.mjs"
   },
   "devDependencies": {

@@ -224,7 +224,7 @@ then walks back. The engine already has a guard leash.
 
 The further a land lies from the shore, the harder its rank and file: their
 health, blow and gold are weighed by the land, 1 on Tidewake and in
-Lanternport up to 1.8 in Greyfall, so they keep pace with the levels bought on
+Lanternport up to 2.4 in Greyfall, so they keep pace with the levels bought on
 the way. Bosses keep their own numbers (`AREA_WEIGHT` in
 `packages/engine/src/hero.ts`).
 
