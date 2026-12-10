@@ -11,7 +11,7 @@ import { baseZoom, fitCamera, startGame } from "./boot";
 import { buildTerraces } from "./introIsland";
 import { CELL, WORK, addMine, cell, loadGroundColours, loadMapArt, makeMapAnims } from "./islandMap";
 import { loadUnits, makeAnims, playPose, unitKey } from "./sprites";
-import { DEPTH, FOOT, addBonfire, addBuilding, addDecor, addShadow, buildWater, pageVeil, driftClouds, loadBuildings, loadTerrain, prepareTerrain, standing } from "./terrain";
+import { DEPTH, FOOT, addBonfire, addBuilding, addDecor, addShadow, buildWater, pageVeil, loadBuildings, loadTerrain, prepareTerrain, standing } from "./terrain";
 
 const MAP = [
   "~~~~~~~~~~~~~~~~~~~~~~~~~~~",
@@ -124,7 +124,6 @@ export class IntroAtlasScene extends Phaser.Scene {
     this.scenery();
     for (const c of CAST) this.extra(c);
     for (const p of PARTY) this.stroller(p);
-    driftClouds(this, { w: MAP[0]!.length * CELL, h: MAP.length * CELL }, "intro-atlas");
     if (!clearSky) pageVeil(this, "open", () => {});
   }
 

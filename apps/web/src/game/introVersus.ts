@@ -10,7 +10,7 @@ import { baseZoom, fitCamera } from "./boot";
 import { buildTerraces } from "./introIsland";
 import { CELL, cell, loadGroundColours, loadMapArt, makeMapAnims } from "./islandMap";
 import { loadUnits, makeAnims, playPose, unitKey, type Side } from "./sprites";
-import { DEPTH, FOOT, addBuilding, addDecor, addShadow, buildWater, driftClouds, loadBuildings, loadTerrain, prepareTerrain, standing } from "./terrain";
+import { DEPTH, FOOT, addBuilding, addDecor, addShadow, buildWater, loadBuildings, loadTerrain, prepareTerrain, standing } from "./terrain";
 
 /** Blue's crag to the west, red's reef to the east: no mirror, each its own coast. */
 const MAP = [
@@ -130,7 +130,6 @@ export class IntroVersusScene extends Phaser.Scene {
     FIRES.forEach(([c, r]) => this.bonfire(c * CELL, r * CELL));
     for (const side of ["a", "b"] as const) for (const e of CAST[side]) this.addExtra(side, e);
     this.clash();
-    driftClouds(this, { w: COLS * CELL, h: MAP.length * CELL }, "intro-versus");
   }
 
   /** The two on the bridge: one swings, the other guards, then they trade. */

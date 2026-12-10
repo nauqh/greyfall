@@ -328,30 +328,6 @@ export function addDecor(
   return s;
 }
 
-/** Slow clouds behind the units. */
-export function driftClouds(
-  scene: Phaser.Scene,
-  canvas: { w: number; h: number },
-  seed: number | string,
-): void {
-  const rng = makeRng(`cloud-${seed}`);
-  for (let i = 0; i < 3; i++) {
-    const cloud = scene.add
-      .image(rng.next() * canvas.w, 40 + rng.next() * (canvas.h - 120), `cloud${1 + rng.int(CLOUDS.count)}`)
-      .setDepth(DEPTH.clouds)
-      .setAlpha(0.22)
-      .setScale(0.8 + rng.next() * 0.5);
-    const drift = 90000 + rng.next() * 60000;
-    scene.tweens.add({
-      targets: cloud,
-      x: cloud.x + canvas.w + 600,
-      duration: drift,
-      repeat: -1,
-      onRepeat: () => cloud.setX(-600),
-    });
-  }
-}
-
 /** The pack blob, anchored like a unit. */
 /** The Atlas's bonfire, its base at x, y: a ring of stones, the fire, and a warm glow breathing over it. Needs the
  *  "fire" sheet and its "fire_loop" anim. */

@@ -180,15 +180,18 @@ textarea {
 	animation: loaderPulse 1.2s ease-in-out 900ms infinite;
 }
 
-/* The scene has made its first frame: its own veil is under the loader's,
-   so that goes at once and the painting fades off onto the scene's as it lifts. */
+/* The scene has made its first frame. Through the dark both ways, after Elden
+   Ring: the painting fades to the loader's dark, then the dark lifts off the
+   scene. Fading the painting straight onto the scene showed both at once.
+   loaderOut stacks on loaderIn, so a painting still fading in leaves from
+   where it got to. */
 .loader.done {
 	pointer-events: none;
-	animation: loaderOut 600ms ease-in both;
+	animation: loaderOut 600ms ease-out 500ms both;
 }
 
-.loader.done .veil {
-	display: none;
+.loader.done .loaderArt {
+	animation: loaderIn 500ms ease-out 400ms both, loaderOut 500ms ease-in both;
 }
 
 @keyframes loaderOut {

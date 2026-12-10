@@ -67,7 +67,6 @@ import {
   buildIsland,
   buildWater,
   pageVeil,
-  driftClouds,
   loadTerrain,
   prepareTerrain,
   scatterDecor,
@@ -394,7 +393,6 @@ export class BattleScene extends Phaser.Scene {
     buildFoam(this, island);
     scatterDecor(this, island, board, { w: GAME_W, h: GAME_H }, this.launcher.seed);
     this.drawGrid();
-    driftClouds(this, { w: GAME_W, h: GAME_H }, this.launcher.seed);
     this.buildAdvisor();
     this.buildHandbook();
 

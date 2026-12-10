@@ -62,7 +62,6 @@ import {
   buildWater,
   buildingKey,
   pageVeil,
-  driftClouds,
   loadBuildings,
   loadTerrain,
   prepareTerrain,
@@ -274,7 +273,6 @@ export class StrategicScene extends Phaser.Scene {
       .slice(before)
       .filter((o): o is Phaser.GameObjects.Sprite => o instanceof Phaser.GameObjects.Sprite)
       .map((s) => ({ s, b: s.getBounds() }));
-    driftClouds(this, { w: worldW(), h: worldH() }, "strategic");
     // Over units and buildings, so bars and order lines never hide behind them.
     this.overlay = this.add.graphics().setDepth(DEPTH.fx - 2);
     this.box = this.add.graphics().setDepth(DEPTH.fx + 2);

@@ -11,7 +11,7 @@ import { baseZoom, fitCamera } from "./boot";
 import { buildTerraces } from "./introIsland";
 import { CELL, cell, loadGroundColours, loadMapArt, makeMapAnims } from "./islandMap";
 import { bodyScale, healKey, loadChampions, loadUnits, makeAnims, playPose, unitKey, type AnimName, type Side } from "./sprites";
-import { DEPTH, addBuilding, addDecor, addShadow, buildWater, driftClouds, loadBuildings, loadTerrain, prepareTerrain, standing } from "./terrain";
+import { DEPTH, addBuilding, addDecor, addShadow, buildWater, loadBuildings, loadTerrain, prepareTerrain, standing } from "./terrain";
 import { IMPACT_MS, flash, loadWarFx, makeWarFxAnims, projectile } from "./warFx";
 
 // Cliffs only face south, so the stands flank the pit rather than rising
@@ -137,7 +137,6 @@ export class IntroSkirmishScene extends Phaser.Scene {
     this.bonfire(22.4, 13.2);
     this.pit();
 
-    driftClouds(this, { w: COLS * CELL, h: ROWS * CELL }, "intro-skirmish");
   }
 
   /** A unit standing at a cell: a shadow, a sprite, its idle. */

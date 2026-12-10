@@ -71,8 +71,7 @@ export function GameCanvas({
   return (
     <div className="canvas" ref={holder}>
       {/* While the scene boots: a painting and a tip over the dark. On
-          create() the painting fades off onto the scene's own veil, which
-          lifts under it. */}
+          create() the painting fades to the dark, then the dark lifts. */}
       {!bare && !loaderGone && (
         <div
           className={`loader${ready ? " done" : ""}`}
