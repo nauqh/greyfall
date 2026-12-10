@@ -1,13 +1,13 @@
 "use client";
 
 // The title screen: the live island behind a game menu. Mouse or keys pick
-// an entry, its button goes brown, and every way out closes the clouds.
+// an entry, its button goes brown, and every way out fades to dark.
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
-import { Clouds, useCloudExit } from "../game/Clouds";
+import { Veil, useVeilExit } from "../game/Veil";
 import { menuUp, openFold, peekFold, settle } from "./Fold";
 import { peekIslandReady, useIslandReady } from "./Island";
 import { KeyHints } from "./atlas/SidePanel";
@@ -17,7 +17,7 @@ import { LANDING_MUSIC, loop, useTick } from "./sound";
 
 export default function Page() {
   const router = useRouter();
-  const exit = useCloudExit();
+  const exit = useVeilExit();
   // The island itself is kept in the layout (Island.tsx); warm, it was already drawn when this page came up.
   const ready = useIslandReady();
   const [warm] = useState(peekIslandReady);
@@ -102,8 +102,8 @@ export default function Page() {
   return (
     <main className="stage">
       <div className="canvas">
-        {/* Come back another way to the kept island, the clouds the page left on part over it, as a new one's would. */}
-        {warm && !back && <Clouds mode="open" />}
+        {/* Come back another way to the kept island, the dark the page left on lifts off it, as a new one's would. */}
+        {warm && !back && <Veil mode="open" />}
         {sea && <div className={`backSea${sea === "off" ? " off" : ""}`} onTransitionEnd={() => setSea(null)} />}
         {up && settings && <Settings leaving={leaving} back={() => swap(false)} />}
         {up && !settings && (

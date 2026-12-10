@@ -231,72 +231,9 @@ export const CLOUDS = {
   count: 8,
 } as const;
 
-/** The cloud bank's layout, in world units from the view's top-left. The
- *  DOM cover (Clouds.tsx) lays out the same grid from the same numbers, so
- *  an HTML screen's clouds and a scene's line up cloud for cloud. */
-export const CLOUD_GRID = { dx: 440, dy: 220, scale: 3.2 } as const;
-
-/** The two big pack clouds, recoloured white by compose-ui.mjs into ui/<key>.png. */
-export const CLOUD_COVER = { cover1: 1, cover5: 5 } as const;
-
-/** One cloud of the bank. Odd rows sit half a cloud over, so the bank reads
- *  as heaped cloud rather than a grid, and each cloud varies a little in size.
- *  The back layer takes the shaded cloud, so the grey reads as depth. */
-export function cloudAt(
-  row: number,
-  col: number,
-): { x: number; y: number; key: keyof typeof CLOUD_COVER; flip: boolean; layer: number; s: number } {
-  const k = row * 7 + col;
-  const jitter = (k * 37) % 90;
-  const layer = k % 3;
-  return {
-    x: -120 + col * CLOUD_GRID.dx + (row % 2) * (CLOUD_GRID.dx / 2) + jitter - 45,
-    y: -60 + row * CLOUD_GRID.dy + (jitter % 40),
-    key: layer === 0 ? "cover5" : "cover1",
-    flip: k % 4 < 2,
-    layer,
-    s: 0.9 + ((k * 53) % 21) / 100,
-  };
-}
-
-/** Which way a cloud at (x, y) from the view's centre leaves it, as a unit
- *  vector, and how far out it sits: 0 at the centre, 1 at a corner or past. */
-export function cloudAway(x: number, y: number, w: number, h: number): { dx: number; dy: number; reach: number } {
-  const len = Math.hypot(x, y);
-  return {
-    dx: len ? x / len : 1,
-    dy: len ? y / len : 0,
-    reach: Math.min(1, Math.hypot(x / (w / 2), y / (h / 2)) / Math.SQRT2),
-  };
-}
-
-/**
- * Each cloud layer's idle sway, so the bank never stands still while a page
- * loads: `a` world units either side, `p` ms per sweep, alternating like a
- * CSS `alternate` animation. Signs differ so layers slide past each other.
- */
-export const CLOUD_DRIFT = [
-  { a: 14, p: 9000 },
-  { a: -24, p: 7000 },
-  { a: 36, p: 5500 },
-] as const;
-
-/**
- * A layer's sway at a wall-clock time. Driven by Date.now() in Phaser and by
- * a CSS animation phased to Date.now() in the DOM, so the covers hand over
- * mid-motion without a jump. Sine.easeInOut, which the CSS approximates with
- * cubic-bezier(0.37, 0, 0.63, 1).
- */
-export function cloudDrift(layer: number, now: number): number {
-  const { a, p } = CLOUD_DRIFT[layer]!;
-  const c = now % (2 * p);
-  const k = c < p ? c / p : 1 - (c - p) / p;
-  return -a + 2 * a * (-(Math.cos(Math.PI * k) - 1) / 2);
-}
-
-/** The sky under the cover, the white clouds' mid tone, shared with the DOM
- *  cover (.cloudsSky) so the page's loader and a scene's cover are one sky. */
-export const CLOUD_SKY = 0xf0f4f9;
+/** The fade between pages: the travel cover's dark (.veil in globals.css),
+ *  and how long it takes to lift off a page or settle over one. */
+export const VEIL = { colour: 0x070a10, openMs: 600, closeMs: 400 } as const;
 
 export const FX = {
   dust: { file: "Particle FX/Dust_01.png", frame: 64, frames: 8 },

@@ -455,8 +455,8 @@ Crossing between areas never leaves the page. The scene rebuilds itself as
 the next map inside the same game (`travel` on its api), while the address
 follows quietly (`/atlas/<area>?from=<area>`). You arrive at the exit back
 the way you came, not the area's front door. Each kind of crossing has its
-own cover, held while the next map is built. Walking out draws the game's
-own cloud bank in and parts it on the next map (a dark wipe read as ugly).
+own cover, held while the next map is built. Walking out fades to dark
+and lifts on the next map, the same veil every page change uses.
 A drop closes the dark in on the hole, then the view falls onto the spot
 with a jolt. A lift passes rock upward going down and cloud downward going
 up. A stair into the deep closes in slowly on the stairway. The first time

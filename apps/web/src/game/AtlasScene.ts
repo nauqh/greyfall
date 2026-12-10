@@ -149,7 +149,7 @@ import { gives, sackItem } from "./goods";
 import { ITEM_ICON } from "./itemIcons";
 import { runDeath, runEnter, runFelled, runKill, runOff, runTick } from "./runlog";
 import { STRAT_COLS, STRAT_ROWS, at, clearOfHigher, climbsStair, findPath, isForest, isLand, isSlope, isWalkable, level, stairLean } from "./stratMap";
-import { DEPTH, addDecor, cloudCover, loadTerrain, prepareTerrain, standing } from "./terrain";
+import { DEPTH, addDecor, pageVeil, loadTerrain, prepareTerrain, standing } from "./terrain";
 import { HAND } from "./ui";
 import { BLOCK, BONES, BOSS_MUSIC, CLASH, CLICK, COINS, CONFIRM, CRACKLE, DASH, ERROR, FALL, GLASS, GUARD_BREAK, HERALD, HIT, HURT, LATCH, LEATHER, LIT, loop, ONWARD, PAGE, play, STEP, SWING, TROLL_CHARGE, TROLL_DAZED, TROLL_FALL, TROLL_GROWL, TROLL_LAND, TROLL_ROAR, TROLL_ROCK, TROLL_SLAM, TROLL_STEP, TROLL_TELL } from "../app/sound";
 
@@ -160,7 +160,7 @@ export interface AtlasApi {
   tier: (id: TierId) => void;
   /** In an area's map: rebuild the scene as another area's map, arriving at its exit back to `from`. */
   travel: (to: AreaId, from: AreaId, arrive: Crossing) => void;
-  /** Builds an area's map ahead of a crossing, so the rebuild behind the clouds finds it made. */
+  /** Builds an area's map ahead of a crossing, so the rebuild behind the cover finds it made. */
   warm: (to: AreaId) => void;
   /** In an area's map, in dev mode: the free camera over the whole map; off, it holds on the hero. */
   freeCamera: (on: boolean) => void;
@@ -278,7 +278,7 @@ export interface AtlasHooks {
   area?: AreaId;
   /** The area travelled in from: the map opens at its exit back there. */
   from?: AreaId;
-  /** How the traveller arrived: set on a scene rebuilt by a crossing, which then opens without the clouds. A rest wakes at
+  /** How the traveller arrived: set on a scene rebuilt by a crossing, which then opens without the veil. A rest wakes at
    *  the bonfire last rested at. */
   arrive?: Crossing;
   /** The hero's health and embers carried across a crossing; a rest or a reload starts whole. */
@@ -294,7 +294,7 @@ export interface AtlasHooks {
   /** The share of the screen's width a panel covers at the left: the camera centres what it flies to in the rest. */
   inset?: () => number;
   ready: (api: AtlasApi) => void;
-  /** Once the clouds have parted and the map is in view. */
+  /** Once the veil has lifted and the map is in view. */
   opened?: () => void;
   /** A page of a talk to show, or null when it ends. */
   onSay?: (say: Say | null) => void;
@@ -1671,9 +1671,9 @@ export class AtlasScene extends Phaser.Scene {
       },
       tier: (id) => this.show(id),
     });
-    // A crossing's own cover is the page's, and the bonfire map fades in on its own; only a first arrival opens on the clouds.
+    // A crossing's own cover is the page's, and the bonfire map fades in on its own; only a first arrival opens on the veil.
     if (this.hooks.arrive || !this.hooks.area) this.time.delayedCall(0, () => this.hooks.opened?.());
-    else cloudCover(this, "open", () => this.hooks.opened?.(), this.active);
+    else pageVeil(this, "open", () => this.hooks.opened?.(), this.active);
   }
 
   /** Leaves through an exit: works out how the crossing feels and where it stands on screen, and asks the page. */

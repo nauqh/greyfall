@@ -1,7 +1,7 @@
 // A screenshot of one page of the running dev server (pnpm dev), for an agent to look at before calling a visual change
 // done. pnpm shot <path> [out.png] [wait ms] [--keys k1,k2], e.g. pnpm shot atlas/dev/landing, or "atlas/landing?create"
 // for creation. --keys presses playwright key names in order after the wait, to reach a menu: --keys Escape,d,s.
-// On the dev route it first waits for the clouds to open, then the wait (default 1000ms there);
+// On the dev route it first waits for the veil to lift, then the wait (default 1000ms there);
 // --at col,row flies the free camera onto that cell first, in the map's own cells (pnpm area's plus 3 on the surface).
 // On the dev route, before the keys: --gold n fills the dev panel's Gold, --click text presses that Screens button (a
 // shopkeeper's name, Notice board, Rest), then the free camera goes off and the panel with it. --scale n shoots at that pixel ratio (default 1).

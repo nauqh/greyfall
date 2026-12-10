@@ -9,7 +9,7 @@
 import { useRouter } from "next/navigation";
 import { use } from "react";
 
-import { Clouds } from "../../../game/Clouds";
+import { Veil } from "../../../game/Veil";
 import { Room } from "../../../pvp/Room";
 import { TrpcProvider } from "../../../pvp/Provider";
 
@@ -21,7 +21,7 @@ export default function VersusRoomPage({ params }: { params: Promise<{ code: str
       <TrpcProvider>
         <Room code={code} onLeave={() => router.push("/versus")} />
       </TrpcProvider>
-      <Clouds mode="open" />
+      <Veil mode="open" />
     </main>
   );
 }

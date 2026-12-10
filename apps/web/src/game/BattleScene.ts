@@ -66,7 +66,7 @@ import {
   buildFoam,
   buildIsland,
   buildWater,
-  cloudCover,
+  pageVeil,
   driftClouds,
   loadTerrain,
   prepareTerrain,
@@ -554,7 +554,7 @@ export class BattleScene extends Phaser.Scene {
         }),
       () => {
         this.input.enabled = false;
-        cloudCover(this, "close", () => this.launcher.onMenu());
+        pageVeil(this, "close", () => this.launcher.onMenu());
       },
     );
   }
@@ -628,7 +628,7 @@ export class BattleScene extends Phaser.Scene {
    */
   private opening(then: () => void): void {
     if (this.rounds > 0) return then();
-    cloudCover(this, "open", then);
+    pageVeil(this, "open", then);
   }
 
   /** The advisor turns up in a puff of dust, the way placed units do. */
@@ -671,7 +671,7 @@ export class BattleScene extends Phaser.Scene {
   /**
    * The kit's small square button with its gear, top-left over the water,
    * clear of the board and the roster. Drafting only: mid-fight the way out
-   * is the result card. Leaving closes the clouds first, the same exit the
+   * is the result card. Leaving fades to dark first, the same exit the
    * title screen takes.
    */
   private buildMenuButton(): void {
@@ -701,7 +701,7 @@ export class BattleScene extends Phaser.Scene {
         this.drafting = false;
         this.input.enabled = false;
         this.launcher.onTip?.(null, 0, 0);
-        cloudCover(this, "close", () => this.launcher.onMenu());
+        pageVeil(this, "close", () => this.launcher.onMenu());
       });
     this.menuBtn = btn;
   }

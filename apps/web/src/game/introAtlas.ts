@@ -11,7 +11,7 @@ import { baseZoom, fitCamera, startGame } from "./boot";
 import { buildTerraces } from "./introIsland";
 import { CELL, WORK, addMine, cell, loadGroundColours, loadMapArt, makeMapAnims } from "./islandMap";
 import { loadUnits, makeAnims, playPose, unitKey } from "./sprites";
-import { DEPTH, FOOT, addBonfire, addBuilding, addDecor, addShadow, buildWater, cloudCover, driftClouds, loadBuildings, loadTerrain, prepareTerrain, standing } from "./terrain";
+import { DEPTH, FOOT, addBonfire, addBuilding, addDecor, addShadow, buildWater, pageVeil, driftClouds, loadBuildings, loadTerrain, prepareTerrain, standing } from "./terrain";
 
 const MAP = [
   "~~~~~~~~~~~~~~~~~~~~~~~~~~~",
@@ -125,7 +125,7 @@ export class IntroAtlasScene extends Phaser.Scene {
     for (const c of CAST) this.extra(c);
     for (const p of PARTY) this.stroller(p);
     driftClouds(this, { w: MAP[0]!.length * CELL, h: MAP.length * CELL }, "intro-atlas");
-    if (!clearSky) cloudCover(this, "open", () => {});
+    if (!clearSky) pageVeil(this, "open", () => {});
   }
 
   private scenery(): void {
@@ -264,7 +264,7 @@ export class IntroAtlasScene extends Phaser.Scene {
   }
 }
 
-// Back from creation the paper folds away over open sea, so the island comes up without its cloud bank.
+// Back from creation the paper folds away over open sea, so the island comes up without its veil.
 let clearSky = false;
 
 export function startIntro(parent: HTMLElement, clear = false): ReturnType<typeof startGame> {

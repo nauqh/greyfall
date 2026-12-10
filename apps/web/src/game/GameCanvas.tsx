@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-import { Clouds } from "./Clouds";
+import { Veil } from "./Veil";
 import { LOADING_ART, TIPS } from "./tips";
 
 /** Holds one Phaser game at the scene's own ratio. Children render over the
@@ -70,9 +70,9 @@ export function GameCanvas({
 
   return (
     <div className="canvas" ref={holder}>
-      {/* While the scene boots: a painting and a tip over the clouds. On
-          create() the clouds go at once (the scene's own lie under them) and
-          the painting fades off over the opening. */}
+      {/* While the scene boots: a painting and a tip over the dark. On
+          create() the painting fades off onto the scene's own veil, which
+          lifts under it. */}
       {!bare && !loaderGone && (
         <div
           className={`loader${ready ? " done" : ""}`}
@@ -81,9 +81,9 @@ export function GameCanvas({
             if (e.target === e.currentTarget) setLoaderGone(true);
           }}
         >
-          {/* The cloud bank the scenes open and close on, so a page change
-              reads as one sky: close, load, part. */}
-          <Clouds mode="cover" />
+          {/* The dark the scenes fade out to and in from, so a page change
+              reads as one fade: out, load, in. */}
+          <Veil mode="cover" />
           {pick && (
             <div className="loaderArt" style={{ backgroundImage: `url("${pick.art}")` }}>
               <p className="loaderTip">

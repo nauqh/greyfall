@@ -12,7 +12,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { Clouds, useCloudExit } from "../../game/Clouds";
+import { Veil, useVeilExit } from "../../game/Veil";
 import { GameCanvas } from "../../game/GameCanvas";
 import { TrpcProvider } from "../../pvp/Provider";
 import { Lobby } from "../../pvp/Lobby";
@@ -37,7 +37,7 @@ const startOnline = async (el: HTMLElement) => {
 
 export default function VersusPage() {
   const router = useRouter();
-  const { cover, leave } = useCloudExit();
+  const { cover, leave } = useVeilExit();
   const [ready, setReady] = useState(0);
   const [online, setOnline] = useState(false);
 
@@ -82,7 +82,7 @@ export default function VersusPage() {
       )}
 
       {/* One cover for both scenes: it parts once the pair is up. */}
-      {ready < 2 ? <Clouds key="cover" mode="cover" /> : <Clouds key="open" mode="open" />}
+      {ready < 2 ? <Veil key="cover" mode="cover" /> : <Veil key="open" mode="open" />}
       {cover}
     </main>
   );

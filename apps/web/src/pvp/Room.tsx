@@ -10,7 +10,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { BattleResult, LobbyRound } from "@greyfall/engine";
 
 import type { AutoHooks } from "../game/autoPlan";
-import { Clouds, useCloudExit } from "../game/Clouds";
+import { Veil, useVeilExit } from "../game/Veil";
 import { GameCanvas } from "../game/GameCanvas";
 import { StatTip, useStatTip } from "../game/StatTip";
 import { api } from "./client.ts";
@@ -68,7 +68,7 @@ export function Room({
   game.current.round = round;
   useEffect(() => setPlayed(false), [game.current.n]);
 
-  const exit = useCloudExit();
+  const exit = useVeilExit();
   // An evicted or closed room is not something to sit in.
   useEffect(() => {
     if (room.error) exit.leave(onLeave);
@@ -169,7 +169,7 @@ export function Room({
           onLeave={quit}
           starting={start.isPending}
         />
-        {view.state === "waiting" || !view.run ? exit.cover : <Clouds mode="close" onDone={() => setSawWaiting(false)} />}
+        {view.state === "waiting" || !view.run ? exit.cover : <Veil mode="close" onDone={() => setSawWaiting(false)} />}
       </>
     );
   }
@@ -184,7 +184,7 @@ export function Room({
               result: null,
               seed: code,
               auto: hooks.current!,
-              // The scene has closed its own clouds already.
+              // The scene has faded to dark already.
               onMenu: () => {
                 leave.mutate({ code });
                 onLeave();

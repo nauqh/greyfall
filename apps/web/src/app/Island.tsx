@@ -38,7 +38,7 @@ export function IslandHost() {
   return (
     <div className={home ? "island" : over ? "island over" : "island away"} aria-hidden="true">
       <GameCanvas
-        // Built under a fold back from creation, it boots after the fold, its cloud bank skipped for the title's sea.
+        // Built under a fold back from creation, it boots after the fold, its veil skipped for the title's sea.
         start={(el) =>
           foldDone()
             .then(() => import("../game/introAtlas"))

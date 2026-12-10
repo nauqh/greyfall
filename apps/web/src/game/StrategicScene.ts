@@ -61,7 +61,7 @@ import {
   addShadow,
   buildWater,
   buildingKey,
-  cloudCover,
+  pageVeil,
   driftClouds,
   loadBuildings,
   loadTerrain,
@@ -284,7 +284,7 @@ export class StrategicScene extends Phaser.Scene {
     this.newWar();
 
     this.hud = this.scene.add(HUD_KEY, StrategicHud, true, {
-      // The HUD is the top scene, so the cloud cover goes there to sit over
+      // The HUD is the top scene, so the veil goes there to sit over
       // its buttons too.
       onLeave: () => this.toMenu(),
       onPause: (on: boolean) => this.setPaused(on),
@@ -294,7 +294,7 @@ export class StrategicScene extends Phaser.Scene {
     // The opening parts over the map from this scene, on the frame the page's
     // loader leaves; the HUD is still loading its own art then, so it fades
     // in after. Once, from here: the HUD restarts itself on every resize.
-    cloudCover(this, "open", () => {});
+    pageVeil(this, "open", () => {});
     this.hud.events.once(Phaser.Scenes.Events.CREATE, () => {
       this.hud.cameras.main.setAlpha(0);
       this.hud.tweens.add({ targets: this.hud.cameras.main, alpha: 1, delay: 700, duration: 400 });
@@ -441,11 +441,11 @@ export class StrategicScene extends Phaser.Scene {
     }
   }
 
-  /** Clouds close over the HUD, the top scene, then the page moves on. */
+  /** The veil closes over the HUD, the top scene, then the page moves on. */
   private toMenu(): void {
     this.input.enabled = false;
     this.hud.input.enabled = false;
-    cloudCover(this.hud, "close", () => this.onMenu());
+    pageVeil(this.hud, "close", () => this.onMenu());
   }
 
   // --- the match -----------------------------------------------------------

@@ -12,15 +12,9 @@ import { GAME_H, GAME_W, WATER_SPAN } from "./boot";
 import {
   BUILDINGS,
   CLOUDS,
-  CLOUD_COVER,
-  CLOUD_DRIFT,
-  CLOUD_GRID,
-  CLOUD_SKY,
-  cloudAt,
-  cloudAway,
-  cloudDrift,
   DECOR,
   TERRAIN,
+  VEIL,
   buildingUrl,
   packUrl,
   type BuildingName,
@@ -77,7 +71,6 @@ export function loadTerrain(scene: Phaser.Scene): void {
   for (let i = 1; i <= CLOUDS.count; i++) {
     scene.load.image(`cloud${i}`, packUrl(`${CLOUDS.file}${i}.png`));
   }
-  for (const key of Object.keys(CLOUD_COVER)) scene.load.image(key, packUrl(`ui/${key}.png`));
 }
 
 /** Register the nine grass tiles and the scenery animations. */
@@ -392,102 +385,28 @@ export function addShadow(scene: Phaser.Scene, x: number, y: number, scale: numb
 }
 
 /**
- * A bank of cloud over the whole view, the screen transition between pages.
- * "open" starts covered and parts from the middle outward; "close" draws the
- * clouds in from the edges until the view is covered. `done` fires as the
- * last clouds thin (open) or once the cover is solid (close).
+ * The fade between pages, over the whole view. "open" starts dark and lifts
+ * off the scene; "close" settles dark over it and stays until the page
+ * swaps. `done` fires once the fade is through.
  */
-export function cloudCover(scene: Phaser.Scene, mode: "open" | "close", done: () => void, cam = scene.cameras.main): void {
+export function pageVeil(scene: Phaser.Scene, mode: "open" | "close", done: () => void, cam = scene.cameras.main): void {
   // worldView only refreshes at render, so in create() it predates the
   // camera's fit zoom; work the view out from scroll and zoom instead.
   const vw = cam.width / cam.zoom;
   const vh = cam.height / cam.zoom;
-  const view = new Phaser.Geom.Rectangle(
-    cam.scrollX + (cam.width - vw) * cam.originX,
-    cam.scrollY + (cam.height - vh) * cam.originY,
-    vw,
-    vh,
-  );
-  // Sized to the scenes' fit zoom as the DOM cover is (Clouds.tsx), whatever the camera's: dev mode's whole-map zoom drew hundreds of tiny clouds.
-  const u = Math.min(cam.width / 1200, cam.height / 720) / cam.zoom;
-  const depth = DEPTH.hud + 40;
   const opening = mode === "open";
-  // Solid under the clouds, so the gaps between them never show the world.
-  const backdrop = scene.add
-    .rectangle(view.centerX, view.centerY, view.width + 400 * u, view.height + 400 * u, CLOUD_SKY)
-    .setDepth(depth)
+  const dark = scene.add
+    .rectangle(cam.scrollX + (cam.width - vw) * cam.originX + vw / 2, cam.scrollY + (cam.height - vh) * cam.originY + vh / 2, vw * 2, vh * 2, VEIL.colour)
+    .setDepth(DEPTH.hud + 40)
     .setAlpha(opening ? 1 : 0);
-  // Three layers, each swaying on the wall clock (art.ts cloudDrift), so the
-  // bank never freezes while the next page loads and a cover handed over
-  // mid-sway (to the DOM loader, or to the next scene) lines up exactly.
-  const layers = CLOUD_DRIFT.map((_, i) => scene.add.container(0, 0).setDepth(depth + 1 + i));
-  // Still under reduced motion, matching the CSS cover's media query.
-  const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-  const sway = (): void => {
-    if (still) return;
-    const now = Date.now();
-    layers.forEach((l, i) => l.setX(cloudDrift(i, now) * u));
-  };
-  sway();
-  scene.events.on(Phaser.Scenes.Events.UPDATE, sway);
-  const stopSway = (): void => {
-    scene.events.off(Phaser.Scenes.Events.UPDATE, sway);
-  };
-  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, stopSway);
-
-  const clouds: Phaser.GameObjects.Image[] = [];
-  for (let row = 0; view.y + (row * CLOUD_GRID.dy - 60) * u < view.bottom + 120 * u; row++) {
-    for (let col = 0; view.x + (col * CLOUD_GRID.dx - 120) * u < view.right + 200 * u; col++) {
-      const c = cloudAt(row, col);
-      const cloud = scene.add
-        .image(view.x + c.x * u, view.y + c.y * u, c.key)
-        .setFlipX(c.flip)
-        .setScale(CLOUD_GRID.scale * c.s * u);
-      layers[c.layer]!.add(cloud);
-      clouds.push(cloud);
-    }
-  }
-
-  // A flight through the bank: parting, every cloud leaves outward from the
-  // centre and grows, so the view opens as a round hole edged with puffs;
-  // closing, they settle back in from that size. A left/right split opened a
-  // seam of the clouds' thin wisps with the world striped through it.
-  let last = 0;
-  for (const c of clouds) {
-    const away = cloudAway(c.x - view.centerX, c.y - view.centerY, view.width, view.height);
-    const delay = opening ? 200 + away.reach * 350 : (1 - away.reach) * 300;
-    last = Math.max(last, delay);
-    const home = { x: c.x, y: c.y, scale: c.scale };
-    const far = opening ? 0.8 : 0.5;
-    const out = { x: c.x + away.dx * view.width * far, y: c.y + away.dy * view.width * far };
-    // A cloud stays solid while it moves and only thins at the end of its
-    // run: fading the whole way made the bank a grey smear.
-    if (opening) {
-      scene.tweens.add({ targets: c, ...out, scale: home.scale * 1.25, delay, duration: 1000, ease: "Sine.easeIn" });
-      scene.tweens.add({ targets: c, alpha: 0, delay: delay + 550, duration: 450, ease: "Sine.easeIn" });
-    } else {
-      c.setPosition(out.x, out.y).setScale(home.scale * 1.25).setAlpha(0);
-      scene.tweens.add({ targets: c, ...home, delay, duration: 700, ease: "Sine.easeOut" });
-      scene.tweens.add({ targets: c, alpha: 1, delay, duration: 300, ease: "Sine.easeOut" });
-    }
-  }
-  // Parting, the gap first opens onto haze, which lifts once the middle has
-  // cleared: fading it sooner striped the world through the clouds' wisps.
-  // Closing, it comes back as the edges meet, so no gap shows the world.
   scene.tweens.add({
-    targets: backdrop,
+    targets: dark,
     alpha: opening ? 0 : 1,
-    delay: opening ? 800 : last + 100,
-    duration: opening ? 500 : 450,
-    onComplete: () => opening && backdrop.destroy(),
+    duration: opening ? VEIL.openMs : VEIL.closeMs,
+    ease: opening ? "Sine.easeOut" : "Sine.easeIn",
+    onComplete: () => {
+      if (opening) dark.destroy();
+      done();
+    },
   });
-  scene.time.delayedCall(opening ? last + 1000 : last + 720, () => {
-    // An open cover is spent once the last cloud is out; a closed one stays
-    // up, still swaying, until the page swaps.
-    if (opening) {
-      stopSway();
-      for (const l of layers) l.destroy();
-    }
-  });
-  scene.time.delayedCall(opening ? last + 600 : last + 720, done);
 }

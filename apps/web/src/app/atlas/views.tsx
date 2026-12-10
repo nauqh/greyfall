@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import type { AtlasApi, AtlasHooks, BandView, BoardView, Departure, DevState, MenuView, SackView, Say, Vitals } from "../../game/AtlasScene";
-import { Clouds, useCloudExit } from "../../game/Clouds";
+import { Veil, useVeilExit } from "../../game/Veil";
 import { foldDone } from "../Fold";
 import { sackItem } from "../../game/goods";
 import { iconUrl, packUrl } from "../../game/art";
@@ -73,7 +73,7 @@ function markWarned(name: string): void {
 /** One area's own map, the camera kept inside it; its exits cross to the next without leaving the page. */
 export function AreaView({ area: first, devRoute = false }: { area: AreaId; devRoute?: boolean }) {
   const router = useRouter();
-  const exit = useCloudExit();
+  const exit = useVeilExit();
   const base = devRoute ? "/atlas/dev" : "/atlas";
   const [area, setArea] = useState(first);
   // The name up out of the dark: the area's as you arrive, a quarter's as you walk into it.
@@ -122,7 +122,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   const [intro, setIntro] = useState(false);
   // Just landed from that flight: the HUD comes up a piece at a time, after the area's name.
   const [arrive, setArrive] = useState(false);
-  // The scene is up and its clouds parted: until then a skipped prologue holds its page over it.
+  // The scene is up and its veil lifted: until then a skipped prologue holds its page over it.
   const [sceneUp, setSceneUp] = useState(false);
   // The field menu (the sack and the quests) open over the paused world; on the dev route, the questline board instead.
   const [packOpen, setPackOpen] = useState(false);
@@ -199,7 +199,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   const depart = (d: Departure): void => {
     now.current.travelling = true;
     setTravel({ ...d, phase: "cover" });
-    // The next map is built while the clouds draw in, once their motion is on the compositor.
+    // The next map is built while the dark draws in, once its fade is on the compositor.
     setTimeout(() => api.current?.warm(d.to), 100);
   };
   // Waking after a death: the dark comes down, and the captain wakes at the bonfire.
@@ -324,7 +324,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
     onHerald: (text) => !now.current.travelling && setReveal({ text, gold: true }),
     onCinema: setCinema,
     opened: () => {
-      // Under the prologue the scene pauses only once its clouds have parted: paused at ready, they hung half open
+      // Under the prologue the scene pauses only once its veil has lifted: paused at ready, it hung half lifted
       // till the page washed off onto them.
       setSceneUp(true);
       if (now.current.prologue) api.current?.pause(true);
@@ -471,9 +471,9 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
           </div>
         )}
         {travel && (travel.kind === "walk" || travel.name === "The Boat") && (
-          // Walking out or taking the boat: the game's own cloud bank draws in, holds while the next map is built, and parts on it.
-          <div className="travel travelClouds">
-            <Clouds
+          // Walking out or taking the boat: the page fades to dark, holds while the next map is built, and lifts on it.
+          <div className="travel travelVeil">
+            <Veil
               key={travel.phase}
               mode={travel.phase === "cover" ? "close" : travel.phase === "hold" ? "cover" : "open"}
               onDone={() => {
