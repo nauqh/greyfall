@@ -8,8 +8,9 @@ import type { WorldFlag } from "./npcs.ts";
 /** The player: a Warrior in blue, nameless here. */
 /** A walk, not a sprint: 2.8 tiles a second (4 read as running everywhere). */
 /** Swings: the first two of a combo `chain` seconds apart, the finisher's recovery `every`; a swing within `combo` seconds of
- *  being ready again chains. A raised shield lets a fifth of a blow from the front through. */
-export const HERO = { hp: 100, attack: 12, chain: 0.65, every: 1.1, hit: 0.2, speed: 2.8, sprint: 1.6, guard: 0.2, combo: 1.4, flasks: 3, flask: 40 } as const;
+ *  being ready again chains. A raised shield lets a fifth of a blow from the front through. A blow that lands whole on
+ *  a shield-bearer holds it `flinch` seconds and undoes a swing not yet landed. */
+export const HERO = { hp: 100, attack: 12, chain: 0.65, every: 1.1, hit: 0.2, speed: 2.8, sprint: 1.6, guard: 0.2, combo: 1.4, flasks: 3, flask: 40, flinch: 0.3 } as const;
 
 /** The class picked at a new game's start. */
 export type HeroClass = "warrior" | "lancer" | "archer" | "monk";
@@ -653,16 +654,21 @@ export function swingWait(step: number, cls: HeroClass = "warrior", swing = 1): 
 }
 
 /**
- * A strong attack, L: a longer swing landing `hit` seconds in at `blow` times a swing's weight, then `wait` times the
- * finisher's recovery. It costs no stamina but a full skill bar, `skill` points, each plain blow that lands earning
- * `earn`. Once begun it is committed. It breaks any wind-up but a boss's, poise or none, and counts `stagger` blows
- * toward a reel.
+ * A strong attack, L, after the Souls games: always there, paid in `stamina` times a swing's cost. A longer swing
+ * landing `hit` seconds in at `blow` times a swing's weight, then `wait` times the finisher's recovery. Once begun it
+ * is committed, and a blow taken before it lands does not stop it. It breaks any wind-up but a boss's, poise or none,
+ * and counts `stagger` blows toward a reel.
  */
-export const HEAVY = { blow: 2, hit: 0.5, skill: 100, earn: 25, wait: 1.5, stagger: 2 } as const;
+export const HEAVY = { blow: 2, hit: 0.5, stamina: 1.6, wait: 1.5, stagger: 2 } as const;
 
 /** Only a class with a blade in hand and a shield on the arm swings heavy; a bow draws and a prayer is cast instead. */
 export function canHeavy(cls: HeroClass): boolean {
   return CLASSES[cls].shield;
+}
+
+/** Stamina a strong attack costs, from a swing's. */
+export function heavyCost(swing: number): number {
+  return Math.round(swing * HEAVY.stamina);
 }
 
 /** A heavy blow's weight, from a swing's `attack`. */
@@ -797,11 +803,11 @@ export const ITEMS = {
   "Keener Edge": { cost: 800, adds: { attack: 3 }, needs: "Brenna's Edge", about: "Brenna's edge, honed again once the Stone Warden fell silent on the bell roof. Bites deeper than the first. She says the stone taught it something." },
   "Grey-Iron Edge": { cost: 1200, adds: { attack: 4 }, needs: "Keener Edge", about: "Brenna's edge, laid in iron from a chapel bell and quenched cold. Bites deeper still. What it cuts does not quite mend." },
   "Pine Resin": { cost: 450, adds: { flask: 15 }, about: "Pine sap from the Emberwood, boiled thick and rubbed into the embers. Each ember heals more. The pines stand only on the wood's west edge now; the rest went to jungle." },
-  "Banded Shield": { cost: 600, adds: { block: -0.75 }, about: "Oak bound in iron bands, the shield of Highward's watch. A blow taken on it costs less stamina. The watch held the wards behind these, until the wards fell one by one." },
+  "Banded Shield": { cost: 600, adds: { block: -0.36 }, about: "Oak bound in iron bands, the shield of Highward's watch. A blow taken on it costs less stamina. The watch held the wards behind these, until the wards fell one by one." },
   "Kindled Shard": { cost: 900, adds: { flasks: 1 }, about: "A shard of the fire the Ember Bull lay on, burning again now it is gone. One more ember to carry. The horned have no need of fire, and yet the bull lay on one." },
   "Prospector's Purse": { cost: 500, adds: { greed: 0.25 }, about: "The purse of a prospector who went into the hills and did not come back. More gold from the fallen. It is never quite full, and coin finds its way in." },
   "Gnome Powder": { cost: 500, adds: { attack: 2 }, about: "Nim's blasting powder, rubbed into the edge. Every blow bites deeper, with a crack. The gnomes below made it for Sunhold's works, and were paid in the leavings." },
-  "Tinker's Buckler": { cost: 700, adds: { block: -0.5 }, about: "Brass plates riveted on springs by Nim the Tinker. A blow taken on it costs little stamina. It rings when struck, and the arm hardly knows." },
+  "Tinker's Buckler": { cost: 700, adds: { block: -0.24 }, about: "Brass plates riveted on springs by Nim the Tinker. A blow taken on it costs little stamina. It rings when struck, and the arm hardly knows." },
   // Given by the folk, or sold once their questline goes the hard way; a cost of nothing is never sold.
   "The Forty's Banner": { cost: 0, adds: { hp: 40 }, about: "The banner of Sergeant Corwin's forty, kept dry under the one who ran. Raises the bearer's health. Corwin has found thirty-nine of them. He is still looking for the fortieth." },
   "Ansel's Edge": { cost: 700, adds: { attack: 2 }, about: "The second of two edges Ansel of the Wall paid Brenna for. Every blow bites deeper. He came back for the first one, at last." },
@@ -951,7 +957,7 @@ export function onOffer(stock: readonly Stock[], bought: ReadonlySet<string>, sl
  * Stamina, after Dark Souls: every swing, roll and blow on the shield spends it, sprinting drains it, and it comes back
  * quickly once nothing has been spent for a moment, a third as fast behind a raised shield. Seconds and points.
  */
-export const STAMINA = { max: 100, regen: 45, delay: 1, guarded: 1 / 3, swing: 18, roll: 22, sprint: 15, block: 2.5 } as const;
+export const STAMINA = { max: 100, regen: 45, delay: 1, guarded: 1 / 3, swing: 18, roll: 22, sprint: 15, block: 1.2 } as const;
 
 /** Whether an action can start: any stamina at all will do, as in Dark Souls; the cost may take it to nothing. */
 export function canAct(stamina: number): boolean {
@@ -975,9 +981,10 @@ export function block(stamina: number, attack: number, rate: number = STAMINA.bl
   return stamina >= cost ? { stamina: stamina - cost, broken: false } : { stamina: 0, broken: true };
 }
 
-/** A parry, after Dark Souls and Sekiro: a blow landing within `window` s of the press does nothing and leaves its
- *  striker reeling `open` s, its next hit taken `riposte` times over; a miss stands the hero open `recover` s more. */
-export const PARRY = { window: 0.2, recover: 0.45, cost: 12, open: 1.4, riposte: 2.5 } as const;
+/** A parry, after Sekiro: the guard's press. A blow landing within `window` s of it does nothing and leaves its
+ *  striker reeling `open` s, its next hit taken `riposte` times over; a boss takes no riposte but `stagger` blows toward
+ *  a reel. A press within `mash` s of the last opens no window; a miss is only a guard. */
+export const PARRY = { window: 0.2, mash: 0.5, open: 1.4, riposte: 2.5, stagger: 2 } as const;
 
 /** Whether a blow `since` seconds after the parry's press is caught. */
 export function parries(since: number, window: number = PARRY.window): boolean {

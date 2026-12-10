@@ -30,9 +30,8 @@ inside the area map.
 | --- | --- |
 | W A S D or the arrows | Walk the way they point, diagonals too, sliding along walls; in a merchant's menu, W and S move the pick |
 | K | Attack the way the hero faces: the monster in reach nearest ahead. An Archer draws while it is held; a press made mid-swing is kept |
-| O (hold) | Guard: walk at your pace behind the shield, turned to the nearest monster, stamina coming back at a third the speed; a blow from the front lets a fifth through and costs stamina. Space rolls straight out of it |
-| P | Parry (Warrior, Lancer): the shield thrown out as a gold glint flashes on a monster's blade, through to its strike (0.12 to 0.22 s, by monster; a lizard's frill and an imp's breath cannot be caught), costing 12 stamina. A monster's blade landing then does nothing, breaks its swing and leaves it open 1.4 s, its next hit from you taken 2.5 times over (a riposte). Missiles and a boss's moves are not caught. A miss stands you open for 0.45 s |
-| L | Strong attack (Warrior, Lancer), after the Souls games' heavy: a longer swing at twice a swing's weight, with a longer recovery, committed once begun. It costs no stamina but a full skill bar, the gold bar under stamina; each plain blow that lands fills a quarter of it. It breaks any wind-up, a gnoll's or a lizard's too, and knocks back; on a boss it breaks nothing but counts two blows toward its stagger |
+| O | Parry, then guard while held (Warrior, Lancer), after Sekiro. The press throws the shield out as a gold glint flashes on a blade, through to its strike (0.12 to 0.22 s, by monster; a lizard's frill and an imp's breath cannot be caught). A blade landing then does nothing, breaks its swing and leaves it open 1.4 s, its next hit from you taken 2.5 times over (a riposte). A boss's blow from the front (a bite, a swat, a bash) is caught too: no riposte, but two blows toward its stagger. Missiles are not caught. A press within 0.5 s of the last opens no window. Held, the guard: walk at your pace behind the shield, turned to the nearest monster, stamina coming back at a third the speed; a blow from the front lets a fifth through and costs 1.2 stamina a point of it. Space rolls straight out of it |
+| L | Strong attack (Warrior, Lancer), after the Souls games' heavy: a longer swing at twice a swing's weight, with a longer recovery, committed once begun, for 1.6 times a swing's stamina. A blow taken while it winds up does not stop it. It breaks any wind-up, a gnoll's or a lizard's too, and knocks back; on a boss it breaks nothing but counts two blows toward its stagger |
 | Space (tap) | Roll the way you walk, or backstep standing still: nothing lands during it, costs stamina |
 | Space (hold, moving) | Sprint, draining stamina |
 | E | Interact: talk and turn the page, light or rest at a bonfire, traverse the clouds at a way out (or ride the lift, or drop) |
@@ -57,8 +56,8 @@ beside play, so B still rolls there.
 | X | Burn an ember (R) | |
 | Y | The task log (J) | Close the task log (J) |
 | RB | Attack (K) | |
-| LB (hold) | Guard (O) | |
-| LT or RT | Parry (P) | |
+| LB or LT | Parry, hold to guard (O) | |
+| RT | Strong attack (L) | |
 | View | The sack (Tab) | The sack (Tab) |
 | Menu | Pause and settings (Esc) | Back (Esc) |
 
@@ -218,6 +217,9 @@ flash at the start. Roll or raise the shield then, and strike back while it
 recovers. No more than two blades press one mark at a time; the rest hold
 back and wait their turn. A hit breaks a light monster's wind-up, and it tries again 0.8 s on. Gnolls,
 lizards and shamans do not flinch, but a strong attack (L) breaks theirs too.
+The Warrior and the Lancer flinch as well: a blow that lands whole, not on the
+shield, undoes a swing not yet landed and holds them 0.3 s, unless a strong
+attack is winding up.
 
 Camps sit in the maze rooms. An enemy chases up to 10 tiles from its post,
 then walks back. The engine already has a guard leash.

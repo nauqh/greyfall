@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { AREA_WEIGHT, weighed, BOSS_KITS, bossAim, vary, CLASSES, FOES, GIFTS, HERO, LENT, ITEMS, LOOT, lootDrop, NPCS, LEVEL_UP, NO_LEVELS, SOFT_CAP, savedLevels, heroLevel, swingWait, HEAVY, canHeavy, heavyBlow, heavyWait, drawn, drawnBlow, type Levels, kit, levelXp, xpLevel, xpAt, killXp, onOffer, NOTHING_WORN, toggleWorn, wearIfFree, WEIGHT, STAMINA, swingCost, PARRY, parries, block, canAct, recover, spend, clearLine, clearShot, comboStep, drink, findPath, canReach, foeIntent, routeToward, smoothPath, struck, throughGuard, useIsland } from "../src/index.ts";
+import { AREA_WEIGHT, weighed, BOSS_KITS, bossAim, vary, CLASSES, FOES, GIFTS, HERO, LENT, ITEMS, LOOT, lootDrop, NPCS, LEVEL_UP, NO_LEVELS, SOFT_CAP, savedLevels, heroLevel, swingWait, HEAVY, canHeavy, heavyBlow, heavyCost, heavyWait, drawn, drawnBlow, type Levels, kit, levelXp, xpLevel, xpAt, killXp, onOffer, NOTHING_WORN, toggleWorn, wearIfFree, WEIGHT, STAMINA, swingCost, PARRY, parries, block, canAct, recover, spend, clearLine, clearShot, comboStep, drink, findPath, canReach, foeIntent, routeToward, smoothPath, struck, throughGuard, useIsland } from "../src/index.ts";
 
 const goblin = FOES.torch!;
 const home = { col: 10, row: 10 };
@@ -93,7 +93,7 @@ describe("stamina", () => {
 
   it("pays for a blow on the shield, and breaks the guard when it cannot", () => {
     expect(block(100, 8)).toEqual({ stamina: 100 - 8 * STAMINA.block, broken: false });
-    expect(block(10, 8)).toEqual({ stamina: 0, broken: true });
+    expect(block(5, 8)).toEqual({ stamina: 0, broken: true });
     expect(block(100, 8, 1.75)).toEqual({ stamina: 86, broken: false });
   });
 
@@ -131,7 +131,8 @@ describe("the merchants' goods", () => {
 
   it("add up: the edges on each other, both shards an ember each, an old save's Ember Shard by its name", () => {
     const all = kit(new Set(Object.keys(ITEMS).filter((k) => ![...GIFTS, ...LENT].includes(k as keyof typeof ITEMS))), NO_LEVELS, "warrior", { charms: ["The Thrown Coin", "Stilled Bell", "Wheel Cog"] });
-    expect(all).toMatchObject({ hp: 210, attack: 26, flasks: HERO.flasks + 4, flask: 85, block: 1.25, stamina: STAMINA.max + 20 });
+    expect(all).toMatchObject({ hp: 210, attack: 26, flasks: HERO.flasks + 4, flask: 85, stamina: STAMINA.max + 20 });
+    expect(all.block).toBeCloseTo(0.6);
     expect(all.greed).toBeCloseTo(1.9);
     expect(kit(new Set(["Ember Shard"])).flasks).toBe(HERO.flasks + 1);
   });
@@ -276,10 +277,10 @@ describe("levelling at a bonfire", () => {
     expect([quickest.swing, quickest.roll]).toEqual([0.7, 12]);
   });
 
-  it("swings heavy only with blade and shield: twice the blow, a full skill bar, slower", () => {
+  it("swings heavy only with blade and shield: twice the blow, dearer in stamina, slower", () => {
     expect((Object.keys(CLASSES) as (keyof typeof CLASSES)[]).filter(canHeavy)).toEqual(["warrior", "lancer"]);
     expect(heavyBlow(12)).toBe(24);
-    expect(HEAVY.skill % HEAVY.earn).toBe(0);
+    expect(heavyCost(18)).toBeGreaterThan(18);
     expect(heavyWait("warrior")).toBeGreaterThan(swingWait(3, "warrior"));
     expect(heavyWait("warrior", 0.8)).toBeCloseTo(heavyWait("warrior") * 0.8);
   });

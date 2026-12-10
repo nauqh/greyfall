@@ -22,9 +22,8 @@ export const CONTROLS: Mode[] = [
         title: "Combat",
         binds: [
           { action: "Attack", keys: ["K"] },
-          { action: "Raise shield (hold)", keys: ["O"] },
-          { action: "Parry (Warrior, Lancer)", keys: ["P"] },
-          { action: "Strong attack, on a full skill bar (Warrior, Lancer)", keys: ["L"] },
+          { action: "Parry, hold to guard (Warrior, Lancer)", keys: ["O"] },
+          { action: "Strong attack (Warrior, Lancer)", keys: ["L"] },
           { action: "Burn an ember", keys: ["R"] },
         ],
       },

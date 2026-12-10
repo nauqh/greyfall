@@ -1,0 +1,127 @@
+# Combat after Dark Souls, Witcher 3 and Sekiro
+
+Dec 10, 2026. GRE-209.
+
+## Summary
+
+The Warrior and the Lancer carry five combat inputs: K attack, O guard,
+P parry, L strong attack and Space roll. Three of them answer the same
+question, a telegraphed blade, and the numbers make the roll the answer to
+nearly all of it. The hero also takes no hitstun, so trading blows costs
+nothing but health. The proposal: fold the parry into the guard as Sekiro
+and Witcher 3 do, make L a strong attack that is always there as in the
+Souls games, give the hero a flinch, and let parries count against bosses.
+
+## What we have now
+
+| Input | Rule | Numbers |
+| --- | --- | --- |
+| K | Three-swing combo, third knocks back | 18 stamina a swing, scaled by weapon pace |
+| O, held | Raised shield, front only, 80% of a blow kept off | 2.5 stamina a point of the blow; regen at 1/3 while up; too little stamina breaks it for 0.9s |
+| P | Parry window closing on contact, telegraphed by a glint | 12 stamina; 0.2s window (per foe 0.1 to 0.24); riposte 2.5x within 1.4s; never a boss, never a missile |
+| L | Strong attack, 2x, breaks poise, 2 toward a boss stagger | No stamina, but a full skill bar: 4 landed swings |
+| Space | Roll 2.2 tiles with i-frames 0.32s, or a backstep | 22 stamina |
+
+What a single ordinary blow costs to answer, today:
+
+| Foe (attack) | Guard | Roll | Parry |
+| --- | --- | --- | --- |
+| Torch (6) | 15 stamina, 2 hp | 22 | 12 |
+| Spear (8) | 20 stamina, 2 hp | 22 | 12 |
+| Minotaur guard (16) | 40 stamina, 4 hp | 22 | 12 |
+| A boss blow (30 to 48) | 75 to 120: breaks | 22 | not allowed |
+
+## What goes wrong
+
+1. **The guard is dominated.** For any blow over 8 the roll costs less
+   stamina and takes no chip, and the shield slows regen to a third. The
+   one case the guard wins, several foes at once, `PACE.engage` caps at
+   two.
+2. **Guard and parry are two buttons for one decision.** Every game below
+   puts them on one input. Split, the player has to pick a key before
+   reading the blow, and a missed parry leaves the hero open instead of
+   falling back to a block.
+3. **L is a meter, not a choice.** Four hits fill it and the right move is
+   always to press it. In Dark Souls and Witcher 3 the heavy is always
+   there; its price is the slow wind-up and the stamina, so using it is a
+   read of the foe.
+4. **No hitstun on the hero.** A blow that lands does not stop the swing in
+   progress, so pressing K through a foe's swing and drinking an ember is
+   a strategy. Defence only matters if being hit costs tempo.
+5. **The parry is skipped where it matters.** Bosses cannot be parried at
+   all, and a parried blow counts nothing toward the stagger, so the
+   hardest skill pays only on the rank and file.
+
+## What the reference games do
+
+| | Dark Souls | Witcher 3 | Sekiro | Takeaway for us |
+| --- | --- | --- | --- | --- |
+| Block | Hold the shield; stamina drained by the blow against its stability; a 100% shield takes no chip | Hold to block; humans and small beasts only, big monsters go through | Hold to block; costs posture, not health | A guard that is cheap against small blows and useless against big ones |
+| Parry | Separate shield input, tight window, a miss leaves you open; most bosses cannot be parried | Same input as block, pressed on time it counters | Same input as block: a tap is a deflect, a hold is a block. Mashing shrinks the window | One input: press is a parry, hold is a guard, a mistimed press falls back to a guard |
+| Parry reward | Riposte, a critical strike | Counterattack | Builds the foe's posture toward a deathblow, bosses included | A parried boss blow counts toward its stagger |
+| Light / heavy | Both always on, heavy costs more stamina, staggers more | Fast and strong always on; strong is slower | One attack, plus prosthetics | L always on, paid in stamina and wind-up |
+| Meter | None for attacks | Adrenaline: grows with hits, lost when hit, fuels the strong variants | Posture bars, both sides | Our skill bar is adrenaline without the loss; drop it, or make it a bonus |
+| Dodge | Roll with i-frames, cost and length by equip load | Short dodge cheap, long roll costly; the dodge is widely called too strong | Step dodge, no i-frames worth using against a thrust | Keep the roll for the big blows; do not make it the cheapest answer to small ones |
+| Being hit | Hitstun unless your poise holds; heavies carry hyper armour | Hitstun, loses adrenaline | Hitstun | The hero flinches when hit; the strong attack does not |
+
+## Proposal
+
+### 1. One button for guard and parry (O)
+
+- Pressing O opens the parry window (`PARRY.window`, still the glint).
+  Holding past it is the guard. P is freed.
+- A press that misses the window is not punished with `PARRY.recover`; it
+  is a guard, chip and stamina and all. That is the penalty.
+- Mashing: a press within 0.5s of the last one opens no window (Sekiro).
+- Delete `parry()`'s own input path and `PARRY.recover`.
+
+### 2. A guard worth raising
+
+- `STAMINA.block` from 2.5 to 1.2 a point. A torch's blow then costs 7, a
+  spear's 10, a minotaur guard's 19: under a roll for the rank and file,
+  over it for the heavy hitters. A boss blow still costs 36 to 58 and chips
+  20%, so the roll stays the answer there.
+- Shields in `ITEMS` scaled by the same 0.48 (`block: -0.36`, `-0.24`):
+  both worn leave 0.6 a point, never free.
+
+### 3. The strong attack always ready (L)
+
+- No skill bar. L costs 1.6x a swing's stamina, keeps its 0.5s wind-up,
+  2x weight, poise break and 2 toward a stagger.
+- It carries hyper armour: a blow during its wind-up hurts but does not
+  break it (rule 4 below). That is why it is worth its wind-up.
+- Removes `HEAVY.skill`, `HEAVY.earn`, the HUD bar and the "Not ready"
+  float. If a bar is still wanted, Witcher's adrenaline is the shape: it
+  only empowers L and drains on every hit taken. Not proposed now.
+
+### 4. The hero flinches
+
+- A blow that lands whole (not blocked, not rolled) cancels a swing whose
+  hit has not landed yet and holds the hero 0.3s. Not during the strong
+  attack's wind-up.
+- Guard breaks already hold 0.9s; unchanged.
+
+### 5. Parries count against bosses
+
+- A boss's blows from the front (`shape: "front"`, not waves, slams on a
+  circle or burns) can be parried. A parried boss blow gives no
+  riposte; it counts 2 toward `BossKit.stagger`, as a strong attack does.
+- The Sun Sentinel's shield and the wards stay as they are.
+
+## What landed
+
+All five, Dec 10, 2026, for the Warrior and the Lancer only.
+
+- Guard and parry on O; P is unbound. On a pad, LB and LT parry and guard,
+  RT is the strong attack (it had no button before).
+- Boss parries apply to `shape: "front"` moves: the Troll's swipe and
+  hook, the Bull's gore, the Weaver's bites, the Shell's bite and snap, the
+  Warlord's cleave and backhand, Old Bamboo's swat, the Sentinel's bashes.
+  A parried boss keeps its string going; only the stagger count moves.
+- Not yet played by hand: the 0.5s mash rule and the 0.3s flinch are first
+  guesses, to retune after a run through the Landing and the Ring.
+
+## Left as is
+
+- The Archer's and the Monk's kits: no shield, no parry, roll only.
+- Poise on foes, the three-swing combo and the roll's numbers.

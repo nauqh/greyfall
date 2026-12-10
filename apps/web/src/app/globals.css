@@ -2217,20 +2217,6 @@ textarea {
 	background: linear-gradient(#7fc463, #3d7d2c 55%, #2b5c1f);
 }
 
-.vitalBar.skill {
-	width: 120px;
-	height: 5px;
-}
-
-.vitalBar.skill > span {
-	background: linear-gradient(#e8c870, #a87c2c 55%, #7a5718);
-}
-
-.vitalBar.skill.full {
-	outline-color: #e8c870;
-	box-shadow: 0 0 6px rgb(232 200 112 / 0.7);
-}
-
 /* A major boss: the name in the display face over a long thin bar, low and centred. */
 .bossBar {
 	position: absolute;
