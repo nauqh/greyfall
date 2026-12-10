@@ -189,7 +189,8 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   useEffect(() => {
     // Not till the creation screen is gone: then up out of silence, as the first words come.
     if (!prologue || picking || theme.current) return;
-    theme.current = loop("/audio/music/theme.mp3", 0.6, 1800, 3900);
+    // theme.mp3 is mastered loud and dense (-12.4 LUFS); matching ocean.mp3's average (0.34) still sat too loud, so 0.2.
+    theme.current = loop("/audio/music/theme.mp3", 0.2, 1800, 3900);
   }, [prologue, picking]);
   const fadeTheme = (): void => {
     theme.current?.();
