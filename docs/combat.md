@@ -125,3 +125,24 @@ All five, Dec 10, 2026, for the Warrior and the Lancer only.
 
 - The Archer's and the Monk's kits: no shield, no parry, roll only.
 - Poise on foes, the three-swing combo and the roll's numbers.
+
+## Warrior follow-up (GRE-214)
+
+Dec 11, 2026. Two complaints after GRE-209: hits felt weightless, and one
+answer still won.
+
+- **K mashing stunlocked the rank and file.** Any hit broke a foe's
+  wind-up at any point, and a torch dies in one combo, so it never swung.
+  Now a plain hit breaks a wind-up only in its first half
+  (`PACE.commit`, `breaksWindup`). Past that the blow comes anyway, and
+  the finisher's shove no longer carries the foe out of reach. Late in a
+  wind-up the choice is parry, guard, roll or L, which still breaks it.
+- **The roll was untouchable from end to end.** I-frames now last the
+  first 240ms (`ROLL.safe`), so the 320ms roll ends open, and a heavy
+  load's longer roll ends more open. Recovery is 200ms, up from 120.
+- **Feel.** Every landed blow to or from the hero holds both sprites'
+  frames (70ms, 120ms for L, 50ms on the shield, 110ms on a parry),
+  throws sparks and nudges the foe. A blow taken whole also shakes the
+  camera.
+- Not yet played by hand. The numbers to retune first are `PACE.commit`
+  and the hitstop lengths.

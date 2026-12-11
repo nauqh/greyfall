@@ -40,9 +40,15 @@ export const CLASSES: Record<HeroClass, { start: Levels; weapon: number; chain: 
 /**
  * The pace of a fight, after Dark Souls: a monster stands this long after striking, open to a punish, and no more
  * than `engage` close in on one mark at a time; the rest hold back and wait their turn. A wind-up broken by a hit tries
- * again `retry` seconds on, so a steady swing cannot hold a monster off for good.
+ * again `retry` seconds on, so a steady swing cannot hold a monster off for good. Past `commit` of its wind-up the blow
+ * is coming: a plain hit no longer breaks it, only a strong one, so mashing K trades blows instead of stunlocking.
  */
-export const PACE = { recover: 0.45, engage: 2, retry: 0.8 } as const;
+export const PACE = { recover: 0.45, engage: 2, retry: 0.8, commit: 0.5 } as const;
+
+/** Whether a hit `elapsed` seconds into a `windup`-second wind-up breaks it: early, any hit; committed, only a strong one. */
+export function breaksWindup(elapsed: number, windup: number, heavy = false): boolean {
+  return heavy || elapsed < windup * PACE.commit;
+}
 
 export interface FoeStats {
   hp: number;

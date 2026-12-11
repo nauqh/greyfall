@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { AREA_WEIGHT, weighed, BOSS_KITS, bossAim, vary, CLASSES, FOES, GIFTS, HERO, LENT, ITEMS, LOOT, lootDrop, NPCS, LEVEL_UP, NO_LEVELS, SOFT_CAP, savedLevels, heroLevel, swingWait, HEAVY, canHeavy, heavyBlow, heavyCost, heavyWait, drawn, drawnBlow, type Levels, kit, levelXp, xpLevel, xpAt, killXp, onOffer, NOTHING_WORN, toggleWorn, wearIfFree, WEIGHT, STAMINA, swingCost, PARRY, parries, block, canAct, recover, spend, clearLine, clearShot, comboStep, drink, findPath, canReach, foeIntent, routeToward, smoothPath, struck, throughGuard, useIsland } from "../src/index.ts";
+import { AREA_WEIGHT, weighed, BOSS_KITS, bossAim, vary, CLASSES, FOES, GIFTS, HERO, LENT, ITEMS, LOOT, lootDrop, NPCS, LEVEL_UP, NO_LEVELS, SOFT_CAP, savedLevels, heroLevel, swingWait, HEAVY, canHeavy, heavyBlow, heavyCost, heavyWait, drawn, drawnBlow, type Levels, kit, levelXp, xpLevel, xpAt, killXp, onOffer, NOTHING_WORN, toggleWorn, wearIfFree, WEIGHT, STAMINA, swingCost, PARRY, parries, PACE, breaksWindup, block, canAct, recover, spend, clearLine, clearShot, comboStep, drink, findPath, canReach, foeIntent, routeToward, smoothPath, struck, throughGuard, useIsland } from "../src/index.ts";
 
 const goblin = FOES.torch!;
 const home = { col: 10, row: 10 };
@@ -119,6 +119,14 @@ describe("stamina", () => {
     expect(parries(0.1, FOES.spear!.parry)).toBe(true);
     expect(parries(0.2, FOES.spear!.parry)).toBe(false);
     expect(parries(0, FOES.imp!.parry)).toBe(false);
+  });
+
+  it("lets a plain hit break a wind-up only before it commits", () => {
+    const w = FOES.torch!.windup;
+    expect(breaksWindup(0, w)).toBe(true);
+    expect(breaksWindup(w * PACE.commit - 0.01, w)).toBe(true);
+    expect(breaksWindup(w * PACE.commit, w)).toBe(false);
+    expect(breaksWindup(w, w, true)).toBe(true);
   });
 });
 

@@ -65,6 +65,7 @@ import {
   type Kit,
   NPCS,
   PACE,
+  breaksWindup,
   mayEngage,
   STAMINA,
   PARRY,
@@ -687,7 +688,8 @@ function chart(local: AreaMap, ground: (tileset: number) => string): string {
 }
 /** Space, after Dark Souls on a keyboard: a tap rolls (or backsteps, standing still), held while moving it sprints. */
 const TAP = 250;
-const ROLL = { tiles: 2.2, ms: 320, back: { tiles: 1.1, ms: 220 }, recover: 120 } as const;
+// Untouchable only `safe` ms into it, as Dark Souls' i-frames: a heavy load's longer roll ends open.
+const ROLL = { tiles: 2.2, ms: 320, safe: 240, back: { tiles: 1.1, ms: 220 }, recover: 200 } as const;
 /** Milliseconds a staggered boss reels, open. */
 const REEL = 2000;
 /** How far above its feet a flyer hangs, as a share of its frame. */
@@ -1129,8 +1131,8 @@ export class AtlasScene extends Phaser.Scene {
   private spentAt = -1e9;
   /** When Space went down, -1 when it is up: a tap rolls, a hold sprints. */
   private spaceAt = -1;
-  /** A roll under way: until when it moves and nothing can hurt, which way, how fast, and when it last left an echo. */
-  private roll = { until: 0, dx: 0, dy: 0, speed: 0, trail: 0, back: false };
+  /** A roll under way: until when it moves, until when nothing can hurt, which way, how fast, and when it last left an echo. */
+  private roll = { until: 0, safe: 0, dx: 0, dy: 0, speed: 0, trail: 0, back: false };
   /** A guard broken by a blow it could not pay for holds nothing up until then. */
   private guardBroken = 0;
   /** When O last threw the shield out into a parry, and when it was last pressed at all. */
@@ -1307,7 +1309,7 @@ export class AtlasScene extends Phaser.Scene {
     this.queued = false;
     this.spentAt = -1e9;
     this.spaceAt = -1;
-    this.roll = { until: 0, dx: 0, dy: 0, speed: 0, trail: 0, back: false };
+    this.roll = { until: 0, safe: 0, dx: 0, dy: 0, speed: 0, trail: 0, back: false };
     this.guardBroken = 0;
     this.parryAt = this.pressAt = -1e9;
     this.armoured = 0;
@@ -2325,7 +2327,7 @@ export class AtlasScene extends Phaser.Scene {
   private hurt(from: Body, to: Body, attack: number, open = false, heavy = false): void {
     const now = this.time.now;
     // Mid-roll nothing lands, as in Dark Souls.
-    if (to === this.hero && (now < this.roll.until || this.devGod)) return;
+    if (to === this.hero && (now < this.roll.safe || this.devGod)) return;
     let blocked = !open && to === this.hero && this.guarding && this.facing(to, from);
     if (blocked) {
       const b = block(this.stamina, attack, this.gear.block);
@@ -2382,6 +2384,13 @@ export class AtlasScene extends Phaser.Scene {
     const color = blocked ? "#9cc4e8" : to === this.hero ? "#ff8a7a" : oiled ? "#ffd27a" : "#fdfaf0";
     const n = this.add.text(to.s.x, to.s.y - to.lift - 10, `${dealt}`, { fontFamily: FONT, fontSize: "28px", fontStyle: "bold", color, stroke: "#1c2634", strokeThickness: 6 }).setOrigin(0.5).setDepth(DEPTH.fx + 1);
     this.tweens.add({ targets: n, y: n.y - 40, alpha: 0, duration: 700, ease: "Sine.easeOut", onComplete: () => n.destroy() });
+    if (!open && (from === this.hero || to === this.hero)) {
+      const away = to.s.x < from.s.x ? -1 : 1;
+      this.hitStop([from, to], heavy ? 120 : blocked ? 50 : 70);
+      this.sparks(to.s.x - away * 0.2 * CELL, to.s.y - to.lift * 0.5, away, heavy ? 10 : 6, blocked ? 0x9cc4e8 : to === this.hero ? 0xff8a7a : 0xffe080);
+      if (!blocked && to !== this.hero) this.tweens.add({ targets: to.s, x: to.s.x + away * 0.12 * CELL, duration: 70, yoyo: true, ease: "Quad.easeOut" });
+      if (to === this.hero && !blocked) this.active.shake(140, 0.005);
+    }
     // A blow taken whole stops a shield-bearer's swing short, unless a strong attack is winding up.
     if (to === this.hero && !blocked && !open && to.hp > 0 && CLASSES[this.cls].shield && now >= this.armoured) {
       this.swingHit?.remove();
@@ -3451,7 +3460,7 @@ export class AtlasScene extends Phaser.Scene {
     this.spentAt = time;
     this.queued = false;
     this.drawAt = -1;
-    this.roll = { until: time + ms, dx: dx / len, dy: dy / len, speed: (tiles * CELL) / (ms / 1000), trail: 0, back };
+    this.roll = { until: time + ms, safe: time + Math.min(ms, ROLL.safe), dx: dx / len, dy: dy / len, speed: (tiles * CELL) / (ms / 1000), trail: 0, back };
     Object.assign(hero, { way: [], busy: time + ms + ROLL.recover });
     if (!back) hero.s.setFlipX(dx < 0);
     this.play(hero.s, hero.move ?? hero.idle);
@@ -3732,13 +3741,24 @@ export class AtlasScene extends Phaser.Scene {
     this.time.delayedCall(90, () => (untint(hero.s), untint(f.s)));
     const away = f.s.x < hero.s.x ? -1 : 1;
     this.tweens.add({ targets: f.s, x: f.s.x + away * 0.3 * CELL, duration: 110, yoyo: true, ease: "Quad.easeOut" });
-    const [x, y] = [hero.s.x + away * 0.45 * CELL, hero.s.y - hero.lift * 0.45];
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * Math.PI * 2;
-      const p = this.add.circle(x, y, i % 3 ? 3 : 5, i % 2 ? 0xffe080 : 0xfdfaf0).setDepth(DEPTH.fx);
+    this.hitStop([hero, f], 110);
+    this.sparks(hero.s.x + away * 0.45 * CELL, hero.s.y - hero.lift * 0.45, away, 12, 0xffe080);
+    this.float(f.s.x, f.s.y - f.lift - 40, "Parried", "#ffe080");
+  }
+
+  /** A burst of `n` sparks off a meeting of blade and body, thrown toward `away`. */
+  private sparks(x: number, y: number, away: number, n: number, colour: number): void {
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2;
+      const p = this.add.circle(x, y, i % 3 ? 3 : 5, i % 2 ? colour : 0xfdfaf0).setDepth(DEPTH.fx);
       this.tweens.add({ targets: p, x: x + Math.cos(a) * 46 + away * 20, y: y + Math.sin(a) * 34, alpha: 0, duration: 320, ease: "Quad.easeOut", onComplete: () => p.destroy() });
     }
-    this.float(f.s.x, f.s.y - f.lift - 40, "Parried", "#ffe080");
+  }
+
+  /** Hitstop: both bodies' frames held `ms` as a blow lands, so it reads as weight, not a pass through air. */
+  private hitStop(bodies: Body[], ms: number): void {
+    for (const b of bodies) b.s.anims.pause();
+    this.time.delayedCall(ms, () => bodies.forEach((b) => !b.dead && b.s.anims.resume()));
   }
 
   /** A boss past its rage line turns. Its words go up and it stands spent a moment, breathing hard, then flares in its
@@ -4370,13 +4390,16 @@ export class AtlasScene extends Phaser.Scene {
     this.time.delayedCall(wait, () => (play(HERALD), this.hooks.onHerald?.(text)));
   }
 
-  /** A hit breaks a monster's wind-up, unless it is one that does not flinch; a heavy blow breaks even that. */
-  private flinch(f: Foe, time: number, ms: number, heavy = false): void {
-    if (!f.windup || (f.stats.poise && !heavy)) return;
+  /** A hit breaks a monster's wind-up, unless it is one that does not flinch or its blow is committed; a heavy blow
+   *  breaks either. Whether it holds its blow through the hit. */
+  private flinch(f: Foe, time: number, ms: number, heavy = false): boolean {
+    if (!f.windup) return false;
+    if ((f.stats.poise && !heavy) || !breaksWindup(f.stats.windup - (f.windup.at - time) / 1000, f.stats.windup, heavy)) return true;
     f.windup = null;
     f.busy = Math.max(f.busy, time + ms);
     f.next = Math.min(f.next, time + PACE.retry * 1000);
     this.play(f.s, f.idle);
+    return false;
   }
 
   /** A health bar over a companion or a monster once it is hurt; the captain's own health is in the HUD. */
@@ -5896,7 +5919,8 @@ export class AtlasScene extends Phaser.Scene {
   private knockBack(f: Foe, time: number): void {
     const hero = this.hero!;
     const to = { col: f.at.col + Math.sign(f.at.col - hero.at.col), row: f.at.row + Math.sign(f.at.row - hero.at.row) };
-    this.flinch(f, time, 500);
+    // Braced in a committed blow, it is not thrown out of reach.
+    if (this.flinch(f, time, 500)) return;
     f.busy = Math.max(f.busy, time + 500);
     f.way = [];
     if (to.col === f.at.col && to.row === f.at.row) return;
