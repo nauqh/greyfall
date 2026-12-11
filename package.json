@@ -12,7 +12,8 @@
     "dev": "pnpm --filter @greyfall/web dev",
     "area": "pnpm --filter @greyfall/engine area",
     "paper": "pnpm --filter @greyfall/engine paper",
-    "shot": "node scripts/shot.mjs"
+    "shot": "node scripts/shot.mjs",
+    "tour": "node scripts/tour.mjs"
   },
   "devDependencies": {
     "playwright": "^1.65.1",
