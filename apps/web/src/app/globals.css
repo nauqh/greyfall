@@ -2684,7 +2684,8 @@ textarea {
 	color: #f3ecd8;
 	text-shadow: 0 1px 0 #0b0c0f, 0 0 6px #0b0c0f, 0 0 2px #0b0c0f;
 	pointer-events: none;
-	animation: questNotice 6000ms linear both;
+	/* The delay lets the moment that earned it land, and keeps a breath between notices told in turn. */
+	animation: questNotice 6400ms linear 700ms both;
 }
 
 /* The quest's land, hung beside its name as on the quest log's rows. */
@@ -2728,16 +2729,18 @@ textarea {
 		translate: -24px 0;
 		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 	}
-	20% {
+	15% {
 		opacity: 1;
 		translate: 0 0;
 	}
-	78% {
+	80% {
 		opacity: 1;
-		animation-timing-function: ease-in-out;
+		translate: 0 0;
+		animation-timing-function: ease-in;
 	}
 	100% {
 		opacity: 0;
+		translate: 0 -10px;
 	}
 }
 
@@ -2758,22 +2761,52 @@ textarea {
 }
 
 .compassQuest li.done {
+	max-height: 3em;
+	overflow: hidden;
 	text-decoration: line-through;
-	animation: taskCrossed 2.4s ease-in forwards;
+	animation: taskCrossed 2.8s ease-in-out forwards;
 }
 
-/* A task just done: held struck through long enough to read, then faded off the list. */
+/* A task just done: held struck through long enough to read, faded, then folded away so the next slides up, not jumps. */
 @keyframes taskCrossed {
-	60% {
+	55% {
 		opacity: 1;
+		max-height: 3em;
+	}
+	80% {
+		opacity: 0;
+		max-height: 3em;
 	}
 	to {
 		opacity: 0;
+		max-height: 0;
+	}
+}
+
+/* The next task waits for the last one to be struck before it comes in. */
+.compassQuest li.done ~ li.now {
+	animation: taskShown 600ms cubic-bezier(0.22, 1, 0.36, 1) 900ms both;
+}
+
+/* A quest newly tracked eases in rather than swapping under the needle. */
+.compassQuest {
+	animation: taskShown 500ms ease-out both;
+}
+
+@keyframes taskShown {
+	from {
+		opacity: 0;
+		translate: 12px 0;
 	}
 }
 
 @media (prefers-reduced-motion: reduce) {
 	.compass g {
 		transition: none;
+	}
+
+	.compassQuest,
+	.compassQuest li.done ~ li.now {
+		animation: none;
 	}
 }

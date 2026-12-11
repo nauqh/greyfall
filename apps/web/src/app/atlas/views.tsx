@@ -744,7 +744,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
               </span>
               {tracked && (
                 // The tracked quest: its name over its tasks, the one it is on picked out.
-                <section className="compassQuest">
+                <section key={tracked.quest.id} className="compassQuest">
                   <b>{tracked.quest.title}</b>
                   <ul>
                     {tracked.quest.tasks.map((s, i) => (crossed?.quest === tracked.quest.id && crossed.task === i) || i === on ? (
