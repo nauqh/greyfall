@@ -147,7 +147,7 @@ export interface Npc {
 }
 
 /** Within this many tiles a dweller greets the wanderer and can be talked to. */
-export const TALK_RANGE = 2;
+export const TALK_RANGE = 1;
 
 // Said at more than one station, so heard once wherever it was heard.
 const corwinDig: readonly Talk[] = [
