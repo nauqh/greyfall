@@ -52,13 +52,16 @@ and levelled.
 
 | File | Source |
 |---|---|
-| `combat/swing-1.ogg`, `combat/swing-2.ogg` | sword-slice (393847), sword-slice-2 (393845) |
-| `combat/hit.ogg` | violent-sword-slice (393839) |
-| `combat/block.ogg` | sword-clashhit (393837) |
+| `combat/swing-1.ogg` - `combat/swing-3.ogg` | sword-slice (393847), sword-slice-2 (393845), violent-sword-slice-2 (393841) |
+| `combat/hit-1.ogg`, `combat/hit-2.ogg` | violent-sword-slice (393839), violent-sword-slice (393848) |
+| `combat/block.ogg` | sword-fight-2 (393846), its first clang |
+| `combat/guard.ogg` | sword-clashhit (393837) muffled under 900 Hz, with `items/leather.ogg` layered in |
 | `combat/hurt.ogg` | armor-impact-from-sword (393843) |
 | `combat/guard-break.ogg` | sword-breaking-sound-effect (393840) |
 | `combat/fall.ogg` | sword-clattering-to-the-ground (393838) |
-| `combat/bones.ogg` | bone-break-sfx (393835) |
+| `combat/bones-1.ogg` - `combat/bones-3.ogg` | bone-break-sfx (393835), bone-breaking (393842), bone-breaking-effect (393836) |
+| `items/unsheathe.ogg` | sword-unsheathing (393851) |
+| `items/whet.ogg` | sharpening-blade (393850) |
 | `world/clash-1.ogg`, `world/clash-2.ogg` | sword-fight (393849), sword-fight-2 (393846) |
 | `world/crackle.ogg`, part of `world/lit.ogg` | fire-crackling-sounds (427410) |
 | part of `troll/land.ogg` | hard-heavy-impact (515256) |

@@ -152,7 +152,7 @@ import { runDeath, runEnter, runFelled, runKill, runOff, runTick } from "./runlo
 import { STRAT_COLS, STRAT_ROWS, at, clearOfHigher, climbsStair, findPath, isForest, isLand, isSlope, isWalkable, level, stairLean } from "./stratMap";
 import { DEPTH, addDecor, pageVeil, loadTerrain, prepareTerrain, standing } from "./terrain";
 import { HAND } from "./ui";
-import { BLOCK, BONES, BOSS_MUSIC, CLASH, CLICK, COINS, CONFIRM, CRACKLE, DASH, ERROR, FALL, GLASS, GUARD_BREAK, HERALD, HIT, HURT, LATCH, LEATHER, LIT, loop, ONWARD, PAGE, play, STEP, SWING, TROLL_CHARGE, TROLL_DAZED, TROLL_FALL, TROLL_GROWL, TROLL_LAND, TROLL_ROAR, TROLL_ROCK, TROLL_SLAM, TROLL_STEP, TROLL_TELL } from "../app/sound";
+import { BLOCK, BONES, BOSS_MUSIC, CLASH, CLICK, COINS, CONFIRM, CRACKLE, DASH, ERROR, FALL, GLASS, GUARD, GUARD_BREAK, HERALD, HIT, HURT, LATCH, LEATHER, LIT, loop, ONWARD, PAGE, play, STEP, SWING, TROLL_CHARGE, TROLL_DAZED, TROLL_FALL, TROLL_GROWL, TROLL_LAND, TROLL_ROAR, TROLL_ROCK, TROLL_SLAM, TROLL_STEP, TROLL_TELL, UNSHEATHE, WHET } from "../app/sound";
 
 export interface AtlasApi {
   /** Fly to an area, on its own tier. */
@@ -1619,7 +1619,14 @@ export class AtlasScene extends Phaser.Scene {
       track: (to) => void (this.wayTo = to),
       levels: () => ({ levels: levels(), points: xpLevel(xp()).level - heroLevel(levels()), gold: this.gold, kit: { ...this.gear, flasks: maxFlasks() }, with: (lv) => ({ ...kit(remembered(BOUGHT), lv, heroClass(), worn()), flasks: maxFlasks() }), start: CLASSES[heroClass()].start }),
       levelUp: (stat) => this.levelUp(stat),
-      wear: (item) => (store(WORN, toggleWorn(worn(), item)), this.regear()),
+      wear: (item) => {
+        const was = worn();
+        const now = toggleWorn(was, item);
+        const slot = slotOf(item);
+        if ((slot === "weapon" || slot === "oil") && now[slot] === item && was[slot] !== item) play(slot === "oil" ? WHET : UNSHEATHE, 0.6);
+        store(WORN, now);
+        this.regear();
+      },
       gifts: () => GIFTS.map(sackItem),
       begin: (cls, gift, name) => this.begin(cls, gift, name),
       intro: (hold, fly, done) => this.intro(hold, fly, done),
@@ -3710,7 +3717,7 @@ export class AtlasScene extends Phaser.Scene {
     if (foe && Math.abs(foe.s.x - hero.s.x) > 4) hero.s.setFlipX(foe.s.x < hero.s.x);
     hero.s.play(`${art.key}_once`);
     hero.s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => !hero.dead && this.play(hero.s, hero.idle));
-    play(SWING, 0.35);
+    play(GUARD, 0.6);
   }
 
   /** A glint off a monster's blade as the parry's window opens, after Sekiro's: press P now. */
@@ -5781,7 +5788,7 @@ export class AtlasScene extends Phaser.Scene {
     hero.way = [];
     hero.s.play(`${HERO_ART.archer.attack.key}_loose`);
     hero.s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => !hero.dead && this.drawAt < 0 && !this.fireAim && this.play(hero.s, hero.idle));
-    play(SWING, 0.6);
+    play(SWING[0]!, 0.6);
     const land = at;
     const light = (): void => {
       const now = this.time.now;
@@ -5826,7 +5833,7 @@ export class AtlasScene extends Phaser.Scene {
     if (foe && Math.abs(foe.s.x - hero.s.x) > 4) hero.s.setFlipX(foe.s.x < hero.s.x);
     hero.s.play(`${HERO_ART.archer.attack.key}_loose`);
     hero.s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => !hero.dead && this.drawAt < 0 && this.play(hero.s, hero.idle));
-    play(SWING, full ? 0.8 : 0.5);
+    play(SWING[0]!, full ? 0.8 : 0.5);
     if (!foe) return this.toll(time);
     this.lastHit = foe;
     const m = this.loose(hero, foe, drawnBlow(draw!, this.gear.attack, held), MISSILE.archer!, full ? () => (BOSSES.has(foe.kind) || this.knockBack(foe, this.time.now), this.pin(foe)) : undefined);
@@ -5841,7 +5848,7 @@ export class AtlasScene extends Phaser.Scene {
     this.spentAt = time;
     const anim = step === 2 ? HERO_ART[this.cls].attack2.key : step === 3 && FINISHER[this.cls] ? `finisher_${this.cls}` : HERO_ART[this.cls].attack.key;
     this.swing(hero, foe, swingWait(step, this.cls, this.gear.swing), time, anim, true);
-    play(SWING, 0.5);
+    play(SWING[step - 1]!, 0.5);
     // Committed until the swing is through: no roll out of it.
     hero.busy = time + (HERO.hit + 0.25) * 1000;
     if (!foe) return this.toll(time);
@@ -5883,7 +5890,7 @@ export class AtlasScene extends Phaser.Scene {
     hero.s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => !hero.dead && this.play(hero.s, hero.idle));
     this.time.delayedCall(HEAVY.hit * 1000, () => {
       if (hero.dead) return;
-      play(SWING, 0.8);
+      play(SWING[2]!, 0.8);
       this.tweens.add({ targets: hero.s, x: hero.s.x + (hero.s.flipX ? -1 : 1) * 0.2 * CELL, duration: 80, yoyo: true, hold: 60 });
       if (!foe) return this.toll(this.time.now);
       const { reach } = this.gear;
