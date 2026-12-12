@@ -404,8 +404,7 @@ given back warm by the Hearth's water; no text in the game says so.
 | Sky | Sunhold | the gnome-kings' sky city, its gate shut, yellow guard, a monastery, bees, the Throne Isle, given up to the Grey, with imps | The Sun Sentinel |
 | Surface | Stiltwater | militia in Sunhold's yellow and pay, fishing villages, turtles, sharks offshore, pirate towers | |
 | Surface | Lanternport (hub) | Highward on its own height above the town, the bonfire square, the Old Well, pawns at work | |
-| Surface | Emberwood | goblin warrens in pine the Grey burned, the big pines (standing still), gnolls on Smoke Bluff | |
-| Surface | The Ember Hollow | a round floor of ash in the pines, the goblins' fires round it | The Ember Bull |
+| Surface | Emberwood | goblin warrens in pine the Grey burned, the big pines (standing still), gnolls on Smoke Bluff; at the Ash Road's head the Ember Hollow, a round floor of ash in the pines behind fog | The Ember Bull |
 | Surface | Brasscrag | a rock that climbs in five steps to the Tinker Peak, gnomes, bears, pandas, the Gnome Lift up | Old Bamboo |
 | Surface | Kingsrest | barrows, bones, the cave down into the King's Barrow | |
 | Surface | Stillmere | a chapel of the Order that prays to the Grey, lizards, the sinkhole | |

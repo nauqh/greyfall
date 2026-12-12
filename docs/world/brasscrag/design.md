@@ -302,7 +302,7 @@ Exactly three.
 
 | Exit | To | Kind | At | Notes |
 | --- | --- | --- | --- | --- |
-| Crag Stair | trollpit | open | (1, 46) | Entry; the Hollow's side is guarded by the minotaur |
+| Crag Stair | emberwood | open | (1, 46) | Entry; the Ember Hollow's side is guarded by the minotaur |
 | The Tinker Peak | peak | open | (74, 1) | Head of the summit path, north edge above the Bridgehead's fire; Old Bamboo's arena |
 | Sky Bridge | greyfall | high | (110, 9) | Deck on height 5 off the Bridgehead's east end |
 

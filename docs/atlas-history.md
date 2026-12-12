@@ -404,6 +404,30 @@ tests are in [atlas-map.md](atlas-map.md); the bar a land is held to now is
   Graveroad, and the King's Stair goes on down to Graveroad's Great Barrow.
   On the world map the Chapel moved east and Emberwood six tiles west
   to make room.
+  That was turned back: a land apart for each room read as too many
+  small areas, so each boss room grows onto its land instead, at its own
+  size, after the Souls games' rooms at a land's end. `annex()` lays the
+  room's finished map onto the land's at an offset, keeps only a belt of
+  the woods it was framed in so the land takes the room's own shape, joins
+  the two along the road that used to be an exit, and puts fog across the
+  room's mouth. The Ember Hollow was first: it stands on Emberwood's
+  north shore at the Ash Road's head, which moved the wood 38 rows down
+  its own map. `MOVED` in `areas.ts` records each such move, so a save's
+  lit fires, gold stones, rest and dropped gold follow it once
+  (`rehome()` in the scene); "Take the road the steward took" is now done
+  on meeting the Bull (`minotaurMet`). On the world map Emberwood is drawn
+  at a fifth, two tiles further west, to stay clear of the Keep.
+  Highward's six wards went to three the same way. The Outer Burg
+  (`burg`) is the Lower Burg with the Ramparts north of it up the Rampart
+  Gate's road and the Bull's Wall on east off the walk, fogged where the
+  walk comes onto it. The Chapel Ward (`chapel`) has the Belfry over its
+  bell roof, fogged where the Bell Stair comes into the loft. The Keep
+  stays its own, behind the Ember Key. The Ladder and the Bell Stair
+  join two spots of one map that no ground joins, so `annex()` keeps them
+  (`keep`) as ways from one end to the other of the same name: the page
+  reloads the same area and the scene lands at the end not left
+  (`greyfall.viaAt`); a guard on one is not lifted by a fire lit past it,
+  there being none.
   For a time, the hub moved off the town to Lantern Point, a headland in
   the south-east corner (Firelink is a ledge at the edge, not the middle):
   the Shore Road from Tidewake lands on it, the lighthouse fire is the

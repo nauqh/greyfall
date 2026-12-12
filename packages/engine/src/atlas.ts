@@ -34,13 +34,9 @@ export type AreaId =
   | "hollow"
   | "landing"
   | "burg"
-  | "ramparts"
   | "chapel"
   | "ring"
   | "keep"
-  | "bullwall"
-  | "belfry"
-  | "trollpit"
   | "barrow"
   | "web"
   | "shellisle"
@@ -337,31 +333,20 @@ export const AREAS: readonly AtlasArea[] = [
   {
     id: "burg",
     tier: "surface",
-    name: "The Lower Burg",
+    name: "The Outer Burg",
     land: "Highward",
-    blurb: "Highward's outer town on the hill above Lanternport, fallen to the Grey while the town below held. Thieves in the lanes, the dead in the yards, and the Ramparts above.",
+    blurb: "Highward's outer town on the hill above Lanternport, fallen to the Grey while the town below held: thieves in the lanes, the dead in the yards, the Ramparts above, and on east along the walk the Bull's Wall, where a goblin chief on the garrison's war boar holds the way to the Chapel Ward.",
     palette: [5, 5, 5],
     mood: 0xeee8e0,
     rise: 1,
     label: { col: 44, row: 29 },
   },
   {
-    id: "ramparts",
-    tier: "surface",
-    name: "The Ramparts",
-    land: "Highward",
-    blurb: "Highward's curtain wall above the Burg, its walk running on to the wall the boar holds, and past him the Gun Bridge over the chasm to the Chapel Ward.",
-    palette: [4, 4, 4],
-    mood: 0xeee8e0,
-    rise: 3,
-    label: { col: 44, row: 19 },
-  },
-  {
     id: "chapel",
     tier: "surface",
     name: "The Chapel Ward",
     land: "Highward",
-    blurb: "Highward's monastery behind the Gun Bridge: a cloister round a still pond, the chapel on its terrace, and on the bell roof a warden of stone. Its lift goes down to Old Town; its postern opens on Emberwood.",
+    blurb: "Highward's monastery behind the Gun Bridge: a cloister round a still pond, the chapel on its terrace, and up the Bell Stair the loft where the bell hangs silent and a warden of stone squats under it. Its lift goes down to Old Town; its postern opens on Emberwood.",
     palette: [5, 5, 5],
     mood: 0xf2ece4,
     rise: 5,
@@ -388,39 +373,6 @@ export const AREAS: readonly AtlasArea[] = [
     mood: 0xffffff,
     rise: 1,
     label: { col: 33, row: 24 },
-  },
-  {
-    id: "bullwall",
-    tier: "surface",
-    name: "The Bull's Wall",
-    land: "Highward",
-    blurb: "The curtain wall past the Ramparts' walk, three paces wide over the drop. A goblin chief on the garrison's war boar holds it, the goblins' cannons trained on it; past him the Ladder down to the Burg and the Gun Bridge to the Chapel Ward.",
-    palette: [4, 4, 4],
-    mood: 0xe4dcd4,
-    rise: 3,
-    label: { col: 59, row: 25 },
-  },
-  {
-    id: "belfry",
-    tier: "surface",
-    name: "The Belfry",
-    land: "Highward",
-    blurb: "The Chapel Ward's bell tower, climbed by its outside stair to the loft where the bell hangs silent and a gargoyle of stone squats under it, stone-skinned to all but a quick blade. The Postern stair goes down its back to Emberwood.",
-    palette: [5, 5, 5],
-    mood: 0xe8e4f0,
-    rise: 5,
-    label: { col: 60, row: 30 },
-  },
-  {
-    id: "trollpit",
-    tier: "surface",
-    name: "The Ember Hollow",
-    land: "Emberwood",
-    blurb: "A pan of hot ash in the north of Emberwood, where the ground smokes and the jungle stands back. The Ember Bull lies in it, fed and crowned by the goblins, the steward's key on his harness; past him the gnomes' Crag Stair climbs out of the steam to the rock.",
-    palette: [4, 4, 4],
-    mood: 0xffc8a0,
-    rise: 0,
-    label: { col: 41, row: 4 },
   },
   {
     id: "barrow",
@@ -1494,14 +1446,14 @@ function surface(rng: Rng): AtlasTier {
   // Each land in its own map's shape, all at one scale; the castle wards at half that, as insets, and the boss rooms
   // smaller again.
   const LAY: [AreaId, number, number, number][] = [
-    ["emberwood", 4, 2, 4], ["crags", 50, 2, 4], ["greyfall", 92, 2, 4],
-    ["burg", 38, 25, 8], ["ramparts", 41, 17, 8], ["chapel", 70, 27, 8], ["keep", 30, 22, 8],
-    ["bullwall", 56, 25, 10], ["belfry", 58, 29, 8], ["trollpit", 40, 3, 10],
+    ["emberwood", 2, 2, 5], ["crags", 50, 2, 4], ["greyfall", 92, 2, 4],
+    ["burg", 38, 19, 8], ["chapel", 70, 24, 8], ["keep", 30, 22, 8],
     ["saltreach", 3, 38, 4], ["harbour", 29, 35, 4], ["barrowmoor", 62, 38, 4], ["fen", 40, 60, 4],
     ["peak", 80, 9, 8], ["throne", 100, 21, 8],
   ];
   // The wards' and boss rooms' maps are framed in woods; the Keep west of the Burg, the Ramparts over it, the Bull's
-  // Wall east of them, the Chapel past it and the Belfry off the Chapel's west; Troll's Hollow between the wood and the rock.
+  // Wall east of them, the Chapel past it and the Belfry off the Chapel's west. Emberwood, grown north by its hollow, at
+  // a smaller scale to stay clear of the Keep.
   for (const [a, x, y, s] of LAY) t.real(a, x, y, s, s >= 8);
   // Saltreach's isles are joined by causeways too thin to survive the shrink: a tile of each, kept clear of woods.
   for (const [c, r] of [[6, 41], [16, 40], [20, 39], [20, 44], [13, 41], [14, 43], [10, 46], [4, 41], [4, 42], [13, 47], [14, 47]] as const) {
@@ -1523,14 +1475,10 @@ function surface(rng: Rng): AtlasTier {
 
   t.gate("old-bridge", "Old Bridge", "open", "saltreach", "harbour", { col: 25, row: 40 }, { col: 33, row: 46 }, "The way in from the shore, always open.");
   t.gate("burg-gate", "Burg Gate", "open", "harbour", "burg", { col: 43, row: 35 }, { col: 44, row: 32 }, "Up out of Old Town, through Highward's outer wall into the Lower Burg.");
-  t.gate("rampart-gate", "Rampart Gate", "open", "burg", "ramparts", { col: 45, row: 26 }, { col: 43, row: 21 }, "Up off the Burg's crest through the gatehouse onto Highward's curtain wall.");
-  t.gate("bulls-gate", "The Bull's Gate", "open", "ramparts", "bullwall", { col: 46, row: 21 }, { col: 58, row: 25 }, "Off the walk's east end onto the wall the boar holds.");
-  t.gate("chapel-door", "Chapel Door", "open", "bullwall", "chapel", { col: 62, row: 25 }, { col: 71, row: 29 }, "Over the Gun Bridge into the Chapel Ward's cloister.");
-  t.gate("bell-stair", "The Bell Stair", "open", "chapel", "belfry", { col: 71, row: 31 }, { col: 60, row: 30 }, "Up off the chapel terrace's west end into the bell tower.");
+  t.gate("chapel-door", "Chapel Door", "open", "burg", "chapel", { col: 50, row: 27 }, { col: 68, row: 29 }, "Over the Gun Bridge into the Chapel Ward's cloister.");
   t.gate("keep-gate", "Keep Gate", "locked", "burg", "keep", { col: 40, row: 27 }, { col: 35, row: 25 }, "Off the Burg's Upper Streets, west into Highward's bailey. The Ember Key fits it.");
-  t.gate("ember-gate", "Ember Gate", "shortcut", "harbour", "emberwood", { col: 33, row: 36 }, { col: 13, row: 17 }, "A palisade on the causeway north. The town bars it at night.");
-  t.gate("ash-road", "The Ash Road", "open", "emberwood", "trollpit", { col: 32, row: 6 }, { col: 42, row: 6 }, "North out of the steaming wood to the Bull's hollow.");
-  t.gate("crag-stair", "Crag Stair", "open", "trollpit", "crags", { col: 43, row: 5 }, { col: 55, row: 8 }, "A gnome path past the Bull, out of the steam and up to the rock.");
+  t.gate("ember-gate", "Ember Gate", "shortcut", "harbour", "emberwood", { col: 33, row: 36 }, { col: 10, row: 23 }, "A palisade on the causeway north. The town bars it at night.");
+  t.gate("crag-stair", "Crag Stair", "open", "emberwood", "crags", { col: 16, row: 3 }, { col: 55, row: 8 }, "A gnome path past the Bull, out of the steam and up to the rock.");
   t.gate("moor-gate", "Moor Gate", "shortcut", "harbour", "barrowmoor", { col: 56, row: 47 }, { col: 63, row: 47 }, "Barred from the moor side. Whoever comes through the moor can open it, and come home the short way.");
   t.gate("fen-causeway", "Fen Causeway", "open", "saltreach", "fen", { col: 16, row: 51 }, { col: 41, row: 68 }, "A long spit of shingle along the south shore.", 2);
   t.gate("barrow-path", "Barrow Path", "open", "fen", "barrowmoor", { col: 48, row: 61 }, { col: 77, row: 56 }, "Duckboards over the reeds, up onto the moor.");
@@ -1540,9 +1488,9 @@ function surface(rng: Rng): AtlasTier {
   t.gate("sky-bridge", "Sky Bridge", "high", "crags", "greyfall", { col: 79, row: 5 }, { col: 96, row: 5 }, "The gnomes' high road off the top of the rock, straight onto Greyfall's wall.", 2);
 
   t.road([22, 41], [25, 40], [33, 46], [40, 45], [44, 47]);
-  t.road([44, 47], [43, 40], [43, 35], [44, 31], [45, 26], [43, 21], [46, 21], [58, 25], [62, 25], [71, 29], [76, 30]);
-  t.road([43, 40], [36, 38], [33, 36], [13, 17], [14, 15]);
-  t.road([14, 15], [22, 9], [32, 6], [42, 6], [43, 5], [55, 8], [60, 15]);
+  t.road([44, 47], [43, 40], [43, 35], [44, 31], [45, 26], [50, 27], [68, 29], [76, 30]);
+  t.road([43, 40], [36, 38], [33, 36], [10, 23], [11, 20]);
+  t.road([11, 20], [13, 12], [15, 6], [16, 3], [55, 8], [60, 15]);
   t.road([44, 47], [50, 47], [56, 47], [63, 47], [70, 47], [78, 46], [92, 45], [97, 18]);
   t.road([16, 48], [16, 51], [41, 68], [48, 66], [48, 61], [77, 56], [78, 50]);
   const { prop, who } = t;
@@ -1589,28 +1537,28 @@ function surface(rng: Rng): AtlasTier {
   prop("cannon", 42, 21);
   prop("bones", 45, 19);
   // The Bull's Wall past them, the bull on it.
-  t.bosses.push({ name: "The Rampart Boar", area: "bullwall", col: 59, row: 25 });
+  t.bosses.push({ name: "The Rampart Boar", area: "burg", col: 59, row: 25 });
   // The Chapel Ward: the monastery and the cloister; the Belfry off its west end, the warden in it.
   prop("monastery", 76, 31, { color: "blue" });
   t.fires.push({ col: 79, row: 31 });
   who("thief", 74, 32, { to: { col: 78, row: 32 } });
   prop("tower", 61, 30, { color: "blue" });
-  t.bosses.push({ name: "The Stone Warden", area: "belfry", col: 60, row: 30 });
+  t.bosses.push({ name: "The Stone Warden", area: "chapel", col: 60, row: 30 });
   // The Keep: the castle's crown, its bailey round it.
   prop("castle", 32, 24, { color: "blue" });
   t.fires.push({ col: 31, row: 25 });
   who("archer", 35, 26, { color: "blue" });
 
-  // Emberwood: goblin warrens, cinders; Troll's Hollow past its north road.
-  for (const [c, r, f] of [[9, 12, 0], [11, 6, 3], [20, 12, 6], [24, 7, 9]] as const) prop("goblinHut", c, r, { frame: f });
-  prop("deadTree", 28, 14);
-  prop("trollDead", 30, 9, { scale: 0.6 });
-  t.fires.push({ col: 14, row: 15 }, { col: 16, row: 9 });
-  who("torch", 12, 9, { to: { col: 12, row: 13 } });
-  who("spear", 22, 10);
-  who("gnoll", 26, 12);
-  who("thief", 18, 15, { to: { col: 23, row: 15 } });
-  t.bosses.push({ name: "The Ember Bull", area: "trollpit", col: 41, row: 4 });
+  // Emberwood: goblin warrens, cinders; the Ember Hollow at the end of its north road.
+  for (const [c, r, f] of [[6, 20, 0], [8, 14, 3], [15, 20, 6], [18, 14, 9]] as const) prop("goblinHut", c, r, { frame: f });
+  prop("deadTree", 21, 20);
+  prop("trollDead", 23, 16, { scale: 0.6 });
+  t.fires.push({ col: 10, row: 21 }, { col: 12, row: 16 });
+  who("torch", 8, 16, { to: { col: 8, row: 19 } });
+  who("spear", 16, 19);
+  who("gnoll", 20, 20);
+  who("thief", 13, 21, { to: { col: 17, row: 21 } });
+  t.bosses.push({ name: "The Ember Bull", area: "emberwood", col: 14, row: 7 });
 
   // Tinker Crags: huts on the low rock, gold on the steps, the lift on the peak.
   prop("gnomeTower", 54, 10);

@@ -12,7 +12,7 @@ import { chromium } from "playwright";
 import { areaMap, AREAS } from "../packages/engine/src/index.ts";
 
 /** packages/engine/scripts/paper-run.ts's route: the lands' weights in order, each boss's arena after its land. */
-const ROUTE = ["landing", "ring", "harbour", "burg", "ramparts", "bullwall", "chapel", "belfry", "emberwood", "trollpit", "saltreach", "crags", "peak", "barrowmoor", "barrow", "undercroft", "deeps", "web", "fen", "keep", "steps", "hollow", "shellisle", "gilded", "sunhall", "greyfall", "throne"];
+const ROUTE = ["landing", "ring", "harbour", "burg", "chapel", "emberwood", "saltreach", "crags", "peak", "barrowmoor", "barrow", "undercroft", "deeps", "web", "fen", "keep", "steps", "hollow", "shellisle", "gilded", "sunhall", "greyfall", "throne"];
 
 const args = process.argv.slice(2);
 const flag = (name) => {

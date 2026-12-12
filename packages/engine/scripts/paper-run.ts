@@ -6,7 +6,7 @@
 import { BOSS_KITS, FLYING, FOES, GOLD_STONE, NO_LEVELS, areaMap, kit, killXp, shown, weighed, xpLevel, type AreaId, type Levels } from "../src/index.ts";
 
 /** The order the lands' weights climb in, each boss's arena after its land. */
-const ROUTE: AreaId[] = ["landing", "ring", "harbour", "burg", "ramparts", "bullwall", "chapel", "belfry", "emberwood", "trollpit", "saltreach", "crags", "peak", "barrowmoor", "barrow", "undercroft", "deeps", "web", "fen", "keep", "steps", "hollow", "shellisle", "gilded", "sunhall", "greyfall", "throne"];
+const ROUTE: AreaId[] = ["landing", "ring", "harbour", "burg", "chapel", "emberwood", "saltreach", "crags", "peak", "barrowmoor", "barrow", "undercroft", "deeps", "web", "fen", "keep", "steps", "hollow", "shellisle", "gilded", "sunhall", "greyfall", "throne"];
 const build = (process.argv[2] ?? "strength,vigour").split(",") as (keyof Levels)[];
 
 let xp = 0, gold = 0;

@@ -140,6 +140,7 @@ import {
   type TierId,
   type Whereabouts,
   type WorldFlag,
+  MOVED,
 } from "@greyfall/engine";
 import * as Phaser from "phaser";
 
@@ -932,6 +933,8 @@ const BOSS_FLAG: Partial<Record<string, WorldFlag>> = { minotaur: "trollKey", ba
 const BOSSES = new Set(["troll", "minotaur", "rampartBull", "stoneWarden", "barrowKing", "weaver", "shellBelow", "warlord", "oldBamboo", "sunSentinel"]);
 /** The exit last gone through, so a crossing lands at the way of the same name when two ways join the same areas. */
 const VIA = "greyfall.via";
+/** Where a way within one area was taken from, so the crossing lands at its other end. */
+const VIA_AT = "greyfall.viaAt";
 /** How long an arena's ground rumbles and cracks before a shift breaks it, in ms. */
 const SHIFT_WARN = 1000;
 
@@ -1005,10 +1008,12 @@ function missingKeys(e: Exit): string[] {
   const keys = remembered(KEYS);
   return (e.keys ?? []).filter((k) => !keys.has(k)).map((k) => (e.crown ? PIECE[k] : BOSS_KEY[k]) ?? "key");
 }
-function barred(e: Exit): boolean {
+/** Whether a way out of `here` is shut. A guarded one is open once a fire past it is lit, but a way to another spot of
+ *  the same area has none past it. */
+function barred(e: Exit, here?: AreaId): boolean {
   if (e.shut && !remembered(FLAGS).has(e.shut)) return true;
   if (missingKeys(e).length) return true;
-  return !!e.guard && !remembered(SLAIN).has(e.guard) && ![...remembered(KINDLED)].some((k) => k.startsWith(`${e.to}:`));
+  return !!e.guard && !remembered(SLAIN).has(e.guard) && (e.to === here || ![...remembered(KINDLED)].some((k) => k.startsWith(`${e.to}:`)));
 }
 const TAKEN = "greyfall.taken";
 const LOST = "greyfall.lost";
@@ -1031,6 +1036,25 @@ function store(key: string, value: unknown): void {
     if (value === null) localStorage.removeItem(key);
     else localStorage.setItem(key, JSON.stringify(value));
   } catch {}
+}
+/** How many of the engine's map moves (MOVED) this browser's save has followed; New game keeps it, its save being new. */
+const MOVES = "greyfall.moves";
+/** Every saved cell moved with its map, once a move: the fires lit, the gold stones taken, the rest and the gold left. */
+function rehome(): void {
+  for (const m of MOVED.slice(stored(MOVES, 0))) {
+    const key = (k: string): string => {
+      const [area, at] = k.split(":");
+      if (area !== m.from || !at) return k;
+      const [c, r] = at.split(",").map(Number);
+      return `${m.to}:${c! + m.dc},${r! + m.dr}`;
+    };
+    const cell = <T extends { area: string; col: number; row: number }>(x: T | null): T | null => (x?.area === m.from ? { ...x, area: m.to, col: x.col + m.dc, row: x.row + m.dr } : x);
+    remember(KINDLED, new Set([...remembered(KINDLED)].map(key)));
+    store(TAKEN, stored<string[]>(TAKEN, []).map(key));
+    store(REST, cell(stored<{ area: string; col: number; row: number } | null>(REST, null)));
+    store(LOST, cell(stored<Lost | null>(LOST, null)));
+  }
+  store(MOVES, MOVED.length);
 }
 /** Goods thrown down by the folk and not picked up yet, kept on this browser so they wait there. */
 const THROWN = "greyfall.thrown";
@@ -1265,6 +1289,7 @@ export class AtlasScene extends Phaser.Scene {
   }
 
   init(data: AtlasHooks): void {
+    rehome();
     this.hooks = data;
     // A crossing restarts this same scene as the next area: start clean.
     this.building = "surface";
@@ -1529,7 +1554,8 @@ export class AtlasScene extends Phaser.Scene {
       const rest = this.hooks.arrive === "rest" && this.hooks.from !== "ring" ? restPoint() : null;
       const fire = rest?.area === local.area ? { col: rest.col, row: rest.row } : null;
       const via = stored<string>(VIA, "");
-      const back = local.exits.find((e) => e.to === this.hooks.from && e.name === via) ?? local.exits.find((e) => e.to === this.hooks.from);
+      const left = stored<string | null>(VIA_AT, null);
+      const back = local.exits.find((e) => e.to === this.hooks.from && e.name === via && `${e.at.col},${e.at.row}` !== left) ?? local.exits.find((e) => e.to === this.hooks.from);
       const at = fire ?? back?.arrive ?? back?.at ?? local.entry;
       const open = (c: Cell): boolean => isWalkable(c.col, c.row) && !isSlope(c.col, c.row) && !(fire && c.col === fire.col && c.row === fire.row);
       const near = open(at) ? at : (findRoute(at, open)?.at(-1) ?? local.entry);
@@ -1693,6 +1719,8 @@ export class AtlasScene extends Phaser.Scene {
     const x = Phaser.Math.Clamp((wx - v.x) / v.width, 0, 1);
     const y = Phaser.Math.Clamp((wy - v.y) / v.height, 0, 1);
     store(VIA, e.name);
+    // A way to another spot of this same area lands at the other end of the same name, not back on this one.
+    store(VIA_AT, e.to === this.local!.area ? `${e.at.col},${e.at.row}` : null);
     if (e.opens) this.flag(e.opens as WorldFlag);
     this.hooks.onExit?.({ to: e.to, name: e.name, ...this.crossing(e), x, y });
   }
@@ -1711,12 +1739,13 @@ export class AtlasScene extends Phaser.Scene {
     const { kind, dir } = this.crossing(e);
     if (kind === "fall") return "Drop";
     if (kind === "ride") return e.name === "The Boat" ? `Take the boat to ${AREAS.find((a) => a.id === e.to)?.name ?? "the far shore"}` : `Ride the lift ${dir}`;
-    if (barred(e) && e.name.includes("Lift")) return "Activate";
-    if (barred(e)) {
+    if (barred(e, this.local?.area) && e.name.includes("Lift")) return "Activate";
+    if (barred(e, this.local?.area)) {
       const missing = missingKeys(e);
       if (missing.length && e.crown) return "Too cold to go on: the crown is not whole";
       return missing.length ? `Locked: the ${missing.join(" and the ")} ${missing.length > 1 ? "open" : "opens"} it` : "Barred";
     }
+    if (e.to === this.local!.area) return `Take ${e.name.replace(/^The /, "the ")}`;
     const there = AREAS.find((a) => a.id === e.to)?.name;
     return there ? `Walk on to ${there}` : "Walk on";
   }
@@ -1724,8 +1753,8 @@ export class AtlasScene extends Phaser.Scene {
   /** E at a way out: a slow walk off the edge; a lift or a drop goes at once (a drop still warns). */
   private traverse(e: Exit): void {
     // A lift not yet sent down from its far end can be stood on, but it goes nowhere.
-    if (barred(e) && e.name.includes("Lift")) return this.read({ at: e.at, text: "That contraption doesn't move." }, true);
-    if (barred(e)) return;
+    if (barred(e, this.local?.area) && e.name.includes("Lift")) return this.read({ at: e.at, text: "That contraption doesn't move." }, true);
+    if (barred(e, this.local?.area)) return;
     const { kind, dir } = this.crossing(e);
     if (kind !== "walk" && kind !== "stair") return this.depart(e);
     const hero = this.hero!;
@@ -1756,7 +1785,8 @@ export class AtlasScene extends Phaser.Scene {
       }
       this.fog.push(...this.fogVeil(run));
     }
-    // The room itself, every tile of its quarter, under mist: what waits in it is seen only from inside.
+    // The room itself, every tile of its quarter, under mist: what waits in it is seen only from inside. Dev mode sees in.
+    if (this.dev) return;
     const room = this.roomOf(arena);
     const tiers = this.local!.island.rows;
     for (let r = 0; r < tiers.length; r += 2) {
@@ -2765,7 +2795,7 @@ export class AtlasScene extends Phaser.Scene {
     }
     const guard = this.wayExit?.guard;
     // An arena boss that drops in is not among the foes until its room is entered: its place, until then.
-    if (guard && barred(this.wayExit!)) return this.foes.find((f) => f.kind === guard && !f.dead && this.isBoss(f))?.at ?? local.bosses[0] ?? this.wayAt;
+    if (guard && barred(this.wayExit!, local.area)) return this.foes.find((f) => f.kind === guard && !f.dead && this.isBoss(f))?.at ?? local.bosses[0] ?? this.wayAt;
     return this.wayAt;
   }
 
@@ -4554,7 +4584,7 @@ export class AtlasScene extends Phaser.Scene {
     const W = STRAT_COLS * CELL;
     const H = STRAT_ROWS * CELL;
     this.add.rectangle(W / 2, H / 2, W * 3, H * 3, 0xbfe0f0).setDepth(DEPTH.water);
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < (this.dev ? 0 : 40); i++) {
       const x = ((i * 977) % 100) / 100 * W;
       const y = ((i * 613) % 100) / 100 * H;
       const cloud = this.add.image(x, y, `cloud${1 + (i % 8)}`).setAlpha(0.55).setScale(2 + (i % 3)).setDepth(DEPTH.water + 1);
@@ -5131,7 +5161,7 @@ export class AtlasScene extends Phaser.Scene {
     const x = (e.at.col + 0.5) * CELL;
     // An arch just past a table's back edge stands over the lip, hiding the edge's line behind it.
     const y = (e.at.row + (level(e.at.col, e.at.row + 1) > level(e.at.col, e.at.row) ? 1.3 : 0.95)) * CELL;
-    const lit = !barred(e);
+    const lit = !barred(e, this.local?.area);
     const [w, h] = [0.62 * CELL, 1.15 * CELL];
     const arch = this.add.graphics().setDepth(standing(y) - 1);
     const radius = { tl: w / 2, tr: w / 2, bl: 0, br: 0 };
@@ -5492,6 +5522,8 @@ export class AtlasScene extends Phaser.Scene {
 
   /** Weather by area: grey murk over the Greyfall, mist on the fen, the moor and in the deeps. */
   private ambience(tier: AtlasTier): void {
+    // Dev mode draws no cloud, so the ground under it can be read.
+    if (this.dev) return;
     const drift = (area: AreaId, n: number, tint: number, alpha: number): void => {
       const ch = AREA_CODE[AREAS.findIndex((a) => a.id === area)];
       const cells = [...tier.areaAt.entries()].flatMap(([r, line]) => [...line].flatMap((x, c) => (x === ch ? [{ c, r }] : [])));
@@ -5539,9 +5571,9 @@ export class AtlasScene extends Phaser.Scene {
     };
     if (this.local) return;
     // The castle wards get short, smaller names, only when close enough to read them apart; the Keep and the boss lands go unnamed.
-    const castle: Partial<Record<AreaId, string>> = { burg: "THE BURG", ramparts: "RAMPARTS", chapel: "CHAPEL" };
+    const castle: Partial<Record<AreaId, string>> = { burg: "THE BURG", chapel: "CHAPEL" };
     for (const a of AREAS) {
-      if (a.tier !== tier.id || a.id === "keep" || (MAPPED_AREAS.includes(a.id) && areaMap(a.id).arena)) continue;
+      if (a.tier !== tier.id || a.id === "keep" || (a.name !== a.land && MAPPED_AREAS.includes(a.id) && areaMap(a.id).arena)) continue;
       const mid = this.centre(a.id);
       const ward = castle[a.id];
       if (ward) text(mid.col * CELL, mid.row * CELL, ward, 36, "#e6dcc4", 12, 40).setLetterSpacing(6);
@@ -6111,7 +6143,7 @@ export class AtlasScene extends Phaser.Scene {
       kindled: [...remembered<string>(KINDLED)],
       heard: [...this.heard],
       npcs: this.folk.map((f) => ({ id: f.npc.id, name: f.npc.name, col: f.at.col, row: f.at.row, shop: !!f.npc.shop, here: true })),
-      exits: (local?.exits ?? []).map((e) => ({ name: e.name, to: e.to, col: e.at.col, row: e.at.row, barred: barred(e) })),
+      exits: (local?.exits ?? []).map((e) => ({ name: e.name, to: e.to, col: e.at.col, row: e.at.row, barred: barred(e, local?.area) })),
       spots: [
         ...(local?.fires ?? []).map((f) => ({ kind: "fire" as const, name: f.name ?? (local && districtOf(local, f.col, f.row)?.name) ?? "Bonfire", col: f.col, row: f.row })),
         ...(local?.bosses ?? []).map((b) => ({ kind: "boss" as const, name: b.name, col: b.col, row: b.row })),
@@ -6150,7 +6182,7 @@ export class AtlasScene extends Phaser.Scene {
       this.devText.push(t);
     };
     for (const f of this.folk) label(f.s.x, f.s.y - 1.05 * CELL, f.npc.short ?? f.npc.name, "#f2d48a");
-    for (const e of this.local.exits) label((e.at.col + 0.5) * CELL, e.at.row * CELL, barred(e) ? `${e.name} (barred)` : e.name, "#9cdcff");
+    for (const e of this.local.exits) label((e.at.col + 0.5) * CELL, e.at.row * CELL, barred(e, this.local.area) ? `${e.name} (barred)` : e.name, "#9cdcff");
   }
 
   private devTalk(id: string): void {

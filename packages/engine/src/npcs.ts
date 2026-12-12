@@ -266,7 +266,7 @@ export const NPCS: readonly Npc[] = [
     name: "Brenna the Smith",
     short: "Brenna",
     area: "chapel",
-    at: { col: 73, row: 29 },
+    at: { col: 73, row: 53 },
     kind: "pawn",
     act: "hammer",
     // Each edge a little later, as Andre's titanite and Elden Ring's bell bearings: the better one once a boss falls.
@@ -386,7 +386,7 @@ export const NPCS: readonly Npc[] = [
       {
         when: ["trollKey"],
         area: "emberwood",
-        at: { col: 29, row: 44 },
+        at: { col: 29, row: 82 },
         talks: [
           {
             id: "bluff",
@@ -431,7 +431,7 @@ export const NPCS: readonly Npc[] = [
       {
         when: ["emberGateOpen"],
         area: "emberwood",
-        at: { col: 44, row: 68 },
+        at: { col: 44, row: 106 },
         talks: [
           {
             id: "watch",
@@ -465,7 +465,7 @@ export const NPCS: readonly Npc[] = [
     name: "Brother Fenn",
     short: "Fenn",
     area: "emberwood",
-    at: { col: 23, row: 64 },
+    at: { col: 23, row: 102 },
     kind: "monk",
     color: "purple",
     greet: "Peace. Walk on the needles, not the twigs.",
@@ -1193,7 +1193,7 @@ export const NPCS: readonly Npc[] = [
     name: "Mags the Peddler",
     short: "Mags",
     area: "burg",
-    at: { col: 37, row: 39 },
+    at: { col: 37, row: 88 },
     kind: "pawn",
     act: "gold",
     color: "yellow",
@@ -1225,7 +1225,7 @@ export const NPCS: readonly Npc[] = [
     name: "Hale of the Watch",
     short: "Hale",
     area: "burg",
-    at: { col: 51, row: 32 },
+    at: { col: 51, row: 81 },
     kind: "lancer",
     greet: "Living? Then sit a while.",
     part: "Mind the bridges.",

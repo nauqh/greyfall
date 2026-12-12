@@ -90,12 +90,12 @@ export const QUESTS: readonly Quest[] = [
   },
   {
     id: "highward",
-    to: "belfry",
+    to: "chapel",
     land: "Highward",
     tasks: [
       { text: "Pass in under Highward's walls", done: ["burgReached"], to: "burg" },
       { text: "Sit with the last of the Watch", done: ["hale.first"], to: "burg" },
-      { text: "Win the top of the Ramparts", icon: "attack", done: ["rampartBull"], to: "bullwall" },
+      { text: "Win the top of the Ramparts", icon: "attack", done: ["rampartBull"], to: "burg" },
       { text: "Push on toward the silent bell", done: ["chapelReached"], to: "chapel" },
       { text: "Clear the way out of the Belfry", icon: "attack", done: ["stoneWarden"] },
     ],
@@ -110,11 +110,11 @@ export const QUESTS: readonly Quest[] = [
   },
   {
     id: "emberKey",
-    to: "trollpit",
+    to: "emberwood",
     land: "Emberwood",
     tasks: [
       { text: "Get down into the wood", done: ["emberwoodReached"], to: "emberwood" },
-      { text: "Take the road the steward took", done: ["trollpitReached"] },
+      { text: "Take the road the steward took", done: ["minotaurMet"] },
       { text: "Recover what the steward ran off with", icon: "key", done: ["minotaur"] },
       { text: "Open what the key was cut for", done: ["keepReached"], to: "keep" },
       { text: "Hear out the sexton by the Keep's fire", done: ["bede.first"], to: "keep" },
@@ -454,11 +454,11 @@ export const QUESTS: readonly Quest[] = [
  *  the done. A quest's own id counts as a fact once it is done. */
 export function questLog(facts: ReadonlySet<Fact>): { quest: Quest; done: boolean; tasks: boolean[]; told: string[] }[] {
   const all = new Set(facts);
-  // A place on the road counts as reached once a later task is done: there is no getting past it otherwise, and saves
-  // from before places were kept have not reached them.
+  // A place on the road counts as reached, and a boss as met, once a later task is done: there is no getting past it
+  // otherwise, and saves from before places were kept have not reached them.
   const ticked = (t: Quest): boolean[] => {
     const held = t.tasks.map((s) => s.done.some((f) => all.has(f)));
-    return held.map((h, i) => h || (t.tasks[i]!.done.every((f) => f.endsWith("Reached")) && held.slice(i + 1).some(Boolean)));
+    return held.map((h, i) => h || (t.tasks[i]!.done.every((f) => f.endsWith("Reached") || f.endsWith("Met")) && held.slice(i + 1).some(Boolean)));
   };
   const done = (t: Quest): boolean => !!t.done?.some((f) => all.has(f)) || ticked(t).every(Boolean);
   for (const t of QUESTS) if (done(t)) all.add(t.id);

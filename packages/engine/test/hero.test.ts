@@ -235,7 +235,7 @@ describe("a land's weight", () => {
     const far = weighed("gnoll", FOES.gnoll!, "greyfall");
     expect([far.hp, far.attack, far.gold]).toEqual([163, 22, 29]);
     expect(weighed("troll", FOES.troll!, "greyfall")).toBe(FOES.troll);
-    const road = ["landing", "burg", "ramparts", "emberwood", "barrowmoor", "deeps", "greyfall"] as const;
+    const road = ["landing", "burg", "emberwood", "barrowmoor", "deeps", "greyfall"] as const;
     expect(road.map((a) => AREA_WEIGHT[a]!)).toEqual(road.map((a) => AREA_WEIGHT[a]!).sort((x, y) => x - y));
   });
 });

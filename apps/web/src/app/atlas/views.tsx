@@ -210,7 +210,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
     const from = now.current.area;
     const rest = d.kind === "rest";
     // Back into the area just left, or woken at a bonfire, the name is not announced again.
-    now.current.quiet = rest || d.to === now.current.cameFrom;
+    now.current.quiet = rest || d.to === now.current.cameFrom || d.to === from;
     now.current.cameFrom = rest ? undefined : from;
     now.current.area = d.to;
     setArea(d.to);

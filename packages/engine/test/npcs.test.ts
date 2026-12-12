@@ -41,7 +41,6 @@ describe("the merchants", () => {
     const given = NPCS.flatMap((n) => stations(n).flatMap((s) => (s.talks ?? []).flatMap((t) => [t.gives, t.throws].filter((i) => i !== undefined))));
     expect(new Set(sold).size).toBe(sold.length);
     expect([...new Set([...sold, ...given, ...GIFTS])].sort()).toEqual(Object.keys(ITEMS).sort());
-    expect(NPCS.filter((n) => n.shop && n.area === "ramparts")).toEqual([]);
   });
 });
 

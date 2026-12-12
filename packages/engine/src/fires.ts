@@ -3,8 +3,8 @@ import type { AreaId } from "./atlas.ts";
 
 export const FIRES: readonly { area: AreaId; col: number; row: number; name: string }[] = [
   { area: "harbour", col: 49, row: 56, name: "The Lower Town" },
-  { area: "emberwood", col: 117, row: 59, name: "Postern Crag" },
-  { area: "emberwood", col: 51, row: 33, name: "Cinder Ford" },
+  { area: "emberwood", col: 117, row: 97, name: "Postern Crag" },
+  { area: "emberwood", col: 51, row: 71, name: "Cinder Ford" },
   { area: "crags", col: 13, row: 51, name: "Crag Gate" },
   { area: "crags", col: 51, row: 65, name: "Tinker Town" },
   { area: "crags", col: 77, row: 14, name: "The Bridgehead" },
@@ -43,8 +43,8 @@ export const FIRES: readonly { area: AreaId; col: number; row: number; name: str
   { area: "saltreach", col: 17, row: 15, name: "Lighthouse Rock" },
   { area: "saltreach", col: 62, row: 49, name: "The Eel Pens" },
   { area: "landing", col: 46, row: 10, name: "Castaway's Camp" },
-  { area: "burg", col: 55, row: 35, name: "The Burg Square" },
-  { area: "ramparts", col: 77, row: 10, name: "The Wall Walk" },
-  { area: "chapel", col: 49, row: 16, name: "The Chapel" },
+  { area: "burg", col: 55, row: 84, name: "The Burg Square" },
+  { area: "burg", col: 119, row: 12, name: "The Wall Walk" },
+  { area: "chapel", col: 49, row: 40, name: "The Chapel" },
   { area: "keep", col: 27, row: 31, name: "The Bailey" },
 ];

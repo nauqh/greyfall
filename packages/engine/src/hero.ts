@@ -147,7 +147,6 @@ export const AREA_WEIGHT: Partial<Record<AreaId, number>> = {
   landing: 1,
   harbour: 1,
   burg: 1.1,
-  ramparts: 1.2,
   chapel: 1.3,
   emberwood: 1.4,
   saltreach: 1.5,

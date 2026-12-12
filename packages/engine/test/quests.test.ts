@@ -137,9 +137,10 @@ describe("questLog", () => {
 
   it("names only bosses that guard a way", () => {
     const guards = new Set<string>();
-    for (const id of ["ring", "bullwall", "belfry", "trollpit", "barrow", "web", "throne"] as AreaId[]) for (const e of areaMap(id).exits) if (e.guard) guards.add(e.guard);
+    for (const id of ["ring", "burg", "chapel", "emberwood", "barrow", "web", "throne"] as AreaId[]) for (const e of areaMap(id).exits) if (e.guard) guards.add(e.guard);
     for (const k of ["troll", "rampartBull", "stoneWarden", "minotaur", "barrowKing", "weaver", "warlord"]) expect(guards).toContain(k);
-  });
+    // Builds seven maps cold, two of them whole wards grown together.
+  }, 20_000);
 
   it("can reach every quest's area from Lanternport once its after holds", () => {
     const facts = new Set<string>(["troll", "minotaur", "barrowKing", "weaver", "greyfallReached", "oldBamboo", "bambooDead", "sunSentinel", "bede.first"]);
@@ -157,8 +158,8 @@ describe("wayOn", () => {
   const none = new Set<string>();
 
   it("names the first way out on the road", () => {
-    expect(wayOn("chapel", "belfry", none)?.name).toBe("The Bell Stair");
-    expect(wayOn("harbour", "belfry", none)?.name).toBe("Burg Gate");
+    expect(wayOn("burg", "chapel", none)?.name).toBe("Chapel Door");
+    expect(wayOn("harbour", "chapel", none)?.name).toBe("Burg Gate");
   });
 
   it("takes a shortcut only once opened", () => {

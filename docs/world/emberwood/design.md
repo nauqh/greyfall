@@ -272,5 +272,7 @@ bend.
 | Name | Target | Where | Kind |
 | --- | --- | --- | --- |
 | Ember Gate | harbour | the Palisade, south edge (40, 70) | gate, `opens: "emberGateOpen"` |
-| The Postern | belfry | just past the Postern Crag crown's north lip (113, 53); arrivals stand on the crown | open, plain |
-| The Ash Road | trollpit | the Ash Road's head, north edge (62, 1) | open |
+| The Postern | chapel | just past the Postern Crag crown's north lip (113, 53); arrivals stand on the crown | open, plain |
+| Crag Stair | crags | the Ember Hollow's north edge, past the Bull | open, `guard: "minotaur"` |
+
+The Ash Road is no longer a way out: its head runs on into the Ember Hollow, grown onto the wood's north shore (`emberHollow()` and `annex()`), with fog where the road comes out of the pines. The wood's builder cells are as drawn here; on the played map they sit 38 rows lower, under the hollow.

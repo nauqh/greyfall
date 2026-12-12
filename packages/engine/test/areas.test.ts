@@ -1,12 +1,16 @@
 import { describe, expect, it } from "vitest";
 
-import { FLYING, MAPPED_AREAS, NPCS, STRAT_COLS, canStep, clearOfHigher, SEA_KINDS, areaMap, cellKey, footprint, isSlope, isWalkable, level, solidCells, stairLean, stepsFrom, useIsland, type Cell } from "../src/index.ts";
+import { FLYING, MAPPED_AREAS, NPCS, STRAT_COLS, canStep, clearOfHigher, SEA_KINDS, areaMap, cellKey, footprint, isSlope, isWalkable, level, solidCells, stairLean, stepsFrom, useIsland, type AreaMap, type Cell } from "../src/index.ts";
 
-function reach(from: Cell, shut: ReadonlySet<number> = new Set()): Set<number> {
+/** Walked from `from`, and with `m`, across its ways from one spot of the map to another (a ladder, a tower stair). */
+function reach(from: Cell, shut: ReadonlySet<number> = new Set(), m?: AreaMap): Set<number> {
   const seen = new Set([cellKey(from)]);
   const queue = [from];
+  const ways = (m?.exits ?? []).filter((e) => e.to === m!.area);
   for (let i = 0; i < queue.length; i++) {
-    for (const n of stepsFrom(queue[i]!)) {
+    const here = queue[i]!;
+    const across = ways.filter((e) => Math.max(Math.abs(e.at.col - here.col), Math.abs(e.at.row - here.row)) <= 1).flatMap((e) => ways.filter((o) => o.name === e.name && o !== e).map((o) => o.at));
+    for (const n of [...stepsFrom(here), ...across]) {
       if (seen.has(cellKey(n)) || shut.has(cellKey(n))) continue;
       seen.add(cellKey(n));
       queue.push(n);
@@ -27,7 +31,7 @@ it.each(MAPPED_AREAS)("leaves every way out, fire, note and dweller of %s in rea
   const m = areaMap(id);
   useIsland(m.island);
   const shut = new Set([...solidCells(m)].map((k) => cellKey({ col: Number(k.split(",")[0]), row: Number(k.split(",")[1]) })));
-  const seen = reach(m.entry, shut);
+  const seen = reach(m.entry, shut, m);
   const byOne = (c: Cell) => [-1, 0, 1].some((dr) => [-1, 0, 1].some((dc) => seen.has(cellKey({ col: c.col + dc, row: c.row + dr }))));
   for (const e of m.exits) expect(byOne(e.at), `${id} exit ${e.name}`).toBe(true);
   for (const f of m.fires) expect(byOne(f), `${id} fire ${f.col},${f.row}`).toBe(true);
@@ -54,7 +58,7 @@ describe.each(MAPPED_AREAS)("the %s area map", (id) => {
   it("is a whole rectangle of tiles, every exit and every height walkable from the entry", () => {
     expect(m.island.rows.every((l) => l.length === m.island.rows[0]!.length)).toBe(true);
     useIsland(m.island);
-    const all = reach(m.entry);
+    const all = reach(m.entry, new Set(), m);
     for (const e of m.exits) expect(all.has(cellKey(e.at)), `${e.name} at ${e.at.col},${e.at.row}`).toBe(true);
     m.island.rows.forEach((line, r) =>
       [...line].forEach((ch, c) => {
@@ -154,11 +158,11 @@ describe("the Emberwood", () => {
     const byOne = (c: Cell) => [-1, 0, 1].some((dr) => [-1, 0, 1].some((dc) => seen.has(cellKey({ col: c.col + dc, row: c.row + dr }))));
     expect(byOne(pile.lever!.at), "the horn").toBe(true);
     expect(byOne(m.fires.find((f) => f.row < pile.cells[0]!.row && Math.abs(f.col - pile.cells[0]!.col) < 10)!), "the ford's fire").toBe(true);
-    expect(seen.has(cellKey(m.exits.find((e) => e.name === "The Ash Road")!.at)), "the Ash Road").toBe(true);
+    expect(byOne(m.arena!.gate[0]!), "the hollow's fog up the Ash Road").toBe(true);
   });
 
   it("keeps its three ways out by name", () => {
-    expect(m.exits.map((e) => [e.name, e.to])).toEqual([["Ember Gate", "harbour"], ["The Postern", "belfry"], ["The Ash Road", "trollpit"]]);
+    expect(m.exits.map((e) => [e.name, e.to])).toEqual([["Ember Gate", "harbour"], ["The Postern", "chapel"], ["Crag Stair", "crags"]]);
     expect(m.exits[0]!.opens).toBe("emberGateOpen");
   });
 });
@@ -190,7 +194,7 @@ describe.each(MAPPED_AREAS.filter((id) => areaMap(id).arena))("the %s arena", (i
   it("keeps the boss, its inside and every way out in reach once every shift has fired", () => {
     useIsland(m.island);
     const shut = new Set([...[...solidCells(m)].map((k) => cellKey({ col: Number(k.split(",")[0]), row: Number(k.split(",")[1]) })), ...shifted.map(cellKey)]);
-    const seen = reach(m.entry, shut);
+    const seen = reach(m.entry, shut, m);
     const near = (c: Cell, k = 1) => Array.from({ length: 2 * k + 1 }, (_, i) => i - k).some((dr, _, d) => d.some((dc) => seen.has(cellKey({ col: c.col + dc, row: c.row + dr }))));
     const byOne = (c: Cell) => near(c);
     expect(seen.has(cellKey(arena.inside)), "inside").toBe(true);
@@ -200,7 +204,7 @@ describe.each(MAPPED_AREAS.filter((id) => areaMap(id).arena))("the %s arena", (i
     // A swing within three tiles rings it.
     if (arena.bell) expect(near(arena.bell, 3), "the bell").toBe(true);
     // No shift strands ground that was reached before it: a hero standing there would be cut off.
-    const before = reach(m.entry, new Set([...solidCells(m)].map((k) => cellKey({ col: Number(k.split(",")[0]), row: Number(k.split(",")[1]) }))));
+    const before = reach(m.entry, new Set([...solidCells(m)].map((k) => cellKey({ col: Number(k.split(",")[0]), row: Number(k.split(",")[1]) }))), m);
     const stranded = [...before].filter((k) => !seen.has(k) && !shut.has(k));
     expect(stranded.map((k) => `${k % STRAT_COLS},${Math.floor(k / STRAT_COLS)}`), "ground cut off").toEqual([]);
   });

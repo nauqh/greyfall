@@ -7,13 +7,13 @@ import { KeyHints } from "./SidePanel";
 import { LandBanner } from "./TravelMap";
 import "./sack.css";
 
-/** What the quest log reads: the world flags, the bosses slain, the talks heard and the places reached (`harbourReached`),
- *  as the scene keeps them. */
+/** What the quest log reads: the world flags, the bosses slain, the talks heard, the places reached (`harbourReached`)
+ *  and the bosses met (`minotaurMet`), as the scene keeps them. */
 export function facts(): Set<string> {
   const kept = (key: string): string[] => JSON.parse(localStorage.getItem(key) ?? "[]");
   try {
     const board = JSON.parse(localStorage.getItem("greyfall.notices") ?? "{}");
-    return new Set<string>([...kept("greyfall.flags"), ...kept("greyfall.slain"), ...kept("greyfall.heard"), ...kept("greyfall.visited").map((a) => `${a}Reached`), ...noticeFacts(board)]);
+    return new Set<string>([...kept("greyfall.flags"), ...kept("greyfall.slain"), ...kept("greyfall.heard"), ...kept("greyfall.visited").map((a) => `${a}Reached`), ...kept("greyfall.met").map((k) => `${k}Met`), ...noticeFacts(board)]);
   } catch {
     return new Set();
   }
