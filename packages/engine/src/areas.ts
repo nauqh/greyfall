@@ -355,14 +355,8 @@ function annex(land: AreaMap, room: AreaMap, dc: number, dr: number, gate: reado
   const [ox, oy] = [Math.max(0, -dc), Math.max(0, -dr)];
   const [W, H] = [Math.max(lw, dc + rw) + ox, Math.max(lh, dr + rh) + oy];
   const a = shifted(land, ox, oy, W, H);
-  const s = shifted(room, dc + ox, dr + oy, W, H);
   // A room on its own grid is framed in woods to the edge: only a belt of them round its ground comes with it.
-  const ground = (c: number, r: number): boolean => !"~T".includes(s.island.rows[r]?.[c] ?? "~");
-  const belt = (c: number, r: number): boolean => {
-    for (let y = r - 3; y <= r + 3; y++) for (let x = c - 3; x <= c + 3; x++) if (Math.hypot(x - c, y - r) <= 3.2 && ground(x, y)) return true;
-    return false;
-  };
-  const b = { ...s, island: { ...s.island, rows: s.island.rows.map((l, r) => [...l].map((ch, c) => (ch === "T" && !belt(c, r) ? "~" : ch)).join("")) } };
+  const b = unframed(shifted(room, dc + ox, dr + oy, W, H));
   const code = land.areaAt.join("").replace(/-/g, "")[0]!;
   // A room's quarter sharing a name with one of the land's (its road in) becomes that one.
   const extra: District[] = [];
@@ -392,6 +386,74 @@ function annex(land: AreaMap, room: AreaMap, dc: number, dr: number, gate: reado
     locks: [...(a.locks ?? []), ...(b.locks ?? [])],
     ...(b.arena && { arena: { ...b.arena, gate: gate.map(at) } }),
   };
+}
+
+/** Woods reached from the map's edge through open water and woods out of reach of any ground, turned to open water:
+ *  a map framed in woods out to its edge keeps only a belt of them, wandering two to four deep, and woods inside it stay. */
+function unframed(m: AreaMap): AreaMap {
+  const src = m.island.rows;
+  const [W, H] = [src[0]!.length, src.length];
+  const ground = (c: number, r: number): boolean => !"~T".includes(src[r]?.[c] ?? "~");
+  // noise() hardly changes down a column; a transposed second read makes the belt's depth wander both ways.
+  const [a, b] = [noise(`${m.area}:belt`, 4), noise(`${m.area}:belt:across`, 4)];
+  const far = (c: number, r: number): boolean => {
+    const reach = 3 + (a(c, r) + b(r, c)) * 1.1;
+    for (let y = r - 5; y <= r + 5; y++) for (let x = c - 5; x <= c + 5; x++) if (Math.hypot(x - c, y - r) <= reach && ground(x, y)) return false;
+    return true;
+  };
+  const seen = new Set<number>();
+  const queue: Cell[] = [];
+  const take = (col: number, row: number): void => {
+    const ch = src[row]?.[col];
+    if (ch === undefined || seen.has(row * W + col) || !(ch === "~" || (ch === "T" && far(col, row)))) return;
+    seen.add(row * W + col);
+    queue.push({ col, row });
+  };
+  for (let c = 0; c < W; c++) (take(c, 0), take(c, H - 1));
+  for (let r = 0; r < H; r++) (take(0, r), take(W - 1, r));
+  for (let i = 0; i < queue.length; i++) for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) take(queue[i]!.col + dc, queue[i]!.row + dr);
+  const out = (rows: readonly string[], water: string): string[] => rows.map((l, r) => [...l].map((ch, c) => (seen.has(r * W + c) && src[r]![c] === "T" ? water : ch)).join(""));
+  return { ...m, island: { ...m.island, rows: out(src, "~") }, areaAt: out(m.areaAt, "-"), districtAt: out(m.districtAt, "-") };
+}
+
+/** Lowland and woods on the open water bitten back into bays up to three deep, so a shore laid along its old map's
+ *  frame wanders; nothing within two tiles of a building, folk, road, fire, way out, note or fence is touched. */
+function frayed(m: AreaMap): AreaMap {
+  const rows = m.island.rows.map((l) => [...l]);
+  const spare = new Set<string>();
+  const hold = (c: Cell): void => {
+    for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) spare.add(`${Math.round(c.col) + dc},${Math.round(c.row) + dr}`);
+  };
+  for (const c of [...m.props, ...m.fires, ...m.roads, ...m.decks, m.entry, ...m.exits.flatMap((e) => [e.at, ...(e.arrive ? [e.arrive] : [])]), ...(m.notes ?? []).map((n) => n.at)]) hold(c);
+  for (const d of m.dwellers) [d, ...(d.to ? [d.to] : [])].forEach(hold);
+  for (const f of m.fences) for (let r = f.row; r < f.row + f.h; r++) for (let c = f.col; c < f.col + f.w; c++) hold({ col: c, row: r });
+  const [a, b] = [noise(`${m.area}:shore`, 2.5), noise(`${m.area}:shore:across`, 2.5)];
+  const bite = (c: number, r: number): number => (a(c, r) + b(r, c)) * 0.7;
+  for (const below of [0.1, -0.3, -0.6]) {
+    const out = rows.flatMap((line, r) =>
+      line.flatMap((ch, c) => (".T".includes(ch) && !spare.has(`${c},${r}`) && bite(c, r) < below && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dc, dr]) => rows[r + dr!]?.[c + dc!] === "~") ? [[c, r] as const] : [])),
+    );
+    for (const [c, r] of out) rows[r]![c] = "~";
+  }
+  const water = (src: readonly string[], none: string): string[] => src.map((l, r) => [...l].map((ch, c) => (rows[r]![c] === "~" && m.island.rows[r]![c] !== "~" ? none : ch)).join(""));
+  return { ...m, island: { ...m.island, rows: rows.map((l) => l.join("")) }, areaAt: water(m.areaAt, "-"), districtAt: water(m.districtAt, "-") };
+}
+
+/** Each height's top, and its stairs with the table to their right and to their left, lowland first. */
+const RISE = [".#^45", " <[{(", " >]})"] as const;
+
+/** A map stood `n` heights higher, stairs and all: a ward on the hill above the one it is grown onto. */
+function lifted(m: AreaMap, n: number): AreaMap {
+  const up = (ch: string): string => {
+    for (const set of RISE) {
+      const i = set.indexOf(ch);
+      if (i < 0 || ch === " ") continue;
+      if (i + n >= set.length) throw new Error(`${m.area} cannot stand ${n} higher: ${ch}`);
+      return set[i + n]!;
+    }
+    return ch;
+  };
+  return { ...m, island: { ...m.island, rows: m.island.rows.map((l) => [...l].map(up).join("")) } };
 }
 
 /** How a merge moved a map's cells, in order, so a save's `area:col,row` keys follow: `from`'s play cells are now `to`'s,
@@ -5742,13 +5804,14 @@ function sunhall(): AreaMap {
   return { ...tier, area: "sunhall", entry: { col: 4, row: 15 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes, arena };
 }
 
-/** The Outer Burg: the Lower Burg, the Ramparts north of it up the Rampart Gate's road, and the Bull's Wall on east
- *  off the walk, fogged where the walk comes onto it; the Ladder drops from the wall to the Burg's square. */
+/** The Outer Burg: the Lower Burg, the Ramparts north of it two heights up, level with the Burg's crest where the
+ *  Rampart Gate's road runs on, and the Bull's Wall on east off the walk, fogged where the walk comes onto it; the
+ *  Ladder drops from the wall to the Burg's square. */
 const outerBurg = (): AreaMap =>
-  annex(annex(burg(), ramparts(), 42, -47, [], ["The Ladder"]), bullwall(), 123, -2, [7, 8, 9, 10].map((row) => ({ col: 5, row })), ["The Ladder"]);
+  annex(annex(frayed(unframed(burg())), lifted(ramparts(), 2), 42, -47, [], ["The Ladder"]), lifted(bullwall(), 2), 123, -2, [7, 8, 9, 10].map((row) => ({ col: 5, row })), ["The Ladder"]);
 
 /** The Chapel Ward, its Belfry over the bell roof, up the Bell Stair and fogged where the stair comes into the loft. */
-const chapelWard = (): AreaMap => annex(chapel(), belfry(), 0, -24, [10, 11, 12, 13].map((row) => ({ col: 24, row })), ["The Bell Stair"]);
+const chapelWard = (): AreaMap => annex(frayed(unframed(chapel())), belfry(), 0, -24, [10, 11, 12, 13].map((row) => ({ col: 24, row })), ["The Bell Stair"]);
 
 const BUILT: Partial<Record<AreaId, () => AreaMap>> = { harbour, emberwood, crags, greyfall, gilded, steps, undercroft, deeps, hollow, barrowmoor, fen, saltreach, landing, burg: outerBurg, chapel: chapelWard, ring, keep: keepArea, barrow, web, shellisle, throne, peak, sunhall };
 
@@ -5759,7 +5822,7 @@ export const MAPPED_AREAS = Object.keys(BUILT) as AreaId[];
 const made = new Map<AreaId, AreaMap>();
 
 /** Areas up on the hill or deep in the wood, not on the shore: the sea round them is woods instead. */
-const HILL: ReadonlySet<AreaId> = new Set(["burg", "chapel", "keep", "throne", "peak"]);
+const HILL: ReadonlySet<AreaId> = new Set(["keep", "throne", "peak"]);
 
 /** Every tile of open sea reached from the map's edge (above row `top`, if given) turned to woods of the nearest
  *  district's kind; a pond stays water. */

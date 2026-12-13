@@ -167,6 +167,15 @@ describe("the Emberwood", () => {
   });
 });
 
+// The Ladder joins the wall to the square only once the boar falls: the climb to him is on foot.
+it("walks the Outer Burg from its gate up through the Ramparts to the Bull's Wall's fog", () => {
+  const m = areaMap("burg");
+  useIsland(m.island);
+  const shut = new Set([...solidCells(m)].map((k) => cellKey({ col: Number(k.split(",")[0]), row: Number(k.split(",")[1]) })));
+  const seen = reach(m.exits.find((e) => e.name === "Burg Gate")!.at, shut);
+  expect(m.arena!.gate.some((c) => [-1, 0, 1].some((dc) => seen.has(cellKey({ col: c.col + dc, row: c.row })))), "the fog").toBe(true);
+});
+
 describe.each(MAPPED_AREAS.filter((id) => areaMap(id).arena))("the %s arena", (id) => {
   const m = areaMap(id);
   const arena = m.arena!;

@@ -428,6 +428,14 @@ tests are in [atlas-map.md](atlas-map.md); the bar a land is held to now is
   reloads the same area and the scene lands at the end not left
   (`greyfall.viaAt`); a guard on one is not lifted by a fire lit past it,
   there being none.
+  First laid, the Ramparts' streets were lowland against the Burg's crest
+  three heights up, and a stair cannot climb off a table's north side
+  (it lands a row south), so there was no walking up; the Ramparts and
+  the Bull's Wall now stand two heights higher (`lifted()`), level with
+  the crest. The two wards are no longer hill areas framed in woods to
+  the edge: `unframed()` turns woods out of reach of ground to sea, a
+  belt two to four deep left, and `frayed()` bites the old frames'
+  ruled shores into bays, so each ward is its own shape in the sea.
   For a time, the hub moved off the town to Lantern Point, a headland in
   the south-east corner (Firelink is a ledge at the edge, not the middle):
   the Shore Road from Tidewake lands on it, the lighthouse fire is the
