@@ -46,5 +46,5 @@ export const FIRES: readonly { area: AreaId; col: number; row: number; name: str
   { area: "burg", col: 119, row: 84, name: "The Burg Square" },
   { area: "burg", col: 183, row: 12, name: "The Wall Walk" },
   { area: "burg", col: 234, row: 77, name: "The Chapel" },
-  { area: "burg", col: 27, row: 69, name: "The Bailey" },
+  { area: "burg", col: 32, row: 55, name: "The Courtyard" },
 ];

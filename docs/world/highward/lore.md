@@ -228,56 +228,47 @@ wall still, and a goblin chief keeps the boar.
 
 ## The Keep
 
-The Keep alone held. It is Highward's crown, over the Ramparts: its hall on its rock over the
-bailey, its wall, and its lift to the watch posts on Cloudstair. The steward
-barred the Keep Gate behind him and went out with the Ember Key; the household
-he left kept on, short of everything but work.
+The Keep alone held. It is Highward's crown, an inner castle after the
+pattern of the old kings' holds: a barbican onto an outer bailey, a ring of
+wall round a courtyard, and the hall and its bergfried on the rock at the
+top. Its lift ran to the watch posts on Cloudstair. The steward barred the
+Keep Gate behind him and went out with the Ember Key; the household he left
+kept on, short of everything but work.
 
-- **The Keep Gate.** The bastion off the bailey's east face, a tower either
+- **The Keep Gate.** The barbican off the bailey's east face, a tower either
   side of the road, the porters' lodges behind. One of Corwin's boys keeps the
   north tower and watches the Burg's road.
-- **The Gate Road.** From the gate to the square under the Granary's rock,
-  lanterns in pairs, the stores in a row along the Kitchen Yard's rim.
-- **The Stable Yard.** Sunk by the gate. The garrison's horses went to
-  Kingsrest with the forty; the stalls are empty, and a boy still hauls hay.
-- **The Square.** The Keep's fire under the great oak, the steward's row along
-  its north side. Corwin stands at its west rim over the Drill Yard. Grain goes
-  across it from the Granary to the kitchens.
-- **The Smithy.** Sunk in its pit under the Armoury: the forge and the smith,
-  who puts edges on the boys' blades, which they have never needed. Wood for
-  his fire comes up from the woodlot.
-- **The Armoury.** The arms in their stores, carried down to the barracks one
-  armful at a time. Ansel's stair goes up from it to the wall.
-- **The Granary.** The Keep's stores on their rock over the square, what the
-  Keep held out on.
-- **The Steward's Ledge.** His household on its ledge over the square, his own
-  house the empty one.
-- **The Hall Lane.** North from the square, past the steward's pen of sheep
-  kept against the siege, lanterns in pairs up to the Hall Stair. The Long Lane
-  runs east from it under the hall's court to the Armoury.
+- **The outer bailey.** The castle's working ward, round the ring of wall:
+  the Smithy and the Armoury on its east side, the Granary and the steward's
+  household round the square, the servants' houses in rows along its rims.
+  The steward's pen of sheep, kept against the siege, on its west side.
+- **The Stable Yard.** Sunk by the gate. The horses went to Kingsrest with
+  the forty; a boy still hauls hay to the empty stalls.
 - **The garrison.** On its ledge over the Drill Yard: the butts, the stores
   and the barracks Corwin keeps, in one line along the rim.
-- **The Chapel Close.** The Keep's chapel on its knoll and its brother at the
-  door. The steward's order is nailed up at the foot of its stair, where the
-  household would read it.
 - **The Drill Yard.** Sunk under the garrison. Corwin drills his boys with
   broom handles.
-- **The woodlot.** The low lane under the woods, the woodcutters felling at the
-  edge and stacking by their hut.
-- **The Kitchen Yard.** Sunk south of the square: the kitchens in a row, the
-  meat racks, the butcher at the steward's sheep, wood carried in off the lane,
-  and the hall's dinner carried up to an empty hall.
-- **The hall.** The steward's hall on its own rock, a court before it with its
-  buttery and two guards at an empty door.
-- **The wall.** Along the north rim, its towers empty. The West Walk runs from
-  the hall's court to the Watch Lift; the east run is Ansel's, alone, up from
-  the Armoury.
-- **The lookout.** At the wall's east end, over everything east.
-- **The Sally Port.** The stair down off the lookout to the Ramparts' Gate
-  Yard, so the Keep could send men onto the wall without the Burg. The
-  steward barred it with the rest.
-- **The Watch Lift.** The winding tower at the West Walk's end, the lift
+- **The Kitchen Yard.** Sunk south of the square: the kitchens, the butcher
+  at the steward's sheep, and the hall's dinner carried up to an empty hall.
+- **The woodlot.** On the terraces down to the shore, the woodcutters felling
+  and stacking by their hut.
+- **The Chapel Close.** The Keep's chapel on its knoll in the bailey's west,
+  its brother at the door. The steward's order is nailed up at the foot of its
+  stair, where the household would read it.
+- **The inner gate.** Through the ring of wall, a tower either side, a boy on
+  each.
+- **The courtyard.** Inside the ring: the Keep's fire under the great oak,
+  where the lances train at the butts.
+- **The wall-walk.** The ring of wall itself, up the landings either side of
+  the courtyard, a tower at each corner. Its east run is Ansel's, alone.
+- **The hall.** The steward's hall on the rock on the ring's north side, the
+  bergfried beside it, the buttery, two guards at an empty door.
+- **The Watch Lift.** The winding tower at the wall-walk's west end, the lift
   chained from above.
+- **The lookout.** At the wall-walk's east end, over everything east.
+- **The Sally Port.** The stair down through the lookout's tower to the
+  Ramparts' Gate Yard, so the Keep could send men onto the wall without the
+  Burg. The steward barred it with the rest.
 
 Each place and each height in it, and why the wanderer goes there. Heights
 count up from the sunk yards'.
@@ -285,27 +276,18 @@ count up from the sunk yards'.
 | Place | Height | Why go there |
 | --- | --- | --- |
 | The Keep Gate | the bailey, one up | The way in from the Burg's west alley, and the way back out, a boy keeping it. |
-| The Keep Gate | the north bastion, two up | A stair at its outer corner; the boy on the tower and the Burg's road below. |
-| The Keep Gate | the south bastion, two up | Gold behind its tower, up the stair at its outer corner. |
-| The Gate Road | one up | From the gate to the fire; the porters' lodges, the stores, the stairs down to the Stable Yard and the Smithy. |
-| The Stable Yard | sunk | Gold in the corner past the empty stalls; the low lane on to the kitchens. |
-| The Smithy | sunk, its pit | The smith at the anvil, wood carried in; its stair up to the road. |
-| The Square | one up | The Keep's fire; Corwin at its west rim, to hire a lance; every way in the Keep starts here. |
-| The Armoury | one up | Arms carried to the barracks, gold in its corner, and Ansel's stair up to the wall. |
-| The Granary | its rock, two up | Gold among the stores, up the stair off the Granary Lane. |
-| The Steward's Ledge | two up | Gold in his empty house, and the square from above; up the stair off the Hall Lane. |
-| The Hall Lane and the Long Lane | one up | The way from the square to the Hall Stair, the chapel's stair and the Armoury; the steward's pen. |
-| The garrison | its ledge, two up | The barracks, the butts and the drill seen from above; up the stair off the Hall Lane. |
-| The Chapel Close | its knoll, two up | The steward's order at its stair foot, gold by the chapel, the brother at the door. |
-| The Drill Yard | sunk | The boys at drill, down the stair off the square; the low lane on. |
-| The woodlot | sunk | The woodcutters at work, and the lane through to the Kitchen Yard. |
-| The Kitchen Yard | sunk | The cooks and the butcher, gold in its east corner; the lane on to the Stable Yard's stair closes the loop. |
-| The hall's court | two up | The Hall Stair up from the lane; the guards, the buttery, the dinner carried up. |
-| The hall | its rock, three up | The hall itself, and gold behind it, up the stair off the court. |
-| The West Walk | two up | The way from the court along the wall to the Watch Lift, past its tower. |
-| The Watch Lift | three up | The lift's tower: once ridden down from Cloudstair, the road home from the sky. |
-| Ansel's wall | two up | Ansel, alone on the wall, up the Armoury's stair. |
-| The lookout | three up | The note, and the view east; the Sally Port down to the Ramparts' Gate Yard, unbarred from here: the shortcut back to the Burg's fire. |
+| The outer bailey | one up | The road from the gate to the square and the inner gate; the Smithy, the Armoury, the Granary, the steward's household. |
+| The Stable Yard | sunk | The empty stalls and the boy at the hay, down the stair off the bailey. |
+| The garrison | its ledge, two up | The barracks, the butts and the drill seen from above, up the stair off the bailey. |
+| The Drill Yard | sunk | The boys at drill, down the stair off the bailey; the terraces on to the woodlot. |
+| The Kitchen Yard | sunk | The cooks and the butcher, down the stair off the square. |
+| The woodlot | sunk | The woodcutters at work on the terraces over the shore. |
+| The Chapel Close | its knoll, two up | The steward's order at its stair foot, the brother at the door. |
+| The courtyard | one up | The Keep's fire; Corwin's lances at the butts; every way up the ring starts here. |
+| The wall-walk | two up | Round the ring from the landings: Ansel's east run, the towers, the courtyard and the bailey from above. |
+| The hall | its rock, three up | The hall and the bergfried, up the stair at either end of the rock. |
+| The Watch Lift | two up | The lift's tower: once ridden down from Cloudstair, the road home from the sky. |
+| The lookout | two up | The note, the view east, and the Sally Port down to the Ramparts, unbarred from here: the shortcut back to the Burg's fire. |
 
 ## Banner
 

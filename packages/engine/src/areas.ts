@@ -503,6 +503,8 @@ export const MOVED: readonly { from: string; to: string; dc: number; dr: number;
   { from: "burg", to: "burg", dc: -41, dr: 73, box: { x: 265, y: 0, w: 200, h: 24 } },
   { from: "burg", to: "burg", dc: -81, dr: 77, box: { x: 265, y: 24, w: 200, h: 200 } },
   { from: "burg", to: "burg", dc: 0, dr: -40 },
+  // The Keep rebuilt as an inner castle: its fire from the old bailey to the courtyard.
+  { from: "burg", to: "burg", dc: 5, dr: -14, box: { x: 27, y: 69, w: 1, h: 1 } },
 ];
 
 function pad(m: AreaMap, n: number): AreaMap {
@@ -580,6 +582,7 @@ export function groundColours(m: AreaMap): (number | null)[][] {
     [...l].map((g, c) => {
       const d = districtOf(m, c, r);
       if (!d) return null;
+      if (area.tiers && !d.gloom) return area.tiers[Math.max(1, heightOf(g)) - 1]!;
       if (rise !== null && !d.gloom) return worldShade(rise + heightOf(g));
       return d.palette[Math.min(d.palette.length - 1, Math.max(1, heightOf(g)) - 1)]!;
     }),
@@ -608,7 +611,7 @@ export function groundColours(m: AreaMap): (number | null)[][] {
   }
   shelves.sort((a, b) => a.lv - b.lv);
   for (const { lv, tiles } of shelves) {
-    if (districtOf(m, tiles[0]![0], tiles[0]![1])?.gloom) continue;
+    if (area.tiers || districtOf(m, tiles[0]![0], tiles[0]![1])?.gloom) continue;
     let best = out[tiles[0]![1]]![tiles[0]![0]]!;
     for (const [x, y] of tiles) {
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
@@ -1007,18 +1010,14 @@ function nearRaised(t: Builder, decks: readonly Cell[] = []): Set<string> {
 }
 
 /**
- * The Keep, the castle's crown: the castle between the Harbour and the Burg, its
- * gate off the Burg's west ward shut until the Ember Key is carried, and the one
- * ward of Highward that held. In through the Keep Gate's bastion on the east, along
- * the Gate Road past the porters' lodges, the Smithy sunk in its pit and the Stable
- * Yard sunk by the gate, under the Granary's rock to the square and the Keep's fire
- * under the great oak. Over the square the Steward's Ledge, and the garrison on its
- * ledge over the Drill Yard sunk where Corwin drills his boys; the low lane past the
- * woodlot to the Kitchen Yard, a loop back up. North up the Hall Lane past the
- * Chapel Close on its knoll to the Hall Stair, the hall's court, and the hall on its
- * own rock; the West Walk on to the Watch Lift's tower, shut until ridden down from
- * the sky. East along the Long Lane to the Armoury and the stair to the wall Ansel
- * keeps and its lookout.
+ * The Keep, the castle's crown, after Kingdom Come's Talmberg and Pirkstein: the inner castle at the top of the hill
+ * west of the Burg, the one ward of Highward that held, its gate shut until the Ember Key is carried. In through the
+ * Keep Gate's barbican on the east onto the outer bailey: the porters' lodges, the Smithy, the Armoury, the Granary
+ * and the steward's household round the square; the Stable Yard, the Kitchen Yard and the Drill Yard sunk under its
+ * rim, the garrison on its ledge over the drill, the Chapel Close on its knoll to the west, the woodlot on the
+ * terraces down to the shore. Through the inner gate in the ring of wall to the courtyard and the Keep's fire under
+ * the great oak; up the landings onto the wall-walk all round, the hall and the bergfried on their rock on its north
+ * side, the Watch Lift's tower at the walk's west end, the lookout at its east and the Sally Port down through it.
  */
 function keepArea(): AreaMap {
   const rng = makeRng("area:keep");
@@ -1028,177 +1027,152 @@ function keepArea(): AreaMap {
   const pinned = { fixed: true } as const;
   const wall = { ...blue, ...pinned } as const;
 
+  // The outer bailey (^), the ring of wall round the courtyard (4) with the hall's rock (5) on its north side, the
+  // yards and terraces sunk under the bailey's rim (#), the woodlot's woods on them (%).
   const land = [
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "TTTTTTTTTTTTTTTTTTTTTTTTTT555TTT555TTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "TTTTTTTTTTTTTT44T44TTTTTTT555TTT555TTTTT444TTTTTTTTTTTTTTTTTTTTT",
+    "TTTTTTTTTTTTTT444444444555555555555554444444TTTTTTTTTTTTTTTTTTTT",
+    "TTTTTTTTTTT^^444444444455555555555555444444444^^^TTTTTTTTTTTTTTT",
+    "TTTTTTTTT^^^^444444444455555555555555444444444^^^^TTTTTTTTTTTTTT",
+    "TTTTTTTT^^^^^444444444(55555555555555)444444444^^^TTTTTTTTTTTTTT",
+    "TTTTTTTT^^^^44444444444445555555555444444444444^^TTTTTTTTTTTTTTT",
+    "TTTTTTT^^^^^44444444444444455555544444444444444^TTTTTTTTTTTTTTTT",
+    "TTTTTT^^^^^^4444^^^^444444444444444444444^^^444^^^TTTTTTTTTTTTTT",
+    "TTTTTT^44^^^4444^^^^^^4444^^^^^^^^4444^^^^^^44444^^^TTTTTTTTTTTT",
+    "TTTTT^^4444^^444^^^^^{4444}^^^^^^{4444}^^^^^44444^^^^TTTTTTTTTTT",
+    "TTTTT^^4444^^444^^^^^^^^^^^^^^^^^^^^^^^^^^^444444^^^^TTTTTTTTTTT",
+    "TTTT^^44444^^4444^^^^^^^^^^^^^^^^^^^^^^^^^^444444^^^^^^TTTTTTTTT",
+    "TTTT^^44444^^^444^^^^^^^^^^^^^^^^^^^^^^^^^^444444^^^^^^TTTTTTTTT",
+    "TTTT^^^4444^^^444^^^^^^^^^^^^^^^^^^^^^^^^^^^444^^^^^^^^^TTTTTTTT",
+    "TTTTT^^4444}^^44^^^^^^^^^^^^^^^^^^^^^^^^^^^^444^^^^^^^^^^TTTTTTT",
+    "TTTTT^^^^^^^^444^^^^^^^^^^^^^^^^^^^^^^^^^^^^444^^^^^^^^^^TTTTTTT",
+    "TTTT^^^^^^^^^444^^^^4444^^^^^^^^^^^4444^^^^^444^^^^^^^^^^^TTTTTT",
+    "TTTT^^^^^^^^^444444444444444^^^4444444444444444^^^^^^^^^^^TTTTTT",
+    "TTT^^^^^^^^^^444444444444444^^^4444444444444444^^^^^^^^^^^TTTTTT",
+    "TTT^^^^^^^^^{444444444444444^^^4444444444444444}^^^^^^^^^^^TTTTT",
+    "TTT^^^^44^^^^^^^^^4444^^^^^^^^^^^^^^4444^^^^^^^^^^^^^^^^^^^TTTTT",
+    "TTTT^^4444444444^^4444^^^^^^^^^^^^^^4444^^^^^^^^^^^^^^^^^^^TTTTT",
+    "TTTT^44444444444^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^TTTTT",
+    "TTT^{44444444444^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^TTTT",
+    "TTT^^^4444444444}^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^TTT",
+    "TTTT^^^^^##^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^TTT",
+    "TTTT^^^^^##########^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^TTT",
+    "TTTTT^^^##########[^^^^^^^^^^^^^##^^^^^^^^^^^^^^^^^^^^^^^^^^^TTT",
+    "TTTTT^^^############^^^^^^^^^^^########^^^^^^^^##^^^^^^^^^^^^TTT",
+    "TTTTTT##############^^^^^^^^^^########[^^^^^^^########^^^^^^^TTT",
+    "TTTTTT#############^^^^^^^^^^^^#########^^^^^#########^^^^^^TTTT",
+    "TTTTTTT############^^^^^^^####^########^^^^^^^########^^^^^TTTTT",
+    "TTTTTTTT########^^^^^^^^^^]############^^^^^^^]#######^^^^^TTTTT",
+    "TTTTTTTT#######[^^^^^###############^^^^^################TTTTTTT",
+    "TTTTTTTTT#########%%%####################%%#############TTTTTTTT",
+    "TTTTTTTTTTT######%%%%%##################%%%%##########TTTTTTTTTT",
+    "TTTTTTTTTTTTT#####%%%####################%%########TTTTTTTTTTTTT",
+    "TTTTTTTTTTTTTTTT###############################TTTTTTTTTTTTTTTTT",
+    "TTTTTTTTTTTTTTTTTTTT#######TTTTTT###########TTTTTTTTTTTTTTTTTTTT",
+    "TTTTTTTTTTTTTTTTTTTTTT####TTTTTTTTT#######TTTTTTTTTTTTTTTTTTTTTT",
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-    "TTTTTTTTTTTTTTTTTTTTTTTTTTTT44444TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-    "TTTTTTTTTT444TTTTTT^^^^TTT444444444TTTT^^^TT444TTTTTTTTTTTTTTTTT",
-    "TTTTTTTTT44444^^^^TT^^^^T44444444444TT^^^^^^4444TTTTTTTTTTTTTTTT",
-    "TTTTTTTTT44444}^^^^^^^^^T444444444444^^^^^^^4444TTTTTTTTTTTTTTTT",
-    "TTTTTTTTTT4444^^^^^^^^^^T444444444444^^^^^^^44444TTTTTTTTTTTTTTT",
-    "TTTTTTTTT44444###^^####^^^444444444^^^^^^^^{44444TTTTTTTTTTTTTTT",
-    "TTTTTTTTTT444####^^####^^^^^444444444^^^^^^^^444TTTTTTTTTTTTTTTT",
-    "TTTTT^^^^^^#########^^^^^^^^^^^^^4444^^^^^^^TTTTTTTTTTTTTTTTTTTT",
-    "TTTT^^^^^^^#########^^^^^^^^^^^^{4444^^^^^^TTTTTTTTTTTTTTTTTTTTT",
-    "TTT^^^^^^^^##########^^^^^^^^^^^444^^^^^^^TTTTTTTTTTTTTTTTTTTTTT",
-    "TTT^^^^^^^^]#########[^^^^^^^^444####^^^^^TTTTTTTTTTTTTTTTTTTTTT",
-    "TTT^^^^^^^^############^^^^^^#########^^^^^TTTTTTTTTTTTTTTTTTTTT",
-    "TTTT^^^^^^################^^###########^^^]####TTTTTTTTTTTTTTTTT",
-    "TTTT^^^^^^#######################################TTTTTTTTTTTTTTT",
-    "TTTTT^^^^^###########^^^^########^^^^################TTTTTTTTTTT",
-    "TTTTT################^^^^^^^####^^^^^^^#############TTTTTTTTTTTT",
-    "TTTTT######^^^#######^^^^^^^####^^^^^^^^#############TTTTTTTTTTT",
-    "TTTTT###^^^^^^######[^^^^^^####^^^^^^^^^############TTTTTTTTTTTT",
-    "TTTTT^^^^^^^^^^^#####^^^^^#####[^^^^^^^############TTTTTTTTTTTTT",
-    "TTTTTT^^^^^^^^^^]####^^^^######^^^^^^^###########TTTTTTTTTTTTTTT",
-    "TTTTTT^^^^^^^^^^^#############^^^^^^############TTTTTTTTTTTTTTTT",
-    "TTTTT^^^^^^^^^^^^############^^^^^^^###.....######TTTTTTTTTTTTTT",
-    "TTTTT^^^^^^^^^^^#############^^^^^^##.........########TTTTTTTTTT",
-    "TTTTT#^^^^^^^^^##############^^^^^^##........<######[^^^^TTTTTTT",
-    "TTTTTTT^^^^^##################^^^^^##........########^^^^^TTTTTT",
-    "TTTTTTT#####.....################^^###.....###########^^^^#TTTTT",
-    "TTTTTTTTTTT........##################################^^^^####TTT",
-    "TTTTTTTTTT..........###########################################T",
-    "TTTTTTTTTT...........###########...############################T",
-    "TTTTTTTTT............<#####..###.....##########################T",
-    "TTTTTTTTT.............###.............######...#######^^^^#TTTTT",
-    "TTTTTTTTTT...........###.............tttt......######^^^^^TTTTTT",
-    "TTTTTTTTT...........##...............tttt..........##^^^^#TTTTTT",
-    "TTTTTTTTTT.........###...............tttt...........#[^^^TTTTTTT",
-    "TTTTTTTTTT.........##................ttt............###TTTTTTTTT",
-    "TTTTTTTTTTTT........................................<#TTTTTTTTTT",
-    "TTTTTTTTTTTTTTT......................................TTTTTTTTTTT",
-    "TTTTTTTTTTTTTTTTTTT........T......................TTTTTTTTTTTTTT",
-    "TTTTTTTTTTTTTTTTTTTTTT....TTTT.........TT.......TTTTTTTTTTTTTTTT",
-    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT.....TTTTTT...TTTTTTTTTTTTTTTTTT",
-    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT...TTTTTTTTTTTTTTTTTTTTTTTTTTTT",
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
   ];
-  // Woods ("t") walled in by the bailey are land, or they would stay sea.
-  land.forEach((line, r) =>
-    [...line].forEach((ch, c) => ch === "T" || (t.ground("burg", c, r, 1, 1), ch === "t" ? t.put(c, r, "T") : stamp(t, [ch], c, r))),
-  );
-  edgeWay(t, { col: 59, row: 30 }, { col: 62, row: 30 }, 2);
-  t.road([62, 30], [24, 30], [19, 24], [18, 17], [16, 15], [20, 13]);
-  t.road([23, 12], [31, 10]);
-  t.road([28, 28], [30, 21]);
-  t.road([47, 29], [46, 23], [43, 16]);
-  t.road([48, 31], [53, 36]);
+  land.forEach((line, r) => [...line].forEach((ch, c) => ch === "T" || (t.ground("burg", c, r, 1, 1), ch === "%" ? t.put(c, r, "%") : stamp(t, [ch], c, r))));
+  edgeWay(t, { col: 59, row: 29 }, { col: 62, row: 29 }, 3);
+  // The road in from the barbican to the square, through the inner gate to the fire; the bailey's lanes off it.
+  t.road([62, 29], [44, 29], [33, 26], [29, 24], [29, 15]);
+  t.road([44, 29], [49, 22], [49, 14]);
+  t.road([33, 26], [20, 22], [12, 20]);
 
-  // The Keep Gate's bastion: a tower either side of the road, a lantern at each stair's foot, one of Corwin's boys on
-  // the north tower looking down the Burg's road; the porters' lodges behind it.
-  for (const r of [27, 33]) prop("tower", 55, r, wall);
-  who("archer", 55, 27.25, { ...blue, perch: 1.85 });
-  for (const [c, r] of [[50, 25], [51, 34]] as const) prop("sconce", c, r);
-  prop("goldStone", 54, 34);
-  who("lancer", 58, 28, { ...blue, to: { col: 58, row: 32 } });
-  for (const [c, art] of [[47, "house2"], [50, "house3"]] as const) prop(art, c, 28, wall);
-  for (const [c, r] of [[36, 28], [36, 31], [42, 29], [42, 31]] as const) prop("sconce", c, r);
-  // The stores in a row along the Kitchen Yard's rim, the road's south side.
-  for (const [c, r, art] of [[23, 32, "house1"], [30, 31, "house2"], [39, 32, "house3"], [42, 32, "house1"], [48, 33, "house2"]] as const) prop(art, c, r, wall);
-  // The Stable Yard, sunk by the gate, empty since the horses rode for Kingsrest: the stalls in a row, the pens, the
-  // hay, a boy hauling it from stall to stall for no horse.
-  [44, 47, 50].forEach((c) => prop("house1", c, 36, wall));
-  t.fences.push({ col: 44, row: 39, w: 3, h: 2 });
-  prop("woodPile", 48, 39);
-  who("pawn", 43, 38, { ...blue, act: "wood", to: { col: 50, row: 38 } });
-  prop("goldStone", 45, 41);
-  // The Armoury under Ansel's stair: its stores in a row, the arms carried down to the barracks.
-  [[42, 17, "house3"], [45, 18, "house2"], [48, 20, "house3"]].forEach(([c, r, art]) => prop(art as string, c as number, r as number, wall));
-  for (const [c, r] of [[40, 19], [46, 21]] as const) prop("tools", c, r, pinned);
-  who("pawn", 43, 20, { ...blue, act: "carry", to: { col: 10, row: 22 } });
-  prop("goldStone", 50, 22);
-  // The Smithy sunk in its pit under the Armoury: the forge, the smith at the anvil, wood for his fire carried up from
-  // the woodlot.
-  prop("house1", 39, 24, wall);
-  prop("tools", 42, 25, pinned);
-  who("pawn", 41, 26, { ...blue, act: "hammer" });
-  prop("woodPile", 38, 27);
-  who("pawn", 43, 26, { ...blue, act: "carry", to: { col: 21, row: 38 } });
-  // The Granary on its rock: the stores the Keep held out on, and what is left of them.
-  for (const [c, r, art] of [[35, 18, "house2"], [33, 21, "house3"]] as const) prop(art, c, r, wall);
-  prop("woodPile", 31, 23);
-  prop("goldStone", 33, 25);
-  // The square: the Keep's fire, the great oak, lanterns in pairs up the Hall Lane to the Hall Stair.
-  t.fires.push({ col: 24, row: 28 });
-  prop("tree", 28, 24, { scale: 1.6, fixed: true });
-  for (const [c, art] of [[18, "house1"], [21, "house3"]] as const) prop(art, c, 23, wall);
-  prop("woodPile", 21, 27);
-  prop("logPile", 26, 29, pinned);
-  who("pawn", 29, 21, { ...blue, act: "carry", to: { col: 29, row: 33 } });
-  for (const [c, r] of [[14, 17], [18, 17], [19, 11], [18, 13]] as const) prop("sconce", c, r);
-  // The steward's household on its ledge over the square, his house the empty one.
-  for (const [c, r, art] of [[23, 17, "house1"], [26, 17, "house2"], [24, 20, "house3"]] as const) prop(art, c, r, wall);
-  prop("goldStone", 25, 18);
-  // The steward's pen on the Hall Lane, a few sheep kept against the siege; the butcher for them is in the Kitchen Yard.
-  t.fences.push({ col: 6, row: 17, w: 4, h: 2 });
-  for (const [c, r] of [[7, 17], [9, 18]] as const) who("sheep", c, r);
-  // The garrison in one line along its ledge's rim over the Drill Yard: the butts, the stores, the barracks Corwin keeps.
-  prop("archery", 7, 26, wall);
-  prop("house2", 10, 25, wall);
-  prop("barracks", 13, 24, wall);
-  prop("woodPile", 8, 21);
-  // The Drill Yard sunk under it: Corwin's boys at their posts till he calls the drill, a broom handle each.
-  [12, 14, 16, 18].forEach((c) => who("lancer", c, 30, { ...blue, act: "drill", to: { col: c, row: 33 } }));
-  who("archer", 11, 35, { ...blue, act: "drill", to: { col: 13, row: 35 } });
-  // The low lane and its woodlot: the woodcutters fell at the woods' edge and stack by their hut.
-  prop("house1", 17, 37, wall);
-  fell(t, { col: 19, row: 38 }, { col: 22, row: 39 });
-  fell(t, { col: 31, row: 39 }, { col: 33, row: 40 });
-  for (const [c, r] of [[21, 37], [29, 38]] as const) prop("logPile", c, r, pinned);
-  for (const [c, r] of [[25, 39], [36, 40]] as const) prop("stump", c, r);
-  // The Kitchen Yard sunk south of the square: the kitchens in a row across it, the meat racks before them, the
-  // butcher at the steward's sheep, wood carried in off the lane, and the hall's dinner carried up to an empty hall.
-  [24, 27, 30, 33].forEach((c, i) => prop(`house${(i % 3) + 1}`, c, 35, wall));
-  for (const [c, r] of [[25, 33], [31, 33]] as const) prop("meat", c, r);
-  who("pawn", 28, 33, { ...blue, act: "meat", to: { col: 32, row: 34 } });
-  butcher(t, 27, 37);
-  who("pawn", 35, 38, { ...blue, act: "carry", to: { col: 29, row: 37 } });
-  who("pawn", 34, 37, { ...blue, act: "meat", to: { col: 26, row: 11 } });
-  prop("woodPile", 36, 34);
-  prop("goldStone", 36, 33);
-  // The Chapel Close on its knoll: the Keep's chapel, its brother at the door, the steward's order nailed where the
-  // household would read it.
-  prop("monastery", 8, 13, wall);
+  // The barbican: a tower either side of the road, one of Corwin's boys on the north one watching the Burg's road,
+  // a guard walking the gate, the porters' lodges behind, lanterns in pairs in to the square.
+  for (const r of [26, 32]) prop("tower", 55, r, wall);
+  who("archer", 55, 26.25, { ...blue, perch: 1.85 });
+  who("lancer", 58, 28, { ...blue, to: { col: 58, row: 30 } });
+  for (const [c, art] of [[50, "house2"], [53, "house3"]] as const) prop(art, c, 26, wall);
+  for (const [c, r] of [[51, 28], [51, 31], [41, 27], [41, 30], [33, 23], [33, 27]] as const) prop("sconce", c, r);
+  // The Stable Yard sunk by the gate, empty since the horses rode for Kingsrest: the stalls in a row, the pen, a boy
+  // hauling hay from stall to stall for no horse.
+  [47, 50].forEach((c) => prop("house1", c, 34, wall));
+  t.fences.push({ col: 51, row: 32, w: 2, h: 2 });
+  who("pawn", 47, 32, { ...blue, act: "wood", to: { col: 52, row: 34 } });
+  // The Smithy and the Armoury along the bailey's east side: the smith at his anvil, the arms carried round to the
+  // barracks an armful at a time.
+  prop("house1", 51, 20, wall);
+  who("pawn", 52, 21, { ...blue, act: "hammer" });
+  for (const [c, r, art] of [[50, 16, "house3"], [53, 17, "house2"]] as const) prop(art, c, r, wall);
+  who("pawn", 49, 18, { ...blue, act: "carry", to: { col: 16, row: 27 } });
+  // The Granary and the steward's household round the square, his own house the empty one.
+  for (const [c, r, art] of [[38, 24, "house2"], [41, 25, "house3"], [21, 24, "house1"], [24, 23, "house2"]] as const) prop(art, c, r, wall);
+  who("pawn", 37, 26, { ...blue, act: "carry", to: { col: 33, row: 31 } });
+  // The servants' houses in rows along the bailey's rims, wherever the castle's work left room for a door.
+  for (const [c, r, art] of [[21, 28, "house3"], [24, 28, "house1"], [41, 29, "house2"], [44, 28, "house3"], [50, 12, "house1"], [56, 22, "house2"], [9, 7, "house3"], [10, 5, "house1"]] as const) prop(art, c, r, wall);
+  // The steward's pen on the bailey's west side, a few sheep kept against the siege.
+  t.fences.push({ col: 6, row: 19, w: 4, h: 2 });
+  for (const [c, r] of [[7, 19], [8, 20]] as const) who("sheep", c, r);
+  // The Chapel Close on its knoll: the Keep's chapel, its brother at the door, the steward's order nailed at the foot
+  // of its stair where the household would read it.
+  prop("monastery", 8, 14, wall);
   who("monk", 10, 15, { ...blue, to: { col: 7, row: 16 } });
-  prop("goldStone", 5, 14);
-  prop("deadTree", 4, 12, { fixed: true });
-  for (const c of [6, 10]) prop("sconce", c, 14);
-  for (const [c, r] of [[5, 10], [9, 10]] as const) prop("bush", c, r);
-  // The hall on its rock over its court, a guard at the court and lanterns up to the rock's stair; the steward's gold
-  // behind the hall.
-  prop("castle", 31, 6, wall);
-  who("lancer", 24, 10, { ...blue, to: { col: 29, row: 12 } });
-  who("lancer", 29, 10, blue);
-  prop("house3", 27, 12, wall);
-  for (const [c, r] of [[23, 11], [23, 13], [30, 9], [30, 11]] as const) prop("sconce", c, r);
-  for (const [c, r] of [[19, 9], [27, 13]] as const) prop("bush", c, r);
-  prop("goldStone", 27, 3);
-  // The wall Ansel keeps alone: its towers on the north rim, empty; the lift's winding tower at the West Walk's end, the
-  // lookout at the east, the Sally Port's stair down through its tower.
-  for (const [c, r] of [[21, 3], [40, 3]] as const) prop("tower", c, r, wall);
-  prop("tower", 11, 4, wall);
-  prop("tower", 46, 5, wall);
-  for (const [c, r] of [[17, 4], [37, 12]] as const) prop("sconce", c, r);
+  prop("deadTree", 6, 11, pinned);
+  for (const c of [6, 10]) prop("sconce", c, 16);
+  // The garrison in one line along its ledge's rim over the Drill Yard: the butts, the stores, the barracks Corwin keeps.
+  prop("archery", 7, 25, wall);
+  prop("house2", 10, 25, wall);
+  prop("barracks", 13, 25, wall);
+  // The Drill Yard sunk under it: Corwin's boys at their posts till he calls the drill, a broom handle each.
+  [11, 13, 15, 17].forEach((c) => who("lancer", c, 30, { ...blue, act: "drill", to: { col: c, row: 33 } }));
+  who("archer", 10, 33, { ...blue, act: "drill", to: { col: 12, row: 33 } });
+  // The Kitchen Yard sunk south of the square: the kitchens in a row, the butcher at the steward's sheep, the hall's
+  // dinner carried up to an empty hall.
+  [32, 35].forEach((c, i) => prop(`house${i + 1}`, c, 33, wall));
+  butcher(t, 36, 31);
+  who("pawn", 33, 31, { ...blue, act: "meat", to: { col: 29, row: 9 } });
+  // The woodlot on the terraces: the woodcutters fell at the woods' edge and stack by their hut.
+  prop("house1", 24, 37, wall);
+  fell(t, { col: 23, row: 38 }, { col: 21, row: 38 }, { left: true });
+  fell(t, { col: 38, row: 37 }, { col: 39, row: 37 });
+
+  // The ring of wall: towers at its corners and either side of the inner gate, the boys on the gate's.
+  for (const [c, r] of [[13, 20], [45, 20], [12, 10], [46, 14]] as const) prop("tower", c, r, wall);
+  for (const c of [26, 31]) {
+    prop("tower", c, 21, wall);
+    who("archer", c, 21.25, { ...blue, perch: 1.85 });
+  }
+  // The courtyard: the Keep's fire under the great oak, Corwin's lances at drill, lanterns up both landings.
+  t.fires.push({ col: 29, row: 14 });
+  prop("tree", 33, 15, { scale: 1.6, fixed: true });
+  for (const [c, r] of [[21, 13], [26, 13], [33, 13], [38, 13]] as const) prop("sconce", c, r);
+  prop("archery", 41, 17, wall);
+  for (const [c, r] of [[19, 17], [37, 16]] as const) who("lancer", c, r, { ...blue, act: "drill", to: { col: c + 2, row: r } });
+  // The hall on its rock, the bergfried beside it, the buttery, two guards at an empty door.
+  prop("castle", 29, 6, wall);
+  prop("tower", 34, 5, { ...wall, scale: 1.4 });
+  prop("house3", 25, 5, wall);
+  for (const c of [27, 32]) who("lancer", c, 9, blue);
+  // The wall-walk: the Watch Lift's winding tower at its west end, the lookout at its east, the Sally Port's stair
+  // down through the lookout's tower.
+  prop("tower", 14, 4, wall);
+  prop("tower", 44, 4, wall);
 
   const notes: Note[] = [
-    { at: { col: 44, row: 6 }, text: "Look east. In the Citadel a crown keeps one man warm." },
-    { at: { col: 12, row: 15 }, text: "By the steward's order: bar the Keep Gate behind him. Open it to no one who knocks, him least of all." },
+    { at: { col: 42, row: 6 }, text: "Look east. In the Citadel a crown keeps one man warm." },
+    { at: { col: 12, row: 17 }, text: "By the steward's order: bar the Keep Gate behind him. Open it to no one who knocks, him least of all." },
   ];
   const exits: AreaExit[] = [
-    { to: "burg", name: "Keep Gate", kind: "open", at: { col: 62, row: 30 } },
-    { to: "steps", name: "Watch Lift", kind: "shortcut", at: { col: 13, row: 6 }, shut: "watchLiftOpen" },
-    { to: "burg", name: "The Sally Port", kind: "shortcut", at: { col: 47, row: 6 }, opens: "sallyPortOpen" },
+    { to: "burg", name: "Keep Gate", kind: "open", at: { col: 62, row: 29 } },
+    { to: "steps", name: "Watch Lift", kind: "shortcut", at: { col: 14, row: 6 }, shut: "watchLiftOpen" },
+    { to: "burg", name: "The Sally Port", kind: "shortcut", at: { col: 45, row: 5 }, opens: "sallyPortOpen" },
   ];
   const districts: District[] = [
-    { name: "The Keep Gate", at: { col: 55, row: 30 }, levels: [2, 3], palette: [3], dress: "greyfall", decor: 1 },
-    { name: "The Bailey", at: { col: 26, row: 26 }, levels: [2, 3], palette: [3], dress: "harbour", decor: 1 },
-    { name: "The Drill Yard", at: { col: 15, row: 32 }, levels: [1], palette: [4], dress: "greyfall", decor: 1 },
-    { name: "The Kitchen Yard", at: { col: 34, row: 37 }, levels: [1], palette: [4], dress: "harbour", decor: 1.2 },
-    { name: "The Keep", at: { col: 30, row: 9 }, levels: [3, 4], palette: [2], dress: "harbour", decor: 1 },
+    { name: "The Keep Gate", at: { col: 55, row: 29 }, levels: [3], palette: [3], dress: "greyfall", decor: 1 },
+    { name: "The Bailey", at: { col: 33, row: 26 }, levels: [3], palette: [3], dress: "harbour", decor: 1 },
+    { name: "The Drill Yard", at: { col: 13, row: 31 }, levels: [2], palette: [4], dress: "greyfall", decor: 1 },
+    { name: "The Kitchen Yard", at: { col: 34, row: 32 }, levels: [2], palette: [4], dress: "harbour", decor: 1.2 },
+    { name: "The Courtyard", at: { col: 29, row: 14 }, levels: [3], palette: [3], dress: "harbour", decor: 1 },
+    { name: "The Keep", at: { col: 29, row: 6 }, levels: [4, 5], palette: [2], dress: "harbour", decor: 1 },
+    { name: "The Chapel Close", at: { col: 8, row: 13 }, levels: [4], palette: [2], dress: "harbour", decor: 1 },
   ];
-  const tier = t.finish({ burg: 0.02 }, [{ col: 58, row: 30 }]);
-  return { ...tier, area: "burg", entry: { col: 58, row: 30 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], streets: true, notes };
+  const tier = t.finish({ burg: 0.02 }, [{ col: 58, row: 29 }]);
+  return { ...tier, area: "burg", entry: { col: 58, row: 29 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], streets: true, notes };
 }
 
 const CHAPEL = [
@@ -5900,7 +5874,7 @@ function highward(): AreaMap {
   const outer = annex(annex(frayed(unframed(burg())), lifted(ramparts(), 2), 42, -47, [], ways), lifted(bullwall(), 2), 91, -2, fog, ways);
   const belfryOn = annex(frayed(unframed(chapel())), belfry(), 40, -28, [10, 11, 12, 13].map((row) => ({ col: 24, row })), ["The Bell Stair"]);
   const ward = annex(outer, belfryOn, 121, 33, [], [...ways, "The Bell Stair"], { ward: "chapel", weight: 1.3 });
-  const whole = annex(ward, lifted(frayed(unframed(keepArea())), 1), -64, 38, [], [...ways, "The Bell Stair"], { ward: "keep", weight: 2.1 });
+  const whole = annex(ward, frayed(unframed(keepArea())), -64, 38, [], [...ways, "The Bell Stair"], { ward: "keep", weight: 2.1 });
   // The Gun Bridge down off the wall's foot, a height a step, each a stair and its landing a row lower, from (x, y);
   // and the Keep's gate road two steps down onto the Burg's the same way. Over each stair a tile of its foot's ground,
   // as over every one of Lanternport's.

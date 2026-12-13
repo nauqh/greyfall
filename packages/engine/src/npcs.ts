@@ -298,7 +298,7 @@ export const NPCS: readonly Npc[] = [
     name: "Sergeant Corwin",
     short: "Corwin",
     area: "burg",
-    at: { col: 21, row: 67 },
+    at: { col: 22, row: 68 },
     kind: "lancer",
     greet: "Halt. Who's your sergeant?",
     part: "Dismissed.",
@@ -1082,7 +1082,7 @@ export const NPCS: readonly Npc[] = [
     name: "Ansel of the Wall",
     short: "Ansel",
     area: "burg",
-    at: { col: 43, row: 49 },
+    at: { col: 44, row: 48 },
     kind: "warrior",
     greet: "Look up.",
     part: "Go on. I'll keep watch. It's all I'm good for.",
@@ -1158,7 +1158,7 @@ export const NPCS: readonly Npc[] = [
       {
         when: ["anselRoused", "anselHeld"],
         area: "burg",
-        at: { col: 43, row: 49 },
+        at: { col: 44, row: 48 },
         talks: [
           {
             id: "held",
@@ -1169,7 +1169,7 @@ export const NPCS: readonly Npc[] = [
       {
         when: ["anselRoused", "warlordDead"],
         area: "burg",
-        at: { col: 43, row: 49 },
+        at: { col: 44, row: 48 },
         talks: [
           {
             id: "without",
@@ -1256,7 +1256,7 @@ export const NPCS: readonly Npc[] = [
     name: "Bede the Sexton",
     short: "Bede",
     area: "burg",
-    at: { col: 29, row: 68 },
+    at: { col: 15, row: 59 },
     kind: "monk",
     color: "purple",
     flip: true,

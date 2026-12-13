@@ -60,6 +60,8 @@ export interface AtlasArea {
   rise?: number;
   /** A land of its own colour (moor, fen, crags, Greyfall): its ground keeps its palette, a way into it a change of country. */
   ownGround?: boolean;
+  /** One tileset per height, lowland first, as the pack's tilemap guide draws elevation: each layer its own colour. */
+  tiers?: readonly [number, number, number, number, number];
   label: Cell;
 }
 
@@ -337,6 +339,7 @@ export const AREAS: readonly AtlasArea[] = [
     palette: [5, 5, 5],
     mood: 0xeee8e0,
     rise: 1,
+    tiers: [4, 3, 2, 1, 1],
     label: { col: 44, row: 29 },
   },
   {
