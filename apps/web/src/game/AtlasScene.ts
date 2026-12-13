@@ -5139,7 +5139,8 @@ export class AtlasScene extends Phaser.Scene {
         // its boats' browns, the navy outline every sprite has). The Harbour's end of the Old Lift is a small one, in its
         // corner under the landing, hung from a hoist frame: its wheel, ropes and counterweight are what read as a lift.
         const k = e.name === "The Old Lift" && this.local!.area === "harbour" ? 0.6 : 1;
-        const [w, h, cy] = [2.4 * k * CELL, 1.6 * k * CELL, y - 0.3 * k * CELL - (k < 1 ? 0.3 * CELL : 0)];
+        // The full lift runs post to post along its rails, so it never hangs past them over the drop south of its tile.
+        const [w, h, cy] = k < 1 ? [2.4 * k * CELL, 1.6 * k * CELL, y - 0.3 * k * CELL - 0.3 * CELL] : [2.4 * CELL, 1.5 * CELL, e.at.row * CELL];
         this.add.rectangle(x, cy, w, h, 0xbd8a59).setStrokeStyle(4, 0x161c2e).setDepth(ground);
         this.add.rectangle(x, cy - h / 2 + 3, w - 8, 6, 0xe5be76).setDepth(ground + 1);
         for (let i = -1; i <= 1; i++) this.add.rectangle(x + i * 0.8 * k * CELL, cy, 3, h - 0.1 * CELL, 0x8d6857).setDepth(ground + 1);
