@@ -1658,25 +1658,25 @@ function burg(): AreaMap {
     "TTTT...TTTTTTTTTTTTTTTTTTTTTT######################################TTTTTTTTTTTTTTTTTTTTTTTTT",
     "TTT....TTTTTTTTTTTTT..TTTTTT#########################################TTTTTTTTTTTTTTTTTTTTTTT",
     "TTT...TTTT.TTTTTTT.......TTT.##########################################TT###TTTTTTTTTT#TTTTT",
-    "TT....TTTT...TT..........TT.<##.#..#######.###T##TTTT#########################TTTTTTTT#TTTTT",
-    "T.....TTTT...TT....................#..####.TTTT##TTTTT########T##################TTTT##TTTTT",
-    "T..........................................TTTTTTTTTTTTTT###TTTT########################TTTT",
-    "TTT.........TT.......TT...................TTTTTTTTTTTTTTTTTTTTTT#########################TTT",
-    "TTT.........TT..T...TT..T.................TTTTTTTTTTTTTTTTTTTT###########################TTT",
-    "T.........................................TTTTTTTTTTTTTTTTTTTT##########################TTTT",
-    "T........TTT####TT^^^^^T###TT................TTTTTTTTTTTTTTTTT##########################TTTT",
-    "T.......TTT####^^^^^^^^^^###TT...............TTTTTTTTT..TTTTTTTT#########################TTT",
-    "TT.....TTT######^^^^^^^^^^###T...............T..TTTTT..TT..TTTTTT.#####################.TTTT",
+    "TT....TTTT...TT..........TT.<##.#..#######.###################################TTTTTTTT#TTTTT",
+    "T.....TTTT...TT....................#..####.######################################TTTT##TTTTT",
+    "T..........................................###^^^^^^##^^^^^^############################TTTT",
+    "TTT.........TT.......TT...................T##^^^^^^^##^^^^^^^############################TTT",
+    "TTT.........TT..T...TT..T.................T#[^^^^^^^]#^^^^^^^]###########################TTT",
+    "T.........................................T#############################################TTTT",
+    "T........TTT####TT^^^^^T###TT..............#############################################TTTT",
+    "T.......TTT####^^^^^^^^^^###TT.............#########..########..#########################TTT",
+    "TT.....TTT######^^^^^^^^^^###T............<###....##..####......T.#####################.TTTT",
     "TTT....TTT#####[^^##^^^^^####T.....ww......TTT..TT.TT..TT..TT.TT.<###############TTT###>.TTT",
-    "TTT.....TT############^#^##TT......................................TTT##########TTT........T",
-    "TTT.....TT#################TT......................................TTTTT########TTT........T",
-    "TT......TTT##################T....................................TTTTTT#####TTTTT.........T",
-    "TTT.......T#################TTT.............TTTT.......TTT........TTTTTTTT#TTTTTTT........TT",
-    "TTT.......TT.###############TTT.............TTTT....TTTTTTTT......TTTTTTTTTTTTTTTT........TT",
-    "TTT.........<#######...##...TTTT...........TT##TTTTTTT####TT....TTTTTTTTTTTTTTTTTTT......TTT",
-    "TTTT........................TTTT.......TTTTT####T#########TT....TTTTTTTTTTTTTTTTTTT......TTT",
-    "TTTT...................................TTTT###############TT.....TTTTTTTTTTTTTTTTTT.......TT",
-    "TTT...................................TTTT#################TTT...TTTTTTTTTTTTTTTTTTT......TT",
+    "TTT.....TT############^#^##TT....................................#####################.....T",
+    "TTT.....TT#################TT....................................#####################.....T",
+    "TT......TTT##################T...................................###^^^^^^##^^^^^^####.....T",
+    "TTT.......T#################TTT.............TTTT.......TTT.......##^^^^^^^##^^^^^^^###....TT",
+    "TTT.......TT.###############TTT.............TTTT....TTTTTTTT.....#[^^^^^^^]#^^^^^^^]##....TT",
+    "TTT.........<#######...##...TTTT...........TT##TTTTTTT####TT....T#####################...TTT",
+    "TTTT........................TTTT.......TTTTT####T#########TT....T#####################...TTT",
+    "TTTT...................................TTTT###############TT.....######......#########....TT",
+    "TTT...................................TTTT#################TTT..<######......#########>...TT",
     "TTT.....T........................TT...TTTT##################.....TTTTTTTTTTTTTTTTTTT......TT",
     "TT......TTTT.......T........TT........TTTT##################......TTTTTTTTTTTTTTTTTT.......T",
     "TT..TTT.TTTTT..TTTTTTTT..TTTTTTTTTT.........###############T......TTTTTTT...TTTTTTTTT..TT..T",
@@ -1875,6 +1875,15 @@ function burg(): AreaMap {
   who("thief", 40, 11, { to: { col: 56, row: 11 } });
   who("skull", 62, 11, { to: { col: 70, row: 12 } });
 
+  // The Steps: the Burg's houses in rows down off the Upper Street to the back lane, two shelves of them a height up,
+  // the taken at their doors; the Rise the same south of the Garrison over the Mill's treeline.
+  for (const [i, [c, r]] of ([[49, 14], [52, 14], [57, 14], [60, 14], [46, 18], [49, 18], [52, 18], [56, 18], [59, 18], [62, 18], [51, 12], [54, 12], [57, 12], [71, 24], [74, 24], [79, 24], [82, 24], [68, 28], [71, 28], [80, 28], [83, 28], [74, 22], [77, 22]] as const).entries()) prop(`house${(i % 3) + 1}`, c, r, home);
+  grey(51, 19, { act: "carry", to: { col: 62, row: 19 } });
+  grey(56, 15, { act: "hammer" });
+  grey(73, 29, { act: "carry", to: { col: 84, row: 29 }, flip: true });
+  grey(80, 25, { act: "hammer", flip: true });
+  who("thief", 46, 19, { to: { col: 46, row: 13 } });
+
   // The Garrison in one line along its north rim: a tower each end, the barracks, the stores, the butts. The watch
   // still drills on the yard in front, every man grey, their sergeant at the head; the drill stops when the Warlord falls.
   for (const c of [68, 88]) {
@@ -1918,6 +1927,8 @@ function burg(): AreaMap {
     { name: "Bell Lane", at: { col: 22, row: 14 }, levels: [1], palette: [4], dress: "greyfall", decor: 1.5 },
     { name: "Church Hill", at: { col: 21, row: 22 }, levels: [2, 3], palette: [4, 3, 2], dress: "barrowmoor", decor: 1.5 },
     { name: "The Upper Street", at: { col: 50, row: 11 }, levels: [2], palette: [4, 3], dress: "greyfall", decor: 1.5 },
+    { name: "The Steps", at: { col: 53, row: 17 }, levels: [2, 3], palette: [4, 3], dress: "greyfall", decor: 1.2 },
+    { name: "The Rise", at: { col: 76, row: 27 }, levels: [2, 3], palette: [4, 3], dress: "greyfall", decor: 1.2 },
     { name: "The Garrison", at: { col: 78, row: 19 }, levels: [2], palette: [4, 3], dress: "greyfall", decor: 1 },
     { name: "The Crest", at: { col: 52, row: 4 }, levels: [3], palette: [4, 3, 2], dress: "greyfall", decor: 1 },
   ];

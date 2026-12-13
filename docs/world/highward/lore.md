@@ -62,6 +62,11 @@ place, and what is left doing its work:
   call came down at dusk. The Well at its end, where the market's dead were
   thrown.
 - **The Upper Street**: the watch officers' houses in a row under the Crest.
+- **The Steps**: where most of the Burg lived, its houses in rows on terraces
+  down off the Upper Street to the back lane, two shelves of them a height up.
+  The taken still carry and mend at their doors.
+- **The Rise**: the same south of the Garrison, its terraces stepping down
+  to the Mill's treeline.
 - **The Garrison**: the Burg watch's barracks in a line along its rim. The
   watch still drills on the yard, every man grey.
 - **The Crest**, the Rampart Gate on it. The Keep Gate is off the west alley,
@@ -93,6 +98,10 @@ row here is cut from the map.
 | Church Hill's top, high | Gold by the burned chapel. |
 | The back lane, low | From the Well east to the Garrison's stair, a skull on it. |
 | The Upper Street, raised | The way on to the Crest, from Bell Lane's stair or through the Garrison. |
+| The Steps, raised | The short way up from the back lane to the Upper Street, its stair at the lane's west end; a thief in its lanes, the taken at their doors. |
+| The Steps' shelves, high | The houses over the terraces, up the stair at each shelf's corner; the Burg seen from above. |
+| The Rise, raised | The way from the Mill's lane up onto the Garrison's ground, a stair at either end of its foot. |
+| The Rise's shelves, high | Its houses over the treeline, up the stair at each shelf's corner. |
 | The Garrison, raised | The drill to get past, gold in its east corner; it joins the back lane to the Upper Street. |
 | The Crest, high | The Rampart Gate, the way on. |
 
