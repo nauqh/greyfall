@@ -10,6 +10,7 @@ import { AREAS, footprint, noise, solidCells, tierBuilder as anyTier, type AreaI
 import { FOES } from "./hero.ts";
 import { islandInUse, useIsland, type Cell } from "./island.ts";
 import { makeRng, type Rng } from "./rng.ts";
+import { standsWell } from "./survey.ts";
 
 
 /** A way out of an area: off an edge to another area, or a lift up or down. */
@@ -5737,12 +5738,6 @@ function rooted(m: AreaMap): AreaMap {
  *  over the row behind it, its door on walkable ground, clear of every other prop, folk, fire, note and way. A house
  *  standing wrong moves to the nearest spot within two tiles that holds it, or is left out. */
 function seated(m: AreaMap): AreaMap {
-  const rows = m.island.rows;
-  const lv = (c: number, r: number): number => {
-    const ch = rows[r]?.[c] ?? "~";
-    return "5()".includes(ch) ? 5 : "4{}".includes(ch) ? 4 : "^[]".includes(ch) ? 3 : "#<>%".includes(ch) ? 2 : ".".includes(ch) ? 1 : 0;
-  };
-  const flat = (c: number, r: number): boolean => ".#^45".includes(rows[r]?.[c] ?? "~") && lv(c, r - 1) <= lv(c, r);
   const house = (p: AreaMap["props"][number]): boolean => /^house[123]$/.test(p.art);
   const taken = new Set<string>();
   const hold = (c: number, r: number): void => void taken.add(`${Math.round(c)},${Math.round(r)}`);
@@ -5750,15 +5745,7 @@ function seated(m: AreaMap): AreaMap {
   for (const d of m.dwellers) [d, ...(d.to ? [d.to] : [])].forEach((c) => hold(c.col, c.row));
   for (const c of [...m.fires, ...m.exits.map((e) => e.at), ...(m.notes ?? []).map((n) => n.at)]) hold(c.col, c.row);
   for (const f of m.fences) for (let r = f.row - 1; r <= f.row + f.h; r++) for (let c = f.col - 1; c <= f.col + f.w; c++) hold(c, r);
-  const fits = (c: number, r: number): boolean => {
-    const own = lv(c, r);
-    if (own < 1) return false;
-    for (let dc = -1; dc <= 2; dc++) {
-      if (lv(c + dc, r - 2) > own || lv(c + dc, r - 1) !== own || !flat(c + dc, r - 1)) return false;
-      for (const dr of [0, 1]) if (lv(c + dc, r + dr) !== own || !flat(c + dc, r + dr) || taken.has(`${c + dc},${r + dr}`)) return false;
-    }
-    return true;
-  };
+  const fits = (c: number, r: number): boolean => standsWell(m.island.rows, c, r, taken);
   const props = m.props.filter((p) => !house(p));
   for (const p of m.props.filter(house)) {
     const [c0, r0] = [Math.round(p.col), Math.round(p.row)];
@@ -5774,12 +5761,16 @@ function seated(m: AreaMap): AreaMap {
 }
 
 /**
- * Highward, one hill: the Lower Burg, the Ramparts north of it two heights up, level with the Burg's crest where the
- * Rampart Gate's road runs on, and the Bull's Wall round them from the walk's east end, fogged at both its ends. At
- * its foot the Gun Bridge steps down four heights to the Chapel Ward's door, south-east of the Burg, its Belfry over
- * the bell roof up the Bell Stair; west of the Burg the Keep a height over the Ramparts' ground, Highward's crown, its
- * gate road two steps up off the Burg's, barred until the Ember Key is carried. The Ladder drops from the wall to the
- * Mill, and the Sally Port from the Keep's lookout to the Ramparts' Gate Yard.
+ * Highward, one hill: the Lower Burg; the Ramparts, its town wall along the north, up from the Burg's crest at the
+ * Rampart Gate; the Bull's Wall, the wall's east run down the Burg's flank, fogged at both ends; the Gun Bridge off its
+ * foot down to the Chapel Ward south-east of the Burg, the Belfry over the bell roof; west of the Burg the Keep, the
+ * inner castle, its gate road two steps up off the Burg's, barred until the Ember Key is carried. The Ladder drops off
+ * the wall to the Mill, the Sally Port from the Keep's lookout across to the wall's west tower.
+ *
+ * Each ward is drawn in its own builder cells; annex() lays a room's (0, 0) at the land's (dc, dr) and moves the land
+ * down and right when either is negative, so a ward's cells here are its builder cells plus every shift after it. The
+ * carves below are in this map's cells, the empty sea over it is cut last, and areaMap() then pads by 3 for play
+ * cells: `pnpm area burg --where` prints both.
  */
 function highward(): AreaMap {
   const fog = [...[8, 9, 10].map((col) => ({ col, row: 50 })), ...[86, 87, 88].map((row) => ({ col: 20, row }))];

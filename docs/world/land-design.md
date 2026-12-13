@@ -4,7 +4,9 @@ How to make a land's area map read as a place rather than a level: the bar, the 
 
 ## The bar
 
-Run `pnpm area <id>` (add `--map` for the grid, `--edges` for where the straight edges are) before and after. It prints density against Lanternport's, straight edges against Lanternport's, runback from each way out to the nearest bonfire, and foes in resting range of a fire, all in builder coordinates.
+Run `pnpm area <id>` before and after. It prints density against Lanternport's, straight edges against Lanternport's, runback from each way out to the nearest bonfire, and foes in resting range of a fire, all in builder coordinates. Its flags (listed at the top of `scripts/area-report.ts`) draw the map (`--map`, `--png`), place every way out, fire and boss (`--where`), survey for the faults below (`--audit`), and run a boss's charges on its arena (`--boss <kind>`).
+
+The survey (`packages/engine/src/survey.ts`) is the bar made checkable: ground nobody reaches, houses that stand badly, stairs under higher ground, woods sunk in a table, and edges. The area tests hold every land to it, with each land's leftovers as ceilings (`CEILING` in `test/areas.test.ts`) that a rework lowers.
 
 Lanternport sits near 4 props per 100 land tiles, 100 buildings and 50 folk at work. Greyfall read as empty at 1.7 props and 36 buildings, and was accepted at 3.6 and 65. Density is the symptom; the cause is in the patterns below.
 
@@ -35,6 +37,16 @@ Edges and purpose are the structure, and density passing does not make up for th
 - A gate bastion jutting off a face: a tower either side of the road, a stair up each outer corner, a lantern at each stair's foot.
 - Lanterns (`sconce`) in pairs up an avenue.
 - An archer perched on each tower: `who("archer", c, r + 0.25, { perch: 1.85 })`.
+
+**Houses on terraces.** A house stands on its own ground a tile round, with no cliff face over the row behind it and its door on open ground (`standsWell` in the survey; Highward's `seated()` moves a house onto the nearest spot that holds). So a terrace holding a row of houses is four rows deep: the foot of the cliff above, a clear row, the house row, the door row. Rows of houses stand three rows apart, never stacked.
+
+**Draw terraces by hand.** Terraces generated from rings or noise read as a template or lose ledges to the reach check; draw them tile by tile, as Lanternport's `UPPER_TOWN` and the Lower Burg's hills are, each ledge sized for the row it holds and each stair placed.
+
+**Each height its colour.** The pack's tilemap guide gives every elevation its own tileset; Highward does it with `AtlasArea.tiers`, darker below.
+
+**Woods stand at two heights.** The alphabet has woods on the lowland (`T`) and on the first table (`%`) only. Higher up, a wood is the table's own ground with trees on it as props; a clump of `T` ringed by higher ground is a pit cut to hold trees. `lifted()` keeps a ward's woods on its ground.
+
+**Highward carries no paving and nothing lying on the ground** (no gold, bones, meat, logs or tools): the user's call, December 2026. Ask before taking either to another land.
 
 **A landmark breaks every grid**: a great tree on a square (`deadTree` or `tree`, `scale: 1.6`, pinned), a market at a crossroads.
 

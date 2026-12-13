@@ -12,7 +12,7 @@
  */
 
 // areas.ts imports this module too; areaMap() is only called inside the builders, after both have loaded.
-import { areaMap } from "./areas.ts";
+import { areaMap, fireName } from "./areas.ts";
 import { castsCliff, cellKey, isWalkable, level, stepsFrom, useIsland, type Cell, type Island } from "./island.ts";
 import type { WorldFlag } from "./npcs.ts";
 import { hashSeed, makeRng, type Rng } from "./rng.ts";
@@ -1444,6 +1444,24 @@ function surface(rng: Rng): AtlasTier {
   }
   t.separate();
 
+  // Highward's own map, read for where each of its marks goes: a spot on it shrunk as real() shrank the land, moved
+  // onto the nearest tile the land kept.
+  const hw = (() => {
+    const map = areaMap("burg");
+    const p = t.placed.burg!;
+    const at = (c: Cell, dc = 0): Cell => {
+      const [x, y] = [p.x0 + Math.floor((c.col - p.c0) / p.scale) + dc, p.y0 + Math.floor((c.row - p.r0) / p.scale)];
+      for (let d = 0; d < 6; d++) for (let dy = -d; dy <= d; dy++) for (let dx = -d; dx <= d; dx++) if (t.area[y + dy]?.[x + dx] === AREA_INDEX.burg) return { col: x + dx, row: y + dy };
+      return { col: x, row: y };
+    };
+    const place = (name: string): Cell => map.districts.find((d) => d.name === name)!.at;
+    const ward = (name: string): [number, number] => [at(place(name)).col, at(place(name)).row];
+    const fire = (name: string): Cell => map.fires.find((f) => fireName(map, f) === name)!;
+    const boss = (name: string): Cell => map.bosses.find((b) => b.name === name)!;
+    const exit = (name: string): Cell => map.exits.find((e) => e.name === name)!.at;
+    return { at, place, ward, fire, boss, exit };
+  })();
+
   // Tinker Crags: the rock climbs to the Tinker Peak, where the Gnome Lift stands.
   t.relief({ area: "crags", at: { col: 68, row: 8 }, rx: 11, ry: 6, levels: 3, core: { at: { col: 69, row: 5 }, r: 2.2 } });
   // The Bridgehead's ledge out to the Sky Bridge, too thin after the shrink for the relief to raise.
@@ -1456,7 +1474,7 @@ function surface(rng: Rng): AtlasTier {
   t.relief({ area: "greyfall", at: { col: 112, row: 7 }, rx: 9, ry: 5, levels: 3, core: { at: { col: 112, row: 5 }, r: 2.2 } });
 
   t.gate("old-bridge", "Old Bridge", "open", "saltreach", "harbour", { col: 25, row: 40 }, { col: 33, row: 46 }, "The way in from the shore, always open.");
-  t.gate("burg-gate", "Burg Gate", "open", "harbour", "burg", { col: 41, row: 35 }, { col: 40, row: 31 }, "Up out of Old Town, through Highward's outer wall into the Lower Burg.");
+  t.gate("burg-gate", "Burg Gate", "open", "harbour", "burg", { col: 41, row: 35 }, hw.at(hw.exit("Burg Gate")), "Up out of Old Town, through Highward's outer wall into the Lower Burg.");
   t.gate("ember-gate", "Ember Gate", "shortcut", "harbour", "emberwood", { col: 33, row: 36 }, { col: 10, row: 23 }, "A palisade on the causeway north. The town bars it at night.");
   t.gate("crag-stair", "Crag Stair", "open", "emberwood", "crags", { col: 16, row: 3 }, { col: 55, row: 8 }, "A gnome path past the Bull, out of the steam and up to the rock.");
   t.gate("moor-gate", "Moor Gate", "shortcut", "harbour", "barrowmoor", { col: 56, row: 47 }, { col: 63, row: 47 }, "Barred from the moor side. Whoever comes through the moor can open it, and come home the short way.");
@@ -1505,29 +1523,27 @@ function surface(rng: Rng): AtlasTier {
   who("pawn", 45, 52, { color: "blue", act: "gold", to: { col: 51, row: 46 } });
   who("seahorseBoat", 60, 64, { to: { col: 50, row: 65 } });
 
-  // The castle wards over the town, each dressed as its own map is.
+  // The castle wards over the town, each dressed as its own map is, every mark where Highward's own map has it.
   // The Lower Burg: the fallen outer town, its yards spiked, thieves in the lanes.
-  prop("skullSpike", 38, 30);
-  t.fires.push({ col: 39, row: 28 });
-  who("thief", 37, 29, { to: { col: 41, row: 29 } });
-  who("skull", 40, 30);
+  prop("skullSpike", ...hw.ward("Market Row"));
+  t.fires.push(hw.at(hw.fire("The Burg Square")));
+  who("thief", ...hw.ward("The Rookery"), { to: hw.at(hw.place("The Rookery"), 2) });
+  who("skull", ...hw.ward("The Shambles"));
   // The Ramparts: the town wall along the Burg's north, its towers and guns.
-  prop("tower", 37, 24, { color: "blue" });
-  prop("tower", 41, 24, { color: "blue" });
-  prop("cannon", 39, 24);
-  prop("bones", 43, 25);
+  prop("tower", ...hw.ward("The West Walk"), { color: "blue" });
+  prop("tower", ...hw.ward("The Wall Walk"), { color: "blue" });
+  prop("cannon", ...hw.ward("The Gate Yard"));
   // The Bull's Wall, the wall's east run, the bull on it.
-  t.bosses.push({ name: "The Rampart Boar", area: "burg", col: 43, row: 26 });
+  t.bosses.push({ name: "The Rampart Boar", area: "burg", ...hw.at(hw.boss("The Rampart Boar")) });
   // The Chapel Ward south-east of the Burg: the monastery and the cloister; the Belfry off its north, the warden in it.
-  prop("monastery", 48, 27, { color: "blue" });
-  t.fires.push({ col: 50, row: 28 });
-  who("thief", 46, 27, { to: { col: 49, row: 27 } });
-  prop("tower", 48, 24, { color: "blue" });
-  t.bosses.push({ name: "The Stone Warden", area: "burg", col: 50, row: 24 });
+  prop("monastery", ...hw.ward("The Cloister"), { color: "blue" });
+  t.fires.push(hw.at(hw.fire("The Chapel")));
+  who("thief", ...hw.ward("The Cell Row"));
+  t.bosses.push({ name: "The Stone Warden", area: "burg", ...hw.at(hw.boss("The Stone Warden")) });
   // The Keep: the castle's crown, its bailey round it.
-  prop("castle", 32, 25, { color: "blue" });
-  t.fires.push({ col: 31, row: 26 });
-  who("archer", 34, 26, { color: "blue" });
+  prop("castle", ...hw.ward("The Keep"), { color: "blue" });
+  t.fires.push(hw.at(hw.fire("The Courtyard")));
+  who("archer", ...hw.ward("The Bailey"), { color: "blue" });
 
   // Emberwood: goblin warrens, cinders; the Ember Hollow at the end of its north road.
   for (const [c, r, f] of [[6, 20, 0], [8, 14, 3], [15, 20, 6], [18, 14, 9]] as const) prop("goblinHut", c, r, { frame: f });

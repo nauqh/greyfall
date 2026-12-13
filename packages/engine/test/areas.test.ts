@@ -1,23 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { FLYING, MAPPED_AREAS, NPCS, STRAT_COLS, canStep, clearOfHigher, SEA_KINDS, areaMap, cellKey, footprint, isSlope, isWalkable, level, solidCells, stairLean, stepsFrom, useIsland, type AreaMap, type Cell } from "../src/index.ts";
+import { FLYING, MAPPED_AREAS, NPCS, STRAT_COLS, canStep, clearOfHigher, SEA_KINDS, areaMap, cellKey, edges, footprint, illSeated, isSlope, isWalkable, level, solidCells, stairLean, stairsUnderHigh, stepsFrom, sunkWoods, unreached, useIsland, walked, type AreaId, type AreaMap, type Cell } from "../src/index.ts";
 
-/** Walked from `from`, and with `m`, across its ways from one spot of the map to another (a ladder, a tower stair). */
-function reach(from: Cell, shut: ReadonlySet<number> = new Set(), m?: AreaMap): Set<number> {
-  const seen = new Set([cellKey(from)]);
-  const queue = [from];
-  const ways = (m?.exits ?? []).filter((e) => e.to === m!.area);
-  for (let i = 0; i < queue.length; i++) {
-    const here = queue[i]!;
-    const across = ways.filter((e) => Math.max(Math.abs(e.at.col - here.col), Math.abs(e.at.row - here.row)) <= 1).flatMap((e) => ways.filter((o) => o.name === e.name && o !== e).map((o) => o.at));
-    for (const n of [...stepsFrom(here), ...across]) {
-      if (seen.has(cellKey(n)) || shut.has(cellKey(n))) continue;
-      seen.add(cellKey(n));
-      queue.push(n);
-    }
-  }
-  return seen;
-}
+const reach = walked;
 
 // The scene draws a building from its colour's sheet, so one with no colour has no art and crashes the map.
 it.each(MAPPED_AREAS)("gives every building on %s a colour", (id) => {
@@ -60,11 +45,8 @@ describe.each(MAPPED_AREAS)("the %s area map", (id) => {
     useIsland(m.island);
     const all = reach(m.entry, new Set(), m);
     for (const e of m.exits) expect(all.has(cellKey(e.at)), `${e.name} at ${e.at.col},${e.at.row}`).toBe(true);
-    m.island.rows.forEach((line, r) =>
-      [...line].forEach((ch, c) => {
-        if ("#^45".includes(ch) && isWalkable(c, r)) expect(all.has(cellKey({ col: c, row: r })), `${ch} at ${c},${r}`).toBe(true);
-      }),
-    );
+    // Every patch at once, so one run shows all the ground a map cuts off.
+    expect(unreached(m).map((u) => `${u.size} tiles at height ${u.height} by ${u.at.col},${u.at.row}`)).toEqual([]);
   });
 
   it("keeps trees, rocks and bushes off its stairs' landings", () => {
@@ -223,5 +205,41 @@ describe.each(MAPPED_AREAS.flatMap((id) => (areaMap(id).arenas ?? []).map((a) =>
     const before = reach(m.entry, new Set([...solidCells(m)].map((k) => cellKey({ col: Number(k.split(",")[0]), row: Number(k.split(",")[1]) }))), m);
     const stranded = [...before].filter((k) => !seen.has(k) && !shut.has(k));
     expect(stranded.map((k) => `${k % STRAT_COLS},${Math.floor(k / STRAT_COLS)}`), "ground cut off").toEqual([]);
+  });
+});
+
+/**
+ * What each land still carries of the faults the survey finds, as of December 2026: houses that stand badly, stairs
+ * under higher ground, woods sunk in a table, and its longest straight and flat edges. A land left out is held to none
+ * of the first three and to Lanternport's edges. Lower a number when a rework clears it; never raise one.
+ */
+const CEILING: Partial<Record<AreaId, Partial<{ houses: number; stairs: number; woods: number; run: number; flat: number }>>> = {
+  harbour: { houses: 8 },
+  emberwood: { houses: 3 },
+  crags: { run: 24, flat: 25 },
+  greyfall: { houses: 7, run: 36, flat: 36 },
+  gilded: { houses: 5 },
+  barrowmoor: { houses: 16 },
+  burg: { stairs: 11 },
+  sunhall: { stairs: 1 },
+};
+
+describe.each(MAPPED_AREAS)("the survey of %s", (id) => {
+  const m = areaMap(id);
+  const top = { houses: 0, stairs: 0, woods: 0, run: 16, flat: 19, ...CEILING[id] };
+
+  it("seats its houses on their own ground, no cliff over the row behind, the door on open ground", () => {
+    expect(illSeated(m).length, illSeated(m).map((c) => `${c.col},${c.row}`).join(" ")).toBeLessThanOrEqual(top.houses);
+  });
+
+  it("puts lower ground over its stairs and stands its woods on their own height", () => {
+    expect(stairsUnderHigh(m).length, stairsUnderHigh(m).map((c) => `${c.col},${c.row}`).join(" ")).toBeLessThanOrEqual(top.stairs);
+    expect(sunkWoods(m).length, sunkWoods(m).map((w) => `${w.size} by ${w.at.col},${w.at.row}`).join(" ")).toBeLessThanOrEqual(top.woods);
+  });
+
+  it("keeps its edges stepping, no straighter than it was", () => {
+    const e = edges(m);
+    expect(e.run.n, e.run.at).toBeLessThanOrEqual(top.run);
+    expect(e.flat.n, e.flat.at).toBeLessThanOrEqual(top.flat);
   });
 });
