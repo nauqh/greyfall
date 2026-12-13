@@ -1565,19 +1565,19 @@ function burg(): AreaMap {
     "TTT..........ww....ww..wwwww.....wwwwwwwwwwwwww...www......w........ww.................wwTTT",
     "TTT...ww....www....wwwwwwwwwwww..wwwwwwwwwwwwwww..wwwww.wwwwwwwww...wwww......www...wwwwwTTT",
     "TTTwwwww..wwwww..wwwwwwwwwwwwwwwwwwwwwwwwwwww..wwwwwwwwwwwwwwwwwwwwwwwww..ww..www...wwwwwTTT",
-    "TTTwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww............wwww...w.........www....wwwwwww..www^^wwwTTT",
-    "TTTwwwwwwwwww^^wwwww####www..wwwwww.............ww...............www..4.ww##ww###www^^^^.TTT",
-    "TTT..ww##^^^^^^^^w^w######w.....www...............................^^444444^######^^^^^^^.TTT",
-    "TTT....#[^^^^^^^^^^^#####^^^^^^..................................^^{44444^^^####[^^^^^^^.TTT",
-    "TTT.#######^^^^^^^#####^^^^^^^^^^^.......................########^^^^44^^^^^]######^^##..TTT",
-    "TTT.##################^^^^^^^^^^^^^......................#########^^^^^^^^^############..TTT",
-    "TTT.##################^^^^^^^^^^^^^.....................##########^^^^^^^^^#############.TTT",
-    "TTT##################[^^^^^^^^^^^^^.....................#####^^^^^^^####################.TTT",
-    "TTT.###^^^^############^^^^^^^^^^^#....................<###^^^^^^^^^####################.TTT",
-    "TTT.##^^^^^^^############^^^^^^####......................##^^^^^^^^^####################.TTT",
-    "TTT.##^^^^^^^######################>.......................^^^^^^^^^]####......########..TTT",
-    "TTT...^^^^^^^]##################............................#^^^^^#######......######....TTT",
-    "TTT.....^^^####################..............................###########......<#####......TT",
+    "TTTwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww............wwww...ww..wwwwwwwwwwwwwwwwwwwwwwwwwwwwwwTTT",
+    "TTTwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwT............ww...............wwwwwwwwwwwwwwwwwwwwwwwwTTT",
+    "TTT.....www^^4444444444444^^www####..............................^4444^^^wwwww^^44444444.TTT",
+    "TTT.....^^^^{4444444444444}^^^^####..............................^4444}^^^^^^^^{44444444.TTT",
+    "TTT...##^^^^^^^^^^^^^^^^^^^^^^^####..............................^^^^^^^^^^^^^^^^^^^^###.TTT",
+    "TTT...##^^^^^^^^^^^^^^^^^^^^^^^####..........................####^^^^^^^^^^^^^^^^^^^^###.TTT",
+    "TTT...##^^^^^^^^^^^^^^^^^^^^^^^####..........................####^^^^^^^^^^^^^^^^^^^^###.TTT",
+    "TTT...#[^^^^^^^^^^^^^^^^^^^^^^^]###..........................###[^^^^^^^^^^^^^^^^^^^^]##.TTT",
+    "TTT...###^^^^^#########^^^^#######.......................#############^^^^^^############.TTT",
+    "TTT...###^^^^^]########^^^^#######.......................#############^^^^^^############.TTT",
+    "TTT...###.....#########....#######.......................#############......############.TTT",
+    "TTT..<###.....#########....#######>.....................<#############>....<############.TTT",
+    "TTT.......................................................................................TT",
     "TTT.......................................................................................TT",
     "TTT.....T......TTTT....TT........TT.T..TT...........TTT.......TTTT..........TTTTTTT....TT..T",
     "TTTTTT..TTTTTTTTTTT....TTTT....TTTTTTT..TT..........TTTT..TTTTTTTTTTTT....TTTTTTTTTTTTTTTTTT",
@@ -1640,21 +1640,20 @@ function burg(): AreaMap {
   // the market, the butchers' ledge along its rim over the valley, the slaughter pen on its far side, the smokehouse
   // knoll, the watch on its crest over the creek. The Rookery: shanties packed onto ledges stacked up its mound, the
   // thieves round their fire down in the hollow between them, the lookout on its crest.
-  for (const [i, [c, r]] of ([[25, 48], [9, 52], [12, 52], [6, 55], [15, 55], [34, 55], [18, 57], [21, 57], [24, 57], [27, 57], [30, 57], [78, 48], [70, 54], [75, 54], [78, 54], [87, 55], [68, 57], [71, 57], [81, 57], [84, 57], [63, 51], [66, 51], [58, 53], [70, 51], [73, 51], [61, 55], [64, 56], [24, 52], [27, 54], [30, 54]] as const).entries()) prop(`house${(i % 3) + 1}`, c, r, home);
-  t.fences.push({ col: 6, row: 51, w: 4, h: 3, gate: 1 });
-  for (const [c, r] of [[7, 52], [8, 53]] as const) who("sheep", c, r);
-  grey(11, 51, { act: "knife", flip: true });
-  grey(11, 53, { act: "knife", flip: true });
-  grey(29, 51, { act: "meat", to: { col: 44, row: 48 } });
-  prop("deadTree", 11, 55.4, { scale: 1.2, fixed: true });
-  prop("tower", 15, 47, home);
-  who("archer", 15, 47.25, { ...black, perch: 1.85 });
-  who("skull", 12, 57, { to: { col: 28, row: 57 } });
-  prop("flame", 77, 57, pinned);
-  for (const [c, r] of [[75, 57], [79, 57], [77, 58]] as const) who("thief", c, r, { flip: c > 77 });
+  for (const [i, [c, r]] of ([[11, 52], [15, 52], [19, 52], [23, 52], [27, 52], [18, 56], [22, 56], [34, 49], [68, 52], [72, 52], [76, 52], [80, 52], [84, 52], [60, 56], [64, 56], [68, 56], [79, 56], [83, 56], [87, 56]] as const).entries()) prop(`house${(i % 3) + 1}`, c, r, home);
+  t.fences.push({ col: 29, row: 55, w: 5, h: 2, gate: 1 });
+  for (const [c, r] of [[30, 55], [32, 56]] as const) who("sheep", c, r);
+  grey(28, 56, { act: "knife" });
+  grey(30, 52, { act: "meat", to: { col: 44, row: 48 } });
+  prop("deadTree", 13, 54.4, { scale: 1.2, fixed: true });
+  prop("tower", 16, 48, home);
+  who("archer", 16, 48.25, { ...black, perch: 1.85 });
+  who("skull", 10, 59, { to: { col: 32, row: 59 } });
+  prop("flame", 74, 57, pinned);
+  for (const [c, r] of [[73, 58], [76, 58], [75, 57]] as const) who("thief", c, r, { flip: c > 74 });
   prop("tower", 88, 48, home);
   who("archer", 88, 48.25, { ...black, perch: 1.85 });
-  who("thief", 60, 59, { to: { col: 84, row: 59 } });
+  who("thief", 59, 59, { to: { col: 82, row: 59 } });
 
   // The bridges, each held at its north end by a man of the watch who turned.
   for (const c of [39, 65]) who("spear", c, 40);
@@ -5765,7 +5764,7 @@ function seated(m: AreaMap): AreaMap {
     if (!spot) continue;
     const [c, r] = spot;
     props.push({ ...p, col: p.col + c - c0, row: p.row + r - r0 });
-    for (let dc = -2; dc <= 3; dc++) for (let dr = -1; dr <= 1; dr++) hold(c + dc, r + dr);
+    for (let dc = -1; dc <= 2; dc++) for (let dr = -2; dr <= 2; dr++) hold(c + dc, r + dr);
   }
   return { ...m, props };
 }
