@@ -118,6 +118,7 @@ Why the wanderer goes to each place, and to each level in it:
 | Place, level | Why go there |
 | --- | --- |
 | The Gate Yard | The way in off the Burg's crest, and the way back out. The note at the gate warns of what holds the wall. A skull by the guardhouse to clear. |
+| The Sally Port | The Keep's back stair, by the guardhouse, barred from the Keep side: a door to come back to. |
 | The bastion, west half | A goblin slinger holds it over the road in: up the stair at its outer corner to clear him. |
 | The bastion, east half | Gold behind its tower, up the stair at its outer corner. |
 | The West Lane | The route on, up past the empty pound to the gatekeepers' shelf; a goblin spear walks it. |
@@ -224,7 +225,7 @@ wall still, and a goblin chief keeps the boar.
 
 ## The Keep
 
-The Keep alone held. It is Highward's crown: its hall on its rock over the
+The Keep alone held. It is Highward's crown, over the Ramparts: its hall on its rock over the
 bailey, its wall, and its lift to the watch posts on Cloudstair. The steward
 barred the Keep Gate behind him and went out with the Ember Key; the household
 he left kept on, short of everything but work.
@@ -269,6 +270,9 @@ he left kept on, short of everything but work.
   the hall's court to the Watch Lift; the east run is Ansel's, alone, up from
   the Armoury.
 - **The lookout.** At the wall's east end, over everything east.
+- **The Sally Port.** The stair down off the lookout to the Ramparts' Gate
+  Yard, so the Keep could send men onto the wall without the Burg. The
+  steward barred it with the rest.
 - **The Watch Lift.** The winding tower at the West Walk's end, the lift
   chained from above.
 
@@ -298,7 +302,7 @@ count up from the sunk yards'.
 | The West Walk | two up | The way from the court along the wall to the Watch Lift, past its tower. |
 | The Watch Lift | three up | The lift's tower: once ridden down from Cloudstair, the road home from the sky. |
 | Ansel's wall | two up | Ansel, alone on the wall, up the Armoury's stair. |
-| The lookout | three up | The note, and the view east. |
+| The lookout | three up | The note, and the view east; the Sally Port down to the Ramparts' Gate Yard, unbarred from here: the shortcut back to the Burg's fire. |
 
 ## Banner
 

@@ -29,6 +29,8 @@ export type WorldFlag =
   | "greyfallReached"
   | "warlordDead"
   | "ladderDown"
+  // Unbarred from the Keep's lookout: the stair down onto the Ramparts' Gate Yard.
+  | "sallyPortOpen"
   | "oldLiftDown"
   | "emberGateOpen"
   // Told of by Ysolde, or walked down from the Ward: the stair beside the Harbour's chapel.

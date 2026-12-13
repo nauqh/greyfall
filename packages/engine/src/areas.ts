@@ -1171,6 +1171,7 @@ function keepArea(): AreaMap {
   const exits: AreaExit[] = [
     { to: "burg", name: "Keep Gate", kind: "open", at: { col: 62, row: 30 } },
     { to: "steps", name: "Watch Lift", kind: "shortcut", at: { col: 13, row: 6 }, shut: "watchLiftOpen" },
+    { to: "burg", name: "The Sally Port", kind: "shortcut", at: { col: 48, row: 6 }, opens: "sallyPortOpen" },
   ];
   const districts: District[] = [
     { name: "The Keep Gate", at: { col: 55, row: 30 }, levels: [2, 3], palette: [3], dress: "greyfall", decor: 1 },
@@ -1610,6 +1611,7 @@ function ramparts(): AreaMap {
   const exits: AreaExit[] = [
     { to: "burg", name: "Rampart Gate", kind: "open", at: { col: 10, row: 48 } },
     { to: "burg", name: "The Bull's Gate", kind: "open", at: { col: 82, row: 8 } },
+    { to: "burg", name: "The Sally Port", kind: "shortcut", at: { col: 3, row: 39 }, shut: "sallyPortOpen" },
   ];
   const districts: District[] = [
     { name: "The Gate Yard", at: { col: 10, row: 38 }, levels: [1, 2], palette: [4], dress: "greyfall", decor: 1.5 },
@@ -5838,17 +5840,19 @@ function carved(m: AreaMap, cells: readonly (readonly [number, number, string])[
  * Highward, one hill: the Lower Burg, the Ramparts north of it two heights up, level with the Burg's crest where the
  * Rampart Gate's road runs on, and the Bull's Wall on east off the walk, fogged at both its ends. Past the wall the Gun
  * Bridge steps down four heights to the Chapel Ward's door, its Belfry over the bell roof up the Bell Stair; west of
- * the Burg the Keep, its gate road a step down onto the Burg's, barred until the Ember Key is carried. The Ladder drops
- * from the wall to the Burg's square.
+ * the Burg the Keep a height over the Ramparts' ground, Highward's crown, its gate road two steps up off the Burg's,
+ * barred until the Ember Key is carried. The Ladder drops from the wall to the Burg's square, and the Sally Port from
+ * the Keep's lookout to the Ramparts' Gate Yard.
  */
 function highward(): AreaMap {
   const fog = [...[7, 8, 9, 10].map((row) => ({ col: 5, row })), ...[9, 10, 11].map((row) => ({ col: 69, row }))];
-  const outer = annex(annex(frayed(unframed(burg())), lifted(ramparts(), 2), 42, -47, [], ["The Ladder"]), lifted(bullwall(), 2), 123, -2, fog, ["The Ladder"]);
+  const ways = ["The Ladder", "The Sally Port"];
+  const outer = annex(annex(frayed(unframed(burg())), lifted(ramparts(), 2), 42, -47, [], ways), lifted(bullwall(), 2), 123, -2, fog, ways);
   const belfryOn = annex(frayed(unframed(chapel())), belfry(), 0, -24, [10, 11, 12, 13].map((row) => ({ col: 24, row })), ["The Bell Stair"]);
-  const ward = annex(outer, belfryOn, 202, -40, [], ["The Ladder", "The Bell Stair"], { ward: "chapel", weight: 1.3 });
-  const whole = annex(ward, frayed(unframed(keepArea())), -64, 78, [], ["The Ladder", "The Bell Stair"], { ward: "keep", weight: 2.1 });
+  const ward = annex(outer, belfryOn, 202, -40, [], [...ways, "The Bell Stair"], { ward: "chapel", weight: 1.3 });
+  const whole = annex(ward, lifted(frayed(unframed(keepArea())), 1), -64, 78, [], [...ways, "The Bell Stair"], { ward: "keep", weight: 2.1 });
   // The Gun Bridge down off the wall's east end, a height a step, each a stair and its landing a row lower; and the
-  // Keep's gate road a step down onto the Burg's, in the Outer Burg's cells (64 over and 40 down).
+  // Keep's gate road two steps down onto the Burg's the same way, in the Outer Burg's cells (64 over and 40 down).
   const [x, y] = [64, 40];
   const bridge: [number, number, string][] = [];
   for (let r = 5; r <= 18; r++) for (let c = 194; c <= 203; c++) bridge.push([c + x, r + y, "~"]);
@@ -5857,7 +5861,11 @@ function highward(): AreaMap {
     for (let r = 9 + k; r <= 12 + k; r++) bridge.push([195 + 2 * k + x, r + y, "4^#."[k]!]);
   }
   for (let r = 13; r <= 15; r++) for (const c of [202, 203]) bridge.push([c + x, r + y, "."]);
-  const gate: [number, number, string][] = [...[107, 108, 109].map((r) => [63, r, ">"] as [number, number, string]), ...[107, 108, 109, 110].map((r) => [64, r, "."] as [number, number, string])];
+  const gate: [number, number, string][] = [];
+  for (let k = 0; k < 2; k++) {
+    for (let r = 106 + k; r <= 108 + k; r++) gate.push([61 + 2 * k, r, "]>"[k]!]);
+    for (let r = 106 + k; r <= 109 + k; r++) gate.push([62 + 2 * k, r, "#."[k]!]);
+  }
   const m = carved(carved(whole, bridge, "The Gun Bridge"), gate, "The Keep Gate");
   const lock = { key: "minotaur", name: "Keep Gate", cells: [108, 109, 110].map((row) => ({ col: 65, row })) };
   return { ...m, locks: [...(m.locks ?? []), lock] };

@@ -169,6 +169,7 @@ describe("the Emberwood", () => {
 
 // The Ladder joins the wall to the square only once the boar falls, the Bell Stair only the roof to its loft: the
 // rest of Highward is one walk, up through the Ramparts, over the wall and down the Gun Bridge, and west into the Keep.
+// The Sally Port joins the Keep's lookout to the Gate Yard once unbarred from the Keep.
 it("walks Highward from the Burg Gate to the Bull's Wall, the Chapel Ward and the Keep", () => {
   const m = areaMap("burg");
   useIsland(m.island);
@@ -177,6 +178,9 @@ it("walks Highward from the Burg Gate to the Bull's Wall, the Chapel Ward and th
   const byOne = (c: Cell) => [-1, 0, 1].some((dr) => [-1, 0, 1].some((dc) => seen.has(cellKey({ col: c.col + dc, row: c.row + dr }))));
   expect(m.arenas!.find((a) => a.boss === "rampartBull")!.gate.some(byOne), "the Bull's Wall's fog").toBe(true);
   for (const name of ["The Old Lift", "Watch Lift"]) expect(byOne(m.exits.find((e) => e.name === name)!.at), name).toBe(true);
+  const port = m.exits.filter((e) => e.name === "The Sally Port");
+  expect(port.map((e) => [e.opens, e.shut])).toEqual([[undefined, "sallyPortOpen"], ["sallyPortOpen", undefined]]);
+  for (const e of port) expect(byOne(e.at), `the Sally Port at ${e.at.col},${e.at.row}`).toBe(true);
 });
 
 describe.each(MAPPED_AREAS.flatMap((id) => (areaMap(id).arenas ?? []).map((a) => [id, a.boss] as const)))("the %s arena of %s", (id, boss) => {
