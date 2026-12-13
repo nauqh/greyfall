@@ -55,7 +55,7 @@ place, and what is left doing its work:
   the garrison that no longer
   builds.
 - **The Burg Square**, on its rock over the creek: Hale's square and the
-  Burg's one fire. A ladder came down to it from the Ramparts once.
+  Burg's one fire.
 - **Church Hill**: the Burg's chapel, burned, and the Burg's dead in rows
   down its flank.
 - **Bell Lane**, under the Upper Street: the Keepers' lane, where the bell's
@@ -82,9 +82,9 @@ row here is cut from the map.
 | The Shambles ledge, raised | Over the west bridge only. Gold the butchers left lying; its stair is the one way down to the lane under it. |
 | The Shambles lane, low | Gold in the blind yard at its west end, a skull over it. |
 | The Tanneries, low | Mags in her nook at the well lane's foot, the Burg's one merchant. |
-| The Mill, low | Gold in the corner past the sawyers, a gnoll over it. |
+| The Mill, low | A gnoll past the sawyers; the Ladder comes down here off the Bull's Wall once the boar falls. |
 | The mill track, low | The back way up from the Mill to the Garrison's east stair, the plank carriers on it. |
-| The Burg Square, raised rock | The Burg's fire and Hale. The Ladder opens down to it from the Ramparts. |
+| The Burg Square, raised rock | The Burg's fire and Hale. |
 | The Well, low | Gold by the well, a skull, and a note on what went down it. The way north from the square. |
 | Bell Lane, low | The short way up: its east stair onto the Upper Street. |
 | The west alley, low | The Keep Gate, barred from the Keep side: a door to come back to. |
@@ -192,8 +192,10 @@ count up from the gate court's.
 
 ## The Bull's Wall
 
-The curtain wall from the Ramparts' walk to the Gun Bridge, three paces wide
-over the drop, wandering with the hill it was built on. The garrison kept its
+The curtain wall round the Ramparts and the Burg, from the Ramparts' walk
+south past the Woodyard, west over the gap above the Burg and down its east
+flank to the Gun Bridge: three paces wide over the drop, wandering with the
+hill it was built on. The garrison kept its
 war boar on it, and fed it on the bastion past its stretch. The boar keeps the
 wall still, and a goblin chief keeps the boar.
 
@@ -206,10 +208,11 @@ wall still, and a goblin chief keeps the boar.
   turns, turned in on the walk by the goblins. The chief calls their shot
   down.
 - **The boar's bastion.** Where the garrison fed it. Meat and bones still.
-- **The Ladder.** Off the wall's south face over the Burg's square. Someone
-  pulled it up from above.
-- **The Gun Bridge.** The wall's end over the gap to the Chapel Ward, its
-  gatehouse and its tower either side of the way.
+- **The Ladder.** Off a bastion on the wall's west side, over the Mill.
+  Someone pulled it up from above.
+- **The Gun Bridge.** The wall's foot, stepping down east over the gap to
+  the Chapel Ward south-east of the Burg, its gatehouse and its tower either
+  side of the way.
 
 | Place | Why go there |
 | --- | --- |
@@ -220,7 +223,7 @@ wall still, and a goblin chief keeps the boar.
 | The first south gun bastion | Its gun and powder off the south apex: a turn to bait a charge into. |
 | The boar's bastion | Off the turn past the boar's stretch: its feed and bones, and a tight bastion to draw a charge into its parapet. |
 | The third gun bastion | The last gun, under the turn before the Ladder. |
-| The Ladder | The shortcut down to the Burg's square, let down once the boar falls. |
+| The Ladder | The shortcut down to the Mill, let down once the boar falls. |
 | The Gun Bridge, its gatehouse and tower | The way on to the Chapel Door, opened by the boar's fall. |
 
 ## The Keep

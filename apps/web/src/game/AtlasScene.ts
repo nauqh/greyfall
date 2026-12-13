@@ -1044,13 +1044,14 @@ const MOVES = "greyfall.moves";
 /** Every saved cell moved with its map, once a move: the fires lit, the gold stones taken, the rest and the gold left. */
 function rehome(): void {
   for (const m of MOVED.slice(stored(MOVES, 0))) {
+    const inside = (c: number, r: number): boolean => !m.box || (c >= m.box.x && c < m.box.x + m.box.w && r >= m.box.y && r < m.box.y + m.box.h);
     const key = (k: string): string => {
       const [area, at] = k.split(":");
       if (area !== m.from || !at) return k;
       const [c, r] = at.split(",").map(Number);
-      return `${m.to}:${c! + m.dc},${r! + m.dr}`;
+      return inside(c!, r!) ? `${m.to}:${c! + m.dc},${r! + m.dr}` : k;
     };
-    const cell = <T extends { area: string; col: number; row: number }>(x: T | null): T | null => (x?.area === m.from ? { ...x, area: m.to as AreaId, col: x.col + m.dc, row: x.row + m.dr } : x);
+    const cell = <T extends { area: string; col: number; row: number }>(x: T | null): T | null => (x?.area === m.from && inside(x.col, x.row) ? { ...x, area: m.to as AreaId, col: x.col + m.dc, row: x.row + m.dr } : x);
     remember(KINDLED, new Set([...remembered(KINDLED)].map(key)));
     store(TAKEN, stored<string[]>(TAKEN, []).map(key));
     store(REST, cell(stored<{ area: string; col: number; row: number } | null>(REST, null)));

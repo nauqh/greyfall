@@ -406,8 +406,9 @@ function annex(land: AreaMap, room: AreaMap, dc: number, dr: number, gate: reado
 }
 
 /** Woods reached from the map's edge through open water and woods out of reach of any ground, turned to open water:
- *  a map framed in woods out to its edge keeps only a belt of them, wandering two to four deep, and woods inside it stay. */
-function unframed(m: AreaMap): AreaMap {
+ *  a map framed in woods out to its edge keeps only a belt of them, wandering two to four deep, and woods inside it stay.
+ *  Without `belt`, every wood the open water reaches goes. */
+function unframed(m: AreaMap, belt = true): AreaMap {
   const src = m.island.rows;
   const [W, H] = [src[0]!.length, src.length];
   const ground = (c: number, r: number): boolean => !"~T".includes(src[r]?.[c] ?? "~");
@@ -422,7 +423,7 @@ function unframed(m: AreaMap): AreaMap {
   const queue: Cell[] = [];
   const take = (col: number, row: number): void => {
     const ch = src[row]?.[col];
-    if (ch === undefined || seen.has(row * W + col) || !(ch === "~" || (ch === "T" && far(col, row)))) return;
+    if (ch === undefined || seen.has(row * W + col) || !(ch === "~" || (ch === "T" && (!belt || far(col, row))))) return;
     seen.add(row * W + col);
     queue.push({ col, row });
   };
@@ -459,8 +460,19 @@ function frayed(m: AreaMap): AreaMap {
 /** Each height's top, and its stairs with the table to their right and to their left, lowland first. */
 const RISE = [".#^45", " <[{(", " >]})"] as const;
 
-/** A map stood `n` heights higher, stairs and all: a ward on the hill above the one it is grown onto. */
+/** A map stood `n` heights higher, stairs and all: a ward on the hill above the one it is grown onto. Woods inside it
+ *  stand a height up with it where the map has woods that high, rather than staying down in a pit. */
 function lifted(m: AreaMap, n: number): AreaMap {
+  const out = (c: number, r: number): boolean => r < 0 || r >= m.island.rows.length || c < 0 || c >= m.island.rows[0]!.length;
+  const framed = new Set<string>();
+  const queue: Cell[] = [];
+  const take = (col: number, row: number): void => {
+    if (framed.has(`${col},${row}`) || out(col, row) || !"~T".includes(m.island.rows[row]![col]!)) return;
+    framed.add(`${col},${row}`);
+    queue.push({ col, row });
+  };
+  m.island.rows.forEach((l, r) => [...l].forEach((_, c) => (r === 0 || c === 0 || r === m.island.rows.length - 1 || c === l.length - 1) && take(c, r)));
+  for (let i = 0; i < queue.length; i++) for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) take(queue[i]!.col + dc, queue[i]!.row + dr);
   const up = (ch: string): string => {
     for (const set of RISE) {
       const i = set.indexOf(ch);
@@ -470,12 +482,13 @@ function lifted(m: AreaMap, n: number): AreaMap {
     }
     return ch;
   };
-  return { ...m, island: { ...m.island, rows: m.island.rows.map((l) => [...l].map(up).join("")) } };
+  const wood = (ch: string, c: number, r: number): string => (ch === "T" && n === 1 && !framed.has(`${c},${r}`) ? "%" : up(ch));
+  return { ...m, island: { ...m.island, rows: m.island.rows.map((l, r) => [...l].map((ch, c) => wood(ch, c, r)).join("")) } };
 }
 
 /** How a merge moved a map's cells, in order, so a save's `area:col,row` keys follow: `from`'s play cells are now `to`'s,
- *  `dc`, `dr` over. */
-export const MOVED: readonly { from: string; to: string; dc: number; dr: number }[] = [
+ *  `dc`, `dr` over; with `box`, only the cells inside it. */
+export const MOVED: readonly { from: string; to: string; dc: number; dr: number; box?: { x: number; y: number; w: number; h: number } }[] = [
   { from: "emberwood", to: "emberwood", dc: 0, dr: 38 },
   { from: "trollpit", to: "emberwood", dc: 32, dr: 0 },
   { from: "burg", to: "burg", dc: 0, dr: 49 },
@@ -486,6 +499,10 @@ export const MOVED: readonly { from: string; to: string; dc: number; dr: number 
   { from: "burg", to: "burg", dc: 64, dr: 40 },
   { from: "chapel", to: "burg", dc: 266, dr: 0 },
   { from: "keep", to: "burg", dc: 0, dr: 78 },
+  // The Bull's Wall round the Burg: the Belfry and the Chapel Ward south-east of it, then the sea over it cut away.
+  { from: "burg", to: "burg", dc: -41, dr: 73, box: { x: 265, y: 0, w: 200, h: 24 } },
+  { from: "burg", to: "burg", dc: -81, dr: 77, box: { x: 265, y: 24, w: 200, h: 200 } },
+  { from: "burg", to: "burg", dc: 0, dr: -40 },
 ];
 
 function pad(m: AreaMap, n: number): AreaMap {
@@ -1158,10 +1175,10 @@ function keepArea(): AreaMap {
   for (const [c, r] of [[19, 9], [27, 13]] as const) prop("bush", c, r);
   prop("goldStone", 27, 3);
   // The wall Ansel keeps alone: its towers on the north rim, empty; the lift's winding tower at the West Walk's end, the
-  // lookout at the east.
+  // lookout at the east, the Sally Port's stair down through its tower.
   for (const [c, r] of [[21, 3], [40, 3]] as const) prop("tower", c, r, wall);
   prop("tower", 11, 4, wall);
-  prop("watchtower", 46, 4, pinned);
+  prop("tower", 46, 5, wall);
   for (const [c, r] of [[17, 4], [37, 12]] as const) prop("sconce", c, r);
 
   const notes: Note[] = [
@@ -1171,7 +1188,7 @@ function keepArea(): AreaMap {
   const exits: AreaExit[] = [
     { to: "burg", name: "Keep Gate", kind: "open", at: { col: 62, row: 30 } },
     { to: "steps", name: "Watch Lift", kind: "shortcut", at: { col: 13, row: 6 }, shut: "watchLiftOpen" },
-    { to: "burg", name: "The Sally Port", kind: "shortcut", at: { col: 48, row: 6 }, opens: "sallyPortOpen" },
+    { to: "burg", name: "The Sally Port", kind: "shortcut", at: { col: 47, row: 6 }, opens: "sallyPortOpen" },
   ];
   const districts: District[] = [
     { name: "The Keep Gate", at: { col: 55, row: 30 }, levels: [2, 3], palette: [3], dress: "greyfall", decor: 1 },
@@ -1611,7 +1628,7 @@ function ramparts(): AreaMap {
   const exits: AreaExit[] = [
     { to: "burg", name: "Rampart Gate", kind: "open", at: { col: 10, row: 48 } },
     { to: "burg", name: "The Bull's Gate", kind: "open", at: { col: 82, row: 8 } },
-    { to: "burg", name: "The Sally Port", kind: "shortcut", at: { col: 3, row: 39 }, shut: "sallyPortOpen" },
+    { to: "burg", name: "The Sally Port", kind: "shortcut", at: { col: 8, row: 46 }, shut: "sallyPortOpen" },
   ];
   const districts: District[] = [
     { name: "The Gate Yard", at: { col: 10, row: 38 }, levels: [1, 2], palette: [4], dress: "greyfall", decor: 1.5 },
@@ -1912,7 +1929,7 @@ function burg(): AreaMap {
   const exits: AreaExit[] = [
     { to: "harbour", name: "Burg Gate", kind: "open", at: { col: 48, row: 62 } },
     { to: "burg", name: "Rampart Gate", kind: "open", at: { col: 52, row: 1 } },
-    { to: "burg", name: "The Ladder", kind: "shortcut", at: { col: 58, row: 34 }, shut: "ladderDown" },
+    { to: "burg", name: "The Ladder", kind: "shortcut", at: { col: 95, row: 25 }, shut: "ladderDown" },
     { to: "burg", name: "Keep Gate", kind: "locked", at: { col: 1, row: 20 }, keys: ["minotaur"] },
   ];
   const districts: District[] = [
@@ -5340,80 +5357,82 @@ function ring(): AreaMap {
 }
 
 /**
- * The Bull's Wall, after Dark Souls' Taurus Demon: the Outer Burg's boss room, on east off the Ramparts. The castle's curtain wall
- * alone, three tiles wide over the drop, wandering with the hill it stands on: in off the Ramparts' walk under the
- * Bull's Gate tower at its west end, out over the Gun Bridge to the Chapel Ward at its east, the Rampart Boar holding
- * the stretch between its turns, the goblins' guns on the bastions jutting off it: no way round him. Past him the
- * Ladder drops off the wall's south face to the Burg's square.
+ * The Bull's Wall, after Dark Souls' Taurus Demon: the Outer Burg's boss room, the castle's curtain wall round the
+ * Ramparts and the Burg. Three tiles wide over the drop, wandering with the hill it stands on: in off the Ramparts'
+ * walk under the Bull's Gate tower at its north end, south past the Woodyard, west over the gap above the Burg and
+ * south down the Burg's east flank, out over the Gun Bridge to the Chapel Ward. The Rampart Boar holds it, the
+ * goblins' guns on the bastions jutting off its turns: no way round him. Past him the Ladder drops off the wall's
+ * bastion over the Mill.
  */
 function bullwall(): AreaMap {
   const rng = makeRng("area:bullwall");
-  const t = tierBuilder("surface", rng, { cols: 72, rows: 20 });
+  const [W, H] = [48, 94];
+  const t = tierBuilder("surface", rng, { cols: W, rows: H });
   const { prop, who } = t;
   const blue = { color: "blue", fixed: true } as const;
 
-  // The wall's middle row at each column, its legs two columns a row; level under the boar and at the Ladder, and the
-  // Gun Bridge straight.
-  const legs = [[3, 10], [5, 9], [7, 8], [9, 7], [11, 6], [13, 7], [15, 8], [17, 9], [19, 10], [21, 11], [23, 12], [25, 11], [27, 10], [29, 9], [31, 8], [33, 9], [36, 10], [38, 11], [40, 12], [42, 11], [44, 10], [46, 9], [48, 8], [50, 9], [52, 10], [54, 11], [56, 12], [58, 11], [61, 10], [71, 10]] as const;
-  const mid = Array.from({ length: 72 }, (_, c) => legs.find(([end]) => c <= end)![1]);
-  const land = [
-    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-    "TTTTTTTTT^^^TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-    "TTTTTTTT^^^^^TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-    "TTTTTTTTTT^^TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-    "TT^^^TTT^^^^^^TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT^^^TTTTTT",
-    "T^^^^^^^^^^^^^^^TTTTTTTTTTTTTT^^TTTTTTTTTTTTTTT^^TTTTTTTTTTTTT^^^^^TTTTT",
-    "TT^^^^^^^^TT^^^^^^TTTTTTTTTT^^^^^^TTTTTTTTTTT^^^^^^TTTTTTTTTTTT^^^TTTTTT",
-    "^^^^^^^^TTTTTT^^^^^^TTTTTT^^^^^^^^^^^TTTTTT^^^^^^^^^^TTTTTT^^^^^^^^^^^^^",
-    "^^^^^^TTTTTTTTTT^^^^^^TT^^^^^^TT^^^^^^^TT^^^^^^TT^^^^^^TT^^^^^^^^^^^^^^^",
-    "^^^^TTTTTTTTTTTTTT^^^^^^^^^^TTTTTT^^^^^^^^^^^TTTTTT^^^^^^^^^^^^^^^^^^^^^",
-    "TTTTTTTTTTTTTTTTTTTT^^^^^^TTTTTTTTTTT^^^^^^TTTTTTTTTT^^^^^^TTTTTT^^^^TTT",
-    "TTTTTTTTTTTTTTTTTTTTTT^^TTTTTTTTTTTTTTT^^TTTTTTTTTTTTTT^^TTTTTTT^^^^^TTT",
-    "TTTTTTTTTTTTTTTTTTTT^^^^TTTTTTTTTTTTTT^^^^TTTTTTTTTTTT^^^^TTTTTTT^^TTTTT",
-    "TTTTTTTTTTTTTTTTTTT^^^^^^TTTTTTTTTTTT^^^^^^TTTTTTTTTTTT^^TTTTTTTTTTTTTTT",
-    "TTTTTTTTTTTTTTTTTTTT^^^TTTTTTTTTTTTTTT^^^TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-    "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-  ];
-  land.forEach((line, r) => [...line].forEach((ch, c) => ch === "T" || (t.ground("burg", c, r, 1, 1), stamp(t, [ch], c, r))));
-  edgeWay(t, { col: 3, row: 10 }, { col: 1, row: 10 }, 3);
-  edgeWay(t, { col: 68, row: 10 }, { col: 70, row: 10 }, 3);
-  t.road([1, 10], ...legs.map(([c, r]) => [c, r] as [number, number]), [70, 10]);
+  // The wall's middle line, turn to turn, each leg a column for every two rows (a row for every two columns across);
+  // the last leg is the Gun Bridge, straight. Three wide about it, the court at the Bull's Gate and the bastions off
+  // the turns.
+  const line: [number, number][] = [[35, 10], [36, 16], [33, 22], [38, 32], [34, 40], [37, 46], [37, 52], [27, 52], [21, 55], [15, 52], [9, 52], [9, 58], [11, 64], [7, 72], [10, 78], [9, 84], [9, 87], [21, 87]];
+  const wall = new Set<string>();
+  const lay = (c: number, r: number): void => void wall.add(`${c},${r}`);
+  const box = (x: number, y: number, w: number, h: number): void => {
+    for (let r = y; r < y + h; r++) for (let c = x; c < x + w; c++) lay(c, r);
+  };
+  for (let i = 1; i < line.length; i++) {
+    const [[a, b], [c, d]] = [line[i - 1]!, line[i]!];
+    const n = Math.max(Math.abs(c - a), Math.abs(d - b));
+    for (let k = 0; k <= n; k++) box(Math.round(a + ((c - a) * k) / n) - 1, Math.round(b + ((d - b) * k) / n) - 1, 3, 3);
+  }
+  const core = new Set(wall);
+  box(31, 8, 8, 5);
+  box(34, 5, 4, 3);
+  // The bastions: the Bull's Gate tower's over the court, the guns' off three turns, the boar's below the turn past
+  // its stretch, the Gun Bridge's gatehouse and tower either side of the bridge, and the Ladder's over the Mill.
+  const bastions: [number, number, number, number][] = [[40, 31, 4, 3], [13, 63, 4, 3], [12, 77, 4, 3], [18, 57, 7, 4], [14, 83, 3, 3], [16, 89, 3, 3], [3, 69, 4, 3]];
+  for (const b of bastions) box(...b);
+  const land = Array.from({ length: H }, (_, r) => Array.from({ length: W }, (_, c) => (wall.has(`${c},${r}`) ? "^" : "T")).join(""));
+  land.forEach((row, r) => [...row].forEach((ch, c) => ch === "T" || (t.ground("burg", c, r, 1, 1), stamp(t, [ch], c, r))));
+  t.road([31, 10], ...line);
   // The goblins' cannons on the bastions jutting off the wall, their powder beside: whose shot the chief calls down.
-  for (const [c, r, pile] of [[10, 4, 12], [22, 15, 20], [55, 14, 57]] as const) {
+  for (const [c, r, pile] of [[41, 32, 43], [14, 64, 16], [13, 78, 15]] as const) {
     prop("cannon", c, r, { fixed: true });
     prop("woodPile", pile, r);
   }
-  // The garrison's towers jutting off it: the Bull's Gate's and the Gun Bridge's gatehouse off the north face, the
-  // bridge's tower off the south, the boar's own on the bastion where the garrison fed it, the goblins' heads on stakes.
-  for (const [c, r] of [[3, 7], [64, 8], [66, 13], [39, 16]] as const) prop("tower", c, r, blue);
-  for (const [c, r] of [[6, 8], [66, 7]] as const) prop("skullSpike", c, r);
-  prop("meat", 38, 15);
-  prop("bones", 41, 15);
-  who("rampartBull", 35, 10);
-  t.bosses.push({ name: "The Rampart Boar", area: "burg", col: 35, row: 10 });
+  // The garrison's towers: the Bull's Gate's over the court, the Gun Bridge's gatehouse off the bridge's north face and
+  // its tower off the south, the boar's own on the bastion where the garrison fed it; the goblins' heads on stakes.
+  for (const [c, r] of [[36, 7], [15, 85], [17, 91], [23, 60]] as const) prop("tower", c, r, blue);
+  for (const [c, r] of [[33, 12], [18, 85]] as const) prop("skullSpike", c, r);
+  prop("meat", 19, 58);
+  prop("bones", 21, 58);
+  who("rampartBull", 36, 27);
+  t.bosses.push({ name: "The Rampart Boar", area: "burg", col: 36, row: 27 });
 
-  // Back on the Ramparts' walk from the fog, so E at the fog goes through it.
-  const notes: Note[] = [{ at: { col: 1, row: 9 }, text: "The parapet holds. Not all of it." }];
-  const exits: AreaExit[] = [
-    { to: "burg", name: "The Bull's Gate", kind: "open", at: { col: 1, row: 10 } },
-    { to: "burg", name: "The Ladder", kind: "shortcut", at: { col: 60, row: 11 }, opens: "ladderDown", guard: "rampartBull" },
-    { to: "burg", name: "Chapel Door", kind: "open", at: { col: 70, row: 10 }, guard: "rampartBull" },
-  ];
+  // On the court from the Ramparts' walk, before the fog.
+  const notes: Note[] = [{ at: { col: 32, row: 9 }, text: "The parapet holds. Not all of it." }];
+  const exits: AreaExit[] = [{ to: "burg", name: "The Ladder", kind: "shortcut", at: { col: 4, row: 70 }, opens: "ladderDown", guard: "rampartBull" }];
   const districts: District[] = [
-    { name: "The Bull's Wall", at: { col: 35, row: 10 }, palette: [5, 4, 3], gloom: true, dress: "barrowmoor", decor: 0.3, box: { x: 7, y: 2, w: 56, h: 17 } },
-    { name: "The Bull's Gate", at: { col: 3, row: 10 }, levels: [3], palette: [2], dress: "greyfall", decor: 0.3 },
-    { name: "The Gun Bridge", at: { col: 67, row: 10 }, levels: [3], palette: [2], dress: "greyfall", decor: 0.3 },
+    { name: "The Bull's Wall", at: { col: 36, row: 27 }, palette: [5, 4, 3], gloom: true, dress: "barrowmoor", decor: 0.3, box: { x: 2, y: 14, w: 44, h: 71 } },
+    { name: "The Bull's Gate", at: { col: 35, row: 10 }, levels: [3], palette: [2], dress: "greyfall", decor: 0.3 },
+    { name: "The Gun Bridge", at: { col: 17, row: 87 }, levels: [3], palette: [2], dress: "greyfall", decor: 0.3 },
   ];
-  const tier = t.finish({}, [{ col: 3, row: 10 }]);
-  // The boar's guard on the Chapel Door holds the way on. Past the boar's line its charges crack the wall: the north lane drops away from the first turn to the Ladder,
-  // three lanes become two, but for the stones beside where it stands.
-  const fall = mid.map((r, col) => ({ col, row: r - 1 })).filter((c) => c.col >= 12 && c.col <= 58 && Math.abs(c.col - 35) > 1);
-  const arena = { boss: "rampartBull", gate: [], inside: { col: 35, row: 10 }, shifts: [{ at: 0.6, fall, hurt: 20, say: "The wall cracks" }] };
-  return { ...tier, area: "burg", entry: { col: 3, row: 10 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes, arenas: [arena] };
+  const tier = t.finish({}, [{ col: 35, row: 10 }]);
+  // Past the boar's line its charges crack the wall: the outer lane drops away from the first turn to the Ladder, three
+  // lanes become two, but for the stones beside where it stands. Across the gap above the Burg the outer lane is the
+  // north one.
+  const has = (c: number, r: number): boolean => core.has(`${c},${r}`);
+  // Not beside a bastion: the lane by it is all that joins it to the wall.
+  const on = (c: number, r: number): boolean => wall.has(`${c},${r}`);
+  const fall: Cell[] = [];
+  for (const k of core) {
+    const [c, r] = k.split(",").map(Number) as [number, number];
+    if (r < 16 || r > 72 || Math.max(Math.abs(c - 36), Math.abs(r - 27)) <= 2) continue;
+    const across = r >= 50 && r <= 56 && c >= 9 && c <= 38;
+    if (across ? !on(c, r - 1) && has(c, r + 1) && has(c, r + 2) : !on(c + 1, r) && has(c - 1, r) && has(c - 2, r)) fall.push({ col: c, row: r });
+  }
+  const arena = { boss: "rampartBull", gate: [], inside: { col: 36, row: 27 }, shifts: [{ at: 0.6, fall, hurt: 20, say: "The wall cracks" }] };
+  return { ...tier, area: "burg", entry: { col: 35, row: 10 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes, arenas: [arena] };
 }
 
 /**
@@ -5836,39 +5855,79 @@ function carved(m: AreaMap, cells: readonly (readonly [number, number, string])[
   return { ...m, island: { ...m.island, rows: join(rows!) }, areaAt: join(area!), districtAt: join(quarter!) };
 }
 
+/** Woods ringed by higher ground stand on it rather than in a pit cut down to the lowland: on the first table they are
+ *  its woods; higher, its ground with the trees on it. */
+function rooted(m: AreaMap): AreaMap {
+  const rows = m.island.rows.map((l) => [...l]);
+  const props = [...m.props];
+  const lv = (ch: string): number => Math.max(".#^45".indexOf(ch), " <[{(".indexOf(ch), " >]})".indexOf(ch));
+  const seen = new Set<string>();
+  rows.forEach((l, r) =>
+    l.forEach((ch, c) => {
+      if (ch !== "T" || seen.has(`${c},${r}`)) return;
+      const clump: Cell[] = [{ col: c, row: r }];
+      seen.add(`${c},${r}`);
+      let floor = Infinity;
+      for (let i = 0; i < clump.length; i++) {
+        for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+          const [x, y] = [clump[i]!.col + dc, clump[i]!.row + dr];
+          const n = rows[y]?.[x] ?? "~";
+          if (n !== "T") floor = Math.min(floor, n === "~" || n === "%" ? 0 : lv(n));
+          else if (!seen.has(`${x},${y}`)) (seen.add(`${x},${y}`), clump.push({ col: x, row: y }));
+        }
+      }
+      if (floor < 1 || floor === Infinity) return;
+      for (const t of clump) {
+        rows[t.row]![t.col] = floor === 1 ? "%" : ".#^45"[floor]!;
+        if (floor > 1) props.push({ art: "tree", col: t.col, row: t.row, fixed: true });
+      }
+    }),
+  );
+  return { ...m, island: { ...m.island, rows: rows.map((l) => l.join("")) }, props };
+}
+
 /**
  * Highward, one hill: the Lower Burg, the Ramparts north of it two heights up, level with the Burg's crest where the
- * Rampart Gate's road runs on, and the Bull's Wall on east off the walk, fogged at both its ends. Past the wall the Gun
- * Bridge steps down four heights to the Chapel Ward's door, its Belfry over the bell roof up the Bell Stair; west of
- * the Burg the Keep a height over the Ramparts' ground, Highward's crown, its gate road two steps up off the Burg's,
- * barred until the Ember Key is carried. The Ladder drops from the wall to the Burg's square, and the Sally Port from
- * the Keep's lookout to the Ramparts' Gate Yard.
+ * Rampart Gate's road runs on, and the Bull's Wall round them from the walk's east end, fogged at both its ends. At
+ * its foot the Gun Bridge steps down four heights to the Chapel Ward's door, south-east of the Burg, its Belfry over
+ * the bell roof up the Bell Stair; west of the Burg the Keep a height over the Ramparts' ground, Highward's crown, its
+ * gate road two steps up off the Burg's, barred until the Ember Key is carried. The Ladder drops from the wall to the
+ * Mill, and the Sally Port from the Keep's lookout to the Ramparts' Gate Yard.
  */
 function highward(): AreaMap {
-  const fog = [...[7, 8, 9, 10].map((row) => ({ col: 5, row })), ...[9, 10, 11].map((row) => ({ col: 69, row }))];
+  const fog = [...[35, 36, 37].map((col) => ({ col, row: 14 })), ...[86, 87, 88].map((row) => ({ col: 20, row }))];
   const ways = ["The Ladder", "The Sally Port"];
-  const outer = annex(annex(frayed(unframed(burg())), lifted(ramparts(), 2), 42, -47, [], ways), lifted(bullwall(), 2), 123, -2, fog, ways);
-  const belfryOn = annex(frayed(unframed(chapel())), belfry(), 0, -24, [10, 11, 12, 13].map((row) => ({ col: 24, row })), ["The Bell Stair"]);
-  const ward = annex(outer, belfryOn, 202, -40, [], [...ways, "The Bell Stair"], { ward: "chapel", weight: 1.3 });
-  const whole = annex(ward, lifted(frayed(unframed(keepArea())), 1), -64, 78, [], [...ways, "The Bell Stair"], { ward: "keep", weight: 2.1 });
-  // The Gun Bridge down off the wall's east end, a height a step, each a stair and its landing a row lower; and the
-  // Keep's gate road two steps down onto the Burg's the same way, in the Outer Burg's cells (64 over and 40 down).
-  const [x, y] = [64, 40];
+  const outer = annex(annex(frayed(unframed(burg())), lifted(ramparts(), 2), 42, -47, [], ways), lifted(bullwall(), 2), 91, -2, fog, ways);
+  const belfryOn = annex(frayed(unframed(chapel())), belfry(), 40, -28, [10, 11, 12, 13].map((row) => ({ col: 24, row })), ["The Bell Stair"]);
+  const ward = annex(outer, belfryOn, 121, 33, [], [...ways, "The Bell Stair"], { ward: "chapel", weight: 1.3 });
+  const whole = annex(ward, lifted(frayed(unframed(keepArea())), 1), -64, 38, [], [...ways, "The Bell Stair"], { ward: "keep", weight: 2.1 });
+  // The Gun Bridge down off the wall's foot, a height a step, each a stair and its landing a row lower, from (x, y);
+  // and the Keep's gate road two steps down onto the Burg's the same way. Over each stair a tile of its foot's ground,
+  // as over every one of Lanternport's.
+  const [x, y] = [177, 86];
   const bridge: [number, number, string][] = [];
-  for (let r = 5; r <= 18; r++) for (let c = 194; c <= 203; c++) bridge.push([c + x, r + y, "~"]);
+  for (let r = y - 4; r <= y + 9; r++) for (let c = x; c <= x + 9; c++) bridge.push([c, r, "~"]);
   for (let k = 0; k < 4; k++) {
-    for (let r = 9 + k; r <= 11 + k; r++) bridge.push([194 + 2 * k + x, r + y, ")}]>"[k]!]);
-    for (let r = 9 + k; r <= 12 + k; r++) bridge.push([195 + 2 * k + x, r + y, "4^#."[k]!]);
+    for (let r = y + k; r <= y + k + 2; r++) bridge.push([x + 2 * k, r, ")}]>"[k]!]);
+    for (let r = y + k; r <= y + k + 3; r++) bridge.push([x + 2 * k + 1, r, "4^#."[k]!]);
+    for (const c of [x + 2 * k, x + 2 * k + 1]) bridge.push([c, y + k - 1, "4^#."[k]!]);
   }
-  for (let r = 13; r <= 15; r++) for (const c of [202, 203]) bridge.push([c + x, r + y, "."]);
+  for (let r = y + 4; r <= y + 6; r++) for (const c of [x + 8, x + 9]) bridge.push([c, r, "."]);
   const gate: [number, number, string][] = [];
   for (let k = 0; k < 2; k++) {
-    for (let r = 106 + k; r <= 108 + k; r++) gate.push([61 + 2 * k, r, "]>"[k]!]);
-    for (let r = 106 + k; r <= 109 + k; r++) gate.push([62 + 2 * k, r, "#."[k]!]);
+    for (let r = 66 + k; r <= 68 + k; r++) gate.push([61 + 2 * k, r, "]>"[k]!]);
+    for (let r = 66 + k; r <= 69 + k; r++) gate.push([62 + 2 * k, r, "#."[k]!]);
   }
-  const m = carved(carved(whole, bridge, "The Gun Bridge"), gate, "The Keep Gate");
-  const lock = { key: "minotaur", name: "Keep Gate", cells: [108, 109, 110].map((row) => ({ col: 65, row })) };
-  return { ...m, locks: [...(m.locks ?? []), lock] };
+  for (let r = 63; r <= 65; r++) for (const c of [61, 62]) gate.push([c, r, "#"]);
+  for (let r = 63; r <= 66; r++) for (let c = 63; c <= 66; c++) gate.push([c, r, "."]);
+  // The Mill's landing under the Ladder's bastion.
+  const landing: [number, number, string][] = [];
+  for (let r = 72; r <= 76; r++) for (let c = 157; c <= 160; c++) landing.push([c, r, "."]);
+  const m = rooted(carved(carved(carved(unframed(whole, false), bridge, "The Gun Bridge"), gate, "The Keep Gate"), landing, "The Mill"));
+  const lock = { key: "minotaur", name: "Keep Gate", cells: [68, 69, 70].map((row) => ({ col: 65, row })) };
+  // No odds and ends left lying on the ground: gold, bones, meat, logs, tools, ore.
+  const litter = /^(goldStone|bones|meat|woodPile|logPile|logStack|tools|stump|ore\d)$/;
+  return { ...m, props: m.props.filter((p) => !litter.test(p.art)), locks: [...(m.locks ?? []), lock] };
 }
 
 const BUILT: Partial<Record<AreaId, () => AreaMap>> = { harbour, emberwood, crags, greyfall, gilded, steps, undercroft, deeps, hollow, barrowmoor, fen, saltreach, landing, burg: highward, ring, barrow, web, shellisle, throne, peak, sunhall };

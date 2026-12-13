@@ -1413,12 +1413,12 @@ export const LIFTS: readonly AtlasLift[] = [
     kind: "shortcut",
     note: "Highward's old lift to its watch posts in the sky, chained from above. Ride it down once from Cloudstair and it runs both ways for good: the road home.",
     up: { tier: "sky", area: "steps", at: { col: 31, row: 22 } },
-    down: { tier: "surface", area: "burg", at: { col: 31, row: 27 } },
+    down: { tier: "surface", area: "burg", at: { col: 31, row: 25 } },
   },
 ];
 
 /** Highward on the world map: one hill from the Keep west to the Chapel Ward east, drawn smaller than a land. */
-const HW = { x0: 30, y0: 20, scale: 12, share: 0.06 };
+const HW = { x0: 30, y0: 22, scale: 12, share: 0.06 };
 
 function surface(rng: Rng): AtlasTier {
   const t = tierBuilder("surface", rng);
@@ -1431,7 +1431,7 @@ function surface(rng: Rng): AtlasTier {
     ["peak", 80, 9, 8], ["throne", 100, 21, 8],
   ];
   // The wards' and boss rooms' maps are framed in woods; the Keep west of the Burg, the Ramparts over it, the Bull's
-  // Wall east of them, the Chapel past it and the Belfry off the Chapel's west. Emberwood, grown north by its hollow, at
+  // Wall round their east side, the Chapel south-east of the Burg and the Belfry off the Chapel's north. Emberwood, grown north by its hollow, at
   // a smaller scale to stay clear of the Keep.
   for (const [a, x, y, s] of LAY) t.real(a, x, y, s, s >= 8, a === "burg" ? HW.share : undefined);
   // Saltreach's isles are joined by causeways too thin to survive the shrink: a tile of each, kept clear of woods.
@@ -1453,7 +1453,7 @@ function surface(rng: Rng): AtlasTier {
   t.relief({ area: "greyfall", at: { col: 112, row: 7 }, rx: 9, ry: 5, levels: 3, core: { at: { col: 112, row: 5 }, r: 2.2 } });
 
   t.gate("old-bridge", "Old Bridge", "open", "saltreach", "harbour", { col: 25, row: 40 }, { col: 33, row: 46 }, "The way in from the shore, always open.");
-  t.gate("burg-gate", "Burg Gate", "open", "harbour", "burg", { col: 43, row: 35 }, { col: 44, row: 32 }, "Up out of Old Town, through Highward's outer wall into the Lower Burg.");
+  t.gate("burg-gate", "Burg Gate", "open", "harbour", "burg", { col: 41, row: 35 }, { col: 40, row: 30 }, "Up out of Old Town, through Highward's outer wall into the Lower Burg.");
   t.gate("ember-gate", "Ember Gate", "shortcut", "harbour", "emberwood", { col: 33, row: 36 }, { col: 10, row: 23 }, "A palisade on the causeway north. The town bars it at night.");
   t.gate("crag-stair", "Crag Stair", "open", "emberwood", "crags", { col: 16, row: 3 }, { col: 55, row: 8 }, "A gnome path past the Bull, out of the steam and up to the rock.");
   t.gate("moor-gate", "Moor Gate", "shortcut", "harbour", "barrowmoor", { col: 56, row: 47 }, { col: 63, row: 47 }, "Barred from the moor side. Whoever comes through the moor can open it, and come home the short way.");
@@ -1504,27 +1504,27 @@ function surface(rng: Rng): AtlasTier {
 
   // The castle wards over the town, each dressed as its own map is.
   // The Lower Burg: the fallen outer town, its yards spiked, thieves in the lanes.
-  prop("skullSpike", 40, 32);
-  t.fires.push({ col: 45, row: 29 });
-  who("thief", 42, 30, { to: { col: 48, row: 32 } });
-  who("skull", 43, 32);
+  prop("skullSpike", 38, 30);
+  t.fires.push({ col: 39, row: 28 });
+  who("thief", 37, 29, { to: { col: 41, row: 29 } });
+  who("skull", 40, 30);
   // The Ramparts: the curtain wall's towers and guns.
-  prop("tower", 42, 18, { color: "blue" });
-  prop("tower", 45, 21, { color: "blue" });
-  prop("cannon", 42, 21);
-  prop("bones", 45, 19);
-  // The Bull's Wall past them, the bull on it.
-  t.bosses.push({ name: "The Rampart Boar", area: "burg", col: 59, row: 25 });
-  // The Chapel Ward: the monastery and the cloister; the Belfry off its west end, the warden in it.
-  prop("monastery", 76, 31, { color: "blue" });
-  t.fires.push({ col: 79, row: 31 });
-  who("thief", 74, 32, { to: { col: 78, row: 32 } });
-  prop("tower", 61, 30, { color: "blue" });
-  t.bosses.push({ name: "The Stone Warden", area: "burg", col: 60, row: 30 });
+  prop("tower", 40, 22, { color: "blue" });
+  prop("tower", 44, 23, { color: "blue" });
+  prop("cannon", 41, 23);
+  prop("bones", 43, 22);
+  // The Bull's Wall round them, the bull on it.
+  t.bosses.push({ name: "The Rampart Boar", area: "burg", col: 44, row: 26 });
+  // The Chapel Ward south-east of the Burg: the monastery and the cloister; the Belfry off its north, the warden in it.
+  prop("monastery", 47, 29, { color: "blue" });
+  t.fires.push({ col: 50, row: 29 });
+  who("thief", 46, 30, { to: { col: 49, row: 30 } });
+  prop("tower", 50, 25, { color: "blue" });
+  t.bosses.push({ name: "The Stone Warden", area: "burg", col: 49, row: 25 });
   // The Keep: the castle's crown, its bailey round it.
-  prop("castle", 32, 24, { color: "blue" });
-  t.fires.push({ col: 31, row: 25 });
-  who("archer", 35, 26, { color: "blue" });
+  prop("castle", 33, 27, { color: "blue" });
+  t.fires.push({ col: 31, row: 26 });
+  who("archer", 35, 28, { color: "blue" });
 
   // Emberwood: goblin warrens, cinders; the Ember Hollow at the end of its north road.
   for (const [c, r, f] of [[6, 20, 0], [8, 14, 3], [15, 20, 6], [18, 14, 9]] as const) prop("goblinHut", c, r, { frame: f });

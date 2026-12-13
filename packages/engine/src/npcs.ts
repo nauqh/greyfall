@@ -268,7 +268,7 @@ export const NPCS: readonly Npc[] = [
     name: "Brenna the Smith",
     short: "Brenna",
     area: "burg",
-    at: { col: 339, row: 53 },
+    at: { col: 258, row: 90 },
     kind: "pawn",
     act: "hammer",
     // Each edge a little later, as Andre's titanite and Elden Ring's bell bearings: the better one once a boss falls.
@@ -298,7 +298,7 @@ export const NPCS: readonly Npc[] = [
     name: "Sergeant Corwin",
     short: "Corwin",
     area: "burg",
-    at: { col: 21, row: 107 },
+    at: { col: 21, row: 67 },
     kind: "lancer",
     greet: "Halt. Who's your sergeant?",
     part: "Dismissed.",
@@ -1082,7 +1082,7 @@ export const NPCS: readonly Npc[] = [
     name: "Ansel of the Wall",
     short: "Ansel",
     area: "burg",
-    at: { col: 43, row: 89 },
+    at: { col: 43, row: 49 },
     kind: "warrior",
     greet: "Look up.",
     part: "Go on. I'll keep watch. It's all I'm good for.",
@@ -1158,7 +1158,7 @@ export const NPCS: readonly Npc[] = [
       {
         when: ["anselRoused", "anselHeld"],
         area: "burg",
-        at: { col: 43, row: 89 },
+        at: { col: 43, row: 49 },
         talks: [
           {
             id: "held",
@@ -1169,7 +1169,7 @@ export const NPCS: readonly Npc[] = [
       {
         when: ["anselRoused", "warlordDead"],
         area: "burg",
-        at: { col: 43, row: 89 },
+        at: { col: 43, row: 49 },
         talks: [
           {
             id: "without",
@@ -1195,7 +1195,7 @@ export const NPCS: readonly Npc[] = [
     name: "Mags the Peddler",
     short: "Mags",
     area: "burg",
-    at: { col: 101, row: 128 },
+    at: { col: 101, row: 88 },
     kind: "pawn",
     act: "gold",
     color: "yellow",
@@ -1227,7 +1227,7 @@ export const NPCS: readonly Npc[] = [
     name: "Hale of the Watch",
     short: "Hale",
     area: "burg",
-    at: { col: 115, row: 121 },
+    at: { col: 115, row: 81 },
     kind: "lancer",
     greet: "Living? Then sit a while.",
     part: "Mind the bridges.",
@@ -1256,7 +1256,7 @@ export const NPCS: readonly Npc[] = [
     name: "Bede the Sexton",
     short: "Bede",
     area: "burg",
-    at: { col: 29, row: 108 },
+    at: { col: 29, row: 68 },
     kind: "monk",
     color: "purple",
     flip: true,
