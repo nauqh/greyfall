@@ -5263,17 +5263,21 @@ function bullwall(): AreaMap {
     { name: "The Gun Bridge", at: { col: 17, row: 87 }, levels: [3], palette: [2], dress: "greyfall", decor: 0.3 },
   ];
   const tier = t.finish({}, [{ col: 9, row: 46 }]);
-  // Past the boar's line its charges crack the wall: the outer lane drops away from the first turn to the Ladder, three
-  // lanes become two, but for the stones beside where it stands.
+  // Past the boar's line its charges crack the wall: the outer lane drops away down the run to the Gun Bridge, three
+  // lanes become two, but for the stones beside where it stands. Where a gun's bastion holds the outer lane, the inner
+  // one goes instead.
   const has = (c: number, r: number): boolean => core.has(`${c},${r}`);
   // Not beside a bastion: the lane by it is all that joins it to the wall.
   const on = (c: number, r: number): boolean => wall.has(`${c},${r}`);
   const fall: Cell[] = [];
+  const rows = new Map<number, Cell[]>();
   for (const k of core) {
     const [c, r] = k.split(",").map(Number) as [number, number];
-    if (r < 52 || r > 72 || Math.max(Math.abs(c - 10), Math.abs(r - 60)) <= 2) continue;
+    if (r < 52 || r > 81 || Math.max(Math.abs(c - 10), Math.abs(r - 60)) <= 2) continue;
     if (!on(c + 1, r) && has(c - 1, r) && has(c - 2, r)) fall.push({ col: c, row: r });
+    else if (!on(c - 1, r) && has(c + 1, r) && has(c + 2, r)) rows.set(r, [...(rows.get(r) ?? []), { col: c, row: r }]);
   }
+  for (const [r, inner] of rows) if (!fall.some((f) => f.row === r)) fall.push(...inner);
   const arena = { boss: "rampartBull", gate: [], inside: { col: 10, row: 60 }, shifts: [{ at: 0.6, fall, hurt: 20, say: "The wall cracks" }] };
   return { ...tier, area: "burg", entry: { col: 9, row: 46 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes, arenas: [arena] };
 }
