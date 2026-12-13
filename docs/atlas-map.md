@@ -18,10 +18,9 @@ scale)` crops the area map to its land, shrinks it `scale` times (an atlas tile
 is land where over a quarter of its block is, so a causeway a tile or two wide
 survives) and lays it as the area's lowland with its top left at `x0, y0`.
 
-- **One scale:** 4 for every land (5 for Emberwood, grown north by its hollow), 8 for the castle wards (Burg, Ramparts,
-  Chapel, Keep) and the Ring, which sit as small lands between the Harbour and
-  the north. The wards' maps are framed in woods, so `real(..., framed)`
-  leaves woods out of their land and each takes its walkable ground's shape.
+- **One scale:** 4 for every land (5 for Emberwood, grown north by its hollow), 12 for Highward, a hill of walls
+  and bridges between the Harbour and the north, laid where a sixteenth of a block is land (`real`'s `share`) so
+  they hold together, and 8 for the Ring. `real(..., framed)` leaves a map's woods out of its land.
 - **Placement is recorded** on the tier as `real[area] = { x0, y0, c0, r0,
   scale }`: an area map's cell (`col`, `row`) is atlas cell (`x0 + (col - c0) /
   scale`, `y0 + (row - r0) / scale`). Gates, lift ends and the scene's bonfire

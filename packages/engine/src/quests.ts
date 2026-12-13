@@ -90,13 +90,13 @@ export const QUESTS: readonly Quest[] = [
   },
   {
     id: "highward",
-    to: "chapel",
+    to: "burg",
     land: "Highward",
     tasks: [
       { text: "Pass in under Highward's walls", done: ["burgReached"], to: "burg" },
       { text: "Sit with the last of the Watch", done: ["hale.first"], to: "burg" },
       { text: "Win the top of the Ramparts", icon: "attack", done: ["rampartBull"], to: "burg" },
-      { text: "Push on toward the silent bell", done: ["chapelReached"], to: "chapel" },
+      { text: "Push on toward the silent bell", done: ["chapelReached"], to: "burg" },
       { text: "Clear the way out of the Belfry", icon: "attack", done: ["stoneWarden"] },
     ],
     title: "Highward Climb",
@@ -116,8 +116,8 @@ export const QUESTS: readonly Quest[] = [
       { text: "Get down into the wood", done: ["emberwoodReached"], to: "emberwood" },
       { text: "Take the road the steward took", done: ["minotaurMet"] },
       { text: "Recover what the steward ran off with", icon: "key", done: ["minotaur"] },
-      { text: "Open what the key was cut for", done: ["keepReached"], to: "keep" },
-      { text: "Hear out the sexton by the Keep's fire", done: ["bede.first"], to: "keep" },
+      { text: "Open what the key was cut for", done: ["keepReached"], to: "burg" },
+      { text: "Hear out the sexton by the Keep's fire", done: ["bede.first"], to: "burg" },
     ],
     title: "The Ember Key",
     text: "Highward's steward barred the Keep behind him and ran with its key for the Emberwood road. A bull had him for supper, Lanternport says, and has the key still, in the Ember Hollow at the end of the Ash Road.",
@@ -131,7 +131,7 @@ export const QUESTS: readonly Quest[] = [
   },
   {
     id: "crown",
-    to: "keep",
+    to: "burg",
     land: "Highward",
     tasks: [
       { text: "Take Kingsrest's piece from its keeper", icon: "attack", done: ["barrowKing"], to: "barrow" },

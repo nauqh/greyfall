@@ -1,7 +1,7 @@
 // A watchable tour of the Atlas: a browser opens each area's dev route in the route's order and flies the free camera
 // over its arrival, bonfires, boss room and ways out. Needs pnpm dev up. Sightseeing only: no hero walks, nothing fights.
 //   pnpm tour                         every area, landing to throne
-//   pnpm tour keep,steps              only these, in this order
+//   pnpm tour burg,steps              only these, in this order
 //   pnpm tour --from barrowmoor       the route from there on
 //   --hold ms   time on each sight (default 2500)    --record dir   saves the tour as one .webm into dir    --headless
 // The dev cookie is the one scripts/shot.mjs builds, from DEV_PASSWORD in apps/web/.env.
@@ -12,7 +12,7 @@ import { chromium } from "playwright";
 import { areaMap, AREAS } from "../packages/engine/src/index.ts";
 
 /** packages/engine/scripts/paper-run.ts's route: the lands' weights in order, each boss's arena after its land. */
-const ROUTE = ["landing", "ring", "harbour", "burg", "chapel", "emberwood", "saltreach", "crags", "peak", "barrowmoor", "barrow", "undercroft", "deeps", "web", "fen", "keep", "steps", "hollow", "shellisle", "gilded", "sunhall", "greyfall", "throne"];
+const ROUTE = ["landing", "ring", "harbour", "burg", "emberwood", "saltreach", "crags", "peak", "barrowmoor", "barrow", "undercroft", "deeps", "web", "fen", "steps", "hollow", "shellisle", "gilded", "sunhall", "greyfall", "throne"];
 
 const args = process.argv.slice(2);
 const flag = (name) => {

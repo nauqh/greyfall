@@ -3,10 +3,10 @@
 // No goods and no band, so the hero here is the weakest that has come this far.
 //   pnpm paper                      levels into strength, vigour
 //   pnpm paper vigour,endurance     or any other order
-import { BOSS_KITS, FLYING, FOES, GOLD_STONE, NO_LEVELS, areaMap, kit, killXp, shown, weighed, xpLevel, type AreaId, type Levels } from "../src/index.ts";
+import { BOSS_KITS, FLYING, FOES, GOLD_STONE, NO_LEVELS, areaMap, districtOf, kit, killXp, shown, weighed, xpLevel, type AreaId, type Levels } from "../src/index.ts";
 
 /** The order the lands' weights climb in, each boss's arena after its land. */
-const ROUTE: AreaId[] = ["landing", "ring", "harbour", "burg", "chapel", "emberwood", "saltreach", "crags", "peak", "barrowmoor", "barrow", "undercroft", "deeps", "web", "fen", "keep", "steps", "hollow", "shellisle", "gilded", "sunhall", "greyfall", "throne"];
+const ROUTE: AreaId[] = ["landing", "ring", "harbour", "burg", "emberwood", "saltreach", "crags", "peak", "barrowmoor", "barrow", "undercroft", "deeps", "web", "fen", "steps", "hollow", "shellisle", "gilded", "sunhall", "greyfall", "throne"];
 const build = (process.argv[2] ?? "strength,vigour").split(",") as (keyof Levels)[];
 
 let xp = 0, gold = 0;
@@ -18,7 +18,7 @@ for (const area of ROUTE) {
   for (let i = Object.values(lv).reduce((a, b) => a + b, 0); i < level - 1; i++) lv[build[i % build.length]!]++;
   const k = kit(new Set(), lv, "warrior");
   const m = areaMap(area);
-  const foes = m.dwellers.filter((d) => FOES[d.kind] && shown(d, new Set()) && !FLYING.has(d.kind) && d.kind !== "graveTotem").map((d) => ({ kind: d.kind, s: weighed(d.kind, FOES[d.kind]!, area) }));
+  const foes = m.dwellers.filter((d) => FOES[d.kind] && shown(d, new Set()) && !FLYING.has(d.kind) && d.kind !== "graveTotem").map((d) => ({ kind: d.kind, s: weighed(d.kind, FOES[d.kind]!, area, districtOf(m, d.col, d.row)?.weight) }));
   const fliers = m.dwellers.filter((d) => FLYING.has(d.kind) && shown(d, new Set())).length;
   const boss = foes.find((f) => BOSS_KITS[f.kind]);
   const rank = foes.filter((f) => !BOSS_KITS[f.kind]);

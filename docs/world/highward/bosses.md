@@ -4,13 +4,13 @@ Each boss fights in a room of its ward, behind fog, and holds the way on until i
 
 ## The Rampart Boar
 
-- **Where:** the Bull's Wall, the curtain wall alone, three wide over the drop (two once its north lane falls), wandering with the hill between its gun bastions, from the Ramparts' walk to the Chapel Door: the Outer Burg's east end, fogged where the Ramparts' walk comes onto it. It holds the level stretch between two turns.
+- **Where:** the Bull's Wall, the curtain wall alone, three wide over the drop (two once its north lane falls), wandering with the hill between its gun bastions, from the Ramparts' walk to the Chapel Door: Highward's wall between the Ramparts and the Chapel Ward, fogged at both its ends. It holds the level stretch between two turns.
 - **Who:** The garrison's iron-shod war boar, taken by the Grey at its post: it forgot who fed it but not the wall. Goblins running west for Emberwood came over the wall behind it, and one rides it; goblins know pit pigs. Folk still call it the Rampart Bull.
 - **Guards:** The Ladder down to the Burg's square, and the Chapel Door.
 - **Its fall:** The Ladder drops (`ladderDown`), a loop home through the wards.
 - **Moves:** Its hide shrugs off nearly every blow; only a charge run into the parapet leaves it dazed and open. Up close a gore, then a buck round it held late. Its charge is one string: down one lane, the chief hauls it round at once to charge again where the hero went, then calls the goblins' cannons down on the wall while it turns. A daze breaks the string. Past six tenths the boar throws its chief: he lands rolling and fights on afoot (`FOES.boarChief`), and the boar, drawn riderless from then on, no longer calls the cannons; it charges and doubles straight back, quicker.
 - **Drawn with:** the pig rider's sheets.
-- **In the code:** stats `FOES.rampartBull` and moves `BOSS_KITS.rampartBull` in [hero.ts](../../../packages/engine/src/hero.ts); the arena is `bullwall()`, grown onto the Outer Burg by `annex()` in `outerBurg()`, in [areas.ts](../../../packages/engine/src/areas.ts); its look, key and flag in `BEAST`, `BOSS_KEY` and `BOSS_FLAG` in [AtlasScene.ts](../../../apps/web/src/game/AtlasScene.ts).
+- **In the code:** stats `FOES.rampartBull` and moves `BOSS_KITS.rampartBull` in [hero.ts](../../../packages/engine/src/hero.ts); the arena is `bullwall()`, grown onto Highward by `annex()` in `highward()`, in [areas.ts](../../../packages/engine/src/areas.ts); its look, key and flag in `BEAST`, `BOSS_KEY` and `BOSS_FLAG` in [AtlasScene.ts](../../../apps/web/src/game/AtlasScene.ts).
 
 ## The Stone Warden
 
@@ -20,4 +20,4 @@ Each boss fights in a room of its ward, behind fog, and holds the way on until i
 - **Its fall:** The Postern opens: the way into the Emberwood.
 - **Moves:** Stone-skinned: a blow takes a fifth but while it stands open after a move. It drops off the bell's frame onto the wanderer as they near it, like the troll. Up close its wings beat twice, then it rises and crashes onto the mark late; a step off, the bell's toll in a ring round it; further, a dive over the bell's frame; the roof's stones shaken down. Past half its mate wakes on the far turret (`FOES.gargoyle`) and the Warden keeps to the air: no more toll, and the roof comes down after every dive. A swing beside the bell rings it, and its toll dazes all the stone in the loft for a few seconds, once every twelve; the note at the stair says to ring it.
 - **Drawn with:** the giant bat's sheets, in stone.
-- **In the code:** stats `FOES.stoneWarden` and moves `BOSS_KITS.stoneWarden` in [hero.ts](../../../packages/engine/src/hero.ts); the arena is `belfry()`, grown onto the Chapel Ward by `annex()` in `chapelWard()`, in [areas.ts](../../../packages/engine/src/areas.ts); its look, key and flag in `BEAST`, `BOSS_KEY` and `BOSS_FLAG` in [AtlasScene.ts](../../../apps/web/src/game/AtlasScene.ts).
+- **In the code:** stats `FOES.stoneWarden` and moves `BOSS_KITS.stoneWarden` in [hero.ts](../../../packages/engine/src/hero.ts); the arena is `belfry()`, grown onto the Chapel Ward by `annex()` in `highward()`, in [areas.ts](../../../packages/engine/src/areas.ts); its look, key and flag in `BEAST`, `BOSS_KEY` and `BOSS_FLAG` in [AtlasScene.ts](../../../apps/web/src/game/AtlasScene.ts).

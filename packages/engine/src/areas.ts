@@ -63,7 +63,26 @@ export interface District {
   crops?: boolean;
   /** Its high ground keeps its own dark shades, where a height otherwise reads a shade lighter than the ground below. */
   gloom?: boolean;
+  /** The area it was before it was grown onto this one: walking into it counts as reaching that place (`keepReached`). */
+  ward?: string;
+  /** How much harder its rank and file stand than the area's own weight says (AREA_WEIGHT). */
+  weight?: number;
 }
+
+/** A boss room: fog across `gate`, crossed with E from outside to `inside`, shut behind until the `boss` kind falls.
+ *  `bell`: a bell in it that a swing beside rings. `shifts`: how the room changes mid-fight, each once a fight, once the
+ *  boss is at or below `at` of its health: its `fall` cells give way, its `rise` cells fill with rubble that stops a
+ *  charge as a wall does, `hurt` to whoever stands on either then, `say` over the boss. */
+export interface Arena {
+  boss: string;
+  gate: Cell[];
+  inside: Cell;
+  bell?: Cell;
+  shifts?: { at: number; fall?: Cell[]; rise?: Cell[]; hurt?: number; say?: string }[];
+}
+
+/** A district's index as one character of `districtAt`: room for a whole hill of quarters. */
+const QUARTER = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 export interface AreaMap extends AtlasTier {
   area: AreaId;
@@ -71,7 +90,7 @@ export interface AreaMap extends AtlasTier {
   entry: Cell;
   exits: AreaExit[];
   districts: District[];
-  /** The district each tile belongs to, one base-36 character a tile (past ten a digit would take two), "-" for water. */
+  /** The district each tile belongs to, one QUARTER character a tile, "-" for water. */
   districtAt: string[];
   /** Raised bridge decks, drawn in their own colour. */
   decks: Cell[];
@@ -79,11 +98,8 @@ export interface AreaMap extends AtlasTier {
   streets?: boolean;
   /** Notes left on the ground, after the Souls games' messages: read with E. */
   notes?: Note[];
-  /** A boss room: fog across `gate`, crossed with E from outside to `inside`, shut behind until the `boss` kind falls.
-   *  `bell`: a bell in it that a swing beside rings. `shifts`: how the room changes mid-fight, each once a fight, once
-   *  the boss is at or below `at` of its health: its `fall` cells give way, its `rise` cells fill with rubble that
-   *  stops a charge as a wall does, `hurt` to whoever stands on either then, `say` over the boss. */
-  arena?: { boss: string; gate: Cell[]; inside: Cell; bell?: Cell; shifts?: { at: number; fall?: Cell[]; rise?: Cell[]; hurt?: number; say?: string }[] };
+  /** Its boss rooms, one to each boss that keeps a way of it. */
+  arenas?: Arena[];
   /** Ways shut until a boss's key is carried: `key` is the boss kind that drops it; `flag`, a world flag that opens it too.
    *  With `from`, a shortcut: no key, unbarred for good with E from the side nearer `from`, setting `flag`. With
    *  `lever`, a heap of boulders opened for good from somewhere else: E there (`verb` on the prompt) sets `flag`, and the
@@ -337,7 +353,7 @@ function shifted(m: AreaMap, dc: number, dr: number, W: number, H: number): Area
     districts: m.districts.map((d) => ({ ...d, at: at(d.at), ...(d.box && { box: { ...d.box, x: d.box.x + dc, y: d.box.y + dr } }) })),
     decks: m.decks.map(at),
     ...(m.notes && { notes: m.notes.map((x) => ({ ...x, at: at(x.at) })) }),
-    ...(m.arena && { arena: { ...m.arena, gate: m.arena.gate.map(at), inside: at(m.arena.inside), ...(m.arena.bell && { bell: at(m.arena.bell) }), ...(m.arena.shifts && { shifts: m.arena.shifts.map((x) => ({ ...x, ...(x.fall && { fall: x.fall.map(at) }), ...(x.rise && { rise: x.rise.map(at) }) })) }) } }),
+    ...(m.arenas && { arenas: m.arenas.map((x) => ({ ...x, gate: x.gate.map(at), inside: at(x.inside), ...(x.bell && { bell: at(x.bell) }), ...(x.shifts && { shifts: x.shifts.map((y) => ({ ...y, ...(y.fall && { fall: y.fall.map(at) }), ...(y.rise && { rise: y.rise.map(at) }) })) }) })) }),
     ...(m.locks && { locks: m.locks.map((l) => ({ ...l, cells: l.cells.map(at), ...(l.from && { from: at(l.from) }), ...(l.lever && { lever: { ...l.lever, at: at(l.lever.at) } }) })) }),
   };
 }
@@ -349,7 +365,7 @@ function shifted(m: AreaMap, dc: number, dr: number, W: number, H: number): Area
  * stay as ways from one spot in the map to another of the same name (a ladder, a tower stair), and fog across `gate`
  * (the room's own cells) shuts the room while its boss lives. The room is built as the land's area.
  */
-function annex(land: AreaMap, room: AreaMap, dc: number, dr: number, gate: readonly Cell[], keep: readonly string[] = []): AreaMap {
+function annex(land: AreaMap, room: AreaMap, dc: number, dr: number, gate: readonly Cell[], keep: readonly string[] = [], as?: Pick<District, "ward" | "weight">): AreaMap {
   const size = (m: AreaMap): [number, number] => [m.island.rows[0]!.length, m.island.rows.length];
   const [[lw, lh], [rw, rh]] = [size(land), size(room)];
   const [ox, oy] = [Math.max(0, -dc), Math.max(0, -dr)];
@@ -362,7 +378,7 @@ function annex(land: AreaMap, room: AreaMap, dc: number, dr: number, gate: reado
   const extra: District[] = [];
   const index = b.districts.map((d) => {
     const i = a.districts.findIndex((x) => x.name === d.name);
-    return i >= 0 ? i : a.districts.length + extra.push(d) - 1;
+    return i >= 0 ? i : a.districts.length + extra.push({ ...d, ...as }) - 1;
   });
   const lay = (l: readonly string[], m: readonly string[], each: (ch: string, r: number, c: number) => string): string[] =>
     l.map((line, r) => [...line].map((ch, c) => (b.island.rows[r]![c] !== "~" && a.island.rows[r]![c] === "~" ? each(m[r]![c]!, r, c) : ch)).join(""));
@@ -371,7 +387,7 @@ function annex(land: AreaMap, room: AreaMap, dc: number, dr: number, gate: reado
     ...a,
     island: { ...a.island, rows: lay(a.island.rows, b.island.rows, (ch) => ch) },
     areaAt: lay(a.areaAt, b.areaAt, () => code),
-    districtAt: lay(a.districtAt, b.districtAt, (ch) => (ch === "-" ? ch : index[parseInt(ch, 36)]!.toString(36))),
+    districtAt: lay(a.districtAt, b.districtAt, (ch) => (ch === "-" ? ch : QUARTER[index[QUARTER.indexOf(ch)]!]!)),
     gates: [...a.gates, ...b.gates],
     roads: [...a.roads, ...b.roads],
     props: [...a.props, ...b.props],
@@ -384,7 +400,8 @@ function annex(land: AreaMap, room: AreaMap, dc: number, dr: number, gate: reado
     decks: [...a.decks, ...b.decks],
     notes: [...(a.notes ?? []), ...(b.notes ?? [])],
     locks: [...(a.locks ?? []), ...(b.locks ?? [])],
-    ...(b.arena && { arena: { ...b.arena, gate: gate.map(at) } }),
+    // A room grown on whole, its own fog already laid, keeps it.
+    arenas: [...(a.arenas ?? []), ...(b.arenas ?? []).map((x) => (gate.length ? { ...x, gate: gate.map(at) } : x))],
   };
 }
 
@@ -458,7 +475,7 @@ function lifted(m: AreaMap, n: number): AreaMap {
 
 /** How a merge moved a map's cells, in order, so a save's `area:col,row` keys follow: `from`'s play cells are now `to`'s,
  *  `dc`, `dr` over. */
-export const MOVED: readonly { from: string; to: AreaId; dc: number; dr: number }[] = [
+export const MOVED: readonly { from: string; to: string; dc: number; dr: number }[] = [
   { from: "emberwood", to: "emberwood", dc: 0, dr: 38 },
   { from: "trollpit", to: "emberwood", dc: 32, dr: 0 },
   { from: "burg", to: "burg", dc: 0, dr: 49 },
@@ -466,6 +483,9 @@ export const MOVED: readonly { from: string; to: AreaId; dc: number; dr: number 
   { from: "bullwall", to: "burg", dc: 123, dr: 0 },
   { from: "chapel", to: "chapel", dc: 0, dr: 24 },
   { from: "belfry", to: "chapel", dc: 0, dr: 0 },
+  { from: "burg", to: "burg", dc: 64, dr: 40 },
+  { from: "chapel", to: "burg", dc: 266, dr: 0 },
+  { from: "keep", to: "burg", dc: 0, dr: 78 },
 ];
 
 function pad(m: AreaMap, n: number): AreaMap {
@@ -589,7 +609,7 @@ export function groundColours(m: AreaMap): (number | null)[][] {
 /** The district a tile of an area map belongs to, if any. */
 export function districtOf(m: AreaMap, c: number, r: number): District | undefined {
   const ch = m.districtAt[r]?.[c];
-  return ch && ch !== "-" ? m.districts[parseInt(ch, 36)] : undefined;
+  return ch && ch !== "-" ? m.districts[QUARTER.indexOf(ch)] : undefined;
 }
 
 /** A bonfire's name: its own, else its district's, else its area's. */
@@ -730,7 +750,7 @@ function districtGrid(tier: AtlasTier, districts: readonly District[], t?: Build
     );
     if (round.length > 0) for (const [c, r] of piece) grid[r]![c] = most(round);
   }
-  return grid.map((l) => l.map((i) => (i < 0 ? "-" : i.toString(36))).join(""));
+  return grid.map((l) => l.map((i) => (i < 0 ? "-" : QUARTER[i]!)).join(""));
 }
 
 type Builder = ReturnType<typeof anyTier>;
@@ -1039,7 +1059,7 @@ function keepArea(): AreaMap {
   ];
   // Woods ("t") walled in by the bailey are land, or they would stay sea.
   land.forEach((line, r) =>
-    [...line].forEach((ch, c) => ch === "T" || (t.ground("keep", c, r, 1, 1), ch === "t" ? t.put(c, r, "T") : stamp(t, [ch], c, r))),
+    [...line].forEach((ch, c) => ch === "T" || (t.ground("burg", c, r, 1, 1), ch === "t" ? t.put(c, r, "T") : stamp(t, [ch], c, r))),
   );
   edgeWay(t, { col: 59, row: 30 }, { col: 62, row: 30 }, 2);
   t.road([62, 30], [24, 30], [19, 24], [18, 17], [16, 15], [20, 13]);
@@ -1159,8 +1179,8 @@ function keepArea(): AreaMap {
     { name: "The Kitchen Yard", at: { col: 34, row: 37 }, levels: [1], palette: [4], dress: "harbour", decor: 1.2 },
     { name: "The Keep", at: { col: 30, row: 9 }, levels: [3, 4], palette: [2], dress: "harbour", decor: 1 },
   ];
-  const tier = t.finish({ keep: 0.02 }, [{ col: 58, row: 30 }]);
-  return { ...tier, area: "keep", entry: { col: 58, row: 30 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], streets: true, notes };
+  const tier = t.finish({ burg: 0.02 }, [{ col: 58, row: 30 }]);
+  return { ...tier, area: "burg", entry: { col: 58, row: 30 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], streets: true, notes };
 }
 
 const CHAPEL = [
@@ -1244,7 +1264,7 @@ function chapel(): AreaMap {
   const pinned = { fixed: true } as const;
   const home = { ...blue, ...pinned } as const;
 
-  t.ground("chapel", 0, 0, 92, 60);
+  t.ground("burg", 0, 0, 92, 60);
   stamp(t, CHAPEL.map((l) => l.replace(/T/g, ".")), 2, 2);
   CHAPEL.forEach((l, r) => [...l].forEach((ch, c) => ch === "T" && t.put(c + 2, r + 2, "T")));
   edgeWay(t, { col: 4, row: 30 }, { col: 1, row: 30 });
@@ -1372,7 +1392,7 @@ function chapel(): AreaMap {
   const exits: AreaExit[] = [
     { to: "burg", name: "Chapel Door", kind: "open", at: { col: 1, row: 30 } },
     { to: "harbour", name: "The Old Lift", kind: "shortcut", at: { col: 68, row: 55 }, opens: "oldLiftDown" },
-    { to: "chapel", name: "The Bell Stair", kind: "open", at: { col: 27, row: 6 } },
+    { to: "burg", name: "The Bell Stair", kind: "open", at: { col: 27, row: 6 } },
     { to: "harbour", name: "The Sisters' Stair", kind: "open", at: { col: 33, row: 58 }, opens: "sistersStair" },
   ];
   // One shade by height, olive in the gate and the cells to gold on the chapel terrace, so the climb reads.
@@ -1386,8 +1406,8 @@ function chapel(): AreaMap {
     { name: "The Forge Yard", at: { col: 68, row: 28 }, levels: [2, 3, 4, 5], palette: ramp, dress: "harbour", decor: 1.5 },
     { name: "The Cell Row", at: { col: 33, row: 45 }, levels: [1], palette: ramp, dress: "harbour", decor: 1.5 },
   ];
-  const tier = lowStreets(t.finish({ chapel: 0.02 }, [{ col: 6, row: 30 }]));
-  return { ...tier, area: "chapel", entry: { col: 6, row: 30 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], streets: true, notes };
+  const tier = lowStreets(t.finish({ burg: 0.02 }, [{ col: 6, row: 30 }]));
+  return { ...tier, area: "burg", entry: { col: 6, row: 30 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], streets: true, notes };
 }
 
 /**
@@ -1891,7 +1911,7 @@ function burg(): AreaMap {
     { to: "harbour", name: "Burg Gate", kind: "open", at: { col: 48, row: 62 } },
     { to: "burg", name: "Rampart Gate", kind: "open", at: { col: 52, row: 1 } },
     { to: "burg", name: "The Ladder", kind: "shortcut", at: { col: 58, row: 34 }, shut: "ladderDown" },
-    { to: "keep", name: "Keep Gate", kind: "locked", at: { col: 1, row: 20 }, keys: ["minotaur"] },
+    { to: "burg", name: "Keep Gate", kind: "locked", at: { col: 1, row: 20 }, keys: ["minotaur"] },
   ];
   const districts: District[] = [
     { name: "Market Row", at: { col: 48, row: 55 }, levels: [1], palette: [4], dress: "greyfall", decor: 1.5 },
@@ -2558,8 +2578,8 @@ function harbour(): AreaMap {
     { to: "saltreach", name: "Old Bridge", kind: "open", at: { col: 1, row: 42 } },
     { to: "barrowmoor", name: "Moor Gate", kind: "shortcut", at: { col: 109, row: 50 }, shut: "moorGateOpen" },
     { to: "emberwood", name: "Ember Gate", kind: "gate", at: { col: 26, row: 1 }, shut: "emberGateOpen" },
-    { to: "chapel", name: "The Old Lift", kind: "shortcut", at: { col: 63, row: 41 }, shut: "oldLiftDown" },
-    { to: "chapel", name: "The Sisters' Stair", kind: "gate", at: { col: 35, row: 29 }, shut: "sistersStair" },
+    { to: "burg", name: "The Old Lift", kind: "shortcut", at: { col: 63, row: 41 }, shut: "oldLiftDown" },
+    { to: "burg", name: "The Sisters' Stair", kind: "gate", at: { col: 35, row: 29 }, shut: "sistersStair" },
     { to: "burg", name: "Burg Gate", kind: "open", at: { col: 55, row: 8 } },
     { to: "undercroft", name: "The Old Well", kind: "drop", at: { col: Math.round(sx(10)), row: 50 } },
   ];
@@ -2569,7 +2589,7 @@ function harbour(): AreaMap {
   const districts: District[] = [
     { name: "The Upper Town", at: { col: 55, row: 28 }, levels: [2, 3], palette: ramp, dress: "harbour", decor: 2 },
     { name: "Old Town", at: { col: 60, row: 39 }, levels: [2], palette: ramp, dress: "harbour", decor: 2 },
-    { name: "The Chapel Close", at: { col: 45, row: 22 }, levels: [3], palette: ramp, dress: "chapel", decor: 1.5 },
+    { name: "The Chapel Close", at: { col: 45, row: 22 }, levels: [3], palette: ramp, dress: "burg", decor: 1.5 },
     { name: "The Lower Town", at: { col: Math.round(sx(13)), row: 53 }, levels: [1], palette: ramp, dress: "harbour", decor: 0 },
     { name: "Lookout Hill", at: { col: Math.round(sx(13)), row: 46 }, levels: [2, 3, 4, 5], palette: ramp, dress: "harbour", decor: 0 },
     { name: "The Docks", at: { col: 56, row: 75 }, levels: [1], palette: ramp, dress: "saltreach", decor: 2 },
@@ -3045,7 +3065,7 @@ function emberwood(): AreaMap {
   const tier = t.finish({}, [{ col: 40, row: 64 }], clearing);
   const exits: AreaExit[] = [
     { to: "harbour", name: "Ember Gate", kind: "gate", at: { col: 40, row: 70 }, opens: "emberGateOpen" },
-    { to: "chapel", name: "The Postern", kind: "open", at: { col: 113, row: 53 }, arrive: { col: 113, row: 54 } },
+    { to: "burg", name: "The Postern", kind: "open", at: { col: 113, row: 53 }, arrive: { col: 113, row: 54 } },
   ];
   const wood: AreaMap = { ...tier, area: "emberwood", entry: { col: 40, row: 64 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [...treetop, ...ashWalk], notes, locks };
   // The Ash Road runs on off the wood's north shore into the hollow, the fog where it comes out of the pines.
@@ -4128,7 +4148,7 @@ function steps(): AreaMap {
 
   const exits: AreaExit[] = [
     { to: "gilded", name: "Cloud Bridge", kind: "open", at: { col: 110, row: 16 } },
-    { to: "keep", name: "Watch Lift", kind: "shortcut", at: { col: 14, row: 46 } },
+    { to: "burg", name: "Watch Lift", kind: "shortcut", at: { col: 14, row: 46 } },
   ];
   const districts: District[] = [
     // One colour an isle; the isles step from gold at the pier down to the Harbour's green.
@@ -5314,7 +5334,7 @@ function ring(): AreaMap {
   const tier = stone(t.finish({}, [{ col: 3, row: 20 }]));
   // No fog: the Ring is the arena, walked straight into from the cave; the bull's guard on the boat holds the way on.
   const arena = { boss: "troll", gate: [], inside: { col: 24, row: 20 } };
-  return { ...tier, area: "ring", entry: { col: 3, row: 20 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes, arena };
+  return { ...tier, area: "ring", entry: { col: 3, row: 20 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes, arenas: [arena] };
 }
 
 /**
@@ -5379,7 +5399,7 @@ function bullwall(): AreaMap {
   const exits: AreaExit[] = [
     { to: "burg", name: "The Bull's Gate", kind: "open", at: { col: 1, row: 10 } },
     { to: "burg", name: "The Ladder", kind: "shortcut", at: { col: 60, row: 11 }, opens: "ladderDown", guard: "rampartBull" },
-    { to: "chapel", name: "Chapel Door", kind: "open", at: { col: 70, row: 10 }, guard: "rampartBull" },
+    { to: "burg", name: "Chapel Door", kind: "open", at: { col: 70, row: 10 }, guard: "rampartBull" },
   ];
   const districts: District[] = [
     { name: "The Bull's Wall", at: { col: 35, row: 10 }, palette: [5, 4, 3], gloom: true, dress: "barrowmoor", decor: 0.3, box: { x: 7, y: 2, w: 56, h: 17 } },
@@ -5391,7 +5411,7 @@ function bullwall(): AreaMap {
   // three lanes become two, but for the stones beside where it stands.
   const fall = mid.map((r, col) => ({ col, row: r - 1 })).filter((c) => c.col >= 12 && c.col <= 58 && Math.abs(c.col - 35) > 1);
   const arena = { boss: "rampartBull", gate: [], inside: { col: 35, row: 10 }, shifts: [{ at: 0.6, fall, hurt: 20, say: "The wall cracks" }] };
-  return { ...tier, area: "burg", entry: { col: 3, row: 10 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes, arena };
+  return { ...tier, area: "burg", entry: { col: 3, row: 10 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes, arenas: [arena] };
 }
 
 /**
@@ -5406,9 +5426,9 @@ function belfry(): AreaMap {
   const blue = { color: "blue" } as const;
 
   // The loft's floor, broken off ragged where the roof came in; a turret raised on its own stump at each back corner.
-  t.blob("chapel", 15, 11, 9, 6);
-  t.blob("chapel", 8, 6, 3, 3);
-  t.blob("chapel", 22, 6, 3, 3);
+  t.blob("burg", 15, 11, 9, 6);
+  t.blob("burg", 8, 6, 3, 3);
+  t.blob("burg", 22, 6, 3, 3);
   t.shape(2, 8, 6, 2.5, 2, 0.3);
   t.shape(2, 22, 5, 2.5, 2, 0.3);
   edgeWay(t, { col: 23, row: 11 }, { col: 28, row: 11 });
@@ -5422,12 +5442,12 @@ function belfry(): AreaMap {
   for (const [c, r] of [[7, 10], [23, 8]] as const) prop("logPile", c, r);
   for (const [c, r] of [[9, 14], [20, 15]] as const) prop("bones", c, r);
   who("stoneWarden", 14, 13);
-  t.bosses.push({ name: "The Stone Warden", area: "chapel", col: 14, row: 13 });
+  t.bosses.push({ name: "The Stone Warden", area: "burg", col: 14, row: 13 });
 
   // Off the stair's head and the fog, so E at either goes on.
   const notes: Note[] = [{ at: { col: 27, row: 13 }, text: "The stone fears the bell." }];
   const exits: AreaExit[] = [
-    { to: "chapel", name: "The Bell Stair", kind: "open", at: { col: 28, row: 11 } },
+    { to: "burg", name: "The Bell Stair", kind: "open", at: { col: 28, row: 11 } },
     { to: "emberwood", name: "The Postern", kind: "gate", at: { col: 1, row: 11 }, guard: "stoneWarden" },
   ];
   const districts: District[] = [
@@ -5440,7 +5460,7 @@ function belfry(): AreaMap {
   // cover a dive breaks on.
   const rise = [{ col: 11, row: 12 }, { col: 12, row: 12 }, { col: 16, row: 12 }, { col: 17, row: 12 }, { col: 9, row: 9 }, { col: 19, row: 9 }];
   const arena = { boss: "stoneWarden", gate: [], inside: { col: 14, row: 11 }, bell: { col: 14, row: 8 }, shifts: [{ at: 0.5, rise, hurt: 16, say: "The bell falls" }] };
-  return { ...tier, area: "chapel", entry: { col: 27, row: 11 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes, arena };
+  return { ...tier, area: "burg", entry: { col: 27, row: 11 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes, arenas: [arena] };
 }
 
 /**
@@ -5503,7 +5523,7 @@ function emberHollow(): AreaMap {
   // The bull's guard on the Crag Stair holds the way on. When he bellows a burning pine comes down off the east rim across the waist: less floor, one more wall.
   const rise = Array.from({ length: 4 }, (_, i) => ({ col: 36 + i, row: 22 }));
   const arena = { boss: "minotaur", gate: [], inside: { col: 30, row: 22 }, shifts: [{ at: 0.5, rise, hurt: 18, say: "The pines burn" }] };
-  return { ...tier, area: "emberwood", entry: { col: 30, row: 42 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes, arena };
+  return { ...tier, area: "emberwood", entry: { col: 30, row: 42 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes, arenas: [arena] };
 }
 
 /**
@@ -5548,7 +5568,7 @@ function barrow(): AreaMap {
   // At his line four graves inside the pillars open under the floor, the hall's straight ways broken.
   const fall = [[20, 14], [21, 14], [29, 14], [30, 14], [19, 22], [20, 22], [30, 21], [31, 21]].map(([col, row]) => ({ col: col!, row: row! }));
   const arena = { boss: "barrowKing", gate: [], inside: { col: 25, row: 17 }, shifts: [{ at: 0.66, fall, hurt: 14, say: "The graves open" }] };
-  return { ...tier, area: "barrow", entry: { col: 25, row: 32 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes, arena };
+  return { ...tier, area: "barrow", entry: { col: 25, row: 32 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes, arenas: [arena] };
 }
 
 /**
@@ -5599,7 +5619,7 @@ function web(): AreaMap {
   const fall: Cell[] = [];
   for (let r = 25; r <= 27; r++) for (let c = 26; c <= 34; c++) if (((c - 30) / 3.6) ** 2 + ((r - 25.5) / 2) ** 2 <= 1 && tier.island.rows[r]![c] === ".") fall.push({ col: c, row: r });
   const arena = { boss: "weaver", gate: [], inside: { col: 30, row: 16 }, shifts: [{ at: 0.4, fall, hurt: 16, say: "The silk tears" }] };
-  return { ...tier, area: "web", entry: { col: 30, row: 5 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes, arena };
+  return { ...tier, area: "web", entry: { col: 30, row: 5 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes, arenas: [arena] };
 }
 
 /**
@@ -5652,7 +5672,7 @@ function shellisle(): AreaMap {
     for (let c = 21; c <= 48; c++)
       if (rows[r]![c] === "." && wet(c, r) && !solid.has(`${c},${r}`) && !(r >= 22 && r <= 26 && c <= 27) && !(c >= 31 && c <= 37 && r <= 18)) fall.push({ col: c, row: r });
   const arena = { boss: "shellBelow", gate: [], inside: { col: 34, row: 24 }, shifts: [{ at: 0.6, fall, hurt: 12, say: "The lake rises" }] };
-  return { ...tier, area: "shellisle", entry: { col: 4, row: 24 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes, arena };
+  return { ...tier, area: "shellisle", entry: { col: 4, row: 24 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes, arenas: [arena] };
 }
 
 /**
@@ -5703,7 +5723,7 @@ function throne(): AreaMap {
   // At his line the vault comes down between each pair of towers, a tile's gap left by each: the nave closes in.
   const rise = [18, 28].flatMap((row) => [16, 43].flatMap((x) => Array.from({ length: 6 }, (_, i) => ({ col: x + i, row })))).filter((c) => tier.island.rows[c.row]![c.col] === ".");
   const arena = { boss: "warlord", gate: [], inside: { col: 32, row: 22 }, shifts: [{ at: 0.7, rise, hurt: 20, say: "The vault falls" }] };
-  return { ...tier, area: "throne", entry: { col: 32, row: 40 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes, arena };
+  return { ...tier, area: "throne", entry: { col: 32, row: 40 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes, arenas: [arena] };
 }
 
 /**
@@ -5748,7 +5768,7 @@ function peak(): AreaMap {
   ];
   const tier = t.finish({}, [{ col: 28, row: 38 }]);
   const arena = { boss: "oldBamboo", gate: [], inside: { col: 28, row: 22 } };
-  return { ...tier, area: "peak", entry: { col: 28, row: 38 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes, arena };
+  return { ...tier, area: "peak", entry: { col: 28, row: 38 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes, arenas: [arena] };
 }
 
 /**
@@ -5801,19 +5821,49 @@ function sunhall(): AreaMap {
   // When it throws its shield down the floor between the south towers drops away to the sky, three bays of it.
   const fall = [26, 32, 38].flatMap((x) => Array.from({ length: 20 }, (_, i) => ({ col: x + (i % 4), row: 19 + Math.floor(i / 4) }))).filter((c) => tier.island.rows[c.row]![c.col] === ".");
   const arena = { boss: "sunSentinel", gate: [], inside: { col: 32, row: 15 }, shifts: [{ at: 0.35, fall, hurt: 14, say: "The floor gives" }] };
-  return { ...tier, area: "sunhall", entry: { col: 4, row: 15 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes, arena };
+  return { ...tier, area: "sunhall", entry: { col: 4, row: 15 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes, arenas: [arena] };
 }
 
-/** The Outer Burg: the Lower Burg, the Ramparts north of it two heights up, level with the Burg's crest where the
- *  Rampart Gate's road runs on, and the Bull's Wall on east off the walk, fogged where the walk comes onto it; the
- *  Ladder drops from the wall to the Burg's square. */
-const outerBurg = (): AreaMap =>
-  annex(annex(frayed(unframed(burg())), lifted(ramparts(), 2), 42, -47, [], ["The Ladder"]), lifted(bullwall(), 2), 123, -2, [7, 8, 9, 10].map((row) => ({ col: 5, row })), ["The Ladder"]);
+/** A finished map's cells set by hand, each `[col, row, ground]`, open water out of every district, the rest in `district`. */
+function carved(m: AreaMap, cells: readonly (readonly [number, number, string])[], district: string): AreaMap {
+  const [rows, area, quarter] = [m.island.rows, m.areaAt, m.districtAt].map((g) => g.map((l) => [...l]));
+  const code = m.areaAt.join("").replace(/-/g, "")[0]!;
+  const d = QUARTER[m.districts.findIndex((x) => x.name === district)]!;
+  for (const [c, r, ch] of cells) [rows![r]![c], area![r]![c], quarter![r]![c]] = [ch, ch === "~" ? "-" : code, ch === "~" ? "-" : d];
+  const join = (g: string[][]): string[] => g.map((l) => l.join(""));
+  return { ...m, island: { ...m.island, rows: join(rows!) }, areaAt: join(area!), districtAt: join(quarter!) };
+}
 
-/** The Chapel Ward, its Belfry over the bell roof, up the Bell Stair and fogged where the stair comes into the loft. */
-const chapelWard = (): AreaMap => annex(frayed(unframed(chapel())), belfry(), 0, -24, [10, 11, 12, 13].map((row) => ({ col: 24, row })), ["The Bell Stair"]);
+/**
+ * Highward, one hill: the Lower Burg, the Ramparts north of it two heights up, level with the Burg's crest where the
+ * Rampart Gate's road runs on, and the Bull's Wall on east off the walk, fogged at both its ends. Past the wall the Gun
+ * Bridge steps down four heights to the Chapel Ward's door, its Belfry over the bell roof up the Bell Stair; west of
+ * the Burg the Keep, its gate road a step down onto the Burg's, barred until the Ember Key is carried. The Ladder drops
+ * from the wall to the Burg's square.
+ */
+function highward(): AreaMap {
+  const fog = [...[7, 8, 9, 10].map((row) => ({ col: 5, row })), ...[9, 10, 11].map((row) => ({ col: 69, row }))];
+  const outer = annex(annex(frayed(unframed(burg())), lifted(ramparts(), 2), 42, -47, [], ["The Ladder"]), lifted(bullwall(), 2), 123, -2, fog, ["The Ladder"]);
+  const belfryOn = annex(frayed(unframed(chapel())), belfry(), 0, -24, [10, 11, 12, 13].map((row) => ({ col: 24, row })), ["The Bell Stair"]);
+  const ward = annex(outer, belfryOn, 202, -40, [], ["The Ladder", "The Bell Stair"], { ward: "chapel", weight: 1.3 });
+  const whole = annex(ward, frayed(unframed(keepArea())), -64, 78, [], ["The Ladder", "The Bell Stair"], { ward: "keep", weight: 2.1 });
+  // The Gun Bridge down off the wall's east end, a height a step, each a stair and its landing a row lower; and the
+  // Keep's gate road a step down onto the Burg's, in the Outer Burg's cells (64 over and 40 down).
+  const [x, y] = [64, 40];
+  const bridge: [number, number, string][] = [];
+  for (let r = 5; r <= 18; r++) for (let c = 194; c <= 203; c++) bridge.push([c + x, r + y, "~"]);
+  for (let k = 0; k < 4; k++) {
+    for (let r = 9 + k; r <= 11 + k; r++) bridge.push([194 + 2 * k + x, r + y, ")}]>"[k]!]);
+    for (let r = 9 + k; r <= 12 + k; r++) bridge.push([195 + 2 * k + x, r + y, "4^#."[k]!]);
+  }
+  for (let r = 13; r <= 15; r++) for (const c of [202, 203]) bridge.push([c + x, r + y, "."]);
+  const gate: [number, number, string][] = [...[107, 108, 109].map((r) => [63, r, ">"] as [number, number, string]), ...[107, 108, 109, 110].map((r) => [64, r, "."] as [number, number, string])];
+  const m = carved(carved(whole, bridge, "The Gun Bridge"), gate, "The Keep Gate");
+  const lock = { key: "minotaur", name: "Keep Gate", cells: [108, 109, 110].map((row) => ({ col: 65, row })) };
+  return { ...m, locks: [...(m.locks ?? []), lock] };
+}
 
-const BUILT: Partial<Record<AreaId, () => AreaMap>> = { harbour, emberwood, crags, greyfall, gilded, steps, undercroft, deeps, hollow, barrowmoor, fen, saltreach, landing, burg: outerBurg, chapel: chapelWard, ring, keep: keepArea, barrow, web, shellisle, throne, peak, sunhall };
+const BUILT: Partial<Record<AreaId, () => AreaMap>> = { harbour, emberwood, crags, greyfall, gilded, steps, undercroft, deeps, hollow, barrowmoor, fen, saltreach, landing, burg: highward, ring, barrow, web, shellisle, throne, peak, sunhall };
 
 /** The areas that have a map of their own so far. */
 export const MAPPED_AREAS = Object.keys(BUILT) as AreaId[];
@@ -5822,7 +5872,7 @@ export const MAPPED_AREAS = Object.keys(BUILT) as AreaId[];
 const made = new Map<AreaId, AreaMap>();
 
 /** Areas up on the hill or deep in the wood, not on the shore: the sea round them is woods instead. */
-const HILL: ReadonlySet<AreaId> = new Set(["keep", "throne", "peak"]);
+const HILL: ReadonlySet<AreaId> = new Set(["throne", "peak"]);
 
 /** Every tile of open sea reached from the map's edge (above row `top`, if given) turned to woods of the nearest
  *  district's kind; a pond stays water. */
@@ -5838,7 +5888,7 @@ function wooded(m: AreaMap, top = Infinity): AreaMap {
   for (let r = 0; r < rows.length; r++) (take(0, r), take(rows[0]!.length - 1, r));
   for (let i = 0; i < queue.length; i++) for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) take(queue[i]!.col + dc, queue[i]!.row + dr);
   // A boss room's mist covers its district: the woods take only the open districts round it.
-  const owner = m.districtAt.map((l) => [...l].map((ch) => (ch !== "-" && m.districts[parseInt(ch, 36)]?.box ? "-" : ch)));
+  const owner = m.districtAt.map((l) => [...l].map((ch) => (ch !== "-" && m.districts[QUARTER.indexOf(ch)]?.box ? "-" : ch)));
   const spread = queue.filter((c) => owner[c.row]![c.col] === "-" && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dc, dr]) => (owner[c.row + dr!]?.[c.col + dc!] ?? "-") !== "-"));
   for (const c of spread) owner[c.row]![c.col] = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dc, dr]) => owner[c.row + dr!]?.[c.col + dc!] ?? "-").find((x) => x !== "-")!;
   for (let i = 0; i < spread.length; i++) {

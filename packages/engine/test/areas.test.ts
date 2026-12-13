@@ -89,9 +89,9 @@ describe.each(MAPPED_AREAS)("the %s area map", (id) => {
 });
 
 it("shuts the Keep behind its gate off the Burg until the bull's key, and its Watch Lift until ridden down from the sky", () => {
-  const gate = areaMap("burg").exits.find((e) => e.to === "keep")!;
-  expect(gate.keys).toEqual(["minotaur"]);
-  const lift = areaMap("keep").exits.find((e) => e.name === "Watch Lift")!;
+  const gate = areaMap("burg").locks!.find((l) => l.name === "Keep Gate")!;
+  expect(gate.key).toBe("minotaur");
+  const lift = areaMap("burg").exits.find((e) => e.name === "Watch Lift")!;
   expect(lift.shut).toBe("watchLiftOpen");
   expect(areaMap("harbour").exits.some((e) => e.to === "steps")).toBe(false);
 });
@@ -158,27 +158,30 @@ describe("the Emberwood", () => {
     const byOne = (c: Cell) => [-1, 0, 1].some((dr) => [-1, 0, 1].some((dc) => seen.has(cellKey({ col: c.col + dc, row: c.row + dr }))));
     expect(byOne(pile.lever!.at), "the horn").toBe(true);
     expect(byOne(m.fires.find((f) => f.row < pile.cells[0]!.row && Math.abs(f.col - pile.cells[0]!.col) < 10)!), "the ford's fire").toBe(true);
-    expect(byOne(m.arena!.gate[0]!), "the hollow's fog up the Ash Road").toBe(true);
+    expect(byOne(m.arenas![0]!.gate[0]!), "the hollow's fog up the Ash Road").toBe(true);
   });
 
   it("keeps its three ways out by name", () => {
-    expect(m.exits.map((e) => [e.name, e.to])).toEqual([["Ember Gate", "harbour"], ["The Postern", "chapel"], ["Crag Stair", "crags"]]);
+    expect(m.exits.map((e) => [e.name, e.to])).toEqual([["Ember Gate", "harbour"], ["The Postern", "burg"], ["Crag Stair", "crags"]]);
     expect(m.exits[0]!.opens).toBe("emberGateOpen");
   });
 });
 
-// The Ladder joins the wall to the square only once the boar falls: the climb to him is on foot.
-it("walks the Outer Burg from its gate up through the Ramparts to the Bull's Wall's fog", () => {
+// The Ladder joins the wall to the square only once the boar falls, the Bell Stair only the roof to its loft: the
+// rest of Highward is one walk, up through the Ramparts, over the wall and down the Gun Bridge, and west into the Keep.
+it("walks Highward from the Burg Gate to the Bull's Wall, the Chapel Ward and the Keep", () => {
   const m = areaMap("burg");
   useIsland(m.island);
   const shut = new Set([...solidCells(m)].map((k) => cellKey({ col: Number(k.split(",")[0]), row: Number(k.split(",")[1]) })));
   const seen = reach(m.exits.find((e) => e.name === "Burg Gate")!.at, shut);
-  expect(m.arena!.gate.some((c) => [-1, 0, 1].some((dc) => seen.has(cellKey({ col: c.col + dc, row: c.row })))), "the fog").toBe(true);
+  const byOne = (c: Cell) => [-1, 0, 1].some((dr) => [-1, 0, 1].some((dc) => seen.has(cellKey({ col: c.col + dc, row: c.row + dr }))));
+  expect(m.arenas!.find((a) => a.boss === "rampartBull")!.gate.some(byOne), "the Bull's Wall's fog").toBe(true);
+  for (const name of ["The Old Lift", "Watch Lift"]) expect(byOne(m.exits.find((e) => e.name === name)!.at), name).toBe(true);
 });
 
-describe.each(MAPPED_AREAS.filter((id) => areaMap(id).arena))("the %s arena", (id) => {
+describe.each(MAPPED_AREAS.flatMap((id) => (areaMap(id).arenas ?? []).map((a) => [id, a.boss] as const)))("the %s arena of %s", (id, boss) => {
   const m = areaMap(id);
-  const arena = m.arena!;
+  const arena = m.arenas!.find((a) => a.boss === boss)!;
   const shifted = (arena.shifts ?? []).flatMap((s) => [...(s.fall ?? []), ...(s.rise ?? [])]);
 
   it("shifts only open ground inside its map", () => {

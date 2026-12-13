@@ -117,7 +117,7 @@ describe("questLog", () => {
   it("passes by a talk never heard once a later task is done", () => {
     const climb = questLog(new Set(["embersGiven", "rampartBull"])).find((s) => s.quest.id === "highward")!;
     expect(taskOn(climb.tasks)).toBe(3);
-    expect(heading(climb)).toBe("chapel");
+    expect(heading(climb)).toBe("burg");
     expect([taskOn([false, false]), taskOn([true, false]), taskOn([false, true]), tasksShown([false, true])]).toEqual([0, 1, -1, 2]);
   });
 
@@ -127,8 +127,13 @@ describe("questLog", () => {
   });
 
   it("names only places there are", () => {
-    const places = QUESTS.flatMap((t) => t.tasks.flatMap((s) => s.done)).filter((f) => f.endsWith("Reached") && f !== "lanternportReached");
-    expect(places.filter((f) => !MAPPED_AREAS.includes(f.slice(0, -"Reached".length) as AreaId))).toEqual([]);
+    // An area, or a quarter of the task's area that was a place of its own before it was grown onto it.
+    const place = (f: string, to?: AreaId): boolean => {
+      const id = f.slice(0, -"Reached".length);
+      return MAPPED_AREAS.includes(id as AreaId) || (!!to && areaMap(to).districts.some((d) => d.ward === id));
+    };
+    const wrong = QUESTS.flatMap((t) => t.tasks.flatMap((s) => s.done.filter((f) => f.endsWith("Reached") && f !== "lanternportReached" && !place(f, s.to))));
+    expect(wrong).toEqual([]);
   });
 
   it("shows tasks only up to the one it is on", () => {
@@ -137,10 +142,9 @@ describe("questLog", () => {
 
   it("names only bosses that guard a way", () => {
     const guards = new Set<string>();
-    for (const id of ["ring", "burg", "chapel", "emberwood", "barrow", "web", "throne"] as AreaId[]) for (const e of areaMap(id).exits) if (e.guard) guards.add(e.guard);
+    for (const id of ["ring", "burg", "emberwood", "barrow", "web", "throne"] as AreaId[]) for (const e of areaMap(id).exits) if (e.guard) guards.add(e.guard);
     for (const k of ["troll", "rampartBull", "stoneWarden", "minotaur", "barrowKing", "weaver", "warlord"]) expect(guards).toContain(k);
-    // Builds seven maps cold, two of them whole wards grown together.
-  }, 20_000);
+  });
 
   it("can reach every quest's area from Lanternport once its after holds", () => {
     const facts = new Set<string>(["troll", "minotaur", "barrowKing", "weaver", "greyfallReached", "oldBamboo", "bambooDead", "sunSentinel", "bede.first"]);
@@ -158,8 +162,7 @@ describe("wayOn", () => {
   const none = new Set<string>();
 
   it("names the first way out on the road", () => {
-    expect(wayOn("burg", "chapel", none)?.name).toBe("Chapel Door");
-    expect(wayOn("harbour", "chapel", none)?.name).toBe("Burg Gate");
+    expect(wayOn("harbour", "burg", none)?.name).toBe("Burg Gate");
   });
 
   it("takes a shortcut only once opened", () => {

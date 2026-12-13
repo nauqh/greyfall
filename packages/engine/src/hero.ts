@@ -147,7 +147,6 @@ export const AREA_WEIGHT: Partial<Record<AreaId, number>> = {
   landing: 1,
   harbour: 1,
   burg: 1.1,
-  chapel: 1.3,
   emberwood: 1.4,
   saltreach: 1.5,
   crags: 1.6,
@@ -155,7 +154,6 @@ export const AREA_WEIGHT: Partial<Record<AreaId, number>> = {
   undercroft: 1.85,
   deeps: 1.95,
   fen: 2,
-  keep: 2.1,
   steps: 2.1,
   hollow: 2.2,
   gilded: 2.25,
@@ -163,8 +161,8 @@ export const AREA_WEIGHT: Partial<Record<AreaId, number>> = {
 };
 
 /** A monster's numbers where it stands: health, blow and gold weighed by its land; a boss's kind never. */
-export function weighed(kind: string, stats: FoeStats, area: AreaId): FoeStats {
-  const w = BOSS_KITS[kind] ? 1 : (AREA_WEIGHT[area] ?? 1);
+export function weighed(kind: string, stats: FoeStats, area: AreaId, weight = AREA_WEIGHT[area] ?? 1): FoeStats {
+  const w = BOSS_KITS[kind] ? 1 : weight;
   return w === 1 ? stats : { ...stats, hp: Math.round(stats.hp * w), attack: Math.round(stats.attack * w), gold: Math.round(stats.gold * w) };
 }
 

@@ -265,8 +265,8 @@ export const NPCS: readonly Npc[] = [
     id: "brenna",
     name: "Brenna the Smith",
     short: "Brenna",
-    area: "chapel",
-    at: { col: 73, row: 53 },
+    area: "burg",
+    at: { col: 339, row: 53 },
     kind: "pawn",
     act: "hammer",
     // Each edge a little later, as Andre's titanite and Elden Ring's bell bearings: the better one once a boss falls.
@@ -295,8 +295,8 @@ export const NPCS: readonly Npc[] = [
     id: "corwin",
     name: "Sergeant Corwin",
     short: "Corwin",
-    area: "keep",
-    at: { col: 21, row: 29 },
+    area: "burg",
+    at: { col: 21, row: 107 },
     kind: "lancer",
     greet: "Halt. Who's your sergeant?",
     part: "Dismissed.",
@@ -1079,8 +1079,8 @@ export const NPCS: readonly Npc[] = [
     id: "ansel",
     name: "Ansel of the Wall",
     short: "Ansel",
-    area: "keep",
-    at: { col: 43, row: 11 },
+    area: "burg",
+    at: { col: 43, row: 89 },
     kind: "warrior",
     greet: "Look up.",
     part: "Go on. I'll keep watch. It's all I'm good for.",
@@ -1155,8 +1155,8 @@ export const NPCS: readonly Npc[] = [
       // Turned back on the Ashen Approach: home on the Keep's wall before the Warlord falls.
       {
         when: ["anselRoused", "anselHeld"],
-        area: "keep",
-        at: { col: 43, row: 11 },
+        area: "burg",
+        at: { col: 43, row: 89 },
         talks: [
           {
             id: "held",
@@ -1166,8 +1166,8 @@ export const NPCS: readonly Npc[] = [
       },
       {
         when: ["anselRoused", "warlordDead"],
-        area: "keep",
-        at: { col: 43, row: 11 },
+        area: "burg",
+        at: { col: 43, row: 89 },
         talks: [
           {
             id: "without",
@@ -1193,7 +1193,7 @@ export const NPCS: readonly Npc[] = [
     name: "Mags the Peddler",
     short: "Mags",
     area: "burg",
-    at: { col: 37, row: 88 },
+    at: { col: 101, row: 128 },
     kind: "pawn",
     act: "gold",
     color: "yellow",
@@ -1225,7 +1225,7 @@ export const NPCS: readonly Npc[] = [
     name: "Hale of the Watch",
     short: "Hale",
     area: "burg",
-    at: { col: 51, row: 81 },
+    at: { col: 115, row: 121 },
     kind: "lancer",
     greet: "Living? Then sit a while.",
     part: "Mind the bridges.",
@@ -1253,8 +1253,8 @@ export const NPCS: readonly Npc[] = [
     id: "bede",
     name: "Bede the Sexton",
     short: "Bede",
-    area: "keep",
-    at: { col: 29, row: 30 },
+    area: "burg",
+    at: { col: 29, row: 108 },
     kind: "monk",
     color: "purple",
     flip: true,

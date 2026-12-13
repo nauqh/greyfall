@@ -436,6 +436,22 @@ tests are in [atlas-map.md](atlas-map.md); the bar a land is held to now is
   the edge: `unframed()` turns woods out of reach of ground to sea, a
   belt two to four deep left, and `frayed()` bites the old frames'
   ruled shores into bays, so each ward is its own shape in the sea.
+  Then the three became one, Highward (`burg`), a single hill. The
+  Chapel Ward stands east of the Gun Bridge, which steps down four
+  heights off the wall to its door, one stair and landing a height,
+  each a row lower (a stair descends east only so, landing a row
+  south); the Bull's Wall is fogged at both its ends. The Keep stands
+  west of the Burg, its gate road a step down onto the Burg's, and the
+  Keep Gate is a lock on the Ember Key, no longer a way out. An area
+  now holds any number of boss rooms (`arenas`): fog, mist and shifts
+  are kept by the boss's kind, and the boss bar takes the room the
+  captain stands in. A quarter grown on keeps the place it was
+  (`ward`): walking into it counts that place reached (`keepReached`),
+  the compass points at it while a task still wants it, and its foes
+  keep that place's weight (`weight`: the Chapel Ward 1.3, the Keep
+  2.1). `districtAt` takes 62 quarters a map, past base 36. On the
+  world map Highward is drawn at a twelfth, a tile its land where a
+  sixteenth of its block is, so its walls and bridges hold together.
   For a time, the hub moved off the town to Lantern Point, a headland in
   the south-east corner (Firelink is a ledge at the edge, not the middle):
   the Shore Road from Tidewake lands on it, the lighthouse fire is the

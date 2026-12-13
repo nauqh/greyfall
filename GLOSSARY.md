@@ -117,7 +117,7 @@ A named place in the canon, such as Highward or Kingsrest, holding one or more a
 _Avoid_: region, zone
 
 **Area**:
-One map of a land, with its own id, such as Highward's `burg` or `keep`.
+One map of a land, with its own id, such as Highward's `burg` or Emberwood's `emberwood`.
 _Avoid_: level, stage
 
 **Gate**:

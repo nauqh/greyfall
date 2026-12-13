@@ -78,7 +78,7 @@ describe("the questline", () => {
 
   it("lets Ansel live only if the warlord falls before he goes ahead", () => {
     const ansel = npc("ansel");
-    expect(whereabouts(ansel, flags("anselRoused", "warlordDead"))).toMatchObject({ area: "keep", dead: false });
+    expect(whereabouts(ansel, flags("anselRoused", "warlordDead"))).toMatchObject({ area: "burg", dead: false });
     expect(whereabouts(ansel, flags("anselRoused", "anselAhead"))).toMatchObject({ area: "greyfall", dead: true, talks: [] });
     expect(whereabouts(ansel, flags("anselRoused", "anselAhead", "warlordDead"))?.dead).toBe(true);
     expect(whereabouts(ansel, flags("warlordDead"))?.talks.map((t) => t.id)).toContain("roused");
@@ -202,7 +202,7 @@ describe("a deed at a talk's end", () => {
   });
 
   it("moves each one on its own way", () => {
-    expect(whereabouts(npc("ansel"), flags("anselRoused", "anselHeld"))?.area).toBe("keep");
+    expect(whereabouts(npc("ansel"), flags("anselRoused", "anselHeld"))?.area).toBe("burg");
     expect(whereabouts(npc("ansel"), flags("anselRoused", "anselAhead"))).toMatchObject({ area: "greyfall", dead: true });
     expect(whereabouts(npc("ansel"), flags("anselRoused", "anselHeld", "warlordDead"))?.talks.map((t) => t.id)).toEqual(["without", "wall"]);
     expect(whereabouts(npc("quill"), flags("ledgerBurned"))?.talks[0]!.id).toBe("warm");

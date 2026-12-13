@@ -34,9 +34,7 @@ export type AreaId =
   | "hollow"
   | "landing"
   | "burg"
-  | "chapel"
   | "ring"
-  | "keep"
   | "barrow"
   | "web"
   | "shellisle"
@@ -333,25 +331,13 @@ export const AREAS: readonly AtlasArea[] = [
   {
     id: "burg",
     tier: "surface",
-    name: "The Outer Burg",
+    name: "Highward",
     land: "Highward",
-    blurb: "Highward's outer town on the hill above Lanternport, fallen to the Grey while the town below held: thieves in the lanes, the dead in the yards, the Ramparts above, and on east along the walk the Bull's Wall, where a goblin chief on the garrison's war boar holds the way to the Chapel Ward.",
+    blurb: "The castle on the hill above Lanternport, taken by the Grey ward by ward from the outside in while the town below held: the Burg's lanes and yards, the Ramparts over them, the Bull's Wall where a goblin chief on the garrison's war boar holds the way east, the Chapel Ward past it with a warden of stone in its bell loft, and the Keep on its crown, shut to all but the Ember Key, its Watch Lift up to the sky.",
     palette: [5, 5, 5],
     mood: 0xeee8e0,
     rise: 1,
     label: { col: 44, row: 29 },
-  },
-  {
-    id: "chapel",
-    tier: "surface",
-    name: "The Chapel Ward",
-    land: "Highward",
-    blurb: "Highward's monastery behind the Gun Bridge: a cloister round a still pond, the chapel on its terrace, and up the Bell Stair the loft where the bell hangs silent and a warden of stone squats under it. Its lift goes down to Old Town; its postern opens on Emberwood.",
-    palette: [5, 5, 5],
-    mood: 0xf2ece4,
-    rise: 5,
-    ownGround: true,
-    label: { col: 76, row: 30 },
   },
   {
     id: "ring",
@@ -362,17 +348,6 @@ export const AREAS: readonly AtlasArea[] = [
     palette: [5, 5, 5],
     mood: 0xc8a888,
     label: { col: 40, row: 46 },
-  },
-  {
-    id: "keep",
-    tier: "surface",
-    name: "The Keep",
-    land: "Highward",
-    blurb: "Highward's crown over Lanternport: its bailey and garrison, the hall, and the Watch Lift up to the sky. Its gate off the Burg opens to the Ember Key.",
-    palette: [3, 3, 3],
-    mood: 0xffffff,
-    rise: 1,
-    label: { col: 33, row: 24 },
   },
   {
     id: "barrow",
@@ -1045,9 +1020,10 @@ export function tierBuilder(id: TierId, rng: Rng, size: { cols: number; rows: nu
     /**
      * An area's own map, cropped to its land and shrunk `scale` times, laid down as its lowland with its top left
      * at `x0`, `y0`: an atlas tile is land where over a quarter of its `scale` by `scale` block is, so a causeway
-     * a tile or two wide survives the shrink. With `framed`, the map's woods are its frame, not its land. Returns the size laid.
+     * a tile or two wide survives the shrink. With `framed`, the map's woods are its frame, not its land; `share` lowers the
+     * quarter for a land of walls and bridges. Returns the size laid.
      */
-    real(a: AreaId, x0: number, y0: number, scale = 4, framed = false): { cols: number; rows: number } {
+    real(a: AreaId, x0: number, y0: number, scale = 4, framed = false, share = 0.25): { cols: number; rows: number } {
       const src = areaMap(a).island.rows;
       const land = (c: number, r: number): boolean => !(framed ? "~%T" : "~%").includes(src[r]?.[c] ?? "~");
       let [c0, c1, r0, r1] = [Infinity, -Infinity, Infinity, -Infinity];
@@ -1060,7 +1036,7 @@ export function tierBuilder(id: TierId, rng: Rng, size: { cols: number; rows: nu
           let n = 0;
           for (let dy = 0; dy < scale; dy++) for (let dx = 0; dx < scale; dx++) n += land(c0 + x * scale + dx, r0 + y * scale + dy) ? 1 : 0;
           const [c, r] = [x0 + x, y0 + y];
-          if (4 * n <= scale * scale || r < 2 || c < 2 || r >= rows - 2 || c >= cols - 2) continue;
+          if (n <= share * scale * scale || r < 2 || c < 2 || r >= rows - 2 || c >= cols - 2) continue;
           grid[r]![c] = ".";
           area[r]![c] = AREA_INDEX[a];
         }
@@ -1437,9 +1413,12 @@ export const LIFTS: readonly AtlasLift[] = [
     kind: "shortcut",
     note: "Highward's old lift to its watch posts in the sky, chained from above. Ride it down once from Cloudstair and it runs both ways for good: the road home.",
     up: { tier: "sky", area: "steps", at: { col: 31, row: 22 } },
-    down: { tier: "surface", area: "keep", at: { col: 31, row: 22 } },
+    down: { tier: "surface", area: "burg", at: { col: 31, row: 27 } },
   },
 ];
+
+/** Highward on the world map: one hill from the Keep west to the Chapel Ward east, drawn smaller than a land. */
+const HW = { x0: 30, y0: 20, scale: 12, share: 0.06 };
 
 function surface(rng: Rng): AtlasTier {
   const t = tierBuilder("surface", rng);
@@ -1447,14 +1426,14 @@ function surface(rng: Rng): AtlasTier {
   // smaller again.
   const LAY: [AreaId, number, number, number][] = [
     ["emberwood", 2, 2, 5], ["crags", 50, 2, 4], ["greyfall", 92, 2, 4],
-    ["burg", 38, 19, 8], ["chapel", 70, 24, 8], ["keep", 30, 22, 8],
+    ["burg", HW.x0, HW.y0, HW.scale],
     ["saltreach", 3, 38, 4], ["harbour", 29, 35, 4], ["barrowmoor", 62, 38, 4], ["fen", 40, 60, 4],
     ["peak", 80, 9, 8], ["throne", 100, 21, 8],
   ];
   // The wards' and boss rooms' maps are framed in woods; the Keep west of the Burg, the Ramparts over it, the Bull's
   // Wall east of them, the Chapel past it and the Belfry off the Chapel's west. Emberwood, grown north by its hollow, at
   // a smaller scale to stay clear of the Keep.
-  for (const [a, x, y, s] of LAY) t.real(a, x, y, s, s >= 8);
+  for (const [a, x, y, s] of LAY) t.real(a, x, y, s, s >= 8, a === "burg" ? HW.share : undefined);
   // Saltreach's isles are joined by causeways too thin to survive the shrink: a tile of each, kept clear of woods.
   for (const [c, r] of [[6, 41], [16, 40], [20, 39], [20, 44], [13, 41], [14, 43], [10, 46], [4, 41], [4, 42], [13, 47], [14, 47]] as const) {
     t.ground("saltreach", c, r, 1, 1);
@@ -1475,8 +1454,6 @@ function surface(rng: Rng): AtlasTier {
 
   t.gate("old-bridge", "Old Bridge", "open", "saltreach", "harbour", { col: 25, row: 40 }, { col: 33, row: 46 }, "The way in from the shore, always open.");
   t.gate("burg-gate", "Burg Gate", "open", "harbour", "burg", { col: 43, row: 35 }, { col: 44, row: 32 }, "Up out of Old Town, through Highward's outer wall into the Lower Burg.");
-  t.gate("chapel-door", "Chapel Door", "open", "burg", "chapel", { col: 50, row: 27 }, { col: 68, row: 29 }, "Over the Gun Bridge into the Chapel Ward's cloister.");
-  t.gate("keep-gate", "Keep Gate", "locked", "burg", "keep", { col: 40, row: 27 }, { col: 35, row: 25 }, "Off the Burg's Upper Streets, west into Highward's bailey. The Ember Key fits it.");
   t.gate("ember-gate", "Ember Gate", "shortcut", "harbour", "emberwood", { col: 33, row: 36 }, { col: 10, row: 23 }, "A palisade on the causeway north. The town bars it at night.");
   t.gate("crag-stair", "Crag Stair", "open", "emberwood", "crags", { col: 16, row: 3 }, { col: 55, row: 8 }, "A gnome path past the Bull, out of the steam and up to the rock.");
   t.gate("moor-gate", "Moor Gate", "shortcut", "harbour", "barrowmoor", { col: 56, row: 47 }, { col: 63, row: 47 }, "Barred from the moor side. Whoever comes through the moor can open it, and come home the short way.");
@@ -1543,7 +1520,7 @@ function surface(rng: Rng): AtlasTier {
   t.fires.push({ col: 79, row: 31 });
   who("thief", 74, 32, { to: { col: 78, row: 32 } });
   prop("tower", 61, 30, { color: "blue" });
-  t.bosses.push({ name: "The Stone Warden", area: "chapel", col: 60, row: 30 });
+  t.bosses.push({ name: "The Stone Warden", area: "burg", col: 60, row: 30 });
   // The Keep: the castle's crown, its bailey round it.
   prop("castle", 32, 24, { color: "blue" });
   t.fires.push({ col: 31, row: 25 });
