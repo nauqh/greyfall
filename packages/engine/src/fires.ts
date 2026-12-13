@@ -43,8 +43,8 @@ export const FIRES: readonly { area: AreaId; col: number; row: number; name: str
   { area: "saltreach", col: 17, row: 15, name: "Lighthouse Rock" },
   { area: "saltreach", col: 62, row: 49, name: "The Eel Pens" },
   { area: "landing", col: 46, row: 10, name: "Castaway's Camp" },
-  { area: "burg", col: 119, row: 84, name: "The Burg Square" },
-  { area: "burg", col: 183, row: 12, name: "The Wall Walk" },
-  { area: "burg", col: 234, row: 77, name: "The Chapel" },
-  { area: "burg", col: 32, row: 55, name: "The Courtyard" },
+  { area: "burg", col: 119, row: 49, name: "The Burg Square" },
+  { area: "burg", col: 153, row: 11, name: "The Wall Walk" },
+  { area: "burg", col: 234, row: 42, name: "The Chapel" },
+  { area: "burg", col: 32, row: 20, name: "The Courtyard" },
 ];

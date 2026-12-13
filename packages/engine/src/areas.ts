@@ -505,6 +505,9 @@ export const MOVED: readonly { from: string; to: string; dc: number; dr: number;
   { from: "burg", to: "burg", dc: 0, dr: -40 },
   // The Keep rebuilt as an inner castle: its fire from the old bailey to the courtyard.
   { from: "burg", to: "burg", dc: 5, dr: -14, box: { x: 27, y: 69, w: 1, h: 1 } },
+  // The Ramparts a town wall along the Burg's north: the Wall Walk's fire to its corner, then the sea over it cut away.
+  { from: "burg", to: "burg", dc: -30, dr: 32, box: { x: 183, y: 12, w: 1, h: 1 } },
+  { from: "burg", to: "burg", dc: 0, dr: -35 },
 ];
 
 function pad(m: AreaMap, n: number): AreaMap {
@@ -1403,219 +1406,89 @@ function chapel(): AreaMap {
 }
 
 /**
- * The Ramparts, the castle's second area, after Dark Souls' Undead Burg: the
- * castle's curtain wall over the garrison's wards. In at the Gate Yard's bastion
- * from the Burg's crest, up the West Lane onto the Upper Ward, up the gate tower
- * onto the wall, along its walk past three tower bastions to the Bull's Gate at
- * its east end. Off the way up, Anvil Row runs east, the armourers' terrace and the
- * Shambles' ledge a height up off it, to the Muster and its dead elm,
- * the Drill Yard under the garrison's rim, and the Woodyard in the trees behind. A
- * back stair drops off the walk onto the Upper Ward.
+ * The Ramparts, after Dark Souls' Undead Burg: the town's curtain wall along the Burg's north side, three tiles wide
+ * over the drop, wandering with the hill. In from the Burg's crest at the Gate Yard, up onto the gate tower's landing
+ * and the walk either way: west to the tower that faces the Keep across the water, the Sally Port's door in it; east
+ * past the gun bastions the goblins hold to the rest before the Bull's Gate, where the wall turns south as the Bull's
+ * Wall. Built two heights down and lifted onto the Burg's crest.
  */
 function ramparts(): AreaMap {
   const rng = makeRng("area:ramparts");
-  const t = tierBuilder("surface", rng, { cols: 84, rows: 50 });
+  const [W, H] = [100, 50];
+  const t = tierBuilder("surface", rng, { cols: W, rows: H });
   const { prop, who } = t;
-  const blue = { color: "blue" } as const;
-  const pinned = { fixed: true } as const;
-  const wall = { ...blue, ...pinned } as const;
-  // The garrison taken at the work it was left doing, harmless; the Warlord dead, they stop where they stand.
-  const taken = (kind: string, c: number, r: number, more: Pick<Dweller, "act" | "to" | "flip"> = {}): void => {
-    who(kind, c, r, { color: "black", ...more, unless: "warlordDead" });
-    who(kind, c, r, { color: "black", flip: more.flip ?? false, when: "warlordDead" });
+  const blue = { color: "blue", fixed: true } as const;
+  const black = { color: "black" } as const;
+
+  // The walk's middle line, west tower to the Bull's Gate, a row for every two columns at its turns; broken at the
+  // gate tower, whose landing joins its two halves.
+  const west: [number, number][] = [[6, 43], [12, 43], [16, 41], [22, 41], [26, 43], [32, 43], [36, 41], [42, 41], [44, 40], [48, 40]];
+  const east: [number, number][] = [[52, 40], [56, 40], [60, 42], [66, 42], [70, 40], [76, 40], [80, 42], [86, 42], [92, 43], [94, 44]];
+  const wall = new Set<string>();
+  const box = (set: Set<string>, x: number, y: number, w: number, h: number): void => {
+    for (let r = y; r < y + h; r++) for (let c = x; c < x + w; c++) set.add(`${c},${r}`);
   };
-
-  // Each place its own ground, drawn tile by tile so no edge runs straight, the woods ("T") between: the gate tower and
-  // the walk (^) with a bastion off it for each tower and the back stair's landing; the gatekeepers' shelf, the Upper
-  // Ward and the garrison's rim (#) under it; below, the Gate Yard and its bastion, the West Lane, Anvil Row, the
-  // Muster, the Drill Yard and the Woodyard, each a pocket of lowland.
-  const land = [
-    "TTTT^^TTTTTTT^^TTTTTTTTTTTTTT^^^^TTTTTTTTTTTT^^TTTTTTTTTTTTTT^^^TTTTT^^TTT^^^^^^TTTT",
-    "TTTT^^^^TTT^^^^^^TTTTTTTTTTT^^^^^TTTTTTTTTTT^^^^TTTTTTTTTTTT^^^^^TTTT^^^^^^^^^^^^TTT",
-    "TTTTT^^^^^^^^^^^^TT^TTTTTTTT^^^^TTTTT^^^TTTT^^^^^^TTTTTTTT^^^^^^^TTT^^^^^^^^^^^^^TTT",
-    "TTTTT^^^^^^^^^^^^TT^^^^TTT^^^^^^^TT^^^^^^^TT^^^^^^^^TTT^^^^^^^^^^T^^^^^^^^^^^^^^^^TT",
-    "TTTTT^^^^^^^^^^^TTT^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^TT",
-    "TTTTTT^^^^^^^^^^TTTT^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^TTT",
-    "TTTTTT^^^^^^^^^^^TTT^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^t^TT",
-    "TTTTTT^^^^^^^^^^^TTTT^^^^^^^##^^^^^^^##^^^^^^###^^^^^####^^^^^^^^^TT^^^^^^^TTT^^^TTT",
-    "TTTTT^^^^^^^^^^^^^TTT###^^#######^^######^^#######^^^######T^^^TTTTTTT^^TTTTTTTT^TTT",
-    "TTTTT^^^^^^^^^^^^^T###############################^^^]#####TTTTTT...TTTTTTTTTTTTTTTT",
-    "TTTT^^^^^^^^^^^^^^T########################################TTTT.......TTTTTTTTTTTTTT",
-    "TTTT^^^^###^^^^^^^]#######################################TT............TTTTTTTTTTTT",
-    "TTTTT^#######^############################################T...............TTTTTTTTTT",
-    "TTTT#####################################################TTT...............TTTTTTTTT",
-    "TTTT#############t#######################################TTT...............TTTTTTTTT",
-    "TTTT#############t######################################TTTTT..............TTTTTTTTT",
-    "TTTTTT###########tt#####################################T#TTT...............TTTTTTTT",
-    "TTTTT...########.tt#########tt############tt############T#TT................TTTTTTTT",
-    "TTTTT......<####.ttt#####ttttttt########tttt##############TT.................TTTTTTT",
-    "TTTTT...........tttt###tttttttttttt###ttttt<##############>..................TTTTTTT",
-    "TTTTTT..........ttttttttttttttttttttttttt....##..########....................TTTTTTT",
-    "TTTTTT..........ttttttttttttttttttt.tttt............###.....................TTTTTTTT",
-    "TTTTTT...........tttttttttttttttt.....t.....................................TTTTTTTT",
-    "TTTTTTT..........tttttttttttttttt...........................................TTTTTTTT",
-    "TTTTTTT...........tttttttttttttt...........................................TTTTTTTTT",
-    "TTTTTT............ttttttttttttt............................................TTTTTTTTT",
-    "TTTTTT...........ttttttttttttttt...........................................TTTTTTTTT",
-    "TTTTT............ttttttttttttttt..........................t...............TTTTTTTTTT",
-    "TTTTT...........tttttttttttttttt.............t.......tttt.............TTTTTTTTTTTTTT",
-    "TTTTTT..........ttttttttttttttt...............tt...tttt............TTTTTTTTTTTTTTTTT",
-    "TTTTTT...........ttttttttttttttt.............tttttttttt..........TTTTTTTTTTTTTTTTTTT",
-    "TTTTT............ttttt..tttttttt.............tttttt..tt..........TTTTTTTTTTTTTTTTTTT",
-    "TTTT.............tttttt....tt.........tt.......tt................TTTTTTTTTTTTTTTTTTT",
-    "TTTT................ttt.........................................TTTTTTTTTTTTTTTTTTTT",
-    "TTT.............................................................TTTTTTTTTTTTTTTTTTTT",
-    "TTT.............................................................TTTTTTTTTTTTTTTTTTTT",
-    "TTT........................##........................##..........TTTTTTTTTTTTTTTTTTT",
-    "TTTT.....................#######......t.......##t..######........TTTTTTTTTTTTTTTTTTT",
-    "TTTT.####...####........tt########............###########.........TTTTTTTTTTTTTTTTTT",
-    "TTT..####...####.........t#######..............###########........TTTTTTTTTTTTTTTTTT",
-    "TTT.<####...####>........########T.............###########........TTTTTTTTTTTTTTTTTT",
-    "TTT.....................<#######TT............TT##########>......TTTTTTTTTTTTTTTTTTT",
-    "TTT........................#####TT.....TT.....TT########.........TTTTTTTTTTTTTTTTTTT",
-    "TTTTTTTT.......TTT.........T##TTTTT..TTTTTTT...TTT######........TTTTTTTTTTTTTTTTTTTT",
-    "TTTTTTTTTT...TTTTTTT..TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT##TTTTTT..TTTTTTTTTTTTTTTTTTTTTT",
-  ];
-  // "t" the woods walled in between the places: land, or they would stay sea.
-  land.forEach((line, r) =>
-    [...line].forEach((ch, c) => ch === "T" || (t.ground("burg", c, r + 3, 1, 1), ch === "t" ? t.put(c, r + 3, "T") : stamp(t, [ch], c, r + 3))),
-  );
-
-  edgeWay(t, { col: 10, row: 45 }, { col: 10, row: 48 });
-  edgeWay(t, { col: 81, row: 8 }, { col: 82, row: 8 }, 3);
-  t.road([10, 48], [10, 23], [11, 22]);
-  t.road([12, 20], [16, 17], [19, 15], [18, 14], [14, 10], [18, 8], [82, 8]);
-  t.road([19, 16], [49, 16], [53, 13]);
-  t.road([10, 38], [57, 38], [60, 36], [64, 31], [64, 15]);
-  t.road([38, 38], [38, 29], [42, 25], [43, 22]);
-  t.road([57, 22], [58, 22], [59, 25]);
-
-  // The Gate Yard: the bastion's towers either side of the road, the taken watch on each, a lantern at each stair's
-  // foot; the guardhouse behind, the heads of whoever came up uninvited along the lane.
-  for (const c of [6, 13]) {
-    prop("tower", c, 42, wall);
-    who("archer", c, 42.25, { color: "black", perch: 1.85 });
+  for (const line of [west, east]) {
+    for (let i = 1; i < line.length; i++) {
+      const [[a, b], [c, d]] = [line[i - 1]!, line[i]!];
+      const n = Math.max(Math.abs(c - a), Math.abs(d - b));
+      for (let k = 0; k <= n; k++) box(wall, Math.round(a + ((c - a) * k) / n) - 1, Math.round(b + ((d - b) * k) / n) - 1, 3, 3);
+    }
   }
-  for (const c of [3, 17]) prop("sconce", c, 44);
-  prop("goldStone", 15, 42);
-  who("gnoll", 8, 41);
-  prop("barracks", 5, 38, wall);
-  for (const [c, r] of [[14, 37], [16, 38], [13, 39]] as const) prop("skullSpike", c, r);
-  who("skull", 6, 39, { to: { col: 15, row: 40 } });
-  // The West Lane up to the Upper Ward: the garrison's pound, empty but for what the dead left.
-  t.fences.push({ col: 12, row: 26, w: 4, h: 4 });
-  prop("bones", 13, 27);
-  prop("deadTree", 13, 23, { scale: 0.8 });
-  who("spear", 9, 28, { to: { col: 9, row: 33 } });
-  // The gate tower's top: a gnoll throwing down the stair, the taken's guns over the road in.
-  prop("tower", 9, 9, wall);
-  who("gnoll", 13, 11);
-  for (const [c, r] of [[6, 13], [11, 13]] as const) prop("cannon", c, r, pinned);
-  // A row of houses, each a different front from its neighbours; a burned one gone, its plot left empty.
-  const row = (cols: readonly number[], r: number, burned: readonly number[] = []): void =>
-    cols.forEach((c, i) => {
-      if (!burned.includes(c)) prop(`house${((i * 2 + r) % 3) + 1}`, c, r, wall);
-    });
-  // Its foot: the gatekeepers' houses.
-  row([6, 9], 18);
-  // The Upper Ward: tenements shoulder to shoulder either side of its street, two burned to the ground by the goblins
-  // who took the wall; lanterns in pairs up the street, and the taken at the meat racks by their doors.
-  row([21, 24, 27, 30, 33, 36, 39, 42, 45, 48], 13, [30, 42]);
-  row([20, 23, 26, 29, 32, 35, 38, 41], 19, [35]);
-  for (const c of [25, 38]) for (const r of [15, 18]) prop("sconce", c, r);
-  for (const [c, flip] of [[27, false], [43, true]] as const) taken("pawn", c, 15, { act: "meat", flip });
-  // The burned plots still smoulder: charred timbers and the embers in them, the goblins' brands walking between.
-  for (const [c, r] of [[30, 13], [42, 13], [35, 19]] as const) {
-    prop("logPile", c - 0.4, r, { fixed: true });
-    prop("flame", c + 0.6, r + 0.2, { fixed: true });
-  }
-  for (const [c, r] of [[24, 17], [37, 15]] as const) who("torch", c, r, { to: { col: c + 6, row: r } });
-  who("thief", 45, 18, { to: { col: 45, row: 15 } });
-  prop("goldStone", 50, 14);
-  // The garrison in one line along its rim: the barracks, the stores, the butts, a gun at the end; the paymaster's
-  // taken at the pay table by the stores, counting out a wage to nobody.
-  prop("barracks", 46, 22, wall);
-  prop("house3", 50, 22, wall);
-  prop("archery", 54, 22, wall);
-  prop("cannon", 57, 21, pinned);
-  for (const c of [50, 52]) taken("pawn", c, 20, { act: "gold", flip: c > 50 });
-  prop("goldStone", 51, 20);
-  // The Drill Yard below it: taken lancers idle at their posts till the muster calls them to their marks.
-  const marks = [47, 51, 55].flatMap((c) => [[c, 26], [c, 28]] as const);
-  const posts = [[44, 25], [46, 24], [49, 24], [53, 24], [56, 25], [58, 27]] as const;
-  marks.forEach(([c, r], i) => taken("lancer", posts[i]![0], posts[i]![1], { act: "drill", to: { col: c, row: r } }));
-  who("gnoll", 42, 27, { to: { col: 42, row: 24 } });
-  // The Muster: the great elm on its square, dead, and the dead who were left standing in their rank under it.
-  prop("deadTree", 38, 31, { scale: 1.6, fixed: true });
-  for (const c of [33, 35, 41, 43]) who("skull", c, 33);
-  who("skullGuard", 38, 34);
-  for (const c of [36, 40]) prop("skullSpike", c, 27);
-  prop("goldStone", 33, 29);
-  // Anvil Row: houses either side of the row, the taken still hammering at the north side's walls as if mending them;
-  // the Shambles at its east end, where the thieves have their fire and their loot.
-  row([21, 24, 27, 30, 46, 49, 52, 55], 37, [52]);
-  row([20, 23, 34, 37, 40, 43, 46], 43);
-  prop("goldStone", 29, 44);
-  for (const [c, flip] of [[32, true], [44, false], [51, true]] as const) taken("pawn", c, 37, { act: "hammer", flip });
-  who("skull", 22, 40, { to: { col: 31, row: 40 } });
-  prop("goldStone", 50, 44);
-  for (const [c, r] of [[50, 42], [54, 43], [53, 40]] as const) who("thief", c, r, { flip: c > 52 });
-  // The Woodyard in the trees behind the ward: the taken fell at the wood's edge and stack it by their huts, and the
-  // carrier at the west hut hauls each full pile to the stack in the pen below, fenced close round it as Lanternport's
-  // is. A tree stands where the axe's blade lands, as fell() measures it.
-  for (const [c, r] of [[61, 26], [71, 26]] as const) prop("house1", c, r, wall);
-  for (const [c, r] of [[64, 28], [68, 29]] as const) prop("logPile", c, r, pinned);
-  for (const [home, chop, left] of [[[63, 29], [63, 16], false], [[66, 28], [66, 19], true], [[69, 30], [71, 29], false]] as const) {
-    prop("tree", chop[0] + (left ? -0.375 : 1.375), chop[1] + 0.6, pinned);
-    taken("pawn", home[0], home[1], { act: "fell", to: { col: chop[0], row: chop[1] }, flip: left });
-  }
-  t.fences.push({ col: 56, row: 31, w: 5, h: 3, gate: 2, gateW: 1 });
-  prop("logStack", 59, 32.3);
-  taken("pawn", 61, 27, { act: "carry" });
-  for (const [c, r, art] of [[60, 30, "stump"], [61, 17, "stump"], [66, 15, "stump"]] as const) prop(art, c, r);
-  who("gnoll", 61, 35, { to: { col: 61, row: 39 } });
-  prop("goldStone", 66, 15);
-  // The wall walk: a tower on each bastion with its taken archer and its gun; the goblins who took the walk, and kept
-  // off its far end.
-  for (const c of [28, 44, 60]) {
-    prop("tower", c, 5, wall);
-    who("archer", c, 5.25, { color: "black", perch: 1.85 });
-    prop("cannon", c + 3, 6, pinned);
-  }
-  for (const [c, r] of [[30, 5], [40, 9], [62, 5]] as const) who("spear", c, r);
-  who("torch", 33, 8, { to: { col: 38, row: 8 } });
-  prop("woodPile", 39, 6);
-  for (const [c, r] of [[46, 7], [77, 8]] as const) prop("bones", c, r);
-  prop("goldStone", 46, 4);
-  prop("skullSpike", 64, 9);
-  // The rest before the Bull's Gate, on the end of the walk the goblins kept off: the gate's tower, its guns turned
-  // in on the walk, a lantern either side of the way through.
-  t.fires.push({ col: 74, row: 7 });
-  prop("tower", 79, 6, wall);
-  for (const c of [71, 77]) prop("cannon", c, 6, { ...pinned, flip: true });
-  for (const r of [7, 9]) prop("sconce", 80, r);
+  // The west tower's bastion and the gun bastions off the walk's north face.
+  for (const [x, y, w, h] of [[3, 40, 5, 5], [24, 36, 4, 5], [66, 37, 4, 4], [82, 37, 4, 4]] as const) box(wall, x, y, w, h);
+  const land: string[][] = Array.from({ length: H }, (_, r) => Array.from({ length: W }, (_, c) => (wall.has(`${c},${r}`) ? "^" : "T")));
+  // The Gate Yard on the crest's level, the gate tower's landing a height up from it, its top between the walk's ends.
+  for (let r = 43; r <= 48; r++) for (let c = 41; c <= 59; c++) land[r]![c] = ".";
+  for (let r = 42; r <= 44; r++) for (let c = 44; c <= 56; c++) land[r]![c] = "#";
+  for (let r = 39; r <= 41; r++) for (let c = 49; c <= 51; c++) land[r]![c] = "#";
+  for (const [c, r, ch] of [[49, 41, "]"], [51, 41, "["], [43, 44, "<"], [57, 44, ">"]] as const) land[r]![c] = ch;
+  land.forEach((line, r) => line.forEach((ch, c) => ch === "T" || (t.ground("burg", c, r, 1, 1), stamp(t, [ch], c, r))));
+  t.road([50, 48], [50, 43], [50, 40]);
+  t.road([48, 40], ...west.slice().reverse());
+  t.road([52, 40], ...east);
 
-  const notes: Note[] = [
-    { at: { col: 10, row: 44 }, text: "A narrow wall. What holds it does not turn aside." },
-    { at: { col: 34, row: 31 }, text: "Forty fell in here for Kingsrest. The rest of us hold the rank till they come back." },
-  ];
+  // The Gate Yard: the taken watch on its two towers still looking down the road, the heads of whoever came up
+  // uninvited on stakes, a lantern at each stair's foot.
+  for (const c of [42, 58]) {
+    prop("tower", c, 47, blue);
+    who("archer", c, 47.25, { ...black, perch: 1.85 });
+  }
+  for (const [c, r] of [[45, 47], [55, 47]] as const) prop("skullSpike", c, r);
+  for (const c of [42, 58]) prop("sconce", c, 45);
+  who("skull", 46, 46, { to: { col: 54, row: 46 } });
+  // The gate tower over the road, its banner of watch gone grey.
+  prop("tower", 50, 39, blue);
+  // The West Walk to the tower facing the Keep, the Sally Port's door in its foot; a skull walking it.
+  prop("tower", 5, 42, blue);
+  who("skull", 20, 40, { to: { col: 36, row: 41 } });
+  // The east walk: goblins up from the gap, the goblins' guns turned in on the walk off its bastions, the taken
+  // archers on their towers.
+  for (const [c, r] of [[25, 37], [83, 38]] as const) {
+    prop("tower", c, r, blue);
+    who("archer", c, r + 0.25, { ...black, perch: 1.85 });
+  }
+  prop("cannon", 67, 39, { fixed: true });
+  prop("cannon", 69, 39, { fixed: true, flip: true });
+  who("spear", 58, 40, { to: { col: 70, row: 41 } });
+  who("torch", 66, 42, { to: { col: 74, row: 42 } });
+  who("torch", 74, 41, { to: { col: 78, row: 40 } });
+  // The rest before the Bull's Gate, the one fire on the wall: the goblins keep off it.
+  t.fires.push({ col: 88, row: 41 });
+  for (const r of [40, 42]) prop("sconce", 91, r);
+
+  const notes: Note[] = [{ at: { col: 50, row: 46 }, text: "A narrow wall. What holds it does not turn aside." }];
   const exits: AreaExit[] = [
-    { to: "burg", name: "Rampart Gate", kind: "open", at: { col: 10, row: 48 } },
-    { to: "burg", name: "The Bull's Gate", kind: "open", at: { col: 82, row: 8 } },
-    { to: "burg", name: "The Sally Port", kind: "shortcut", at: { col: 8, row: 46 }, shut: "sallyPortOpen" },
+    { to: "burg", name: "Rampart Gate", kind: "open", at: { col: 50, row: 48 } },
+    { to: "burg", name: "The Sally Port", kind: "shortcut", at: { col: 5, row: 43 }, shut: "sallyPortOpen" },
   ];
   const districts: District[] = [
-    { name: "The Gate Yard", at: { col: 10, row: 38 }, levels: [1, 2], palette: [4], dress: "greyfall", decor: 1.5 },
-    { name: "Anvil Row", at: { col: 28, row: 40 }, levels: [1], palette: [4], dress: "greyfall", decor: 1.2 },
-    { name: "The Muster", at: { col: 38, row: 31 }, levels: [1], palette: [4], dress: "greyfall", decor: 1 },
-    { name: "The Drill Yard", at: { col: 50, row: 25 }, levels: [1], palette: [3], dress: "greyfall", decor: 0.8 },
-    { name: "The Woodyard", at: { col: 66, row: 27 }, levels: [1], palette: [4], dress: "greyfall", decor: 1.5 },
-    { name: "The Upper Ward", at: { col: 34, row: 16 }, levels: [2], palette: [3], dress: "greyfall", decor: 1 },
-    { name: "The Gate Tower", at: { col: 10, row: 10 }, levels: [3], palette: [2], dress: "greyfall", decor: 0.5 },
-    { name: "The Wall Walk", at: { col: 40, row: 8 }, levels: [3], palette: [2], dress: "greyfall", decor: 0.3 },
+    { name: "The Gate Yard", at: { col: 50, row: 46 }, levels: [1, 2], palette: [4], dress: "greyfall", decor: 1 },
+    { name: "The West Walk", at: { col: 20, row: 40 }, levels: [3], palette: [2], dress: "greyfall", decor: 0.3 },
+    { name: "The Wall Walk", at: { col: 72, row: 41 }, levels: [3], palette: [2], dress: "greyfall", decor: 0.3 },
   ];
-  const tier = lowStreets(t.finish({ burg: 0.02 }, [{ col: 10, row: 46 }]));
-  return { ...tier, area: "burg", entry: { col: 10, row: 46 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], streets: true, notes };
+  const tier = t.finish({}, [{ col: 50, row: 47 }]);
+  return { ...tier, area: "burg", entry: { col: 50, row: 47 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes };
 }
 
 /**
@@ -1692,20 +1565,20 @@ function burg(): AreaMap {
     "TTT..........ww....ww..wwwww.....wwwwwwwwwwwwww...www......w........ww.................wwTTT",
     "TTT...ww....www....wwwwwwwwwwww..wwwwwwwwwwwwwww..wwwww.wwwwwwwww...wwww......www...wwwwwTTT",
     "TTTwwwww..wwwww..wwwwwwwwwwwwwwwwwwwwwwwwwwww..wwwwwwwwwwwwwwwwwwwwwwwww..ww..www...wwwwwTTT",
-    "TTTwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww............wwww.##ww##wwwwwwwww####wwwwwww##wwwTTwwwTTT",
-    "TTTwwwwwwwwww##wwwww####www##wwwwwwT............ww...########....www####ww##ww###wwwTTTTTTTT",
-    "TTTTTwwTTT#######w#w######w#####wwwT..................#######....##################TTTTTTTTT",
-    "TTTTTTTTT##########################...................#######....###################TTTTTTTT",
-    "TTTTTTTT###########################..................#######......###################TTTTTTT",
-    "TTTTTTTT###########################..................#######>.....###################TTTTTTT",
-    "TTTTTTTT##########################....TTT............#######...###################......TTTT",
-    "TTTTTTTTT#########################....TT............##############################......TTTT",
-    "TTTTTTTTTTT#########################....TT..........#############################T......TTTT",
-    "TTTTTTTTTTT#########################....TT..........##############################.......TTT",
-    "TTTT..TTT..T###....####....#########>.TTTT...........#########....############...........TTT",
-    "TTT........T###....####....####.......TTT...............##........########..............TTTT",
-    "TTT........................####.......TTT..............<##............####................TT",
-    "TTT...................................TTT.....................TT..............TT.......T..TT",
+    "TTTwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwww............wwww...w.........www....wwwwwww..www^^wwwTTT",
+    "TTTwwwwwwwwww^^wwwww####www..wwwwww.............ww...............www..4.ww##ww###www^^^^.TTT",
+    "TTT..ww##^^^^^^^^w^w######w.....www...............................^^444444^######^^^^^^^.TTT",
+    "TTT....#[^^^^^^^^^^^#####^^^^^^..................................^^{44444^^^####[^^^^^^^.TTT",
+    "TTT.#######^^^^^^^#####^^^^^^^^^^^.......................########^^^^44^^^^^]######^^##..TTT",
+    "TTT.##################^^^^^^^^^^^^^......................#########^^^^^^^^^############..TTT",
+    "TTT.##################^^^^^^^^^^^^^.....................##########^^^^^^^^^#############.TTT",
+    "TTT##################[^^^^^^^^^^^^^.....................#####^^^^^^^####################.TTT",
+    "TTT.###^^^^############^^^^^^^^^^^#....................<###^^^^^^^^^####################.TTT",
+    "TTT.##^^^^^^^############^^^^^^####......................##^^^^^^^^^####################.TTT",
+    "TTT.##^^^^^^^######################>.......................^^^^^^^^^]####......########..TTT",
+    "TTT...^^^^^^^]##################............................#^^^^^#######......######....TTT",
+    "TTT.....^^^####################..............................###########......<#####......TT",
+    "TTT.......................................................................................TT",
     "TTT.....T......TTTT....TT........TT.T..TT...........TTT.......TTTT..........TTTTTTT....TT..T",
     "TTTTTT..TTTTTTTTTTT....TTTT....TTTTTTT..TT..........TTTT..TTTTTTTTTTTT....TTTTTTTTTTTTTTTTTT",
   ];
@@ -1729,8 +1602,6 @@ function burg(): AreaMap {
   t.lane([8, 37], [24, 37], [24, 39], [39, 39], [39, 40]);
   t.lane([45, 42], [63, 42]);
   t.lane([65, 40], [65, 38], [88, 38]);
-  t.lane([68, 50], [86, 50]);
-  t.lane([11, 51], [34, 51], [34, 55], [37, 55]);
 
   // The Burg Gate, a tower either side of the road, the turned watch on each; lanterns in pairs up Market Row, its
   // houses in a row down each side, the thieves working the street, and the gallows tree on its square.
@@ -1765,32 +1636,25 @@ function burg(): AreaMap {
   who("pawn", 47, 57, { ...blue, act: "meat", when: "warlordDead", to: { col: 47, row: 51 } });
   who("pawn", 50, 50, { ...blue, act: "gold", when: "warlordDead" });
 
-  // The Rookery, the poor quarter's terrace east of the market: a row along its lane, another along the south rim
-  // looking down, the thieves' camp in the yard between, a lane under it to a blind yard.
-  for (const [c, r, art] of [[60, 55, "house1"], [64, 54, "house2"], [69, 55, "house3"], [72, 56, "house1"], [76, 55, "house2"], [80, 54, "house3"]] as const) prop(art, c, r, home);
-  for (const c of [69, 73, 77, 81]) prop(["house3", "house1", "house2"][c % 3]!, c, 49, home);
-  prop("woodPile", 71, 51.6, pinned);
-  prop("goldStone", 76, 52);
-  for (const [c, r] of [[70, 52], [74, 52], [73, 53]] as const) who("thief", c, r, { flip: c > 72 });
-  who("thief", 57, 49, { to: { col: 57, row: 55 } });
-  prop("goldStone", 89, 57);
-  who("thief", 86, 59, { to: { col: 82, row: 59 } });
-
-  // The Shambles: the butchers' row along the ledge's creek side, its lane at their doors down to the stair, the pen
-  // before them where the butchers work among
-  // the flock, the meat carried down to the market, the takings left lying; a lane under the ledge to a blind yard.
-  for (const c of [14, 18, 22, 26, 30, 34]) prop(["house2", "house3", "house1"][c % 3]!, c, 50, home);
-  for (const c of [15, 31]) prop("goldStone", c, 53);
-  t.fences.push({ col: 20, row: 52, w: 10, h: 4, gate: 4 });
-  for (const [c, r] of [[24, 53], [25, 54], [23, 54]] as const) who("sheep", c, r);
-  for (const [c, r, left] of [[21, 53, false], [28, 53, true]] as const) {
-    who("sheep", c + (left ? -1 : 1), r);
-    grey(c, r, { act: "knife", flip: left });
-  }
-  grey(31, 52, { act: "meat", to: { col: 45, row: 48 } });
-  who("skull", 16, 51, { to: { col: 33, row: 51 } });
-  prop("goldStone", 7, 57);
-  who("skull", 11, 59, { to: { col: 8, row: 57 } });
+  // The Shambles and the Rookery, a hill-camp either side of Market Row, each its own ledges. The Shambles: a mound off
+  // the market, the butchers' ledge along its rim over the valley, the slaughter pen on its far side, the smokehouse
+  // knoll, the watch on its crest over the creek. The Rookery: shanties packed onto ledges stacked up its mound, the
+  // thieves round their fire down in the hollow between them, the lookout on its crest.
+  for (const [i, [c, r]] of ([[25, 48], [9, 52], [12, 52], [6, 55], [15, 55], [34, 55], [18, 57], [21, 57], [24, 57], [27, 57], [30, 57], [78, 48], [70, 54], [75, 54], [78, 54], [87, 55], [68, 57], [71, 57], [81, 57], [84, 57], [63, 51], [66, 51], [58, 53], [70, 51], [73, 51], [61, 55], [64, 56], [24, 52], [27, 54], [30, 54]] as const).entries()) prop(`house${(i % 3) + 1}`, c, r, home);
+  t.fences.push({ col: 6, row: 51, w: 4, h: 3, gate: 1 });
+  for (const [c, r] of [[7, 52], [8, 53]] as const) who("sheep", c, r);
+  grey(11, 51, { act: "knife", flip: true });
+  grey(11, 53, { act: "knife", flip: true });
+  grey(29, 51, { act: "meat", to: { col: 44, row: 48 } });
+  prop("deadTree", 11, 55.4, { scale: 1.2, fixed: true });
+  prop("tower", 15, 47, home);
+  who("archer", 15, 47.25, { ...black, perch: 1.85 });
+  who("skull", 12, 57, { to: { col: 28, row: 57 } });
+  prop("flame", 77, 57, pinned);
+  for (const [c, r] of [[75, 57], [79, 57], [77, 58]] as const) who("thief", c, r, { flip: c > 77 });
+  prop("tower", 88, 48, home);
+  who("archer", 88, 48.25, { ...black, perch: 1.85 });
+  who("thief", 60, 59, { to: { col: 84, row: 59 } });
 
   // The bridges, each held at its north end by a man of the watch who turned.
   for (const c of [39, 65]) who("spear", c, 40);
@@ -1877,7 +1741,7 @@ function burg(): AreaMap {
 
   // The Steps: the Burg's houses in rows down off the Upper Street to the back lane, two shelves of them a height up,
   // the taken at their doors; the Rise the same south of the Garrison over the Mill's treeline.
-  for (const [i, [c, r]] of ([[49, 14], [52, 14], [57, 14], [60, 14], [46, 18], [49, 18], [52, 18], [56, 18], [59, 18], [62, 18], [51, 12], [54, 12], [57, 12], [71, 24], [74, 24], [79, 24], [82, 24], [68, 28], [71, 28], [80, 28], [83, 28], [74, 22], [77, 22]] as const).entries()) prop(`house${(i % 3) + 1}`, c, r, home);
+  for (const [i, [c, r]] of ([[64, 14], [49, 15], [58, 15], [65, 17], [48, 18], [69, 22], [72, 22], [75, 22], [85, 23], [71, 25], [68, 28]] as const).entries()) prop(`house${(i % 3) + 1}`, c, r, home);
   grey(51, 19, { act: "carry", to: { col: 62, row: 19 } });
   grey(56, 15, { act: "hammer" });
   grey(73, 29, { act: "carry", to: { col: 84, row: 29 }, flip: true });
@@ -1917,8 +1781,8 @@ function burg(): AreaMap {
   ];
   const districts: District[] = [
     { name: "Market Row", at: { col: 48, row: 55 }, levels: [1], palette: [4], dress: "greyfall", decor: 1.5 },
-    { name: "The Rookery", at: { col: 72, row: 53 }, levels: [2], palette: [3], dress: "greyfall", decor: 1.5 },
-    { name: "The Shambles", at: { col: 24, row: 52 }, levels: [2], palette: [3], dress: "greyfall", decor: 1.5 },
+    { name: "The Rookery", at: { col: 74, row: 52 }, levels: [2, 3, 4, 5], palette: [3], dress: "greyfall", decor: 1.5 },
+    { name: "The Shambles", at: { col: 20, row: 52 }, levels: [2, 3, 4, 5], palette: [3], dress: "greyfall", decor: 1.5 },
     { name: "The Creek", at: { col: 64, row: 45 }, levels: [1], palette: [4], dress: "greyfall", decor: 1 },
     { name: "The Tanneries", at: { col: 17, row: 39 }, levels: [1], palette: [4], dress: "greyfall", decor: 1.5 },
     { name: "The Mill", at: { col: 80, row: 40 }, levels: [1], palette: [4], dress: "greyfall", decor: 1.5 },
@@ -5342,10 +5206,9 @@ function ring(): AreaMap {
 }
 
 /**
- * The Bull's Wall, after Dark Souls' Taurus Demon: the Outer Burg's boss room, the castle's curtain wall round the
- * Ramparts and the Burg. Three tiles wide over the drop, wandering with the hill it stands on: in off the Ramparts'
- * walk under the Bull's Gate tower at its north end, south past the Woodyard, west over the gap above the Burg and
- * south down the Burg's east flank, out over the Gun Bridge to the Chapel Ward. The Rampart Boar holds it, the
+ * The Bull's Wall, after Dark Souls' Taurus Demon: the Outer Burg's boss room, the town wall's east run. Three tiles
+ * wide over the drop, wandering with the hill it stands on: in off the Ramparts' walk under the Bull's Gate tower at
+ * the wall's north-east corner, south down the Burg's east flank, out over the Gun Bridge to the Chapel Ward. The Rampart Boar holds it, the
  * goblins' guns on the bastions jutting off its turns: no way round him. Past him the Ladder drops off the wall's
  * bastion over the Mill.
  */
@@ -5359,7 +5222,7 @@ function bullwall(): AreaMap {
   // The wall's middle line, turn to turn, each leg a column for every two rows (a row for every two columns across);
   // the last leg is the Gun Bridge, straight. Three wide about it, the court at the Bull's Gate and the bastions off
   // the turns.
-  const line: [number, number][] = [[35, 10], [36, 16], [33, 22], [38, 32], [34, 40], [37, 46], [37, 52], [27, 52], [21, 55], [15, 52], [9, 52], [9, 58], [11, 64], [7, 72], [10, 78], [9, 84], [9, 87], [21, 87]];
+  const line: [number, number][] = [[9, 46], [9, 52], [9, 58], [11, 64], [7, 72], [10, 78], [9, 84], [9, 87], [21, 87]];
   const wall = new Set<string>();
   const lay = (c: number, r: number): void => void wall.add(`${c},${r}`);
   const box = (x: number, y: number, w: number, h: number): void => {
@@ -5371,53 +5234,49 @@ function bullwall(): AreaMap {
     for (let k = 0; k <= n; k++) box(Math.round(a + ((c - a) * k) / n) - 1, Math.round(b + ((d - b) * k) / n) - 1, 3, 3);
   }
   const core = new Set(wall);
-  box(31, 8, 8, 5);
-  box(34, 5, 4, 3);
-  // The bastions: the Bull's Gate tower's over the court, the guns' off three turns, the boar's below the turn past
-  // its stretch, the Gun Bridge's gatehouse and tower either side of the bridge, and the Ladder's over the Mill.
-  const bastions: [number, number, number, number][] = [[40, 31, 4, 3], [13, 63, 4, 3], [12, 77, 4, 3], [18, 57, 7, 4], [14, 83, 3, 3], [16, 89, 3, 3], [3, 69, 4, 3]];
+  box(5, 44, 8, 5);
+  box(7, 41, 4, 3);
+  // The bastions: the Bull's Gate tower's over the court, the boar's off the first turn, the guns' off two more, the Gun
+  // Bridge's gatehouse and tower either side of the bridge, and the Ladder's over the Mill.
+  const bastions: [number, number, number, number][] = [[11, 55, 4, 3], [13, 63, 4, 3], [12, 77, 4, 3], [14, 83, 3, 3], [16, 89, 3, 3], [3, 69, 4, 3]];
   for (const b of bastions) box(...b);
   const land = Array.from({ length: H }, (_, r) => Array.from({ length: W }, (_, c) => (wall.has(`${c},${r}`) ? "^" : "T")).join(""));
   land.forEach((row, r) => [...row].forEach((ch, c) => ch === "T" || (t.ground("burg", c, r, 1, 1), stamp(t, [ch], c, r))));
-  t.road([31, 10], ...line);
+  t.road(...line);
   // The goblins' cannons on the bastions jutting off the wall, their powder beside: whose shot the chief calls down.
-  for (const [c, r, pile] of [[41, 32, 43], [14, 64, 16], [13, 78, 15]] as const) {
+  for (const [c, r, pile] of [[14, 64, 16], [13, 78, 15]] as const) {
     prop("cannon", c, r, { fixed: true });
     prop("woodPile", pile, r);
   }
   // The garrison's towers: the Bull's Gate's over the court, the Gun Bridge's gatehouse off the bridge's north face and
   // its tower off the south, the boar's own on the bastion where the garrison fed it; the goblins' heads on stakes.
-  for (const [c, r] of [[36, 7], [15, 85], [17, 91], [23, 60]] as const) prop("tower", c, r, blue);
-  for (const [c, r] of [[33, 12], [18, 85]] as const) prop("skullSpike", c, r);
-  prop("meat", 19, 58);
-  prop("bones", 21, 58);
-  who("rampartBull", 36, 27);
-  t.bosses.push({ name: "The Rampart Boar", area: "burg", col: 36, row: 27 });
+  for (const [c, r] of [[8, 42], [15, 85], [17, 91], [12, 57]] as const) prop("tower", c, r, blue);
+  for (const [c, r] of [[6, 48], [18, 85]] as const) prop("skullSpike", c, r);
+  who("rampartBull", 10, 60);
+  t.bosses.push({ name: "The Rampart Boar", area: "burg", col: 10, row: 60 });
 
   // On the court from the Ramparts' walk, before the fog.
-  const notes: Note[] = [{ at: { col: 32, row: 9 }, text: "The parapet holds. Not all of it." }];
+  const notes: Note[] = [{ at: { col: 6, row: 46 }, text: "The parapet holds. Not all of it." }];
   const exits: AreaExit[] = [{ to: "burg", name: "The Ladder", kind: "shortcut", at: { col: 4, row: 70 }, opens: "ladderDown", guard: "rampartBull" }];
   const districts: District[] = [
-    { name: "The Bull's Wall", at: { col: 36, row: 27 }, palette: [5, 4, 3], gloom: true, dress: "barrowmoor", decor: 0.3, box: { x: 2, y: 14, w: 44, h: 71 } },
-    { name: "The Bull's Gate", at: { col: 35, row: 10 }, levels: [3], palette: [2], dress: "greyfall", decor: 0.3 },
+    { name: "The Bull's Wall", at: { col: 10, row: 60 }, palette: [5, 4, 3], gloom: true, dress: "greyfall", decor: 0.3, box: { x: 2, y: 50, w: 20, h: 35 } },
+    { name: "The Bull's Gate", at: { col: 9, row: 46 }, levels: [3], palette: [2], dress: "greyfall", decor: 0.3 },
     { name: "The Gun Bridge", at: { col: 17, row: 87 }, levels: [3], palette: [2], dress: "greyfall", decor: 0.3 },
   ];
-  const tier = t.finish({}, [{ col: 35, row: 10 }]);
+  const tier = t.finish({}, [{ col: 9, row: 46 }]);
   // Past the boar's line its charges crack the wall: the outer lane drops away from the first turn to the Ladder, three
-  // lanes become two, but for the stones beside where it stands. Across the gap above the Burg the outer lane is the
-  // north one.
+  // lanes become two, but for the stones beside where it stands.
   const has = (c: number, r: number): boolean => core.has(`${c},${r}`);
   // Not beside a bastion: the lane by it is all that joins it to the wall.
   const on = (c: number, r: number): boolean => wall.has(`${c},${r}`);
   const fall: Cell[] = [];
   for (const k of core) {
     const [c, r] = k.split(",").map(Number) as [number, number];
-    if (r < 16 || r > 72 || Math.max(Math.abs(c - 36), Math.abs(r - 27)) <= 2) continue;
-    const across = r >= 50 && r <= 56 && c >= 9 && c <= 38;
-    if (across ? !on(c, r - 1) && has(c, r + 1) && has(c, r + 2) : !on(c + 1, r) && has(c - 1, r) && has(c - 2, r)) fall.push({ col: c, row: r });
+    if (r < 52 || r > 72 || Math.max(Math.abs(c - 10), Math.abs(r - 60)) <= 2) continue;
+    if (!on(c + 1, r) && has(c - 1, r) && has(c - 2, r)) fall.push({ col: c, row: r });
   }
-  const arena = { boss: "rampartBull", gate: [], inside: { col: 36, row: 27 }, shifts: [{ at: 0.6, fall, hurt: 20, say: "The wall cracks" }] };
-  return { ...tier, area: "burg", entry: { col: 35, row: 10 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes, arenas: [arena] };
+  const arena = { boss: "rampartBull", gate: [], inside: { col: 10, row: 60 }, shifts: [{ at: 0.6, fall, hurt: 20, say: "The wall cracks" }] };
+  return { ...tier, area: "burg", entry: { col: 9, row: 46 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes, arenas: [arena] };
 }
 
 /**
@@ -5871,6 +5730,46 @@ function rooted(m: AreaMap): AreaMap {
   return { ...m, island: { ...m.island, rows: rows.map((l) => l.join("")) }, props };
 }
 
+/** Every house on ground that holds it, as the fitter seats an unpinned one: its own ground a tile round, no cliff face
+ *  over the row behind it, its door on walkable ground, clear of every other prop, folk, fire, note and way. A house
+ *  standing wrong moves to the nearest spot within two tiles that holds it, or is left out. */
+function seated(m: AreaMap): AreaMap {
+  const rows = m.island.rows;
+  const lv = (c: number, r: number): number => {
+    const ch = rows[r]?.[c] ?? "~";
+    return "5()".includes(ch) ? 5 : "4{}".includes(ch) ? 4 : "^[]".includes(ch) ? 3 : "#<>%".includes(ch) ? 2 : ".".includes(ch) ? 1 : 0;
+  };
+  const flat = (c: number, r: number): boolean => ".#^45".includes(rows[r]?.[c] ?? "~") && lv(c, r - 1) <= lv(c, r);
+  const house = (p: AreaMap["props"][number]): boolean => /^house[123]$/.test(p.art);
+  const taken = new Set<string>();
+  const hold = (c: number, r: number): void => void taken.add(`${Math.round(c)},${Math.round(r)}`);
+  for (const p of m.props) if (!house(p)) footprint(p, true).forEach((c) => hold(c.col, c.row));
+  for (const d of m.dwellers) [d, ...(d.to ? [d.to] : [])].forEach((c) => hold(c.col, c.row));
+  for (const c of [...m.fires, ...m.exits.map((e) => e.at), ...(m.notes ?? []).map((n) => n.at)]) hold(c.col, c.row);
+  for (const f of m.fences) for (let r = f.row - 1; r <= f.row + f.h; r++) for (let c = f.col - 1; c <= f.col + f.w; c++) hold(c, r);
+  const fits = (c: number, r: number): boolean => {
+    const own = lv(c, r);
+    if (own < 1) return false;
+    for (let dc = -1; dc <= 2; dc++) {
+      if (lv(c + dc, r - 2) > own || lv(c + dc, r - 1) !== own || !flat(c + dc, r - 1)) return false;
+      for (const dr of [0, 1]) if (lv(c + dc, r + dr) !== own || !flat(c + dc, r + dr) || taken.has(`${c + dc},${r + dr}`)) return false;
+    }
+    return true;
+  };
+  const props = m.props.filter((p) => !house(p));
+  for (const p of m.props.filter(house)) {
+    const [c0, r0] = [Math.round(p.col), Math.round(p.row)];
+    const spot = [[0, 0], [0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [-1, 1], [0, 2], [2, 0], [-2, 0], [1, -1], [-1, -1], [2, 1], [-2, 1], [0, -2]]
+      .map(([dc, dr]) => [c0 + dc!, r0 + dr!] as const)
+      .find(([c, r]) => fits(c, r));
+    if (!spot) continue;
+    const [c, r] = spot;
+    props.push({ ...p, col: p.col + c - c0, row: p.row + r - r0 });
+    for (let dc = -2; dc <= 3; dc++) for (let dr = -1; dr <= 1; dr++) hold(c + dc, r + dr);
+  }
+  return { ...m, props };
+}
+
 /**
  * Highward, one hill: the Lower Burg, the Ramparts north of it two heights up, level with the Burg's crest where the
  * Rampart Gate's road runs on, and the Bull's Wall round them from the walk's east end, fogged at both its ends. At
@@ -5880,9 +5779,9 @@ function rooted(m: AreaMap): AreaMap {
  * Mill, and the Sally Port from the Keep's lookout to the Ramparts' Gate Yard.
  */
 function highward(): AreaMap {
-  const fog = [...[35, 36, 37].map((col) => ({ col, row: 14 })), ...[86, 87, 88].map((row) => ({ col: 20, row }))];
+  const fog = [...[8, 9, 10].map((col) => ({ col, row: 50 })), ...[86, 87, 88].map((row) => ({ col: 20, row }))];
   const ways = ["The Ladder", "The Sally Port"];
-  const outer = annex(annex(frayed(unframed(burg())), lifted(ramparts(), 2), 42, -47, [], ways), lifted(bullwall(), 2), 91, -2, fog, ways);
+  const outer = annex(annex(frayed(unframed(burg())), lifted(ramparts(), 2), 2, -47, [], ways), lifted(bullwall(), 2), 91, -2, fog, ways);
   const belfryOn = annex(frayed(unframed(chapel())), belfry(), 40, -28, [10, 11, 12, 13].map((row) => ({ col: 24, row })), ["The Bell Stair"]);
   const ward = annex(outer, belfryOn, 121, 33, [], [...ways, "The Bell Stair"], { ward: "chapel", weight: 1.3 });
   const whole = annex(ward, frayed(unframed(keepArea())), -64, 38, [], [...ways, "The Bell Stair"], { ward: "keep", weight: 2.1 });
@@ -5912,7 +5811,11 @@ function highward(): AreaMap {
   const lock = { key: "minotaur", name: "Keep Gate", cells: [68, 69, 70].map((row) => ({ col: 65, row })) };
   // No odds and ends left lying on the ground: gold, bones, meat, logs, tools, ore.
   const litter = /^(goldStone|bones|meat|woodPile|logPile|logStack|tools|stump|ore\d)$/;
-  return { ...m, props: m.props.filter((p) => !litter.test(p.art)), locks: [...(m.locks ?? []), lock] };
+  const hill = seated({ ...m, props: m.props.filter((p) => !litter.test(p.art)), locks: [...(m.locks ?? []), lock] });
+  // The open sea over the wall cut away, two rows kept.
+  const top = Math.max(0, hill.island.rows.findIndex((l) => /[^~]/.test(l)) - 2);
+  // No paving anywhere: the hill is walked on its own ground.
+  return { ...shifted(hill, 0, -top, hill.island.rows[0]!.length, hill.island.rows.length - top), roads: [], streets: false };
 }
 
 const BUILT: Partial<Record<AreaId, () => AreaMap>> = { harbour, emberwood, crags, greyfall, gilded, steps, undercroft, deeps, hollow, barrowmoor, fen, saltreach, landing, burg: highward, ring, barrow, web, shellisle, throne, peak, sunhall };

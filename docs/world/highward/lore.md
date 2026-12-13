@@ -40,11 +40,13 @@ place, and what is left doing its work:
   stopped. At its head by the water, the market square: the Burg's meat,
   hides and wood still carried in to the stalls and its pigs penned for
   sale, the taken still buying and selling. Thieves work the crowd.
-- **The Rookery**, the poor quarter on its terrace east of the market, down
-  to the east bridge. The thieves camp in its yard.
-- **The Shambles**, the butchers' row on the south bank, walled off from the
-  market and reached over the west bridge. The butchers are still at work
-  in the pen before their doors, their takings left lying.
+- **The Rookery**, the poor quarter, a hill-camp east of the market: shanties
+  packed onto ledges stacked up its mound, the lookout on its crest over the
+  creek. The thieves camp round their fire down in the hollow between them.
+- **The Shambles**, the butchers' hill west of the market: the butchers' ledge
+  along its rim over the valley, the slaughter pen on its far side, the
+  smokehouse knoll with the gallows tree, the watch on its crest. The butchers
+  still work at the flock and carry the meat down to the market.
 - **The Creek**: too deep to wade. Two bridges, each held by a man of the
   watch who turned.
 - **The Tanneries**, round the soaking pond on the north bank. The tanners,
@@ -81,11 +83,11 @@ row here is cut from the map.
 | Place, level | Why a player goes there |
 | --- | --- |
 | Market Row, low | The way in, from the Burg Gate to the creek. Thieves at the stalls to clear, gold by the water, a note that sends you to a bridge. |
-| The Rookery terrace, raised | The way on east: up the stair at the lane's head, across, and down its stair to the east bridge. The thieves' camp round its fire to clear, gold in the yard. |
-| The Rookery lane, low | Gold in the blind yard at its east end, a thief over it. |
+| The Rookery's mound and ledges, raised and high | Up off the market at its west foot; the shanties, and the lookout's tower over the creek on its crest. |
+| The thieves' hollow, low | Off the lane under the hill: the thieves round their fire to clear. |
 | The Creek, water | Bars the way north. Each bridge is held by a turned watchman. |
-| The Shambles ledge, raised | Over the west bridge only. Gold the butchers left lying; its stair is the one way down to the lane under it. |
-| The Shambles lane, low | Gold in the blind yard at its west end, a skull over it. |
+| The Shambles' mound and ledges, raised and high | Up off the market at its east foot; the butchers at the pen, the gallows knoll, the watch on the crest. |
+| The lane under the hills, low | Along both hills' feet from the Burg Gate's road, a skull and a thief walking it. |
 | The Tanneries, low | Mags in her nook at the well lane's foot, the Burg's one merchant. |
 | The Mill, low | A gnoll past the sawyers; the Ladder comes down here off the Bull's Wall once the boar falls. |
 | The mill track, low | The back way up from the Mill to the Garrison's east stair, the plank carriers on it. |
@@ -107,43 +109,27 @@ row here is cut from the map.
 
 ## The Ramparts
 
-The curtain wall over the Burg, and the garrison's wards under it. The
-garrison kept the wall and drilled for it. Corwin marched forty spears off
-it to Kingsrest, and those he left were taken at their work. The goblins
-came over the east end after, with the boar.
+The town wall along the Burg's north side, from the tower that faces the
+Keep across the water to the Bull's Gate at its north-east corner, where it
+turns south as the Bull's Wall. The garrison kept the wall. Corwin marched
+forty spears off it to Kingsrest, and those he left were taken at their
+posts. The goblins came over the east end after, with the boar.
 
 | Place | What was done there | What is left doing it |
 | --- | --- | --- |
-| The Gate Yard | The watch let the Burg up through its bastion and no one else. | The watch on its two towers, taken, still looking down the road. |
-| Anvil Row | The armourers shod the boar and put edges on the garrison's spears. | Taken armourers at their anvils hammering cold iron; thieves in the houses. |
-| The Muster | The forty fell in here for Kingsrest, under the great elm. | The elm dead, and the dead who were left standing in their rank under it. |
-| The Drill Yard | The spears drilled under the barracks, the stores and the butts. | Taken lancers called to drill at every muster, till the Warlord falls. |
-| The Woodyard | Wood felled behind the ward for the fires on the wall. | Taken woodcutters felling and stacking, carriers taking it to stores nobody burns. |
-| The Upper Ward | The garrison's tenements, shoulder to shoulder under the wall. | Burned by the goblins who took the wall; their torches walk its street. |
+| The Gate Yard | The watch let the Burg up onto the wall and no one else. | The watch on its two towers, taken, still looking down the road. |
+| The gate tower | The wall's gatehouse over the Burg's crest. | Its landing, the walk's two halves joined across its top. |
+| The West Walk | The watch over the Keep's water, and the Keep's own door onto the wall. | A skull walking it to the west tower, the Sally Port barred in its foot. |
 | The Wall Walk | The watch over the east road, a tower and a gun on each bastion. | Goblins on the walk, and taken archers on the towers. The goblins keep off its far end by the Bull's Gate. |
 
 Why the wanderer goes to each place, and to each level in it:
 
 | Place, level | Why go there |
 | --- | --- |
-| The Gate Yard | The way in off the Burg's crest, and the way back out. The note at the gate warns of what holds the wall. A skull by the guardhouse to clear. |
-| The Sally Port | The Keep's back stair, by the guardhouse, barred from the Keep side: a door to come back to. |
-| The bastion, west half | A goblin slinger holds it over the road in: up the stair at its outer corner to clear him. |
-| The bastion, east half | Gold behind its tower, up the stair at its outer corner. |
-| The West Lane | The route on, up past the empty pound to the gatekeepers' shelf; a goblin spear walks it. |
-| The gatekeepers' shelf | The route on: the stair up off the lane, then the gate tower's stair onto the wall. |
-| The Gate Tower | The slinger and the guns over the road to clear, and the stair onto the walk. From its top the walk runs east to the Bull's Gate's tower. |
-| The Upper Ward | Goblin torches in the burned street to clear, gold by the back stair, and the way across to the garrison's rim. |
-| The back stair | The shortcut: off the walk down onto the Upper Ward, so the rest at the Bull's Gate is a short walk back from the ward and the yards under it. |
-| The garrison's rim | The paymaster's gold on the pay table; a stair down into the Drill Yard at either end. |
-| The Drill Yard | The gnoll that walks the yard to clear, and the way between the rim and the Muster: the loop back down to the Gate Yard. |
-| The Muster | The dead elm, seen from Anvil Row. The rank of the dead under it to clear, gold at its edge, and a note that tells why they stand there. |
-| Anvil Row | The street from the Gate Yard to the Woodyard's track, houses either side, a skull walking it. |
-| The armourers' terrace | A height up off the street's south side, a stair at its west end: the armourers at their anvils, and their pay left by the woodpile. |
-| The Shambles | A ledge a height up at the street's east end, a stair off the Woodyard's track: the thieves' fire to clear and their gold. |
-| The Woodyard | The cutters at their work; gold at its north end under the wall. |
-| The Wall Walk | The route on to the Bull's Gate, through the goblins who took it. |
-| The bastions on the walk | A goblin posted on the first, gold on the middle one, and the goblins' spoils and their guard on the last. |
+| The Gate Yard | The way up off the Burg's crest, and the way back down. The note at the gate warns of what holds the wall. A skull walking it to clear. |
+| The gate tower's landing | Up the stair at either end of the yard: the walk west and east from its top. |
+| The West Walk | To the west tower and the Sally Port, barred from the Keep's side: a door to come back to. |
+| The Wall Walk | The route on to the Bull's Gate, through the goblins who took it; the guns on the bastions to clear. |
 | The rest before the Bull's Gate | The fire, the one on the wall, and the Bull's Gate to the boar. |
 
 ## The Chapel Ward
@@ -201,15 +187,14 @@ count up from the gate court's.
 
 ## The Bull's Wall
 
-The curtain wall round the Ramparts and the Burg, from the Ramparts' walk
-south past the Woodyard, west over the gap above the Burg and down its east
-flank to the Gun Bridge: three paces wide over the drop, wandering with the
-hill it was built on. The garrison kept its
+The town wall's east run, from the Bull's Gate at the Ramparts' north-east
+corner down the Burg's east flank to the Gun Bridge: three paces wide over
+the drop, wandering with the hill it was built on. The garrison kept its
 war boar on it, and fed it on the bastion past its stretch. The boar keeps the
 wall still, and a goblin chief keeps the boar.
 
-- **The Bull's Gate.** The gate tower off the walk's east end, the garrison's
-  door onto the wall. Goblin heads on stakes under it now.
+- **The Bull's Gate.** The gate tower at the wall's north-east corner, the
+  garrison's door onto its east run. Goblin heads on stakes under it now.
 - **The wall.** Its walk turns with the hill, and the boar's stretch is the
   level run between two turns. Where the boar has charged the parapet the
   stones are cracked.
@@ -275,9 +260,9 @@ kept on, short of everything but work.
 - **The Watch Lift.** The winding tower at the wall-walk's west end, the lift
   chained from above.
 - **The lookout.** At the wall-walk's east end, over everything east.
-- **The Sally Port.** The stair down through the lookout's tower to the
-  Ramparts' Gate Yard, so the Keep could send men onto the wall without the
-  Burg. The steward barred it with the rest.
+- **The Sally Port.** The stair down through the lookout's tower and across
+  to the Ramparts' west tower, so the Keep could send men onto the wall
+  without the Burg. The steward barred it with the rest.
 
 Each place and each height in it, and why the wanderer goes there. Heights
 count up from the sunk yards'.
@@ -296,7 +281,7 @@ count up from the sunk yards'.
 | The wall-walk | two up | Round the ring from the landings: Ansel's east run, the towers, the courtyard and the bailey from above. |
 | The hall | its rock, three up | The hall and the bergfried, up the stair at either end of the rock. |
 | The Watch Lift | two up | The lift's tower: once ridden down from Cloudstair, the road home from the sky. |
-| The lookout | two up | The note, the view east, and the Sally Port down to the Ramparts, unbarred from here: the shortcut back to the Burg's fire. |
+| The lookout | two up | The note, the view east, and the Sally Port across to the Ramparts' west tower, unbarred from here: the shortcut back to the Burg. |
 
 ## Banner
 
