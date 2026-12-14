@@ -104,7 +104,7 @@ export function FoldLayer() {
     const open = dir === "open";
     const menu = open ? fold!.menu! : matchMedia("(max-aspect-ratio: 6/5)").matches ? copyMenu.current!.querySelector<HTMLElement>(".menuScroll")! : copyMenu.current!;
     const logo = open ? fold!.logo! : copyLogo.current!;
-    const ms = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 750;
+    const ms = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : open ? 650 : 750;
     // Back, the panes start out first and the paper follows a beat after.
     const opts: KeyframeAnimationOptions = { duration: ms, delay: open ? 0 : ms / 6, easing: "cubic-bezier(0.7, 0, 0.2, 1)", fill: "both", direction: open ? "normal" : "reverse" };
     const from = menu.getBoundingClientRect();
@@ -117,18 +117,32 @@ export function FoldLayer() {
     const dx = a.left + a.width / 2 - (from.left + b.left - to.left + b.width / 2);
     const dy = a.top + a.height / 2 - (from.top + b.top - to.top + b.height / 2);
     const fly = `${b.left + b.width / 2 - a.left - a.width / 2}px ${b.top + b.height / 2 - a.top - a.height / 2}px`;
-    const grow = sheet.current!.animate([{ ...box(from), opacity: 0 }, { opacity: 1, offset: 0.3 }, { ...box(to), opacity: 1 }], opts);
-    head.current!.animate([{ translate: `${dx}px ${dy}px`, opacity: 0 }, { opacity: 1, offset: 0.4 }, { translate: "0 0", opacity: 1 }], opts);
+    const grow = sheet.current!.animate([box(from), box(to)], opts);
+    const fade: KeyframeAnimationOptions = open ? { duration: ms ? 150 : 0, fill: "both" } : opts;
+    const cover = sheet.current!.animate([{ opacity: 0 }, { opacity: 1, offset: open ? 1 : 0.3 }, { opacity: 1 }], fade);
+    const ribbon = head.current!.animate([{ translate: `${dx}px ${dy}px`, opacity: 0 }, { opacity: 1, offset: 0.4 }, { translate: "0 0", opacity: 1 }], opts);
     logo.animate([{ translate: "0 0", opacity: 1 }, { opacity: 0, offset: 0.4 }, { translate: fly, opacity: 0 }], opts);
     let near: number | undefined;
-    let opaque: number | undefined;
+    let off: (() => void) | undefined;
     if (open) {
-      // The sheet's own keyframes: opaque from 0.3 in.
-      opaque = window.setTimeout(() => solid?.(), ms * 0.3);
-      // The sea is up by halfway in, so a page that arrives early swaps under it unseen. Back, it stays: the title's own
-      // sea takes over from it.
-      layer.current!.animate([{ opacity: 0 }, { opacity: 1, offset: 0.5 }, { opacity: 1 }], { ...opts, pseudoElement: "::before" });
-      near = window.setTimeout(() => fold?.dir === "open" && set({ ...fold, near: true }), ms * 0.55);
+      // Swap routes only once both the menu and the island are covered.
+      layer.current!.animate([{ opacity: 0 }, { opacity: 1 }], { ...fade, pseudoElement: "::before" });
+      cover.onfinish = () => solid?.();
+      // On a cold navigation, keep the last stretch of the unfold for the actual panes.
+      near = window.setTimeout(() => {
+        if (fold?.dir !== "open") return;
+        if (ms && !fold.sheet) {
+          grow.pause();
+          ribbon.pause();
+          off = subscribe(() => {
+            if (fold?.dir !== "open" || !fold.sheet) return;
+            off?.();
+            grow.play();
+            ribbon.play();
+          });
+        }
+        set({ ...fold, near: true });
+      }, ms * 0.55);
     } else {
       copy.current!.animate([{ opacity: 0 }, { opacity: 0, offset: 0.6 }, { opacity: 1 }], { ...opts, direction: "normal" });
     }
@@ -138,8 +152,9 @@ export function FoldLayer() {
       if (!open) folded?.();
     };
     return () => {
+      off?.();
       clearTimeout(near);
-      clearTimeout(opaque);
+      cover.onfinish = null;
       grow.onfinish = null;
     };
   }, [dir]);
