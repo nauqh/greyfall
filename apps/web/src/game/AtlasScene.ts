@@ -5151,8 +5151,8 @@ export class AtlasScene extends Phaser.Scene {
       }
     } else if (e.name === "The Boat") {
       // A boat crossing: the map moors the boat itself in the water beside it, so nothing more is drawn.
-    } else if (e.name === "The Sisters' Stair") {
-      this.archway(e);
+    } else if ((e.name === "The Sisters' Stair" && area === "burg") || (e.kind === "lift" && (area === "fen" || area === "barrow"))) {
+      this.track(this.add.image(x, y, "exitSteps").setOrigin(0.5, 0.75).setDepth(ground));
     } else if (e.name === "The Old Lift") {
       // Keep the front rail on the landing, clear of the slope below it.
       const k = area === "harbour" ? 2 / 3 : 1;
@@ -5161,9 +5161,6 @@ export class AtlasScene extends Phaser.Scene {
     } else if (e.kind === "lift" || e.name.includes("Lift")) {
       // The other lifts, the Throne Stair and the surface cave already have a tower, keep or cave.
       if (area === "shellisle") this.exitGate(e);
-      else if (area === "fen" || area === "barrow") {
-        this.track(this.add.image(x, y, "exitSteps").setOrigin(0.5, 0.75).setDepth(ground));
-      }
     } else if (e.name.includes("Ladder")) {
       // A ladder, from the pack's fence: one upright run of it against the wall, rails and rungs. At a watchtower's door
       // the tower is the climb, and needs nothing more.
@@ -5171,7 +5168,7 @@ export class AtlasScene extends Phaser.Scene {
       if (!tower) this.fence(e.at.col, e.at.row - 2, 1, 3);
     } else if (this.inward(e) === "door") {
       return;
-    } else if (e.shut || e.keys?.length || barred(e, area)) {
+    } else if (this.hasGate(e)) {
       this.exitGate(e);
     } else if (this.inward(e) === "arch") {
       this.archway(e);
@@ -5185,16 +5182,25 @@ export class AtlasScene extends Phaser.Scene {
     }
   }
 
+  private hasGate(e: Exit): boolean {
+    return e.kind === "locked" || e.kind === "gate" || e.name === "Ring Gate" || !!(e.shut || e.keys?.length || e.guard);
+  }
+
   private exitGate(e: Exit): void {
     const { col, row } = e.at;
-    const { rows } = this.local!.island;
-    const moor = e.name === "Moor Gate" && this.local!.area === "harbour";
-    const right = col >= rows[0]!.length - 2;
-    const x = (col + 0.5 + (right ? -1 : col <= 1 ? 1 : 0)) * CELL;
-    // The first walkable row starts at the foot of the Charnel cliff.
-    const y = (row + (moor ? 0 : this.local!.area === "shellisle" ? 0.25 : 0.75)) * CELL;
+    const area = this.local!.area;
+    const moor = e.name === "Moor Gate" && area === "harbour";
+    const x = (col + 0.5) * CELL;
+    // Tunnel mouths meet the north wall. On exposed causeways the whole arch must fit on land.
+    const tunnel = e.name === "The Sisters' Stair" || e.name === "Ring Gate" || (area === "barrow" && e.name === "The King's Stair");
+    const shore = e.name === "Grey Gate" || e.name === "The Postern" || e.name === "The Gilded Span";
+    let foot = row + 0.75;
+    if (moor || tunnel) foot = row;
+    else if (area === "shellisle") foot = row + 0.25;
+    else if (shore) foot = row + 1;
+    const y = foot * CELL;
     const key = barred(e, this.local!.area) ? "gateClosed" : "gateOpen";
-    this.track(this.add.image(x, y, key).setOrigin(0.5, 0.92).setScale(0.75).setDepth(standing(y - CELL / 8)));
+    this.track(this.add.image(x, y, key).setOrigin(0.5, 0.92).setScale(shore ? 0.7 : 0.75).setDepth(standing(y - CELL / 8)));
   }
 
   /** How a way out in the map's middle is gone through: a building's door, or an arch cut in the rock; none at an edge. */
@@ -5218,7 +5224,7 @@ export class AtlasScene extends Phaser.Scene {
   }
 
   /** A stair or postern cut in the rock: a low arch, a draught threading out of it one wisp at a time; dark and grey while
-   *  the way is barred (the Sisters' Stair, until Ysolde has told of it), candle-lit and gold once open. */
+   *  the way is barred, candle-lit and gold once open. */
   private archway(e: Exit): void {
     const x = (e.at.col + 0.5) * CELL;
     // An arch just past a table's back edge stands over the lip, hiding the edge's line behind it.
@@ -6243,7 +6249,7 @@ export class AtlasScene extends Phaser.Scene {
     };
     for (const f of this.folk) label(f.s.x, f.s.y - 1.05 * CELL, f.npc.short ?? f.npc.name, "#f2d48a");
     for (const e of this.local.exits) {
-      const tall = e.name.includes("Lift") || e.kind === "lift" || e.shut || e.keys?.length;
+      const tall = e.name.includes("Lift") || e.kind === "lift" || this.hasGate(e);
       label((e.at.col + 0.5) * CELL, (e.at.row - (tall ? 1.6 : 0)) * CELL, barred(e, this.local.area) ? `${e.name} (barred)` : e.name, "#9cdcff");
     }
   }

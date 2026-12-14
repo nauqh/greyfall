@@ -2086,7 +2086,7 @@ function harbour(): AreaMap {
   for (const x of [36.4, 37.8, 41.2, 44.2]) prop("rock", x, 26.4, { scale: 0.55, fixed: true });
   for (const [c, r] of [[37, 30], [42, 28]] as const) prop("bush", c, r);
   prop("bones", 44, 30);
-  for (const r of [28, 30]) prop("skullSpike", 35, r, { unless: "sistersStair" });
+  prop("skullSpike", 35, 28, { fixed: true, unless: "sistersStair" });
   who("warrior", 41, 10, { ...blue, to: { col: 45, row: 12 } });
   // The Chapel Spur: a blade of rock run west off the Close over the valley, the pilgrims' walk along its ridge to the
   // chapel alone at its tip. The Sisters' Stair folds back under it: off the tip onto a ledge of the sisters' graves
@@ -2510,7 +2510,7 @@ function harbour(): AreaMap {
     { to: "barrowmoor", name: "Moor Gate", kind: "shortcut", at: { col: 108, row: 49 }, shut: "moorGateOpen" },
     { to: "emberwood", name: "Ember Gate", kind: "gate", at: { col: 26, row: 1 }, shut: "emberGateOpen" },
     { to: "burg", name: "The Old Lift", kind: "shortcut", at: { col: 63, row: 41 }, shut: "oldLiftDown" },
-    { to: "burg", name: "The Sisters' Stair", kind: "gate", at: { col: 35, row: 29 }, shut: "sistersStair" },
+    { to: "burg", name: "The Sisters' Stair", kind: "gate", at: { col: 36, row: 28 }, shut: "sistersStair" },
     { to: "burg", name: "Burg Gate", kind: "open", at: { col: 55, row: 8 } },
     { to: "undercroft", name: "The Old Well", kind: "drop", at: { col: Math.round(sx(10)), row: 50 } },
   ];
@@ -5381,7 +5381,7 @@ function belfry(): AreaMap {
   const notes: Note[] = [{ at: { col: 27, row: 13 }, text: "The stone fears the bell." }];
   const exits: AreaExit[] = [
     { to: "burg", name: "The Bell Stair", kind: "open", at: { col: 28, row: 11 } },
-    { to: "emberwood", name: "The Postern", kind: "gate", at: { col: 1, row: 11 }, guard: "stoneWarden" },
+    { to: "emberwood", name: "The Postern", kind: "gate", at: { col: 3, row: 11 }, guard: "stoneWarden" },
   ];
   const districts: District[] = [
     { name: "The Bell Loft", at: { col: 14, row: 11 }, palette: [5, 3, 2], dress: "barrowmoor", decor: 0.6, box: { x: 5, y: 3, w: 19, h: 15 } },
