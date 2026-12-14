@@ -1194,53 +1194,53 @@ function keepArea(): AreaMap {
 const CHAPEL = [
   "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
   "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-  "TTTTTTTTTTTTTTTTTTTT4444TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-  "TTTTTTTTTTTTTTTTT^^444444TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-  "TTTTTTTTTTTTTTTT^^44444444^^^TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT^^TTTTTTTTTTTTTTTT",
-  "TTTTTTTTTTTTTTT^^^^^^4444}^^^^TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT^^^TTTTTTTTTTTTTTT",
-  "TTTTTTTTTTTTTTT^^^^^^^^^^^^^^^^TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT^TTT^^^^^^^^^^TT44TTTTT",
-  "TTTTTTTTTTTTTTTT^^^^^^^^^^^^^^^TTTTT^^TTTTTT^^^TTTTTTTTTTTTTTTTTT^^^^^^^^^^^^^{44444TTTT",
-  "TTTTTTTTTTTTTTTTT^^TT^T^^^^#^^#T^^T^^^^^T^^^^^^^^TT^^TTTTTTT^^^T^^^^^^^^^^^^^^^^^4^^TTTT",
-  "TTT#^^^^TTTTTTTTTT^^^#^^###T#^^^^^^^^^^^^^^^^^^^^^^^^TT^TTT^^^^^^^^^^^^^^^^^^^^^^^##TTTT",
-  "TT##^^^^^#TTTTTTTT#^^^^^^^^T^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^##^^^^^^TTTTTT",
+  "TTTTTTTTTTTTTTTTTTTT4444TTTTTTTTTTTTT444TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTT^^444444TTTTTTTTTTT44444TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTT^^44444444^^TTTT4444444444444TTTTTTTTTTTTTTTTTTTTTTTTT^^TTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTT^^^^^^4444}^^TTT444444444444444TTTTTTTTTTTTTTTTTTTTTTTT^^^TTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTT^^^^^^^^^^^^^T^^444444444444444^^TTTTTTTTTTTTTTTTT^TTT^^^^^^^^^^TT44TTTTT",
+  "TTTTTTTTTTTTTTTT^^^^^^^^^^^^^^^444444444444444^^^TTTTTTTTTTTTTTTT^^^^^^^^^^^^^{44444TTTT",
+  "TTTTTTTTTTTTTTTTT^^TT^T^^^^#^^^^^^^4444444^^^^^^^TT^^TTTTTTT^^^T^^^^^^^^^^^^^^^^^4^^TTTT",
+  "TTT#^^^^TTTTTTTTTT^^^#^^###^^^^^^^{4444444}^^^^^^^^^^TT^TTT^^^^^^^^^^^^^^^^^^^^^^^##TTTT",
+  "TT##^^^^^#TTTTTTTT#^^^^^^^^^^^^^^^^^44444^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^##^^^^^^TTTTTT",
   "TT##^^^^]##TTTTTTTT##^^^^#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^T^^^^#TT#^TT##TTTTTT",
-  "T###^^######TTTTTTTTT^^^^^#^^^^#^^^^#^##^^^^^^#^^^^^^^^^^^^^^^^^TTTTTT^^^TTTTTTTTTTTTTTT",
-  "T###########TTTTTTTTTTT####[^^####^^#####^^####[^^#^^^^^^^^###TTTTTTTTTTTTTTTTTTTTTTTTTT",
-  "TT##########TTTTTTTTTT##########################TTT^^^^^^^^^TTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-  "T.########TTTTTTTTTTTTT##########################TTTTTT^^^^^^^TTTTTTTTTTTTTTTTTTTTTTTTTT",
-  "T..######...TTTTTTTTTTT###########################TTTTTT#^^^^^^TTTTTTTTTTTTTTTTTTTTTTTTT",
-  "T...####>..TTTTTTTTTTTTT##########################TTTTTTT#^^^^^TTT^^^TTTTTTTTTTTTTTTTTTT",
-  "T...........TTTTTTTTTTT###########################TTTTTTTT#^^^^T^^^^4TTTTTTT455TTTTTTTTT",
-  "TT.........TTTTTTTTTTTT##########################TTTTTTTTTT^^^^T^^4444^TTTT44555TTTTTTTT",
-  "TTT.......TTTTTTTTTTTT##########...############TTTTTTTTTTTT#^^^^^^{44^^^^^T#4(55TTTTTTTT",
-  "TT.........TTTTTTTTTT#######.##....############TTTTTTTTTTTTT##^^^^^^^#^^^^44444^TTTTTTTT",
-  "TTTT.....TTTTTTTTTTT#######>.........############TTTTTTTTTTTT^^^^^^^^^^^^^444444TTTTTTTT",
-  "TTTT......TTTTTTTTTTT#####.......www....##########TTTTTTTTTTT^^^^^^^^^^^^^^^4444TTTTTTTT",
-  "TTT........TTTT.TTTTT#######...wwwwwww..##########TTTTTTTTTTT#^^^^^^^^^^^^^^444^TTTTTTTT",
-  "TTT..............TTTTT#######.wwwwwwww.############TTTTTTTTTTT^^^^^^^^^^^^^^444#TTTTTTTT",
-  ".................###TTT####....wwwwwwww###########TTTTTTTTTTTT^^^^^^^^^^^^^44444TTTTTTTT",
-  "..............TT############....wwwww.###########TTTTTTTTTT^^^^^^^^^^^^^^^44444^TTTTTTTT",
-  "...............T###########......ww....##########TTTTTTTTTT^^^^^^^^^^^^^^^4444444TTTTTTT",
-  "...............<############............#######TTTTTTTTTTTT^^^^^^^^^^^^^^^^444444TTTTTTT",
-  "T................#TTTT#####.....#.......#######TTTTTTTTTT#^^^^^^^^^^^^^^^^^44444^TTTTTTT",
-  "TTTTTT........T.TTTTTTT#######.####..########TTTTTTTTTTTT##^^^^##^^^^^^^^^^^4444#TTTTTTT",
-  "TTTTTTTTT.....TTTTTTTTTT####################TT####TTT###T###^^]####^^^^^^^{4444#TTTTTTTT",
-  "TTTTTTTTTTT..TTTTTTTTTTTT########TT#################################^^##^^^^TTTTTTTTTTTT",
-  "TTTTTTTTTTTTTTTTTTTTTTTTTTT#####...################################^^^TT#^^^TTTTTTTTTTTT",
-  "TTTTTTTTTTTTTTTTTTTTTTTTTTT.........####TT########################^^^#TTT^^#TTTTTTTTTTTT",
+  "T###^^######TTTTTTTTT^^^^^#^^^^###^^^^^^^^^^^^^#^^^^^^^^^^^^^^^^TTTTTT^^^TTTTTTTTTTTTTTT",
+  "T###########TTTTTTTTTTT####[######^^^^^^^###^^^[^^#^^^^^^^^###TTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "TT##########TTTTTTTTTT#############^^^^^^##########^^^^^^^^^^^TTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "T.########TTTTTTTTTTTTT###########[^^^^^^]###########^^^^^^^^^TTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "T..######...TTTTTTTTTTT##############################^^^^^^^^^^TTTTTTTTTTTTTTTTTTTTTTTTT",
+  "T...####>..TTTTTTTTTTTTT##############################^^^^^^^^^TTT^^^TTTTTTTTTTTTTTTTTTT",
+  "T...........TTTTTTTTTTT################################^^^^^^^^T^^^^4TTTTTTT455TTTTTTTTT",
+  "TT.........TTTTTTTTTTTT#################################^^^^^^^T^^4444^TTTT44555TTTTTTTT",
+  "TTT.......TTTTTTTTTTTT########........###################^^^^^^^^^{44^^^^^T#4(55TTTTTTTT",
+  "TT.........TTTTTTTTTT######..............################^^^^^^^^^^^^#^^^^44444^TTTTTTTT",
+  "TTTT.....TTTTTTTTTTT#######>.............##############[^^^^^^^^^^^^^^^^^^444444TTTTTTTT",
+  "TTTT......TTTTTTTTTTT#####.......www.....###############^^^^^^^^^^^^^^^^^^^^4444TTTTTTTT",
+  "TTT........TTTT.TTTTT#######...wwwwwww....###############^^^^^^^^^^^^^^^^^^^444^TTTTTTTT",
+  "TTT..............TTTTT######..wwwwwwww....################^^^^^^^^^^^^^^^^^^444#TTTTTTTT",
+  ".................##########....wwwwwwww...################^^^^^^^^^^^^^^^^^44444TTTTTTTT",
+  "..............TT############....wwwww.....###############^^^^^^^^^^^^^^^^^44444^TTTTTTTT",
+  "...............T###########......ww......###############^^^^^^^^^^^^^^^^^^4444444TTTTTTT",
+  "...............<############.............###############^^^^^^^^^^^^^^^^^^^444444TTTTTTT",
+  "T................####T#####.............#################^^^^^^^^^^^^^^^^^^44444^TTTTTTT",
+  "TTTTTT........T.TTTTTTT#######.####..##########^^^###^^^###^^^###^^^^^^^^^^^4444#TTTTTTT",
+  "TTTTTTTTT.....TTTTTTTTTT#####################^^^^^^^^^^^###^^^]####^^^^^^^{4444#TTTTTTTT",
+  "TTTTTTTTTTT..TTTTTTTTTTTT########TT#########^^^^^^^^^^^^############^^##^^^^TTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTT#####...########[^^^^^^^^^^^^]##########^^^TT#^^^TTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTT..........###TT####^^^^^^^^############^^^#TTT^^#TTTTTTTTTTTT",
   "TTTTTTTTTTTTTTTTTTTTTTTTTTTT........<###TT###T######################^TTTT##TTTTTTTTTTTTT",
-  "TTTTTTTTTTTTTTTTTTTTTTTTTTTT.........TTTTTTTTTTT######TTT#TTTTT#####TTTTTTTTTTTTTTTTTTTT",
-  "TTTTTTTTTTTTTTTTTTTTTTTTTTT.........TTTTTTTTTTTTTTTT##TTTTTTTTTT#####TTTTTTTTTTTTTTTTTTT",
-  "TTTTTTTTTTTTTTTTTTTTTTTTTTT.........TTTTTTTTTTTTTTTTTTTTTTTTTTTT######TTTTTTTTTTTTTTTTTT",
-  "TTTTTTTTTTTTTTTTTTTTTTTTTTTT........TTTTTTTTTTTTTTTTTTTTTTTTTTT#######TTTTTTTTTTTTTTTTTT",
-  "TTTTTTTTTTTTTTTTTTTTTTTTTTT.......TTTTTTTTTTTTTTTTTTTTTTTTTTTTT#######TTTTTTTTTTTTTTTTTT",
-  "TTTTTTTTTTTTTTTTTTTTTTTTTTT........TTTTTTTTTTTTTTTTTTTTTTTTTTTT#######TTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTT..........TTTTTT###############TTTTT#####TTTTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTT...........TTTTTTTT##########TTTTTTTT#####TTTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTT............TTTTTTTTTTTTTTTTTTTTTTTTTT######TTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTT...........TTTTTTTTTTTTTTTTTTTTTTTTTT#######TTTTTTTTTTTTTTTTTT",
   "TTTTTTTTTTTTTTTTTTTTTTTTTTT..........TTTTTTTTTTTTTTTTTTTTTTTTTT#######TTTTTTTTTTTTTTTTTT",
-  "TTTTTTTTTTTTTTTTTTTTTTTTTTTTT.......TTTTTTTTTTTTTTTTTTTTTTTTTTT######TTTTTTTTTTTTTTTTTTT",
-  "TTTTTTTTTTTTTTTTTTTTTTTTTTTTT........TTTTTTTTTTTTTTTTTTTTTTTTTTT###T#TTTTTTTTTTTTTTTTTTT",
-  "TTTTTTTTTTTTTTTTTTTTTTTTTTTTT.......TTTTTTTTTTTTTTTTTTTTTTTTTTTT###TTTTTTTTTTTTTTTTTTTTT",
-  "TTTTTTTTTTTTTTTTTTTTTTTTTTTTT......TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT##TTTTTTTTTTTTTTTTTTTT",
-  "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT...TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT###TTTTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTT...........TTTTTTTTTTTTTTTTTTTTTTTTT#######TTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTT...........TTTTTTTTTTTTTTTTTTTTTTTTT#######TTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTT...........TTTTTTTTTTTTTTTTTTTTTTTTTT######TTTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTT...........TTTTTTTTTTTTTTTTTTTTTTTTTTT###T#TTTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTT...........TTTTTTTTTTTTTTTTTTTTTTTTTT###TTTTTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTT..........TTTTTTTTTTTTTTTTTTTTTTTTTTTTT##TTTTTTTTTTTTTTTTTTTT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTTTT.......TTTTTTTTTTTTTTTTTTTTTTTTTTTTT###TTTTTTTTTTTTTTTTTTTT",
   "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT...TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT###TTTTTTTTTTTTTTTTTTTT",
   "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT...TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT#####TTTTTTTTTTTTTTTTTTT",
   "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT...TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT#####TTTTTTTTTTTTTTTTTTT",
@@ -1310,15 +1310,38 @@ function chapel(): AreaMap {
   prop("house2", 24, 33, home);
   for (const r of [20, 23, 26, 29]) prop(["house3", "house1", "house2"][r % 3]!, 47, r, home);
   prop("house1", 42, 33, home);
-  for (const [i, c] of [31, 34, 37, 40].entries()) prop(["house2", "house3", "house1", "house2"][i]!, c, 21, home);
+  // The dorter flanks the foot of the sanctuary stairs, its two ranges facing the pond.
+  for (const c of [31, 42]) prop("barracks", c, 21, home);
+  for (const c of [34, 39]) prop("tower", c, 21, home);
   for (const [c, r] of [[25, 21], [44, 21], [27, 35], [44, 34]] as const) prop("sconce", c, r);
-  for (const [c, r] of [[31, 23], [40, 23], [31, 33], [39, 33]] as const) prop("tree", c + 0.4, r + 0.6, pinned);
+  // Low hedges follow the pond's banks, leaving the middle of each side open to the water.
+  const hedge = (c: number, r: number, count: number, vertical = false): void => {
+    for (let i = 0; i < count; i++) prop("bush", c + (vertical ? 0 : i * 0.7), r + (vertical ? i * 0.7 : 0), pinned);
+  };
+  for (const [c, r] of [[31, 24], [40, 24], [31, 31], [40, 31]] as const) prop("tree", c, r, { ...pinned, scale: 1.2 });
+  for (const c of [31, 38]) {
+    hedge(c, 24.6, 4);
+    hedge(c, 31.5, 4);
+  }
+  for (const c of [30, 42]) for (const r of [26, 29]) hedge(c, r, 3, true);
   for (const [c, r] of [[35, 27], [38, 29]] as const) prop("waterRock", c, r, pinned);
-  for (const [c, r] of [[30, 31], [41, 26]] as const) prop("bush", c, r);
+  // Four planted quarters on the cloister terrace. The cross walk leads straight to the Coppice stair.
+  for (const c of [50, 55]) for (const r of [21, 27]) {
+    prop("tree", c, r, { ...pinned, scale: 1.3 });
+    hedge(c - 1, r + 1, 4);
+    hedge(c + (c === 50 ? -1 : 1), r - 0.5, 2, true);
+  }
+  for (const c of [50, 55]) prop("sconce", c, 24, pinned);
+  for (const c of [50, 53, 56]) prop("tree", c, 32, pinned);
+  who("monk", 52, 19, { ...keeper, to: { col: 52, row: 33 }, when: "warlordDead" });
   prop("goldStone", 40, 31);
   for (const [c, r, tc, tr] of [[25, 22, 25, 32], [28, 36, 44, 36], [27, 18, 37, 18]] as const) who("skull", c, r, { to: { col: tc, row: tr } });
   who("thief", 46, 23, { to: { col: 46, row: 33 } });
   for (const [c, r] of [[23, 31], [44, 30], [32, 36]] as const) prop("bones", c, r);
+  // The south gallery carries the walk above the orchard end of the forge road.
+  prop("tower", 49, 35, home);
+  prop("barracks", 52, 35, home);
+  prop("tower", 55, 35, home);
   who("shaman", 47, 35);
   // The Warlord dead, the Keepers come up the Sisters' Stair and walk the round themselves.
   for (const [c, r, tc, tr] of [[25, 22, 25, 32], [31, 37, 42, 37]] as const) who("monk", c, r, { ...keeper, when: "warlordDead", to: { col: tc, row: tr } });
@@ -1329,6 +1352,10 @@ function chapel(): AreaMap {
     prop(["house1", "house2", "house3"][i]!, 31, r, home);
     prop(["house2", "house3", "house1"][i]!, 36, r, home);
   }
+  for (const r of [43, 46, 49]) {
+    hedge(30, r, 3);
+    hedge(36, r, 3);
+  }
   who("pawn", 32, 43, { ...keeper, act: "hammer" });
   prop("goldStone", 38, 45);
   who("thief", 32, 46, { to: { col: 35, row: 46 } });
@@ -1336,18 +1363,29 @@ function chapel(): AreaMap {
 
   // The chapel on its terrace, the Ward's fire at its door at the head of the lanterned stair, a Keeper bringing it
   // wood off the shelf. The priors' row along the terrace west of the chapel, yews behind it.
-  prop("monastery", 40, 11, blue);
+  // Twin stairs flank the sanctuary landing below the side chapels.
+  prop("monastery", 40, 10, { ...home, scale: 1.6 });
+  for (const c of [36, 44]) prop("monastery", c, 9, { ...home, scale: 0.9 });
+  for (const c of [34, 46]) prop("tower", c, 8, home);
+  for (const c of [37, 43]) prop("sconce", c, 11, pinned);
+  for (const c of [37, 42]) hedge(c, 14, 2);
+  hedge(48, 13, 3);
+  for (const c of [31, 46]) {
+    prop("tree", c, 17, pinned);
+    hedge(c - 1, 17.5, 4);
+  }
+  for (const c of [38, 41]) prop("sconce", c, 16, pinned);
   t.fires.push({ col: 46, row: 13 });
   for (const [c, r] of [[47, 16], [51, 17], [44, 14], [49, 12]] as const) prop("sconce", c, r);
   who("pawn", 58, 14, { ...keeper, act: "wood", to: { col: 47, row: 13 } });
-  who("monk", 44, 11, keeper);
+  who("monk", 41, 12, keeper);
   for (const [i, c] of [22, 26, 33].entries()) prop(["house1", "house2", "house1"][i]!, c, 13, home);
-  for (const [c, r] of [[35, 10], [44, 10], [49, 11]] as const) prop("tree", c + 0.4, r + 0.6, pinned);
+  for (const [c, r] of [[31, 9], [49, 9], [51, 12]] as const) prop("tree", c, r, pinned);
   // The Bell landing: the bell tower over the terrace's west end, lanterns at its stair, a Keeper carrying up wood.
   prop("tower", 21, 5, home);
   for (const [c, r] of [[29, 8], [30, 7]] as const) prop("sconce", c, r);
   prop("bones", 23, 6);
-  who("pawn", 34, 10, { ...keeper, act: "wood", to: { col: 24, row: 6 } });
+  who("pawn", 31, 11, { ...keeper, act: "wood", to: { col: 24, row: 6 } });
 
   // The Coppice: the Keepers fell its wood and carry it down to the piles on the shelf. Its crest watches the
   // Belfry over the trees.
@@ -1408,13 +1446,13 @@ function chapel(): AreaMap {
   const districts: District[] = [
     { name: "The Cloister Gate", at: { col: 9, row: 30 }, levels: [1], palette: ramp, dress: "greyfall", decor: 1.5 },
     { name: "The Garth", at: { col: 8, row: 15 }, levels: [1, 2, 3], palette: ramp, dress: "barrowmoor", decor: 1.5 },
-    { name: "The Cloister", at: { col: 35, row: 26 }, levels: [1, 2], palette: ramp, dress: "harbour", decor: 1 },
-    { name: "The Chapel", at: { col: 40, row: 10 }, levels: [3, 4], palette: ramp, dress: "harbour", decor: 1 },
+    { name: "The Cloister", at: { col: 35, row: 26 }, levels: [1, 2], palette: ramp, dress: "harbour", decor: 0.2, trees: 0 },
+    { name: "The Chapel", at: { col: 40, row: 10 }, levels: [3, 4], palette: ramp, dress: "harbour", decor: 0.2, trees: 0 },
     { name: "The Coppice", at: { col: 74, row: 9 }, levels: [3, 4], palette: ramp, dress: "harbour", decor: 1.5 },
     { name: "The Forge Yard", at: { col: 68, row: 28 }, levels: [2, 3, 4, 5], palette: ramp, dress: "harbour", decor: 1.5 },
     { name: "The Cell Row", at: { col: 33, row: 45 }, levels: [1], palette: ramp, dress: "harbour", decor: 1.5 },
   ];
-  const tier = lowStreets(t.finish({ burg: 0.02 }, [{ col: 6, row: 30 }]));
+  const tier = lowStreets(t.finish({}, [{ col: 6, row: 30 }]));
   return { ...tier, area: "burg", entry: { col: 6, row: 30 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], streets: true, notes };
 }
 
