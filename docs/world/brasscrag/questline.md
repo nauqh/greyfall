@@ -4,18 +4,18 @@ Who lives here, and every line they say. How talks, flags and moving on work is 
 
 ## Nim the Tinker
 
-Greets you: *"Mind the fuses."* Walked away from: *"Tick, tick. Off you go."*
+Greets you: *"Mind the fuses."* Walked away from: *"Mind where you step on the way out."*
 
-As Tinker Town's standing rises, greets you instead: Known *"You again. Mind the fuses."* Trusted *"The town says you're useful. Rare. Mind the fuses."* Honoured *"Tinker Town owes you. Gnome price, then. Don't spread it."*
+As Tinker Town's standing rises, greets you instead: Known *"Back again? Feet on the rock, please."* Trusted *"Town says you're useful. You can come a bit closer."* Honoured *"Gnome prices for you. Tinker Town owes you that much."*
 
 Sells, cheaper by Tinker Town's standing: Gnome Powder; Tinker's Buckler; Salt Oil.
 
 ### Home: Brasscrag, Tinker Town, by the fire (47, 63)
 
 - **first**
-  1. No, that one. And that one. Stand on the rock, there's nothing on the rock.
-  2. Nim, tinker. Powder, springs, brass. Gnome work. Finest in Aurum, and the only.
-  3. Gnome work costs gold, at the old rate. The gnome-kings set it themselves, before they went up the lift with all of it.
+  1. Stop there. See that little brass spring under your heel? Ease over onto the rock.
+  2. Nim, tinker. I work in brass. Powder too, which is why I like folk to stand on the rock.
+  3. I charge the old rate in gold. The gnome-kings set it before they took the lot up the lift.
 
 ## Moss, the Lift-Keeper's Wife
 
@@ -24,28 +24,28 @@ Greets you: *"Wick?"* Walked away from: *"If you see him..."*
 ### Home: Brasscrag, Tinker Town, at the Hoist's foot (61, 58)
 
 - **first**
-  1. ...No. You're too tall.
-  2. Moss. My Wick kept the lift, up on the wheel step, and Old Bamboo walked the wheel for him. One morning the wheel stopped, and neither came down.
-  3. Have you seen him up there? A small fellow, with brass buttons all down his coat.
+  1. Oh, pardon me. From down here I could only see your boots.
+  2. I'm Moss. My Wick kept the lift up on the wheel step. Old Bamboo walked the wheel. One morning it stopped and neither came down.
+  3. Did you see a little fellow in a coat with brass buttons? I sewed them all the way up to his chin.
 - **hoist**
-  1. The Hoist was how we came home of an evening, in a basket straight down the face of the rock.
-  2. It's been barred from the top since the gnolls came over the bridge. If you happen up there, lift the bar for me.
-  3. Then I'll know the way down is open, if Wick should want it. Please.
+  1. We used to ride the Hoist home together. The basket came straight down the face of the rock.
+  2. The gnolls barred it at the top when they came over the bridge. Would you lift the bar if you get up there?
+  3. I'd like Wick to have a way home.
 - **wait**
-  1. I sit here at the Hoist's foot, because it's where he'd come down.
-  2. Wick is a careful gnome. He checks every rope twice, and he'd not leave me sitting here without a word. He'd leave a note on the basket, at the least.
+  1. I'll wait here. I can hear the basket start down from this spot.
+  2. Wick checks every rope twice before he gets in. If he meant to stay up there he'd have sent a note down in the basket.
 - **hoisted** (once, after meeting, when **hoistOpen**)
-  1. You lifted the bar. I heard it go, all the way down here.
-  2. I stood up for the basket. It was only you in it.
+  1. I heard you lift the bar. Funny how far that sound carries.
+  2. I was on my feet before I saw who was in the basket.
 
 ### At Brasscrag, Tinker Peak, by the fire under the lift (74, 17), once **bambooDead**
 
 - **coat**
-  1. Wick's coat was on the wheel, brass buttons and all, and no Wick in it. He'd never have let Old Bamboo walk alone.
-  2. I watched him keep the lift twenty winters. I know which rope squeals. I'll keep it till he comes back for his coat.
+  1. I found Wick's coat on the wheel. Every button still done up. He'd never have left Old Bamboo to walk alone.
+  2. I know which rope needs greasing by the sound of it. I'll keep the lift till Wick comes back for his coat.
 - **cog** (heard to the end the first time, gives *Wheel Cog*)
-  1. This was in his coat pocket, a cog off the wheel. Old Bamboo's feet wore it bright.
-  2. Wick always kept a spare. Take it. The lift turns on the new one now.
+  1. There was a cog in his pocket. See where Old Bamboo wore it bright?
+  2. Wick kept a spare and I've fitted it now. You can have this one.
 - **up**
   1. Step in, if you're going up.
-  2. The kings won't thank you. They never thanked him.
+  2. Twenty winters he kept that lift for the kings. I never heard one of them thank him.

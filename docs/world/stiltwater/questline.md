@@ -11,21 +11,21 @@ Greets you: *"Mind the scale."* Walked away from: *"Weigh twice, then."*
 ### Home: Stiltwater, The Saltworks (71, 30)
 
 - **first**
-  1. Hm. Off the bridge, are you? That scale's older than the boardwalks.
-  2. I'm Tare. I weigh the salt that goes up to Sunhold, and the gold that comes down for it.
-  3. Every sack weighs right, and every coin. It weighs right.
+  1. Hm. Give the boardwalk a moment to settle. That scale picks up every footfall.
+  2. Tare, salt-weigher. I weigh the sacks going up to Sunhold and the gold coming down.
+  3. I can tell you what a sack weighs before it hits the pan. Gold's been giving me trouble lately.
 - **cold**
-  1. Pick one up. Go on. Feel that?
-  2. Sunhold's gold, cold as a fish. Thirty years I've held their coin, and every year it comes down cooler.
-  3. It weighs right. I've weighed it twice. It isn't right.
+  1. Hold out your hand. Let that coin sit a moment.
+  2. Cold as a fish, eh? I've taken Sunhold coin for thirty years. Comes down a little colder each year.
+  3. It weighs right. I've tried it against every weight I've got.
 - **ask**
-  1. You've the look of someone who goes places. If you ever get up to the sky city, find their gold where it lies.
-  2. Not to take it. Put a hand on it, and come and tell me if it's warm up there.
-  3. I'd like to know, and I'll not find out. I don't go higher than my stilts.
+  1. If you get up to Sunhold, would you do something for me?
+  2. Put your hand on their gold before it ever comes down here. Tell me if it's warm.
+  3. I've often wondered if it's the journey down that does it.
 - **gold** (once, after meeting, when **sentinelDead**)
-  1. You've been up. Your hands are cold to the wrist.
-  2. Cold up there too, then. Heaped to the roof, and cold. Hm.
-  3. Then it isn't the coin that's gone cold. Weigh twice, then.
+  1. You've been up there. Here, warm your hands a bit.
+  2. Cold even up there, eh? All that gold piled up together.
+  3. Hm. I'd have sworn it was the journey.
 - **pay**
-  1. Lanternport says we went over to the sky. We went over to whoever pays.
-  2. The yellow coats keep the wreckers off the sea road, and we eat. It weighs right.
+  1. Lanternport still grumbles about us selling our piece of the crown to Sunhold. We got a fair weight for it.
+  2. Their yellow coats keep the wreckers off the sea road. I count that in the bargain.

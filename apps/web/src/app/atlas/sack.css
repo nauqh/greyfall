@@ -969,12 +969,6 @@
 	text-decoration: line-through;
 }
 
-/* Every task is listed; the ones past the one on hand wait in fainter ink. */
-.questNote li.ahead {
-	color: var(--mute);
-	font-weight: 600;
-}
-
 .questNote li.done::before {
 	border-color: var(--good);
 	background: var(--good);

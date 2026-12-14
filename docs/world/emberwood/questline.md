@@ -16,23 +16,23 @@ Greets you: *"Peace. Walk on the needles, not the twigs."* Walked away from: *"G
 ### Home: Emberwood, Old Pines, by the hermit's hut (23, 64)
 
 - **first**
-  1. Softly. You'll wake the bears, and they wake hungry.
-  2. I am Fenn. I kept the Order's hours twenty years, and I keep the pines' now. The pines ask less of me.
-  3. The goblins burn everything but here. They will not come under these trees. I have never asked why.
+  1. Softly, please. There are bears asleep quite near us.
+  2. I am Brother Fenn. For twenty years I rose at this hour to pray with the Order. I still wake in time.
+  3. You may rest here. I have seen the goblins burn right up to the first pine, but never come beneath it.
 - **plank**
-  1. The goblins drew their plank up off the tree walk. Stand on the bluff all you like, it will not come down.
-  2. It comes down from their side, or not at all.
+  1. The goblins have drawn up the plank on the tree walk.
+  2. You will have to let it down from their side. There is no purchase from the bluff.
 - **bridge**
   1. There is a fire at the ford, the last warm thing before the bull. Go softly, Tidewashed.
 - **thicket**
   1. The bears keep something in the thicket behind them. Gold, by the shine.
-  2. Bears have no use for it, and they guard it all the same. Strange, is it not?
+  2. Do take care. The bears sleep at the crossing.
 - **hearth**
   1. Put your hand to the ground, past the pines. Warm, is it not?
-  2. The Order would say the Hearth rises near the top here. The whole wood crowds in on it, bears and all.
+  2. We were taught that the Hearth lay close beneath these pines. In winter the bears lie here with their bellies flat against the earth.
 - **pray**
   1. I pray for the pines, one tree a night. I have got as far as the ford.
   2. Go softly. May the Hearth keep you.
 - **cooling** (once, after meeting, when **trollKey**)
-  1. The bull is dead? Then the goblins will spill out of the hollow, seeking a new lord.
-  2. Or a new fire. I have swept the needles back from the trunks, all the same.
+  1. With the bull dead, I expect the goblins will come out of the hollow in search of another lord.
+  2. I spent the morning clearing dry needles from the trees. They will bring their torches.

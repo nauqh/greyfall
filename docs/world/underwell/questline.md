@@ -16,15 +16,15 @@ Greets you: *"...Mother?"* Walked away from: *"Don't go far..."*
 ### Home: Underwell, The Drowned Chapel (51, 55)
 
 - **first**
-  1. Ahh, who's there? Is it night up above? It's always night down here.
-  2. We sisters came down to kneel where the stones were warm. Then the cold came in under the door and nibbled at us, and now I can't remember the others' faces.
+  1. Ahh, is it morning yet? I used to be able to tell by the light under the door.
+  2. We knelt here together while the stones were warm. I remember where each sister sat. I can't remember a single face.
 - **warm** (heard to the end, sets **monkFreed**)
-  1. Please, hold out your hand and let me touch it. Ahh. Your sleeve smells of woodsmoke. Someone up there still keeps a fire.
-  2. Then I am not entirely alone, just yet.
-  3. I'll walk with you, if you'll have me. I've forgotten the way up, but you came down it, so you must know.
+  1. Will you give me your hand? There's woodsmoke in your sleeve.
+  2. Someone up there still keeps a fire.
+  3. Could I walk with you? I can't find the stairs any more.
 
 ### Walks with you, once **monkFreed**; sent home, waits at the Drowned Chapel (51, 55)
 
 - **waiting**
-  1. Ahh, you came back down. I kept to the warm stones, the few there are.
-  2. Hold out your hand again, and I'll walk with you.
+  1. Ahh, you're back. I found a warm stone to wait on.
+  2. A little slower, please. Let me take your hand.

@@ -85,6 +85,7 @@ export function QuestsPage({ area, tracked, onTrack }: { area: AreaId; tracked: 
   const log = questLog(facts());
   const at = Math.min(pick, log.length - 1);
   const picked = log[at];
+  const current = picked && !picked.done ? taskOn(picked.tasks) : -1;
   const way = picked && !picked.done ? heading(picked) : null;
   const where = picked && AREAS.find((a) => a.id === (way ?? picked.quest.to))!;
   const track = useRef(onTrack);
@@ -146,11 +147,13 @@ export function QuestsPage({ area, tracked, onTrack }: { area: AreaId; tracked: 
               <p key={t}>{t}</p>
             ))}
             <ul>
-              {picked.quest.tasks.map((s, i) => (
-                <li key={s.text} className={picked.tasks[i] ? "done" : !picked.done && i > taskOn(picked.tasks) ? "ahead" : undefined}>
-                  {s.text}
-                </li>
-              ))}
+              {picked.quest.tasks.map((s, i) =>
+                picked.tasks[i] || i === current ? (
+                  <li key={s.text} className={picked.tasks[i] ? "done" : undefined}>
+                    {s.text}
+                  </li>
+                ) : null,
+              )}
             </ul>
           </section>
         )}

@@ -155,21 +155,21 @@ export const TALK_RANGE = 1;
 const corwinDig: readonly Talk[] = [
   {
     id: "barrows",
-    lines: ["You. The Barrow King is dead, and the barrows are only barrows now.", "My forty went in after his key and never came out, so I'm digging them out myself, one at a time. As is proper."],
+    lines: ["Now you've killed the Barrow King I can get a spade in the ground.", "My forty went in after his key. I'm bringing them out one at a time."],
   },
-  { id: "count", lines: ["Twenty-two. Dace still had his pipe on him.", "Holm had nothing. ...Holm always had nothing. Good lad, Holm."] },
+  { id: "count", lines: ["Twenty-two. Dace still had his pipe on him.", "I knew Holm by the patch on his knee. I watched him sew it on."] },
 ];
 const corwinDone: Talk = {
   id: "done",
   when: "warlordDead",
-  lines: ["So the Warlord's down. My hands stopped aching this morning, and I knew before anyone told me.", "The cold's let go a little. Tell them at the Keep to leave the gate bare for me. I've forty names to carve, and slow hands.", "Forty, and one Tidewashed. I'll leave you a space at the bottom, name or no name."],
+  lines: ["So the Warlord's down. My hands stopped aching this morning, and I knew before anyone told me.", "The cold's let go a little. Tell them at the Keep to leave the gate bare for me. I've forty names to carve, and slow hands.", "Forty names. I'll leave a bit of room at the foot for you, Tidewashed."],
 };
 const wrenPenny: Talk = {
   id: "penny",
   when: "greyfallReached",
   lines: [
     "Penny's gone from behind the butts. She used to sit there and count crows.",
-    "If you happen upon her, tell her I've kept her barrel for her, and nobody's touched her counting stones.",
+    "Tell her I've kept her barrel for her, will you? I haven't moved a single counting stone.",
   ],
 };
 
@@ -187,79 +187,79 @@ export const NPCS: readonly Npc[] = [
       {
         id: "first",
         lines: [
-          "Ahh... Another one the tide spat out. Tidewashed, they call your sort.",
-          "I am Ferrow, of Lanternport. I keep its fire, and it's gone cold on me again while I dozed. Put your hand to it, would you?",
-          "Light it, and I'll spare you a few embers off it. Burn one when you're bleeding. It closes you up.",
+          "Ahh, come up by the fire. You're leaving a trail of seawater all the way up the pier. Tidewashed, eh?",
+          "I'm Ferrow. I keep the fire here at Lanternport. Fell asleep beside it and let it go out.",
+          "Put a hand to it, would you? Once it's lit I'll give you some embers. Burn one to stop the bleeding.",
         ],
         lights: true,
       },
       {
         id: "shore",
         lines: [
-          "The last one stepped off that boat where you're standing, warmed his hands at my fire, and went east in the morning.",
-          "He never came back, and nor did the one before him. They always go east. Hah...",
-          "Somebody lit the lanterns before you came up out of the cave. Somebody always does, and I've never once caught them at it.",
+          "The last Tidewashed sat here all night drying his boots. By morning they were stiff as boards.",
+          "He went east in his stocking feet. They always go east.",
+          "Were the lanterns lit when you came up out of the cave? I've yet to catch anyone lighting them.",
         ],
       },
       {
         id: "bull",
         when: "bullWon",
         lines: [
-          "Ahh, so the tide's brought you back to me. It was the troll in the Ring, I'd wager.",
-          "There's no shame in it. He's sat in that ring a long while and he'll sit a while longer. That boat only comes the one way.",
-          "Let him keep whatever he's sitting on. Hm.",
+          "Ahh, the troll in the Ring got you, did he?",
+          "You're well out of it. That boat only comes the one way.",
+          "You can stop watching for it now.",
         ],
       },
       {
         id: "goal",
         when: "crownTold",
         lines: [
-          "So old Bede's come down off his bell and put you to his crown. Hm. You'll be wanting the Grey Gate, then, east past the moor.",
-          "Two locks it has, and two keys. Kingsrest buried one under its barrows with its king, and he's not known for giving things back.",
-          "The other key we threw down our own Old Well, so nobody would fetch it. It caught in the Weaver's web, they say, further down than anyone knew the well went.",
+          "Old Bede's got you fetching his crown, has he? The Grey Gate's east, past the moor.",
+          "You'll need both keys. Kingsrest buried one with their king under the barrows.",
+          "We threw ours down the Old Well. They say it caught in the Weaver's web.",
         ],
       },
       {
         id: "castle",
         lines: [
-          "The Keep? It's been shut since the Burg went grey. Its steward barred it behind him and fled for the wood with the Ember Key on his belt.",
-          "A bull had him for supper, or so they say, and still has the key, I'd wager. Bulls were never much for locks.",
+          "When the Burg went grey, the steward barred the Keep and ran for the wood. He took the Ember Key with him.",
+          "They say a bull ate him, belt and all. I'd look there for the key.",
         ],
       },
       {
         id: "well",
-        lines: ["The Old Well only goes one way, Tidewashed. Down.", "And don't drink what's at the bottom. Water that cold has the Grey in it. Mark me."],
+        lines: ["If you're thirsty, don't draw from the Old Well.", "I used to drink from it myself. The water's cold enough to hurt your teeth now. That's the Grey."],
       },
       {
         id: "roads",
-        lines: ["Every road out of here comes back to this fire, the gates and the well and the lift alike.", "I've kept this fire longer than you've been alive. Some nights I'd like a road that went somewhere else."],
+        lines: ["Go by the gates, the well or the lift and you'll come back here sooner or later.", "I've kept this fire longer than you've been alive. Some nights I'd like a road that went somewhere else."],
       },
-      { id: "rest", lines: ["Rest, if you must. Take the stool, it's the dry one."] },
+      { id: "rest", lines: ["Take the stool. I've kept it dry for you."] },
       {
         id: "died",
         when: "died",
-        lines: ["Back so soon? Sit down before you fall down.", "Whatever put you down, this fire had you back by morning. It's done it before, and I've stopped asking how. Hah..."],
+        lines: ["Easy now. You're back at the fire.", "I laid a hand on you before dawn and you were stone cold. Took till morning for the fire to bring you round."],
       },
       {
         id: "key",
         when: "trollKey",
-        lines: ["Ahh, that key's warm. Bull's blood, or the fire inside the brute.", "Either way, keep it well clear of my kindling."],
+        lines: ["Ahh, I can feel the heat off that key from here.", "Set it down a bit, will you? Away from the kindling."],
       },
       {
         id: "warlord",
         when: "warlordDead",
-        lines: ["So the Warlord's dead, they're saying. Hm.", "The wind off the moor came in warmer this morning. Not warm, mind you, only less cold. I'll keep the fire going all the same, from habit."],
+        lines: ["So the Warlord's dead, they're saying. Hm.", "I sat out in the wind off the moor this morning. Got halfway through my breakfast before I thought to fetch my coat."],
       },
       {
         id: "ansel",
         when: "anselRoused",
-        lines: ["Ansel's come down off his wall. I can see the gap on the ramparts from here, the first in years.", "They come back from the east or they don't, and the wall will keep either way."],
+        lines: ["Ansel's come down off his wall. First time in years I've seen that stretch of rampart bare.", "I used to give him a wave when I got the fire going. Did it this morning out of habit."],
       },
-      { id: "east", when: "greyfallReached", lines: ["You went east, and you came back on your own two feet.", "That's one more than the last one managed, and the one before him. Hah..."] },
+      { id: "east", when: "greyfallReached", lines: ["You went east, and you came back on your own two feet.", "Here, let me have those boots. I'll dry them slowly this time."] },
       {
         id: "gone",
         when: "anselAhead",
-        lines: ["Ansel's not come back down the moor road. Nor will he, I'd wager.", "They go east. ...They always go east."],
+        lines: ["I've been watching the moor road for Ansel. It's too dark to see now.", "They always go east."],
       },
     ],
   },
@@ -274,21 +274,21 @@ export const NPCS: readonly Npc[] = [
     // Each edge a little later, as Andre's titanite and Elden Ring's bell bearings: the better one once a boss falls.
     shop: {
       stock: [{ item: "Brenna's Edge" }, { item: "Keener Edge", after: "stoneWarden" }, { item: "Grey-Iron Edge", after: "minotaur" }, { item: "Banded Shield" }, { item: "Watch Hanger" }, { item: "Quilted Jack" }, { item: "Rampart Bill", after: "rampartBull" }, { item: "Bearded Axe", after: "stoneWarden" }, { item: "Keeper's Mail", after: "stoneWarden" }, { item: "Ansel's Edge", flag: "anselAhead" }, { item: "Digger's Torch", flag: "warlordDead" }, { item: "Pitch Oil" }],
-      poor: "Gold first, love. Then sparks.",
-      sold: "That's done. I don't make the same thing twice, I'm a smith, not a mill.",
+      poor: "You're a bit short, love. Count it again.",
+      sold: "You've had the only one I made, love.",
       hold: "lanternport",
     },
     greet: "Mind the sparks, love.",
-    greets: ["Back, are y'? Mind the sparks, love.", "The Ward talks well of you, love. Mind the sparks.", "There's my best customer. The good iron for you, love, and the good price."],
+    greets: ["Back already? Let's see what you've done to it.", "I've heard about you up in the Ward. Come in, love.", "I put some good iron aside for you. I'll let you have it cheap."],
     part: "Come back with gold, y' hear?",
     voice: { letter: 26, stop: 300, comma: 130 },
     talks: [
       {
         id: "first",
         lines: [
-          "A newcomer, is it? Don't stand so close. Sparks don't care whose eyes they find.",
-          "I'm Brenna, smith to the Ward. I've a rack of blades nobody came back for.",
-          "Off into all that grey, are y'? Then you'll want a proper edge. Bring me gold, and I'll do the smithing.",
+          "Other side of the anvil, love. I need room to swing.",
+          "I'm Brenna, smith to the Ward. See that lot on the rack? All paid for. Nobody came to fetch them.",
+          "If you're going out in the Grey, let me see to that edge. It'll cost you a bit of gold.",
         ],
       },
     ],
@@ -307,16 +307,16 @@ export const NPCS: readonly Npc[] = [
       {
         id: "first",
         lines: [
-          "You're not one of mine. No, mine are all gone, and I'd know their walk anywhere.",
-          "I am Corwin, Sergeant of the Keep. I took forty spears onto the moor once. Forty.",
-          "Now I drill boys with broom handles and call it a garrison. Going out past the Moor Gate? Then I'll walk with you, as far as the barrows. I owe the forty that much.",
+          "Sorry. Heard your step on the stones and thought you were one of mine.",
+          "Sergeant Corwin, of the Keep. I took forty spears out onto the moor. Forty.",
+          "I'm down to drilling boys with broom handles. If you're going through the Moor Gate, I'll see you as far as the barrows.",
         ],
       },
-      { id: "drill", lines: ["Point forward. Feet back.", "If they're charging you, you've already done it wrong. Remember that, and you might live."] },
+      { id: "drill", lines: ["Point forward. Feet back.", "Stay close enough that I can hear you. I lost sight of the back rank out there once."] },
       {
         id: "died",
         when: "died",
-        lines: ["You fell. Your shield arm's hanging. Bind it.", "Next time I'll be at your side. I've names enough to carve as it is."],
+        lines: ["Bind that arm. You haven't lifted it since you fell.", "Next time I'll come with you."],
       },
       {
         id: "warlord",
@@ -326,16 +326,16 @@ export const NPCS: readonly Npc[] = [
       {
         id: "post",
         when: "watchmanOut",
-        lines: ["The watchman on the Moor Gate's left his post. Good.", "He'll tell you he barred it on my orders. I never gave him any. He was frightened, and called it orders."],
+        lines: ["The watchman's finally left the Moor Gate. Did he say who told him to bar it?", "He'll tell you I gave the order. First I heard of it was when he told me he'd barred it."],
       },
-      { id: "ansel", when: "anselRoused", lines: ["Ansel's got his sword out. Took him long enough.", "I lost forty men and stopped sending anyone out there. Glad of him, all the same."] },
+      { id: "ansel", when: "anselRoused", lines: ["Ansel's drawn his sword again. Good.", "I'd have sent men with him once. These days I haven't the stomach to send a boy across the yard."] },
     ],
     later: [
       {
         when: ["hornedKey"],
         area: "barrowmoor",
         at: { col: 29, row: 22 },
-        talks: [...corwinDig, { id: "last", lines: ["Thirty-nine, and I've turned every barrow on the field for the fortieth.", "Maybe the fortieth was me. By rights I ought to be down there with them."] }, corwinDone],
+        talks: [...corwinDig, { id: "last", lines: ["Thirty-nine, and I've turned every barrow on the field for the fortieth.", "I keep getting to thirty-nine. Some nights I count myself just to get it over with."] }, corwinDone],
       },
       {
         when: ["hornedKey", "watchmanOut"],
@@ -347,10 +347,10 @@ export const NPCS: readonly Npc[] = [
             id: "forty",
             gives: "The Forty's Banner",
             lines: [
-              "Forty. I found him this morning, lying among the others as if he'd never left them.",
-              "He ran, the night the King came up. I let him go. I'd have run too, had I been quicker.",
-              "This was rolled up beneath him. The Forty's banner. Take it.",
-              "It never did come home with us. Carry it further than we got.",
+              "Forty. I found the last of them this morning. He'd gone back to lie with the others.",
+              "He ran the night the King came up. I saw him go and kept my mouth shut.",
+              "He had our banner rolled up under him. Here, take it.",
+              "I'd like it to get a little further this time.",
             ],
           },
           corwinDone,
@@ -371,17 +371,17 @@ export const NPCS: readonly Npc[] = [
       {
         id: "first",
         lines: [
-          "You walk loud, you know. Oh, that's fine. An archer likes a loud friend up front.",
-          "I'm Wren, of the butts. I keep the targets, and the bows.",
-          "Take me along, and you'll have someone behind you who doesn't miss. Bring a spare quiver, if you've one, won't you?",
+          "Oh, I heard you coming all the way from the other end of the butts.",
+          "I'm Wren. I look after the bows here. And I sew up the targets when somebody manages to hit one.",
+          "Take me with you, will you? I'll shoot from behind you. Have you got room for a spare quiver?",
         ],
       },
       {
         id: "goblins",
-        lines: ["The goblins camp behind the Northwood, and they always go about in threes.", "Shoot the one with the torch first. Spears are slow, and a torch will have your hair off."],
+        lines: ["The goblins camp behind the Northwood, and they always go about in threes.", "Shoot the one with the torch first. I lost half my plait waiting for the spears to come up."],
       },
-      { id: "back", lines: ["Keep five paces back from whatever you're shooting, always.", "I learned that off a bear. I've the stitches still."] },
-      { id: "wings", when: "died", lines: ["Tobin sent you for a bow, didn't he? Wings, was it?", "Bats hang where a sword can't get at them. Take me, and I'll bring them down for you."] },
+      { id: "back", lines: ["Keep five paces back from whatever you're shooting, always.", "I tried four paces once, with a bear. Want to see the stitches?"] },
+      { id: "wings", when: "died", lines: ["Tobin sent you for a bow, didn't he? Wings, was it?", "See how the bats hang just out of reach? Take me along. I can get them from here."] },
       wrenPenny,
     ],
     later: [
@@ -393,9 +393,9 @@ export const NPCS: readonly Npc[] = [
           {
             id: "bluff",
             lines: [
-              "Ha! Oh, it's you. The bull's dead! The goblins don't know which way to run.",
-              "And the dogs come down off Smoke Bluff one at a time to see what's changed. Best shooting I've had in years.",
-              "Lanternport can mend its own targets for a while.",
+              "Oh, you got the bull! You should've seen the goblins scatter.",
+              "Now the dogs come down off Smoke Bluff one at a time. I can take my time lining up.",
+              "Somebody else can sew up the targets for a change.",
             ],
           },
           { id: "torches", lines: ["Torches first. Always torches first. Didn't I tell you?"] },
@@ -418,14 +418,14 @@ export const NPCS: readonly Npc[] = [
       {
         id: "first",
         lines: [
-          "Halt. You're no goblin. More's the pity. I'd know what to do with a goblin.",
-          "I am Dunn, of the Gate Watch. The rota's got six names on it, and five are crossed through.",
+          "Hold there. Let me get a good look at you.",
+          "Dunn, Gate Watch. There should be six of us. See those names crossed out?",
           "The Ember Gate stays barred. Orders.",
         ],
       },
       {
         id: "orders",
-        lines: ["Whose orders? Mine. I barred it that night, with the goblins at the fence.", "There was knocking on it after, a long while, and I stood on this side and didn't open."],
+        lines: ["Mine, if you want to know. The goblins were right up against the fence that night.", "Somebody knocked after I dropped the bar. I stood here with my hands on it till the knocking stopped."],
       },
       { id: "barred", lines: ["Barred. Orders. Don't ask me again."] },
     ],
@@ -437,15 +437,15 @@ export const NPCS: readonly Npc[] = [
         talks: [
           {
             id: "watch",
-            lines: ["The gate's open, and I'm stood on the wrong side of it. Hah. Orders.", "The woodcutters are back at their trunks, and I watch the trees for them. The goblins still come in threes, same as ever."],
+            lines: ["First time I've stood out here since I gave the orders to bar that gate.", "The woodcutters are back at work. I keep watch while they cut. Hard to hear anything over those axes."],
           },
           {
             id: "steward",
             lines: [
               "I found a note pinned up in the woodcutters' old camp. \"They barred it with us still outside.\"",
-              "Fine, careful letters, the kind they teach up at the Keep. That was the steward knocking at my gate that night, with the Keep's key on his belt.",
-              "Had I opened, that key would be hanging in the Keep now, not lying somewhere up the Ash Road.",
-              "I keep the note in my glove. I've not worked out what for.",
+              "I know that hand. The steward used to write out our orders himself. It was him I heard knocking.",
+              "He had the Keep's key on him. It must be somewhere up the Ash Road now.",
+              "I keep the note tucked in my glove. The writing's wearing off.",
             ],
           },
           { id: "trees", lines: ["Watch the trees. The goblins sleep up in them, with their spears beside them."] },
@@ -454,8 +454,8 @@ export const NPCS: readonly Npc[] = [
             when: "trollKey",
             lines: [
               "The key was on the bull? The goblins' bull?",
-              "So the steward got past my gate, and the goblins, and the heat. And their beast had him at the end of it.",
-              "And I barred the gate on him. Hm. A fine watchman I make.",
+              "He got all that way up the Ash Road on his own.",
+              "I could've let him in. I had both hands on the bar.",
             ],
           },
         ],
@@ -477,29 +477,29 @@ export const NPCS: readonly Npc[] = [
       {
         id: "first",
         lines: [
-          "Softly. You'll wake the bears, and they wake hungry.",
-          "I am Fenn. I kept the Order's hours twenty years, and I keep the pines' now. The pines ask less of me.",
-          "The goblins burn everything but here. They will not come under these trees. I have never asked why.",
+          "Softly, please. There are bears asleep quite near us.",
+          "I am Brother Fenn. For twenty years I rose at this hour to pray with the Order. I still wake in time.",
+          "You may rest here. I have seen the goblins burn right up to the first pine, but never come beneath it.",
         ],
       },
       {
         id: "plank",
-        lines: ["The goblins drew their plank up off the tree walk. Stand on the bluff all you like, it will not come down.", "It comes down from their side, or not at all."],
+        lines: ["The goblins have drawn up the plank on the tree walk.", "You will have to let it down from their side. There is no purchase from the bluff."],
       },
       { id: "bridge", lines: ["There is a fire at the ford, the last warm thing before the bull. Go softly, Tidewashed."] },
-      { id: "thicket", lines: ["The bears keep something in the thicket behind them. Gold, by the shine.", "Bears have no use for it, and they guard it all the same. Strange, is it not?"] },
+      { id: "thicket", lines: ["The bears keep something in the thicket behind them. Gold, by the shine.", "Do take care. The bears sleep at the crossing."] },
       {
         id: "hearth",
         lines: [
           "Put your hand to the ground, past the pines. Warm, is it not?",
-          "The Order would say the Hearth rises near the top here. The whole wood crowds in on it, bears and all.",
+          "We were taught that the Hearth lay close beneath these pines. In winter the bears lie here with their bellies flat against the earth.",
         ],
       },
       { id: "pray", lines: ["I pray for the pines, one tree a night. I have got as far as the ford.", "Go softly. May the Hearth keep you."] },
       {
         id: "cooling",
         when: "trollKey",
-        lines: ["The bull is dead? Then the goblins will spill out of the hollow, seeking a new lord.", "Or a new fire. I have swept the needles back from the trunks, all the same."],
+        lines: ["With the bull dead, I expect the goblins will come out of the hollow in search of another lord.", "I spent the morning clearing dry needles from the trees. They will bring their torches."],
       },
     ],
   },
@@ -516,30 +516,30 @@ export const NPCS: readonly Npc[] = [
       {
         id: "first",
         lines: [
-          "Oh, d-don't lean on that rope. It's older than me.",
-          "My brother went down the Old Well after a coin he'd d-dropped, and he never came up.",
-          "It must have been a f-fine coin. He never went to that much trouble for anything else.",
+          "Oh, mind the rope! I'm T-Tobin. I keep an eye on it.",
+          "My brother dropped a coin down the Old Well. He went down after it and never came up.",
+          "I've dropped a few in since. You can hear one hit the water if the street's quiet.",
         ],
       },
-      { id: "rule", lines: ["No climbing back up. That's the rule of the well.", "My mother t-told me it, and hers told her."] },
+      { id: "rule", lines: ["No climbing back up. That's the rule of the well.", "Mum taught us that before she'd let us fetch water. Her mum taught her."] },
       {
         id: "wings",
         lines: [
-          "Something else lives down there, something with wings. You hear them b-beating before you see them.",
-          "A sword's no use on a thing that won't come down to meet it.",
-          "Wren at the butts doesn't miss. Take her along, if you go. Please.",
+          "Sometimes I hear wings b-beating down there. Lots of them.",
+          "How would you reach them with a sword?",
+          "Wren could get them. She's up at the butts. Please take her with you.",
         ],
       },
       {
         id: "chewed",
         when: "died",
-        lines: ["Oh, you look ch-chewed on.", "If it had wings, your steel won't reach it. Wren's bows will."],
+        lines: ["Oh, you've been b-bitten. Was it the ones with wings?", "I should've sent you to Wren at the butts. She can reach them with a bow."],
       },
       {
         id: "below",
         when: "wellDescended",
         sets: "tobinDown",
-        lines: ["You came back? From d-down there?", "Did you see him down there? A thin fellow with quick hands, always smiling.", "No, course you didn't. Forget I asked."],
+        lines: ["You came back? From d-down there?", "Did you see my brother? He's thin, quick with his hands. He's always got a grin on him.", "I should've asked you to look."],
       },
     ],
     later: [
@@ -551,15 +551,15 @@ export const NPCS: readonly Npc[] = [
           {
             id: "nook",
             lines: [
-              "Oh, it's you. I came d-down the rope after all. There's no rule against going down, is there?",
+              "Oh, you d-did come this way. I climbed down after you.",
               "Smugglers keep this corner, and one of them is wearing my brother's coat.",
-              "He says he swapped for it, deeper in. Ha. My brother never swapped a thing in his life.",
+              "Says he traded for it further in. My brother would sooner sell you your own coat.",
             ],
           },
           {
             id: "deeper",
             sets: "tobinDeeper",
-            lines: ["I'm going on, through the cisterns.", "Don't wait for me. I've b-bread in my pocket for three days."],
+            lines: ["I'm going on, through the cisterns.", "I've enough bread for three days if I leave the crusts till last."],
           },
         ],
       },
@@ -571,26 +571,26 @@ export const NPCS: readonly Npc[] = [
           {
             id: "camp",
             lines: [
-              "I found him. He runs this camp, thin as ever, and smiling like he'd been expecting me.",
-              "He says the coin was never dropped. He threw it, to see who'd come after.",
-              "And I came after it, d-didn't I?",
+              "I found him. He runs this camp. He grinned at me and asked what took me so long.",
+              "He says he threw that coin down the well to see who'd come after him.",
+              "I thought he'd been down here all this time looking for it.",
             ],
           },
           {
             id: "stay",
             gives: "The Thrown Coin",
             lines: [
-              "He steals more than he counts. I could stay and do the counting.",
-              "Here. The coin. I found it at the bottom, the day I came down. He never once looked for it.",
-              "Or I could go back up and tell them I found him. Nobody climbs back up. That's the rule. But you d-did, didn't you?",
+              "He hasn't the faintest idea what his lads bring in. I could keep count for him.",
+              "Here, you have the coin. I found it the d-day I came down. He didn't even ask for it.",
+              "Or I could go home and tell Mum where he is. You climbed back up and nothing happened to you, did it?",
             ],
             deeds: [
-              { id: "count", label: "Leave him to his counting", sets: "tobinStays", lines: ["Right. I'll count. Quick hands run in the family, turns out. Mind the rope on your way up."] },
+              { id: "count", label: "Leave him to his counting", sets: "tobinStays", lines: ["I'll stay and count for him. Mind the rope on your way up. It's older than me."] },
               {
                 id: "up",
                 label: "Walk him back up",
                 sets: "tobinHome",
-                lines: ["Up we go. Past the rule. Don't let go of my sleeve.", "He'll not look for me either. I'll tell them that, up top."],
+                lines: ["Keep hold of my sleeve, will you? All the way up.", "I wonder how long it'll take him to notice I've gone."],
               },
             ],
           },
@@ -604,7 +604,7 @@ export const NPCS: readonly Npc[] = [
         talks: [
           {
             id: "home",
-            lines: ["Oh, it's you. Back at the rope, see. I lean on it myself now.", "They asked if he's coming up. I said he's counting. Nobody asked what."],
+            lines: ["Oh, it's you. I can lean right over the well now. See?", "They asked if he's coming up. I said he's counting. Nobody asked what."],
           },
         ],
       },
@@ -620,19 +620,19 @@ export const NPCS: readonly Npc[] = [
     act: "gold",
     shop: {
       stock: [{ item: "Smuggler's Coat" }, { item: "Sister's Candle", flag: "ysoldeDeeper" }, { item: "Grave Oil" }],
-      poor: "Ha! Come back heavier, friend. No hard feelings.",
-      sold: "Gone. Things go, down here. Funny, that.",
+      poor: "Count it again, friend. I'll give you a moment.",
+      sold: "I sold you the last one. Unless you're selling it back?",
     },
-    greet: "Ha! Walk soft, friend.",
-    part: "Mind your purse, friend. Ha ha!",
+    greet: "Well, well. Come in, friend.",
+    part: "Keep a hand on that purse till you're clear of camp.",
     voice: { letter: 22, stop: 260, comma: 100 },
     talks: [
       {
         id: "first",
         lines: [
-          "Well, well! Tobin's friend? Put that away. Anyone who comes this deep is a friend of mine.",
-          "Name's Jory. Jory the Smiling, if you like. And friends buy things, don't they? Ha ha!",
-          "Don't mind the lads. They only take what isn't watched. Honest work, really.",
+          "Well, well. A friend of our Tobin's? Come and sit where I can see you.",
+          "I'm Jory, his brother. Has he told you how he came to be down here?",
+          "Have a look through my stock, friend. If you see anything of yours, I'll knock a bit off.",
         ],
       },
     ],
@@ -651,21 +651,21 @@ export const NPCS: readonly Npc[] = [
       {
         id: "first",
         lines: [
-          "I am Ysolde, a Keeper of the Order, and mother to it here.",
-          "My sisters went down to the Drowned Chapel. The warmth lay below us, they said, and they would kneel by it.",
-          "I tend the fire up here, and tend to them in my prayers. Not one of them hath come back up.",
+          "I am Mother Ysolde. I keep the Order's fire here, child.",
+          "My sisters went down to the Drowned Chapel. They said the stones were warm enough to kneel on there.",
+          "I light a candle for each of them at prayer. Not one hath come home.",
         ],
       },
       {
         id: "stair",
         sets: "sistersStair",
         lines: [
-          "Beside the chapel there is a stair. The sisters climbed it to the Ward to pray, afore the Grey.",
-          "I have no knees for it now. The bar lifteth from this side.",
-          "Go up, if thou hast the stomach for what walks the cloister. May the Hearth keep thee.",
+          "There is a stair beside the chapel. We used to climb it to the Ward for morning prayer.",
+          "My knees will not bear it now. Thou canst lift the bar from this side.",
+          "Take care in the cloister, child. Something walketh there.",
         ],
       },
-      { id: "candle", lines: ["I light a candle each night.", "The hour comes round, and my hands are already there. 'Tis all that is left of prayer."] },
+      { id: "candle", lines: ["I light a candle each night.", "When the hour comes I still fold my hands. Some nights I can get no further."] },
     ],
     later: [
       {
@@ -676,9 +676,9 @@ export const NPCS: readonly Npc[] = [
           {
             id: "freed",
             lines: [
-              "Thou'st found one of us, and living. She walketh with thee now, so I came down to see where she had been.",
+              "I heard that one of my sisters walketh with thee. I came down to see her for myself.",
               "I told her her name. She thanked me.",
-              "She will have lost it again by the next fire. Tell it to her, some nights, as thou sittest.",
+              "By the next fire she will have forgotten it. Wilt thou tell her again when thou sittest with her?",
               "Tonight I shall light one candle fewer.",
             ],
           },
@@ -686,9 +686,9 @@ export const NPCS: readonly Npc[] = [
             id: "lake",
             sets: "ysoldeDeeper",
             lines: [
-              "She speaketh in her sleep, of water under all of this, warm as a banked hearth, and gold shining in the rock.",
+              "She speaketh in her sleep. There is water beneath us, she saith, warm as a banked hearth. Gold shineth in the rock.",
               "The others went on down to it, and I must go after them.",
-              "Follow me not. Or do, as thou wilt. I am too old to forbid things.",
+              "I would be glad of thy company, child. I had forgotten how far it was.",
             ],
           },
         ],
@@ -701,9 +701,9 @@ export const NPCS: readonly Npc[] = [
           {
             id: "clear",
             lines: [
-              "Look, child. The water is warm down here. Warm, at last.",
-              "I see them at the bottom, child, all my sisters on their knees, praying still.",
-              "...No. Pull me not back. I have only just found them.",
+              "Put thy hand in the water, child. Feel how warm it is.",
+              "There at the bottom. Dost thou see them? My sisters are kneeling just as they did at prayer.",
+              "Let go of my arm, child. I have only just found them.",
             ],
           },
           {
@@ -711,8 +711,8 @@ export const NPCS: readonly Npc[] = [
             gives: "Hollow Water",
             lines: [
               "I have stopped lighting candles.",
-              "There is warmth enough down here. More than enough.",
-              "Here, child, drink. 'Tis warm as a hearthstone, and the old man by the fire above hath never been down to taste it.",
+              "I can see their faces quite plainly from here.",
+              "Taste it, child. 'Tis warm as a hearthstone. The old man at the fire above hath never tasted it.",
             ],
           },
         ],
@@ -726,9 +726,9 @@ export const NPCS: readonly Npc[] = [
             id: "ash",
             gives: "Sister's Candle",
             lines: [
-              "The thing they knelt to is dead, child, and nothing woke. It was a beast, and my sisters are only bones now.",
+              "I thought when the beast died my sisters would rise. I can see the bones of their hands now, folded one over the other.",
               "I can leave bones, child. I could not leave them kneeling.",
-              "Take this. I have stopped lighting it. Light it for the ones thou losest. May the Hearth keep thee.",
+              "Take my candle. Light it for those thou losest. May the Hearth keep thee.",
             ],
           },
         ],
@@ -752,17 +752,17 @@ export const NPCS: readonly Npc[] = [
       {
         id: "first",
         lines: [
-          "Ahh, who's there? Is it night up above? It's always night down here.",
-          "We sisters came down to kneel where the stones were warm. Then the cold came in under the door and nibbled at us, and now I can't remember the others' faces.",
+          "Ahh, is it morning yet? I used to be able to tell by the light under the door.",
+          "We knelt here together while the stones were warm. I remember where each sister sat. I can't remember a single face.",
         ],
       },
       {
         id: "warm",
         sets: "monkFreed",
         lines: [
-          "Please, hold out your hand and let me touch it. Ahh. Your sleeve smells of woodsmoke. Someone up there still keeps a fire.",
-          "Then I am not entirely alone, just yet.",
-          "I'll walk with you, if you'll have me. I've forgotten the way up, but you came down it, so you must know.",
+          "Will you give me your hand? There's woodsmoke in your sleeve.",
+          "Someone up there still keeps a fire.",
+          "Could I walk with you? I can't find the stairs any more.",
         ],
       },
     ],
@@ -771,7 +771,7 @@ export const NPCS: readonly Npc[] = [
         when: ["monkFreed"],
         area: "undercroft",
         at: { col: 51, row: 55 },
-        talks: [{ id: "waiting", lines: ["Ahh, you came back down. I kept to the warm stones, the few there are.", "Hold out your hand again, and I'll walk with you."] }],
+        talks: [{ id: "waiting", lines: ["Ahh, you're back. I found a warm stone to wait on.", "A little slower, please. Let me take your hand."] }],
       },
     ],
   },
@@ -790,16 +790,16 @@ export const NPCS: readonly Npc[] = [
         id: "first",
         lines: [
           "Gate stays barred from this side. Orders.",
-          "Whatever's on the moor stays on the moor. That's the whole of my duty, and I'm good at it.",
-          "Want it open? Not from this side, you don't.",
+          "I'm to keep whatever's out on the moor from coming through here.",
+          "If you want that bar lifted you'll have to get round to the far side.",
         ],
       },
-      { id: "barrows", lines: ["There are lights out on the barrows, some nights, moving about.", "I don't look. Looking is how it starts."] },
+      { id: "barrows", lines: ["There are lights out on the barrows, some nights, moving about.", "I keep my eyes on the wall now. Once you start watching those lights you can lose a whole night."] },
       {
         id: "open",
         when: "moorGateOpen",
         sets: "watchmanOut",
-        lines: ["You came through the barrows, on foot, and lifted my bar from the far side.", "Well. I'll stop barring it, then. You've made my post pointless.", "I'll leave the bar where you dropped it."],
+        lines: ["You went all the way through the barrows to lift that bar?", "I suppose you'd only go round again if I put it back.", "I'll leave the bar where you dropped it."],
       },
     ],
     later: [
@@ -811,12 +811,12 @@ export const NPCS: readonly Npc[] = [
         talks: [
           {
             id: "lights",
-            lines: ["You again. Thought I'd see the lights for myself, since the gate's open anyway.", "They're lanterns, and nobody's holding them, and they swing all the same."],
+            lines: ["I thought I'd come out and see what those lights were. Just while the gate's open.", "They're lanterns. I got near enough to see the handles swinging. There's nobody holding them."],
           },
-          { id: "look", lines: ["I'll just look a little longer.", "Looking is how it starts. I know. I said that."] },
+          { id: "look", lines: ["I'll just look a little longer.", "It was still light when I came out, wasn't it?"] },
           {
             id: "spear",
-            lines: ["Sergeant Corwin. Is he still drilling boys at the Keep?", "If he asks after me, say you found me counting lanterns. He always wanted a count."],
+            lines: ["Sergeant Corwin. Is he still drilling boys at the Keep?", "Tell him I'm counting the lanterns. He always wanted a count."],
           },
         ],
       },
@@ -837,18 +837,18 @@ export const NPCS: readonly Npc[] = [
       {
         id: "first",
         lines: [
-          "Down here, behind the nets. The grey men don't look behind nets.",
-          "They took my mum, and the whole east lane with her, off to Greyfall where the cold comes from.",
-          "They keep them in a yard, with ropes. I squeezed out under the gate. I'm small. It's useful.",
+          "I'm Penny. Get down behind the nets with me. The grey men never look here.",
+          "The grey men took everybody in the east lane off to Greyfall. They took my mum too.",
+          "They tie you up in a yard there. I got out under the gate. Mum couldn't fit.",
         ],
       },
       {
         id: "crows",
         sets: "pennyFollows",
         lines: [
-          "I count the crows. When there's more of them, they're bringing more people.",
-          "Wren says you walk loud. You do.",
-          "I could follow you anywhere, you know. Nobody'd ever hear me.",
+          "I put a stone down for every crow. When there's lots of crows it means they've brought more people.",
+          "Wren says she can hear you coming from the butts. I can hear you from further.",
+          "I bet I could get right up behind you without you hearing me.",
         ],
       },
     ],
@@ -862,9 +862,9 @@ export const NPCS: readonly Npc[] = [
           {
             id: "penned",
             lines: [
-              "Shh! I followed you through the gate. You walk loud, so it's easy.",
-              "They caught me straight off. But they put me in the yard. Same yard as mum!",
-              "So I sit with her. She's got a rope on her, and I haven't.",
+              "Shh! I followed you through the gate. I just put my feet down when you did.",
+              "They caught me straight away. Guess where they put me? Right in Mum's yard!",
+              "They've still got a rope round her. I can sit beside her if I keep my feet tucked in.",
             ],
           },
           { id: "fewer", lines: ["Fewer crows here today.", "You're killing them, aren't you? The grey ones, I mean."] },
@@ -875,8 +875,8 @@ export const NPCS: readonly Npc[] = [
         area: "harbour",
         at: { col: 68, row: 71 },
         talks: [
-          { id: "mum", lines: ["Mum came home! On her own feet!", "She says the grey ones just stopped. Stood like posts. She walked out between them. She says it twice."] },
-          { id: "bread", gives: "Mum's Bread", lines: ["Mum made bread. It's mostly ash.", "Here. ...She says it's for you."] },
+          { id: "mum", lines: ["Mum came home! On her own feet!", "Mum says the grey men went all still and she walked right between them. She's told me twice already."] },
+          { id: "bread", gives: "Mum's Bread", lines: ["Mum made bread. It's mostly ash.", "Here. Mum says you can have this."] },
         ],
       },
       {
@@ -886,9 +886,9 @@ export const NPCS: readonly Npc[] = [
         talks: [
           {
             id: "free",
-            lines: ["They stopped! All the grey ones, they just stopped!", "Mum says thank you. She says it twice. She's like that."],
+            lines: ["They stopped! One was halfway through tying a knot and he just stopped!", "Mum says thank you. I said I'd told you but she made me come back."],
           },
-          { id: "home", gives: "Mum's Bread", lines: ["We're walking home. Mum says slowly.", "She's had enough of being hurried by ropes."] },
+          { id: "home", gives: "Mum's Bread", lines: ["We're walking home. Mum says slowly.", "She wants to stop whenever she likes now. Even if there's nothing to look at."] },
         ],
       },
     ],
@@ -907,24 +907,24 @@ export const NPCS: readonly Npc[] = [
       {
         id: "first",
         lines: [
-          "Back off the stair. Not for you, not for nobody.",
-          "Tally, me. I dug here. Forty seasons, coal and fire for pay.",
-          "The last season, the Citadel never paid us. I came back up for it. Tally always comes back.",
+          "Mind your feet. I'm staying on this step till I've had my pay.",
+          "Tally, me. Dug here forty seasons. Got coal for the work and a fire to sit by.",
+          "Last season the Citadel paid nothing. Had to come all the way back up here for it.",
         ],
       },
       {
         id: "wage",
         sets: "wageOwed",
         lines: [
-          "Three hundred and twelve loads I hauled up that last season, a scuttle of coal owed for each, and fire for the long shifts.",
-          "It's all written down. The paymaster wrote everything in his books, up in the Counting House.",
-          "Get me that page and I'll know I'm not mad. Then I'll go home. Tally promises.",
+          "Three hundred and twelve loads I hauled. That's three hundred and twelve scuttles of coal. Plus fire on the long shifts.",
+          "Paymaster put a stroke by my mark for every load. His books are up in the Counting House.",
+          "Fetch me that page. If the strokes come to what I say, I'll go home.",
         ],
       },
       {
         id: "lip",
         lines: [
-          "Up top they say the goblins dug that hole. Goblins and me, every shovel of it. Go ask who paid.",
+          "They tell you goblins dug the hole? Aye, I dug my share. Ask who sent us down.",
           "Not one step down. Count's not done.",
         ],
       },
@@ -939,7 +939,7 @@ export const NPCS: readonly Npc[] = [
         talks: [
           {
             id: "smoke",
-            lines: ["Smoke off the Counting House. Paper smoke. Tally knows paper smoke.", "Not one step down. Count's not done. Count's never done, now."],
+            lines: ["That's smoke off the Counting House. You can smell the paper in it.", "Not one step down. He'll have to come out and count them with me now."],
           },
         ],
       },
@@ -953,12 +953,12 @@ export const NPCS: readonly Npc[] = [
             id: "ledger",
             gives: "Digger's Torch",
             lines: [
-              "That's my mark. Three hundred and twelve. Hah! Hah! Tally's not mad.",
-              "And look how deep. They wrote it down. They wrote down how deep.",
-              "Here, take the torch. I'm paid. I don't need to see down there any more.",
+              "That's my mark! Three hundred and ten, eleven, twelve. I had it right!",
+              "See that figure in the margin? That's how far down we went.",
+              "Take my torch. I'm paid up. I'll be going home while there's light.",
             ],
           },
-          { id: "paid", lines: ["Paid. Late. Paid."] },
+          { id: "paid", lines: ["Paid in full. Took him long enough."] },
         ],
       },
     ],
@@ -971,47 +971,47 @@ export const NPCS: readonly Npc[] = [
     at: { col: 65, row: 18 },
     kind: "pawn",
     color: "black",
-    greet: "Close the door. The draught.",
+    greet: "Quick, shut the door!",
     part: "The door, please.",
     voice: { letter: 30, stop: 400, comma: 160 },
     talks: [
       {
         id: "first",
         lines: [
-          "Shut. Thank you. Every draught costs me a page.",
-          "Well, this is unexpected. I don't often have visitors. I am Quill, Paymaster to the Citadel.",
-          "I kept the accounts, and now the accounts keep me. Coal and fire, the goblins were paid in. I pay myself the same way.",
+          "Thank you. A draught like that takes a loose sheet straight up the chimney.",
+          "Oh, forgive me. I am Quill, Paymaster to the Citadel. I used to receive callers at the window.",
+          "I kept the accounts, and now the accounts keep me. The goblins drew their wages in coal and fire. I draw mine in paper.",
         ],
       },
       {
         id: "stove",
         lines: [
-          "I have forty years of ledgers and one small stove, and the arithmetic of that is not in my favour.",
-          "I started burning with the oldest year, in the order they were filed.",
+          "Forty years of ledgers ought to have seen me through a good many winters. I reckoned without the draught.",
+          "I began with the oldest year. January first, of course.",
         ],
       },
       {
         id: "cold",
         lines: [
-          "The taken come to my window some nights, drawn to the stove's light.",
-          "They don't knock. They used to queue for their pay just like that, and never once out of turn.",
+          "Some nights the taken gather at my window. I suppose they see the stove alight.",
+          "They still form a queue. Right round the corner, in the order I used to pay them.",
         ],
       },
       {
         id: "ledger",
         when: "wageOwed",
         lines: [
-          "A goblin wants his page, after all this? Then he wants the last season, and that one I kept back.",
-          "It is the season of the Deep Cut. I could not bring myself to burn that one. Nor to read it.",
-          "There. It's in your hands now. He was owed, and it would keep my stove three nights. I'll not choose for you.",
+          "A goblin with wages outstanding? That would be the last season. I put it aside.",
+          "The Deep Cut. I've had that book on my knee a dozen times and never got past the date.",
+          "Here is his page. His claim is good. The paper would also keep my stove going for three nights.",
         ],
         deeds: [
-          { id: "carry", label: "Carry it to Tally", sets: "ledgerSaved", lines: ["Then go. He was owed. They were all owed."] },
+          { id: "carry", label: "Carry it to Tally", sets: "ledgerSaved", lines: ["He was owed every scuttle. They all were."] },
           {
             id: "stove",
             label: "Feed it to the stove",
             sets: "ledgerBurned",
-            lines: ["...Oh. Oh, that's warm.", "Three nights, I said. I'm a paymaster. I'm rarely wrong about sums. Close the door behind you."],
+            lines: ["Oh, I can bend my fingers again.", "Three nights we'll get out of that, provided you shut the door on your way out."],
           },
         ],
       },
@@ -1024,7 +1024,7 @@ export const NPCS: readonly Npc[] = [
         talks: [
           {
             id: "warm",
-            lines: ["Three nights warm. I'd forgotten what my fingers were for.", "The goblin stood at my window last night, in the smoke. He didn't knock either."],
+            lines: ["I got three nights out of it. Slept through most of the second.", "The goblin came to my window last night. He stood there in the smoke till the stove went out."],
           },
         ],
       },
@@ -1036,17 +1036,17 @@ export const NPCS: readonly Npc[] = [
           {
             id: "thaw",
             lines: [
-              "Oh, you're back. The stove's gone out, and my ink hasn't frozen in the pot. First time in years.",
-              "The last ledger went in on the coldest night. I'm sorry for that one.",
-              "All that's left of the Cut's accounts is what the goblins remember, and the hole itself. Hmph. Some paymaster I was.",
+              "Oh, come and see this. The stove is out and I can still dip a pen in the ink.",
+              "I burnt the last ledger on the coldest night. I wish now I'd kept it another day.",
+              "If anyone asks me how deep the Cut went, I shall have to send them to the goblins who dug it.",
             ],
           },
           {
             id: "bell",
             gives: "Stilled Bell",
             lines: [
-              "One of the Stilled left this on my sill, the night before the thaw. A bell, for ringing the warm ones quiet.",
-              "I have no use for quiet now. My ink is thawing. Take it, and close the door behind you.",
+              "One of the Stilled left this bell on my sill before the thaw. They ring it to quiet the warm ones.",
+              "Take it, please. Every time I open the window it rings.",
             ],
           },
         ],
@@ -1060,17 +1060,17 @@ export const NPCS: readonly Npc[] = [
           {
             id: "thawed",
             lines: [
-              "Oh, you're back. The stove's gone out, and my ink hasn't frozen in the pot. First time in years.",
-              "The Cut's ledger went out of my door in your hands. I hear the goblin laughed. I'd not have called it a funny book.",
-              "All that's left of the Cut's accounts is what the goblins remember, and one page. Hmph. Some paymaster I was.",
+              "Oh, come and see this. The stove is out and I can still dip a pen in the ink.",
+              "So the goblin laughed when he read his page. I should like to know which entry amused him.",
+              "That page is the only written account of the Cut still in existence. I hope he keeps it dry.",
             ],
           },
           {
             id: "bell",
             gives: "Stilled Bell",
             lines: [
-              "One of the Stilled left this on my sill, the night before the thaw. A bell, for ringing the warm ones quiet.",
-              "I have no use for quiet now. My ink is thawing. Take it, and close the door behind you.",
+              "One of the Stilled left this bell on my sill before the thaw. They ring it to quiet the warm ones.",
+              "Take it, please. Every time I open the window it rings.",
             ],
           },
         ],
@@ -1085,40 +1085,40 @@ export const NPCS: readonly Npc[] = [
     at: { col: 44, row: 13 },
     kind: "warrior",
     greet: "Look up.",
-    part: "Go on. I'll keep watch. It's all I'm good for.",
+    part: "I'll stay here a little longer.",
     voice: { letter: 36, stop: 500, comma: 200 },
     talks: [
       {
         id: "first",
         lines: [
           "See that glint, past the clouds?",
-          "That's Sunhold. Gold walls and gold roofs, up where the Grey can't reach, and not a soul in it has ever bled for any of it.",
-          "I'm Ansel. Ansel of the Wall, they call me now. I was Ansel of somewhere else, before. The name's on a sword under my bed.",
+          "That's Sunhold. They put gold on the roofs as well as the walls. You can see it from here on a clear day.",
+          "I'm Ansel. They call me Ansel of the Wall now. My old name's still on the sword under my bed.",
         ],
       },
-      { id: "gates", lines: ["When the Grey came, Sunhold shut its gates, and it never sent down one spear, or so much as a prayer."] },
+      { id: "gates", lines: ["When the Grey came I stood here looking for their colours on the road. They never sent a soul."] },
       {
         id: "lift",
-        lines: ["The Watch Lift only comes down. Sunhold built it so, and Sunhold decides who goes up.", "So far they've decided on nobody, and I've watched it nine winters."],
+        lines: ["The Watch Lift only comes down. If you want to go up, someone in Sunhold has to let you.", "I've watched it nine winters. I've yet to see them let anybody up."],
       },
       {
         id: "blue",
-        lines: ["I wore that blue once. Had a band, a banner. The fire knew my name.", "Then one morning I didn't go out, and the next morning I didn't either. The banner's under the bed with the sword."],
+        lines: ["I wore that blue once. Had a company of my own. The fire knew my name then.", "I missed muster one morning. By the third morning they'd stopped calling for me. I put the banner away with the sword."],
       },
-      { id: "watch", lines: ["Still here, still watching the sky city. Someone ought to.", "Go on. I'll keep watch. It's all I'm good for."] },
+      { id: "watch", lines: ["I'll watch the road a while longer.", "I'll stay here a little longer."] },
       {
         id: "lifted",
         when: "watchLiftOpen",
-        lines: ["So you went up. Were they kind?", "I'll guess not. I've been guessing at them for years."],
+        lines: ["You got up there after all. Did anyone come out to meet you?", "I've had nine years to think what I'd say to them. Can't remember a word of it now."],
       },
       {
         id: "roused",
         when: "trollKey",
         sets: "anselRoused",
         lines: [
-          "You killed the bull, with that? The Ember Key's on your belt, so you must have.",
-          "My sword's still under my bed, if the rust hasn't had it.",
-          "Maybe I've sat long enough. I'll find out tonight if the scabbard still fits.",
+          "Is that the Ember Key? You got past the bull with that blade?",
+          "I ought to see what sort of state mine's in.",
+          "Last time I tried I couldn't draw it an inch. I'll take some oil up tonight.",
         ],
       },
     ],
@@ -1131,24 +1131,24 @@ export const NPCS: readonly Npc[] = [
           {
             id: "out",
             lines: [
-              "Here I am. I said I'd come out, didn't I?",
-              "I'd forgotten the smell of the Grey. Cold ash and old iron.",
-              "Talk to me again and I'll go on up. So don't. Not unless you mean it.",
+              "Took most of the night to get the blade free.",
+              "I'd forgotten how the Grey smells. I can taste the iron already.",
+              "Give me a moment. Come and find me when you're ready for me to go on.",
             ],
           },
           {
             id: "ahead",
             lines: [
-              "The Warlord's Hall is up past the High City. I'll go first, this time.",
-              "I ran from the last one. Let me have this one. You've had every other fight on the road here.",
+              "The Warlord's Hall is up past the High City. Let me go in first.",
+              "Last time I ran, the men behind me had to take my place. You've done enough of that.",
             ],
             deeds: [
-              { id: "aside", label: "Step aside", sets: "anselAhead", lines: ["Thank you. Give me a head start. A short one."] },
+              { id: "aside", label: "Step aside", sets: "anselAhead", lines: ["Thank you. Give me a little start, will you?"] },
               {
                 id: "road",
                 label: "Stand in his road",
                 sets: "anselHeld",
-                lines: ["You'd stop me? You, of all of them?", "...Fine. I'll go back to my wall and watch the road for you instead. Don't make me sorry for it."],
+                lines: ["You'd stand in my way? After all it took to get me here?", "All right. I'll go back to the wall. I'll watch for you on the moor road."],
               },
             ],
           },
@@ -1162,7 +1162,7 @@ export const NPCS: readonly Npc[] = [
         talks: [
           {
             id: "held",
-            lines: ["Back on the wall, as you wanted. Still watching the sky city. Someone ought to.", "Go on up to his hall. I'll be here when you come down. That much I can do."],
+            lines: ["You can see most of the road from here if you lean out a bit.", "Go on up to his hall. I'll be here when you come down."],
           },
         ],
       },
@@ -1173,15 +1173,15 @@ export const NPCS: readonly Npc[] = [
         talks: [
           {
             id: "without",
-            lines: ["You went up without me. Good.", "I'd only have been in the way. Brave, maybe, for an hour. What a bloody joke."],
+            lines: ["I heard you went up without me.", "I spent an hour getting my sword belt on that morning. Had to put a new hole in it."],
           },
           {
             id: "wall",
             gives: "Ansel's Edge",
             lines: [
-              "Back on the wall, you see. It's a good wall, and it's never once asked me to be brave.",
-              "Brenna was holding an edge I paid for. Here, it's yours. You can make better use of it.",
-              "If she asks, tell her I sent you. She'll want it in writing. Hah...",
+              "I can see Sunhold again today. I hadn't thought to look for a while.",
+              "I paid Brenna for an edge a long time ago. Here, you have it.",
+              "Tell her it's from Ansel. She'll remember how long I took to pay.",
             ],
           },
         ],
@@ -1202,21 +1202,21 @@ export const NPCS: readonly Npc[] = [
     // Everything that is not a blade; the deeper fire only once the bull that lay on it is gone, the ship's lantern once the Warlord is.
     shop: {
       stock: [{ item: "Ember Shard" }, { item: "Smoked Haunch" }, { item: "Pine Resin" }, { item: "Prospector's Purse" }, { item: "Kindled Shard", after: "minotaur" }, { item: "Salt-Glass Lantern", flag: "warlordDead" }, { item: "Hunter's Oil" }],
-      poor: "Hehe. Thy purse is light, dearie. Come back richer.",
-      sold: "That was the only one, dearie. Kee hee.",
+      poor: "Count again, dearie. Thou'rt a little short.",
+      sold: "You had the last one off me, dearie.",
       hold: "lanternport",
     },
-    greet: "Hehe. A live one.",
-    greets: ["Hehe. Thou again, dearie.", "Kee hee. The Burg speaks well of thee, dearie.", "Hehe. For thee, dearie, the good shelf, and a kinder price."],
-    part: "Come back with coin, dearie. As is thy wont, no?",
+    greet: "Come see what I've got, dearie.",
+    greets: ["Back for another look, dearie?", "I've heard good things of thee in the Burg, dearie.", "For thee I'll open the bottom drawer. A little off the price, too."],
+    part: "Mind where you keep that purse, dearie.",
     voice: { letter: 28, stop: 360, comma: 150 },
     talks: [
       {
         id: "first",
         lines: [
-          "Don't mind old Mags, dearie. I'm but a humble peddler.",
-          "The Grey took the Burg. Not my trade, though. Nor am I so charitable as to give my wares away. Hehe.",
-          "Little things for the road: a shard, a haunch, a pot of resin, one of each. Kill whatever sits in Emberwood, and I'll find thee a warmer shard. Hehe.",
+          "Mags, dearie. I used to peddle door to door in the Burg.",
+          "Since the Grey came I've had to do my trade up here. I still carry the lot on my back every morning.",
+          "I've a shard, a haunch and a pot of resin. One of each. Kill that brute in Emberwood and I'll get thee a warmer shard.",
         ],
       },
     ],
@@ -1229,25 +1229,25 @@ export const NPCS: readonly Npc[] = [
     area: "burg",
     at: { col: 115, row: 46 },
     kind: "lancer",
-    greet: "Living? Then sit a while.",
+    greet: "Come and sit where I can see you.",
     part: "Mind the bridges.",
     voice: { letter: 32, stop: 420, comma: 180 },
     talks: [
       {
         id: "first",
         lines: [
-          "Thank the fire. I am Hale, of the Watch. The barracks key's mine now. Nobody's left to hand it to.",
-          "I held this square with six men. Then the bell stopped, and one by one the colour went out of them.",
+          "Hale, of the Watch. I ought to hand over the barracks key at dusk. Been carrying it a fair while now.",
+          "There were six others here when the bell stopped. I watched the colour go out of them one by one.",
         ],
       },
-      { id: "creek", lines: ["You came over the creek? Then you've met the bridges' keepers."] },
-      { id: "ladder", lines: ["There was a ladder down to here from the Ramparts, by the fire.", "Someone pulled it up from above, and I'd like a word with whoever it was."] },
+      { id: "creek", lines: ["You came over the creek? How many are still holding the bridges?"] },
+      { id: "ladder", lines: ["There was a ladder down to here from the Ramparts, by the fire.", "Whoever hauled it up left me down here. You'll have to lower it from the top."] },
       {
         id: "keep",
         when: "trollKey",
-        lines: ["Is that the Ember Key on your belt?", "Corwin's lancers are behind the Keep Gate, if any are left. Mind the bridges."],
+        lines: ["Is that the Ember Key on your belt?", "That'll get you through the Keep Gate. Corwin's lancers ought to be inside, if any are left."],
       },
-      { id: "rest", lines: ["Sit. The fire's the one thing in the Burg that's still ours.", "I am well pleased to see you safe."] },
+      { id: "rest", lines: ["Sit a while. I'll mind the bridges.", "I heard your step on the bridge. Glad it was you."] },
     ],
   },
   {
@@ -1268,31 +1268,31 @@ export const NPCS: readonly Npc[] = [
         id: "first",
         sets: "crownTold",
         lines: [
-          "Ahh... So 'twas thee that rang it. I heard it down here, and thought, the one who rang it will come through that gate, or no one will.",
-          "I am Bede, sexton of the bell above us. That warm thing in thy sack, child, is no coal. When the last king died his lords broke his crown, a piece to every hold. Thou carriest Highward's.",
-          "There are four more, and every one is held by something that will not give it up. Lords, folk call them, man or beast. Thou must take each piece from the hand that holds it.",
+          "Ahh, 'twas thee. I had my ear to the stone when the bell rang. I can hear it yet.",
+          "I am Bede, sexton here. Feel the warmth in thy sack, child. 'Tis Highward's piece of the crown. The lords broke it when the last king died.",
+          "Each hold took a piece. Four more thou must gather, each from a lord. Some of those lords are beasts.",
         ],
       },
       {
         id: "why",
         lines: [
-          "Why? Because the cold round the Grey Keep turns back all else, and only a whole crown is warm enough to climb into it.",
-          "And why thee? The Grey hath no hold on what the tide gives back. Thou'rt warm, child, and warm thou'lt stay.",
-          "Make the crown whole and carry it to the Hearth, and it may be lit again. That is the Keepers' hope, and it is all the hope I have.",
+          "The cold at the Grey Keep will turn thee back. Only the whole crown giveth warmth enough to pass.",
+          "The Grey hath no hold on those the tide giveth back. See, child, the colour is still in thy hands.",
+          "Carry the whole crown to the Hearth. We Keepers still hope thou canst light the Hearth again with it.",
         ],
       },
       {
         id: "where",
         lines: [
-          "Kingsrest buried theirs with the eldest of its wardens. Lanternport threw theirs down the Old Well, and will not say so.",
-          "The Citadel's went west to the gnomes as wages, and Stiltwater sold theirs up to the sky and called it a fair weight.",
+          "Kingsrest buried its piece with the eldest warden. Lanternport cast its own down the Old Well, though none there will own it.",
+          "The Citadel paid the gnomes in the west with its piece. Stiltwater sold theirs to Sunhold for a fair weight, they say.",
           "Every piece, child. Leave the Warlord till thou hast them all.",
         ],
       },
-      { id: "barrow", when: "hornedKey", lines: ["Kingsrest's piece. I can feel it from here, child, like a hearth through a wall.", "The eldest warden kept it longer than any king would have. Let him lie now."] },
-      { id: "web", when: "weaverDead", lines: ["Lanternport's piece, up out of the dark.", "Say nothing of it at Ferrow's fire. He knoweth, I'd think, and would rather not."] },
-      { id: "wheel", when: "bambooDead", lines: ["The Citadel's piece, out of the gnomes' wheel.", "They will wind their lift by hand now. They were paid for it once already."] },
-      { id: "sky", when: "sentinelDead", lines: ["Stiltwater's piece, back down from the sky. Sunhold sinketh a little for it.", "A fair weight, they called it. Let them weigh it now."] },
+      { id: "barrow", when: "hornedKey", lines: ["I felt the warmth of Kingsrest's piece before thou camest through the door.", "Thou mayest leave the eldest warden to his rest now."] },
+      { id: "web", when: "weaverDead", lines: ["So it came up from the Old Well after all. Lanternport's own piece.", "Speak softly of it at Ferrow's fire. I think he knoweth already."] },
+      { id: "wheel", when: "bambooDead", lines: ["There is the Citadel's piece. The gnomes had it in the wheel of their lift.", "They must wind it by hand now."] },
+      { id: "sky", when: "sentinelDead", lines: ["Thou hast brought Stiltwater's piece down from Sunhold. The city hangeth a little lower now.", "I wonder what the salt-weigher would give thee for it today."] },
     ],
   },
   {
@@ -1313,38 +1313,38 @@ export const NPCS: readonly Npc[] = [
         id: "first",
         throws: "Hollis's Gaff",
         lines: [
-          "...Oh. Another one off the tide. You've your colour yet, and someone home behind your eyes. Good.",
-          "I am Hollis, of Lanternport's watch. A month ago I had a horse and two good legs. How I came into the water I don't ask, and I'll not ask it of you.",
-          "Here, take my gaff. Only a loan, mind. The sea takes back what it lends.",
+          "...Oh. Another one off the tide. Come round this side, will you? I can't shift this leg.",
+          "I'm Hollis, of Lanternport's watch. A month ago I could get on a horse at a run.",
+          "Here, I'll lend you my gaff. I found it in the cave when I went looking for my sword.",
         ],
       },
       {
         id: "bell",
         lines: [
-          "There's a saying on the watch I never had cause to use. What the tide gives back, it gives back for something.",
-          "Up in Highward there's a bell the Keepers rang every evening of my life. One evening it stopped. Ring it, they said, and you'll know what you're for.",
-          "Well. Now you know as much as I do.",
+          "We used to change the watch by the bell up in Highward. The Keepers rang it every evening.",
+          "The first night it didn't ring, I stood my watch till dawn.",
+          "They used to say if the tide ever gave you back, you were to ring it yourself. Then you'd know what you were sent back for.",
         ],
       },
       {
         id: "sack",
         lines: [
-          "Still here? Turn that sack out at a fire tonight, and know what's in it before you need it.",
-          "A crust at the right hour has kept better men than me on their feet.",
+          "While you're here at the fire, empty that sack of yours.",
+          "Put the food where you can reach it. I spent half the night lying on my supper.",
         ],
       },
       {
         id: "map",
         lines: [
-          "Rest by a fire, and it knows you after, the way a dog knows the hand that fed it.",
-          "Sit by any fire you've lit and you can go to any other. How, I couldn't tell you. The Order will have a word for it.",
+          "Rest here before you go. You'll want this fire on your map.",
+          "When you sit at a fire you've lit, you can go straight to any other one you've lit. Even this one.",
         ],
       },
       {
         id: "way",
-        lines: ["Somewhere along your way, the sea will take my gaff back. Don't mourn it."],
+        lines: ["If the sea takes that gaff back, leave it be. I've spent long enough hunting for one bit of iron."],
       },
-      { id: "still", lines: ["You again? I've told you all I know, and a good deal of what I only guess.", "Go on. The tide's turning. Heh."] },
+      { id: "still", lines: ["Would you do me a kindness, if you get to Highward?", "Ring that bell good and loud. I'd like to hear it from here."] },
     ],
   },
   {
@@ -1356,21 +1356,21 @@ export const NPCS: readonly Npc[] = [
     kind: "gnome",
     shop: {
       stock: [{ item: "Gnome Powder" }, { item: "Tinker's Buckler" }, { item: "Salt Oil" }],
-      poor: "Gold first. Fuses after.",
-      sold: "One of each. Gnome work takes a winter.",
+      poor: "Let's see the gold first.",
+      sold: "I only made one. Took me all winter.",
       hold: "tinker",
     },
     greet: "Mind the fuses.",
-    greets: ["You again. Mind the fuses.", "The town says you're useful. Rare. Mind the fuses.", "Tinker Town owes you. Gnome price, then. Don't spread it."],
-    part: "Tick, tick. Off you go.",
+    greets: ["Back again? Feet on the rock, please.", "Town says you're useful. You can come a bit closer.", "Gnome prices for you. Tinker Town owes you that much."],
+    part: "Mind where you step on the way out.",
     voice: { letter: 22, stop: 320, comma: 110 },
     talks: [
       {
         id: "first",
         lines: [
-          "No, that one. And that one. Stand on the rock, there's nothing on the rock.",
-          "Nim, tinker. Powder, springs, brass. Gnome work. Finest in Aurum, and the only.",
-          "Gnome work costs gold, at the old rate. The gnome-kings set it themselves, before they went up the lift with all of it.",
+          "Stop there. See that little brass spring under your heel? Ease over onto the rock.",
+          "Nim, tinker. I work in brass. Powder too, which is why I like folk to stand on the rock.",
+          "I charge the old rate in gold. The gnome-kings set it before they took the lot up the lift.",
         ],
       },
     ],
@@ -1389,30 +1389,30 @@ export const NPCS: readonly Npc[] = [
       {
         id: "first",
         lines: [
-          "...No. You're too tall.",
-          "Moss. My Wick kept the lift, up on the wheel step, and Old Bamboo walked the wheel for him. One morning the wheel stopped, and neither came down.",
-          "Have you seen him up there? A small fellow, with brass buttons all down his coat.",
+          "Oh, pardon me. From down here I could only see your boots.",
+          "I'm Moss. My Wick kept the lift up on the wheel step. Old Bamboo walked the wheel. One morning it stopped and neither came down.",
+          "Did you see a little fellow in a coat with brass buttons? I sewed them all the way up to his chin.",
         ],
       },
       {
         id: "hoist",
         lines: [
-          "The Hoist was how we came home of an evening, in a basket straight down the face of the rock.",
-          "It's been barred from the top since the gnolls came over the bridge. If you happen up there, lift the bar for me.",
-          "Then I'll know the way down is open, if Wick should want it. Please.",
+          "We used to ride the Hoist home together. The basket came straight down the face of the rock.",
+          "The gnolls barred it at the top when they came over the bridge. Would you lift the bar if you get up there?",
+          "I'd like Wick to have a way home.",
         ],
       },
       {
         id: "wait",
         lines: [
-          "I sit here at the Hoist's foot, because it's where he'd come down.",
-          "Wick is a careful gnome. He checks every rope twice, and he'd not leave me sitting here without a word. He'd leave a note on the basket, at the least.",
+          "I'll wait here. I can hear the basket start down from this spot.",
+          "Wick checks every rope twice before he gets in. If he meant to stay up there he'd have sent a note down in the basket.",
         ],
       },
       {
         id: "hoisted",
         when: "hoistOpen",
-        lines: ["You lifted the bar. I heard it go, all the way down here.", "I stood up for the basket. It was only you in it."],
+        lines: ["I heard you lift the bar. Funny how far that sound carries.", "I was on my feet before I saw who was in the basket."],
       },
     ],
     later: [
@@ -1424,19 +1424,19 @@ export const NPCS: readonly Npc[] = [
           {
             id: "coat",
             lines: [
-              "Wick's coat was on the wheel, brass buttons and all, and no Wick in it. He'd never have let Old Bamboo walk alone.",
-              "I watched him keep the lift twenty winters. I know which rope squeals. I'll keep it till he comes back for his coat.",
+              "I found Wick's coat on the wheel. Every button still done up. He'd never have left Old Bamboo to walk alone.",
+              "I know which rope needs greasing by the sound of it. I'll keep the lift till Wick comes back for his coat.",
             ],
           },
           {
             id: "cog",
             gives: "Wheel Cog",
             lines: [
-              "This was in his coat pocket, a cog off the wheel. Old Bamboo's feet wore it bright.",
-              "Wick always kept a spare. Take it. The lift turns on the new one now.",
+              "There was a cog in his pocket. See where Old Bamboo wore it bright?",
+              "Wick kept a spare and I've fitted it now. You can have this one.",
             ],
           },
-          { id: "up", lines: ["Step in, if you're going up.", "The kings won't thank you. They never thanked him."] },
+          { id: "up", lines: ["Step in, if you're going up.", "Twenty winters he kept that lift for the kings. I never heard one of them thank him."] },
         ],
       },
     ],
@@ -1457,39 +1457,39 @@ export const NPCS: readonly Npc[] = [
       {
         id: "first",
         lines: [
-          "Hm. Off the bridge, are you? That scale's older than the boardwalks.",
-          "I'm Tare. I weigh the salt that goes up to Sunhold, and the gold that comes down for it.",
-          "Every sack weighs right, and every coin. It weighs right.",
+          "Hm. Give the boardwalk a moment to settle. That scale picks up every footfall.",
+          "Tare, salt-weigher. I weigh the sacks going up to Sunhold and the gold coming down.",
+          "I can tell you what a sack weighs before it hits the pan. Gold's been giving me trouble lately.",
         ],
       },
       {
         id: "cold",
         lines: [
-          "Pick one up. Go on. Feel that?",
-          "Sunhold's gold, cold as a fish. Thirty years I've held their coin, and every year it comes down cooler.",
-          "It weighs right. I've weighed it twice. It isn't right.",
+          "Hold out your hand. Let that coin sit a moment.",
+          "Cold as a fish, eh? I've taken Sunhold coin for thirty years. Comes down a little colder each year.",
+          "It weighs right. I've tried it against every weight I've got.",
         ],
       },
       {
         id: "ask",
         lines: [
-          "You've the look of someone who goes places. If you ever get up to the sky city, find their gold where it lies.",
-          "Not to take it. Put a hand on it, and come and tell me if it's warm up there.",
-          "I'd like to know, and I'll not find out. I don't go higher than my stilts.",
+          "If you get up to Sunhold, would you do something for me?",
+          "Put your hand on their gold before it ever comes down here. Tell me if it's warm.",
+          "I've often wondered if it's the journey down that does it.",
         ],
       },
       {
         id: "gold",
         when: "sentinelDead",
         lines: [
-          "You've been up. Your hands are cold to the wrist.",
-          "Cold up there too, then. Heaped to the roof, and cold. Hm.",
-          "Then it isn't the coin that's gone cold. Weigh twice, then.",
+          "You've been up there. Here, warm your hands a bit.",
+          "Cold even up there, eh? All that gold piled up together.",
+          "Hm. I'd have sworn it was the journey.",
         ],
       },
       {
         id: "pay",
-        lines: ["Lanternport says we went over to the sky. We went over to whoever pays.", "The yellow coats keep the wreckers off the sea road, and we eat. It weighs right."],
+        lines: ["Lanternport still grumbles about us selling our piece of the crown to Sunhold. We got a fair weight for it.", "Their yellow coats keep the wreckers off the sea road. I count that in the bargain."],
       },
     ],
   },
