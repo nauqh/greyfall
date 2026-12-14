@@ -413,7 +413,9 @@ describe("a boss's moves", () => {
   });
   it("raises only while the king's raised dead are few, and leaves the cannons to the boar's chief", () => {
     expect(BOSS_KITS.barrowKing!.moves.raise!.summon).toEqual({ kind: "skull", n: 2, cap: 3 });
-    expect(boar.pick(5, "cannons", false, calm)).toBe("charge");
+    expect(boar.pick(5, "cannons", false, calm)).toBe("volley");
+    expect(boar.moves.volley!.then).toBe("charge");
+    expect(boar.pick(5, "cannons", false, { ...calm, recent: ["cannons", "wheel", "charge", "volley"] })).toBe("charge");
     expect(boar.moves.bolt!.then).toBe("back");
   });
 });
