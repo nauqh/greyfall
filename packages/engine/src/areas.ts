@@ -2029,7 +2029,7 @@ function harbour(): AreaMap {
   t.road([71, 70], [77, 70], [77, 73], [95, 73], [95, 78]);
   t.track([76, 46], [86, 46], [86, 34]);
   t.track([95, 73], [96, 71], [97, 66], [97, 64]);
-  t.track([98, 63], [99, 58], [101, 54], [104, 51], [109, 50]);
+  t.track([98, 63], [99, 58], [101, 54], [104, 51], [108, 49]);
   t.bridge({ col: 95, row: 76 }, { col: 95, row: 78 }, 3);
   t.bridge({ col: 8, row: 42 }, { col: 1, row: 42 }, 3);
   t.bridge({ col: 28, row: 7 }, { col: 26, row: 1 }, 3);
@@ -2391,8 +2391,8 @@ function harbour(): AreaMap {
   prop("goblinHut", 99, 50, { ...held, fixed: true });
   for (const [c, r] of [[103, 51], [106, 50]] as const) who("gnoll", c, r, held);
   who("shaman", 104, 50, held);
-  prop("woodPile", 108, 49);
-  for (const r of [49, 51]) prop("skullSpike", 109, r, { fixed: true });
+  prop("woodPile", 106, 49);
+  for (const c of [107, 109]) prop("skullSpike", c, 50, { fixed: true });
   // The gate open, the dead put back and the gravedigger at the plots.
   who("pawn", 96, 60, { ...blue, act: "pickaxe", when: "moorGateOpen", to: { col: 97, row: 62 } });
 
@@ -2507,7 +2507,7 @@ function harbour(): AreaMap {
 
   const exits: AreaExit[] = [
     { to: "saltreach", name: "Old Bridge", kind: "open", at: { col: 1, row: 42 } },
-    { to: "barrowmoor", name: "Moor Gate", kind: "shortcut", at: { col: 109, row: 50 }, shut: "moorGateOpen" },
+    { to: "barrowmoor", name: "Moor Gate", kind: "shortcut", at: { col: 108, row: 49 }, shut: "moorGateOpen" },
     { to: "emberwood", name: "Ember Gate", kind: "gate", at: { col: 26, row: 1 }, shut: "emberGateOpen" },
     { to: "burg", name: "The Old Lift", kind: "shortcut", at: { col: 63, row: 41 }, shut: "oldLiftDown" },
     { to: "burg", name: "The Sisters' Stair", kind: "gate", at: { col: 35, row: 29 }, shut: "sistersStair" },

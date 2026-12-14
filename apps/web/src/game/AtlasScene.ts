@@ -848,6 +848,13 @@ function companionName(kind: CompanionKind): string {
 /** The goods bought, by name. */
 const BOUGHT = "greyfall.bought";
 const SWORDS = packUrl("UI Elements/UI Elements/Swords/Swords.png");
+/** The Atlas's own sheets, not the pack's: lifts and travel gates, drawn in the pack's palette. */
+const ATLAS_ART = {
+  lift: "/art/lifts/lift.png",
+  gateClosed: "/art/gates/gate-closed.png",
+  gateOpen: "/art/gates/gate-open.png",
+  exitSteps: "/art/gates/steps.png",
+} as const;
 /** Each of the captain's numbers, named and in words, as the sack and a good's card show it. */
 const STATS: Record<keyof Kit, { label: string; words: (n: number) => string }> = {
   hp: { label: "Health", words: String },
@@ -1487,6 +1494,7 @@ export class AtlasScene extends Phaser.Scene {
     sheet("kindle", { file: "Particle FX/Fire_03.png", frame: 64, anchor: 0.9 });
     if (!this.textures.exists("log")) this.load.image("log", packUrl("Terrain/Resources/Wood/Wood Resource/Wood Resource.png"));
     this.load.spritesheet("fence", packUrl(FENCE), { frameWidth: 64, frameHeight: 64 });
+    for (const [key, file] of Object.entries(ATLAS_ART)) if (!this.textures.exists(key)) this.load.image(key, file);
     // The pack's dust puffs: the fog gates are banked from their first frame, and wisps off them play the rest.
     this.load.spritesheet("fogPuff", packUrl("Particle FX/Dust_02.png"), { frameWidth: 64, frameHeight: 64 });
   }
@@ -5035,21 +5043,21 @@ export class AtlasScene extends Phaser.Scene {
     return made;
   }
 
-  /** A barred gate: a fence across the way, at the gate's middle. */
+  /** A barred crossing on the tier overview. */
   private gatehouse(kind: GateKind, cells: readonly Cell[]): void {
-    if (kind === "open" || kind === "high" || cells.length === 0) return;
+    if (cells.length === 0) return;
+    if (kind === "open" || kind === "high") return;
     const cols = cells.map((c) => c.col);
     const rows = cells.map((c) => c.row);
     const wide = Math.max(...cols) - Math.min(...cols) > Math.max(...rows) - Math.min(...rows);
     const mid = cells[Math.floor(cells.length / 2)]!;
-    if (wide) {
-      // The way runs east-west: a fence line north to south across it.
-      const across = cells.filter((c) => c.col === mid.col).map((c) => c.row);
-      this.fence(mid.col, Math.min(...across), 1, Math.max(...across) - Math.min(...across) + 1);
-    } else {
-      const across = cells.filter((c) => c.row === mid.row).map((c) => c.col);
-      this.fence(Math.min(...across), mid.row, Math.max(...across) - Math.min(...across) + 1, 1);
-    }
+    // The gate line runs at right angles to the way: the strip's long axis is the way's, its middle the gate.
+    const across = wide ? cells.filter((c) => c.col === mid.col).map((c) => c.row) : cells.filter((c) => c.row === mid.row).map((c) => c.col);
+    const [lo, hi] = [Math.min(...across), Math.max(...across)];
+    const x = wide ? (mid.col + 0.5) * CELL : ((lo + hi + 1) / 2) * CELL;
+    const y = wide ? (hi + 1) * CELL : (mid.row + 1) * CELL;
+    const k = Phaser.Math.Clamp((hi - lo + 1) / 3, 0.85, 1.2);
+    this.track(this.add.image(x, y, "gateClosed").setOrigin(0.5, 1).setScale(k).setDepth(standing(y - CELL / 2)));
   }
 
   /** Where a fire's or a torch's light is drawn: over everyone, except at dusk, where the dusk already lights the ground
@@ -5128,12 +5136,7 @@ export class AtlasScene extends Phaser.Scene {
   private exitMark(e: Exit): void {
     const x = (e.at.col + 0.5) * CELL;
     const y = (e.at.row + 0.8) * CELL;
-    const here = this.local!.id;
-    const there = AREAS.find((a) => a.id === e.to)!;
-    const up = TIERS.indexOf(there.tier) < TIERS.indexOf(here);
-    const down = TIERS.indexOf(there.tier) > TIERS.indexOf(here);
-    // Each crossing is drawn as the thing it is: a fen's sinkhole, a railed lift; a crossing beside its own building
-    // (the Harbour's hill cave, the gnomes' tower, the keep) needs nothing more.
+    const area = this.local!.area;
     const ground = DEPTH.ground + 1;
     if (e.kind === "drop" && this.local!.area === "harbour") {
       // The Lookout Hill's cave is the way down: the map places it.
@@ -5150,29 +5153,26 @@ export class AtlasScene extends Phaser.Scene {
       // A boat crossing: the map moors the boat itself in the water beside it, so nothing more is drawn.
     } else if (e.name === "The Sisters' Stair") {
       this.archway(e);
-    } else if (up || down || e.name.includes("Lift")) {
-      const beside = (up || down) && this.map.tiers[here].props.some((p) => ["cave", "gnomeTower", "watchtower", "tower", "castle", "monastery"].includes(p.art) && footprint(p).some((c) => Math.abs(c.col - e.at.col) <= 3 && Math.abs(c.row - e.at.row) <= 3));
-      if (!beside) {
-        // A lift: a plank floor railed on its left and right, open front and back, in the pack's own wood (its fence's and
-        // its boats' browns, the navy outline every sprite has). The Harbour's end of the Old Lift is a small one, in its
-        // corner under the landing, hung from a hoist frame: its wheel, ropes and counterweight are what read as a lift.
-        const k = e.name === "The Old Lift" && this.local!.area === "harbour" ? 0.6 : 1;
-        // The full lift runs post to post along its rails, so it never hangs past them over the drop south of its tile.
-        const [w, h, cy] = k < 1 ? [2.4 * k * CELL, 1.6 * k * CELL, y - 0.3 * k * CELL - 0.3 * CELL] : [2.4 * CELL, 1.5 * CELL, e.at.row * CELL];
-        this.add.rectangle(x, cy, w, h, 0xbd8a59).setStrokeStyle(4, 0x161c2e).setDepth(ground);
-        this.add.rectangle(x, cy - h / 2 + 3, w - 8, 6, 0xe5be76).setDepth(ground + 1);
-        for (let i = -1; i <= 1; i++) this.add.rectangle(x + i * 0.8 * k * CELL, cy, 3, h - 0.1 * CELL, 0x8d6857).setDepth(ground + 1);
-        if (k < 1) this.liftHoist(x, cy - h / 2, w, cy + h / 2);
-        else for (const side of [-1, 1]) this.fence(e.at.col + side, e.at.row - 1, 1, 2);
+    } else if (e.name === "The Old Lift") {
+      // Keep the front rail on the landing, clear of the slope below it.
+      const k = area === "harbour" ? 2 / 3 : 1;
+      const feet = (e.at.row + 0.75) * CELL;
+      this.track(this.add.image(x, feet, "lift").setOrigin(0.5, (area === "harbour" ? 83 : 80) / 96).setScale(k).setDepth(standing(feet - CELL / 2)));
+    } else if (e.kind === "lift" || e.name.includes("Lift")) {
+      // The other lifts, the Throne Stair and the surface cave already have a tower, keep or cave.
+      if (area === "shellisle") this.exitGate(e);
+      else if (area === "fen" || area === "barrow") {
+        this.track(this.add.image(x, y, "exitSteps").setOrigin(0.5, 0.75).setDepth(ground));
       }
     } else if (e.name.includes("Ladder")) {
       // A ladder, from the pack's fence: one upright run of it against the wall, rails and rungs. At a watchtower's door
       // the tower is the climb, and needs nothing more.
       const tower = this.local!.props.some((p) => p.art === "watchtower" && footprint(p).some((c) => Math.abs(c.col - e.at.col) <= 1 && c.row === e.at.row - 1));
       if (!tower) this.fence(e.at.col, e.at.row - 2, 1, 3);
-    } else if (missingKeys(e).length) {
-      // Locked: the pack's fence across the way until its key is carried, then open like any other.
-      this.gatehouse("locked", this.doorway(e));
+    } else if (this.inward(e) === "door") {
+      return;
+    } else if (e.shut || e.keys?.length || barred(e, area)) {
+      this.exitGate(e);
     } else if (this.inward(e) === "arch") {
       this.archway(e);
     } else if (!this.inward(e)) {
@@ -5183,6 +5183,18 @@ export class AtlasScene extends Phaser.Scene {
       const ends = way.length >= 3 ? [a, b] : [{ col: a.col - dc, row: a.row - dr }, { col: b.col + dc, row: b.row + dr }];
       for (const c of ends) this.torchPost(c);
     }
+  }
+
+  private exitGate(e: Exit): void {
+    const { col, row } = e.at;
+    const { rows } = this.local!.island;
+    const moor = e.name === "Moor Gate" && this.local!.area === "harbour";
+    const right = col >= rows[0]!.length - 2;
+    const x = (col + 0.5 + (right ? -1 : col <= 1 ? 1 : 0)) * CELL;
+    // The first walkable row starts at the foot of the Charnel cliff.
+    const y = (row + (moor ? 0 : this.local!.area === "shellisle" ? 0.25 : 0.75)) * CELL;
+    const key = barred(e, this.local!.area) ? "gateClosed" : "gateOpen";
+    this.track(this.add.image(x, y, key).setOrigin(0.5, 0.92).setScale(0.75).setDepth(standing(y - CELL / 8)));
   }
 
   /** How a way out in the map's middle is gone through: a building's door, or an arch cut in the rock; none at an edge. */
@@ -5203,35 +5215,6 @@ export class AtlasScene extends Phaser.Scene {
     this.track(flame);
     const glow = this.add.image(x, y - 66, "glow").setBlendMode(Phaser.BlendModes.ADD).setTint(0xffb870).setAlpha(0.4).setScale(0.7).setDepth(DEPTH.clouds - 2);
     this.tweens.add({ targets: glow, alpha: 0.55, duration: 700 + Math.random() * 500, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
-  }
-
-  /** A lift's hoist over its platform: two uprights at the back corners, a beam across with the rope wheel at its middle,
-   *  ropes down to the platform's front corners, and a counterweight hung off the beam's east end. */
-  private liftHoist(x: number, back: number, w: number, front: number): void {
-    const [ink, wood, dark, rope] = [0x161c2e, 0xbd8a59, 0x8d6857, 0xd9c28a];
-    const top = back - 1.1 * w;
-    const [post, r, over] = [0.09 * w, 0.13 * w, 0.22 * w];
-    const g = this.add.graphics().setDepth(standing(back));
-    const plank = (px: number, py: number, pw: number, ph: number, fill: number): void => {
-      g.fillStyle(fill, 1).fillRect(px, py, pw, ph);
-      g.lineStyle(3, ink, 1).strokeRect(px, py, pw, ph);
-    };
-    for (const s of [-1, 1]) plank(x + (s * w) / 2 - post / 2, top, post, back - top + 4, dark);
-    // Ropes before the beam, so they run out from behind the wheel.
-    g.lineStyle(2, rope, 1);
-    for (const s of [-1, 1]) g.lineBetween(x + s * r * 0.8, top + r, x + s * (w / 2 - 8), front - 6);
-    const cw = x + w / 2 + over - post / 2;
-    g.lineBetween(cw, top, cw, top + 0.55 * w);
-    plank(x - w / 2 - post, top - post / 2, w + over + 1.5 * post, post, wood);
-    plank(cw - 0.09 * w, top + 0.55 * w, 0.18 * w, 0.2 * w, 0x5a6170);
-    g.fillStyle(dark, 1).fillCircle(x, top + r, r);
-    g.lineStyle(3, ink, 1).strokeCircle(x, top + r, r);
-    g.lineStyle(2, ink, 1);
-    for (let i = 0; i < 3; i++) {
-      const a = (i / 3) * Math.PI;
-      g.lineBetween(x - Math.cos(a) * r, top + r - Math.sin(a) * r, x + Math.cos(a) * r, top + r + Math.sin(a) * r);
-    }
-    g.fillStyle(0xe5be76, 1).fillCircle(x, top + r, 0.03 * w + 2);
   }
 
   /** A stair or postern cut in the rock: a low arch, a draught threading out of it one wisp at a time; dark and grey while
@@ -6259,7 +6242,10 @@ export class AtlasScene extends Phaser.Scene {
       this.devText.push(t);
     };
     for (const f of this.folk) label(f.s.x, f.s.y - 1.05 * CELL, f.npc.short ?? f.npc.name, "#f2d48a");
-    for (const e of this.local.exits) label((e.at.col + 0.5) * CELL, e.at.row * CELL, barred(e, this.local.area) ? `${e.name} (barred)` : e.name, "#9cdcff");
+    for (const e of this.local.exits) {
+      const tall = e.name.includes("Lift") || e.kind === "lift" || e.shut || e.keys?.length;
+      label((e.at.col + 0.5) * CELL, (e.at.row - (tall ? 1.6 : 0)) * CELL, barred(e, this.local.area) ? `${e.name} (barred)` : e.name, "#9cdcff");
+    }
   }
 
   private devTalk(id: string): void {
