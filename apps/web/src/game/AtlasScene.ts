@@ -4758,6 +4758,7 @@ export class AtlasScene extends Phaser.Scene {
         const hedge = !!this.local && tier.base !== "rock" && woods <= 3 && !walled;
         const k = (n: number): number => Math.round(((((Math.sin(c * 12.9898 + r * 78.233 + n) * 43758.5453) % 1) + 1) % 1) * 8 - 4);
         const id = (this.local && isForest(c, r) && !hedge && areaId(c + k(1), r + k(2))) || areaId(c, r);
+        const burg = this.local?.area === "burg" && id === "burg";
         // A wood's tile always shows its tree: a bare one would be a wall nobody can see.
         if (built.has(r * STRAT_COLS + c) && isLand(c, r) && !isForest(c, r)) continue;
         // The rock of the Underneath is bare: its dark is the point.
@@ -4773,6 +4774,18 @@ export class AtlasScene extends Phaser.Scene {
           if (hedge) {
             // Small trees along the line, not full ones piled into a wall; never bushes, which are walked over.
             decor("tree", (c + 0.4 + r01() * 0.2) * CELL, (r + 0.85) * CELL, 0.7);
+          } else if (burg) {
+            // Keep the tall canopy behind the verge so it cannot hide the road or the gate.
+            const verge = isWalkable(c, r - 1) || isWalkable(c, r - 2) || isWalkable(c, r - 3);
+            const grove = stand(c, r);
+            if (!verge && grove > 0.43) {
+              const pick = grove > 0.68 ? 1 : 0;
+              spot(c, r, `bigTree${pick}`, BIG_TREE[pick]!, 0).setTint(0xffccae);
+            } else {
+              const scale = isWalkable(c, r - 1) ? 0.5 : 0.75 + 0.35 * clump(c, r);
+              decor("tree", (c + 0.25 + r01() * 0.5) * CELL, (r + 0.7 + r01() * 0.3) * CELL, scale);
+            }
+            if (clump(c, r) > 0.64) decor("bush", (c + r01()) * CELL, (r + 0.95) * CELL, 0.85);
           } else if (groves(c, r)) {
             woodTree(c, r);
             if (r01() < 0.35) decor("tree", (c + r01()) * CELL, (r + 0.45) * CELL);
@@ -4879,6 +4892,7 @@ export class AtlasScene extends Phaser.Scene {
           }
           // A stump is too small to read as in the way: scenery, never a block.
           else if (id === "emberwood" && r01() < 0.35) spot(c, r, "prop_stump", PROP.stump!, 0);
+          else if (burg && (edgy || stand(c, r) < 0.85)) decor("bush", x, y, 0.6 + clump(c, r) * 0.5);
           else if (roll < chance * 0.6 && tier.base !== "rock") decor("bush", x, y, 0.75);
           // No stone against higher ground's edge, where it reads as stuck to it.
           else if (tier.base !== "rock" && !clearOfHigher(c, r)) continue;
