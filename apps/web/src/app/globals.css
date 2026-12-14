@@ -2510,9 +2510,9 @@ textarea {
 .compassDial.charted {
 	width: 170px;
 	height: 170px;
-	border: 1px solid rgb(233 226 207 / 0.45);
+	border: 1px solid #8a7a58;
 	background: #0b0c0f;
-	box-shadow: 0 0 0 1px rgb(11 12 15 / 0.5), 0 2px 10px rgb(0 0 0 / 0.45);
+	box-shadow: none;
 }
 
 /* The map is clipped to the dial; the svg over it is not, so the quest's ray can stand out past the rim. */
@@ -2552,6 +2552,13 @@ textarea {
 	position: absolute;
 	translate: -50% -50%;
 	border-radius: 50%;
+}
+
+.chartMark.trail {
+	width: 3px;
+	height: 3px;
+	background: #fff;
+	box-shadow: 0 0 0 1px rgb(42 26 5 / 0.55);
 }
 
 .chartMark.fire {
@@ -2600,7 +2607,7 @@ textarea {
 
 .chartQuest > span {
 	position: absolute;
-	top: -20px;
+	top: -10px;
 	left: 50%;
 	display: grid;
 	place-items: center;

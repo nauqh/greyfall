@@ -170,6 +170,11 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   const needle = useRef(0);
   if (vitals?.way !== undefined) needle.current += ((((vitals.way - needle.current) % 360) + 540) % 360) - 180;
   const chart = vitals?.chart;
+  const back = chart?.marks.find((m) => m.kind === "back");
+  const dx = chart && back ? (back.col + 0.5 - chart.col) * chart.px : 0;
+  const dy = chart && back ? (back.row + 0.5 - chart.row) * chart.px : 0;
+  const distance = Math.hypot(dx, dy);
+  const bearing = Math.atan2(dy, dx) * 180 / Math.PI + 90;
   // The captain's cursor turns the short way round too.
   const facing = useRef(0);
   if (chart) facing.current += ((((chart.heading - facing.current) % 360) + 540) % 360) - 180;
@@ -699,7 +704,10 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
                   <span className="chartWindow">
                   <span className="chart" style={{ width: chart.cols * chart.px, height: chart.rows * chart.px, translate: `${-chart.px * chart.col}px ${-chart.px * chart.row}px` }}>
                     <img src={chart.url} alt="" />
-                    {chart.marks.map((m) => (
+                    {chart.trail.map((p) => (
+                      <i key={`trail${p.col},${p.row}`} className="chartMark trail" style={{ left: (p.col + 0.5) * chart.px, top: (p.row + 0.5) * chart.px }} />
+                    ))}
+                    {chart.marks.map((m) => m.kind !== "back" && (
                       <i key={`${m.kind}${m.col},${m.row}`} className={`chartMark ${m.kind}`} style={{ left: (m.col + 0.5) * chart.px, top: (m.row + 0.5) * chart.px }} />
                     ))}
                     {goalNear && (
@@ -712,12 +720,19 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
                 )}
                 <svg viewBox="-20 -20 40 40" aria-hidden="true">
                   {!chart && <circle className="compassTicks" r="17" />}
+                  {back && distance > 17 && (
+                    <g transform={`rotate(${bearing}) translate(0 ${-Math.min(distance, 70) / 4.2})`}>
+                      {distance > 70 && <path fill="#ffedbe" d="M-1.2 -2L0 -3.2L1.2 -2Z" />}
+                      <circle r="2" fill="#245354" stroke="#ffedbe" strokeWidth=".28" />
+                      <path transform={`rotate(${-bearing})`} d="M-.5 -1.2L-1.2 -.5L-.5 .2M-1.1 -.5H.4A.75 .75 0 0 1 .4 1H0" stroke="#ffedbe" strokeWidth=".46" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+                    </g>
+                  )}
                   {vitals.way !== undefined && !goalNear && (
-                    // Over the map the way on is The Witcher 3's: a gold crescent hugging the rim, the task's mark on it, until
+                    // The gold pointer rides the rim with the task's mark until
                     // the goal is on the map.
                     <g style={{ rotate: `${needle.current}deg` }}>
                       {chart ? (
-                        <path className="chartRay" d="M-8.22 -18.45Q0 -26.75 8.22 -18.45A20.2 20.2 0 0 0 -8.22 -18.45Z" />
+                        <path className="chartRay" d="M-1.5 -22L0 -24.1L1.5 -22Z" />
                       ) : (
                         <>
                           <path className="compassHead" d="M0 -14 4.5 0H-4.5Z" />

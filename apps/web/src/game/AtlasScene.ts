@@ -437,7 +437,7 @@ export interface Vitals {
   way?: number;
   /** The minimap: the area drawn `px` pixels a tile, its size in tiles, its bonfires and ways out, where the captain
    *  stands on it to the half tile, and the tracked task's goal, all in the chart's own tiles. */
-  chart?: { url: string; px: number; cols: number; rows: number; marks: ChartMark[]; col: number; row: number; goal?: Cell; heading: number };
+  chart?: { url: string; px: number; cols: number; rows: number; marks: ChartMark[]; trail: Cell[]; col: number; row: number; goal?: Cell; heading: number };
   /** Writes to the save so far. */
   saves: number;
 }
@@ -445,7 +445,7 @@ export interface Vitals {
 export interface ChartMark {
   col: number;
   row: number;
-  kind: "fire" | "cold" | "exit";
+  kind: "fire" | "cold" | "exit" | "back";
 }
 
 export interface LevelView {
@@ -638,19 +638,16 @@ const COVER_ART: ReadonlySet<string> = new Set(["castle", "monastery", "barracks
 const CHART_PX = 5;
 /** Tiles the minimap runs on past the area's edge, each the edge tile's colour, as the game draws on its woods or sea. */
 const CHART_PAD = 20;
-/** What lies off the land, by the tier's base: the sea as the game draws it, the open sky, the rock of the Underneath. */
-const CHART_BASE: Record<AreaMap["base"], string> = { sea: WATER, sky: "#bfe0f0", rock: "#101018" };
+const CHART_BASE: Record<AreaMap["base"], string> = { sea: WATER, sky: "#bfe0f0", rock: "#1c2431" };
+// Shadow and highlight from each building set's roof.
+const ROOFS = {
+  blue: ["#4c5c8b", "#4795a7"],
+  red: ["#924159", "#de5454"],
+  yellow: ["#98694e", "#dcaa46"],
+  purple: ["#5c547e", "#a37096"],
+  black: ["#413e52", "#54667e"],
+} as const;
 
-/** A colour as "#rrggbb", each channel times `k`. */
-function shadeHex(hex: string, k: number): string {
-  const n = parseInt(hex.slice(1), 16);
-  const ch = (v: number): string => Math.min(255, Math.round(v * k)).toString(16).padStart(2, "0");
-  return `#${ch(n >> 16)}${ch((n >> 8) & 255)}${ch(n & 255)}`;
-}
-
-/** The area drawn small for the HUD's minimap, after The Witcher 3's corner map: each tile in the ground colour the
- *  game draws it in (`ground` gives a tileset's), woods a shade darker, a dark rim wherever ground meets water, woods or
- *  another height, and a town's streets and buildings. Bonfires and ways out are marked over it by the HUD. */
 function chart(local: AreaMap, ground: (tileset: number) => string): string {
   const k = CHART_PX;
   const P = CHART_PAD;
@@ -658,38 +655,108 @@ function chart(local: AreaMap, ground: (tileset: number) => string): string {
   [canvas.width, canvas.height] = [(STRAT_COLS + 2 * P) * k, (STRAT_ROWS + 2 * P) * k];
   const g = canvas.getContext("2d")!;
   g.translate(P * k, P * k);
-  const shade = groundColours(local);
   const rock = local.base === "rock";
   const open = (c: number, r: number): boolean => isLand(c, r) && !isForest(c, r);
-  // Once per tileset, not per cell: getPixel reads its canvas back, and on a canvas Phaser's pool hands out again that is
-  // a GPU readback each time (measured: 15s of getImageData on a second visit to an area).
+  const pen = new Phaser.Math.RandomDataGenerator(["chart"]);
+  const disc = (x: number, y: number, radius: number, colour: string) => {
+    g.fillStyle = colour;
+    g.beginPath();
+    g.arc(x, y, radius, 0, Math.PI * 2);
+    g.fill();
+  };
+  g.fillStyle = CHART_BASE[local.base];
+  g.fillRect(-P * k, -P * k, canvas.width, canvas.height);
+  const shade = groundColours(local);
+  // Reading a texture back from the GPU is expensive. Sample each tileset just once.
   const tones = new Map<number, string>();
   const tone = (i: number): string => tones.get(i) ?? tones.set(i, ground(i)).get(i)!;
+  const floor: { x: number; y: number; colour: string }[] = [];
   for (let r = -P; r < STRAT_ROWS + P; r++) {
     for (let c = -P; c < STRAT_COLS + P; c++) {
-      const [x, y] = [Phaser.Math.Clamp(c, 0, STRAT_COLS - 1), Phaser.Math.Clamp(r, 0, STRAT_ROWS - 1)];
-      const own = tone(shade[y]?.[x] ?? 4);
-      g.fillStyle = !isLand(x, y) ? CHART_BASE[local.base] : isForest(x, y) ? (rock ? "#16151a" : shadeHex(own, 0.62)) : own;
-      g.fillRect(c * k, r * k, k, k);
+      const col = Phaser.Math.Clamp(c, 0, STRAT_COLS - 1);
+      const row = Phaser.Math.Clamp(r, 0, STRAT_ROWS - 1);
+      const x = (c + 0.5) * k;
+      const y = (r + 0.5) * k;
+      if (open(col, row)) {
+        floor.push({ x, y, colour: tone(shade[row]?.[col] ?? 4) });
+        continue;
+      }
+      if (rock) {
+        // Short strata follow the cavern walls, leaving the depths unmarked.
+        const wall = open(col - 1, row) || open(col + 1, row) || open(col, row - 1) || open(col, row + 1);
+        if (!wall) continue;
+        g.strokeStyle = "#454452";
+        g.beginPath();
+        g.moveTo(x - 5, y + 6);
+        g.lineTo(x + 5, y - 6);
+        g.stroke();
+      } else if (isForest(col, row)) {
+        const u = x + pen.between(-1, 1);
+        const v = y + pen.between(-1, 1);
+        disc(u, v, 5, "#384633");
+        disc(u - 1, v - 1, 3.5, "#52603c");
+      }
     }
   }
+  // Round exposed corners but keep long banks straight and narrow paths connected.
+  const wash = (x: number, y: number, margin: number, colour: string) => {
+    g.fillStyle = colour;
+    g.beginPath();
+    g.roundRect(x - k / 2 - margin, y - k / 2 - margin, k + 2 * margin, k + 2 * margin, margin + 1);
+    g.fill();
+  };
+  for (const { x, y } of floor) wash(x, y, 3, rock ? "#344755" : "#82cdc0");
+  for (const { x, y, colour } of floor) wash(x, y, 1, colour);
   if (local.streets) {
-    g.fillStyle = "#d9c59a";
-    for (const t of local.roads) g.fillRect(t.col * k, t.row * k, k, k);
+    for (const t of local.roads) wash((t.col + 0.5) * k, (t.row + 0.5) * k, 0, "#c7a671");
   }
-  g.fillStyle = "#6b4a33";
-  for (const p of local.props) if (COVER_ART.has(p.art) && p.art !== "deadTree") for (const t of footprint(p)) g.fillRect(t.col * k, t.row * k, k, k);
-  // The rim: a line along each open tile's side that meets anything else, or a different height. Stairs join heights.
-  g.fillStyle = "rgba(12, 14, 18, 0.75)";
+  g.fillStyle = "rgba(242, 217, 159, 0.24)";
   for (let r = 0; r < STRAT_ROWS; r++) {
     for (let c = 0; c < STRAT_COLS; c++) {
-      if (!open(c, r)) continue;
-      const parts = (dc: number, dr: number): boolean => !open(c + dc, r + dr) || (level(c + dc, r + dr) !== level(c, r) && !isSlope(c, r) && !isSlope(c + dc, r + dr));
-      if (parts(0, -1)) g.fillRect(c * k, r * k, k, 1);
-      if (parts(0, 1)) g.fillRect(c * k, r * k + k - 1, k, 1);
-      if (parts(-1, 0)) g.fillRect(c * k, r * k, 1, k);
-      if (parts(1, 0)) g.fillRect(c * k + k - 1, r * k, 1, k);
+      if (!open(c, r) || isSlope(c, r)) continue;
+      const cliff = (x: number, y: number) => open(x, y) && !isSlope(x, y) && level(x, y) !== level(c, r);
+      if (cliff(c + 1, r)) g.fillRect((c + 1) * k - 1, r * k, 2, k);
+      if (cliff(c, r + 1)) g.fillRect(c * k, (r + 1) * k - 1, k, 2);
     }
+  }
+  const hall = new Path2D("M-6 -7H5V-2H0V1H-6Z");
+  const ridge = new Path2D("M-6 -7H5L3 -5H-4V-1L-6 1Z");
+  const cottage = new Path2D("M-5 -5L-2 -7H4L5 -2L2 0H-4Z");
+  const pitch = new Path2D("M-5 -5L-2 -7H4L1 -4L-4 -3Z");
+  const hull = new Path2D("M-5 -1Q-1 -5 6 -1Q0 2 -5 -1Z");
+  for (const p of local.props) {
+    const feet = ["tree", "rock", "bush", "waterRock"].includes(p.art);
+    g.save();
+    g.translate((p.col + (feet ? 0 : 0.5)) * k, (p.row + (feet ? 0 : 0.95)) * k);
+    const roof = p.color ? ROOFS[p.color] : ["#74514b", "#bd8a59"] as const;
+    if (p.art === "boat") {
+      g.rotate(p.flip ? -0.6 : 0.6);
+      g.fillStyle = "#8d6857";
+      g.fill(hull);
+    } else if (p.art === "tree" || p.art === "deadTree" || p.art === "bush") {
+      const radius = p.art === "bush" ? 2 : 4;
+      disc(1, 0, radius, "#383b28aa");
+      disc(-1, -1, radius, "#475331cc");
+      disc(-2, -2, radius / 2, "#717344");
+    } else if (p.art === "cave" || p.art === "goldMine") {
+      disc(0, -2, 4, "#5b4b39");
+      disc(0, -1, 3, "#332a21");
+    } else if (/tower|castle/i.test(p.art)) {
+      disc(0, -3, 4, roof[0]);
+      disc(-1, -4, 2.5, roof[1]);
+    } else if (COVER_ART.has(p.art) && p.art !== "trollDead") {
+      const small = p.art === "house1" || p.art.endsWith("Hut");
+      g.scale(p.flip || p.art === "house3" ? -1 : 1, 1);
+      g.fillStyle = roof[0];
+      g.fill(small ? cottage : hall);
+      g.fillStyle = roof[1];
+      g.fill(small ? pitch : ridge);
+    } else if (p.art === "sconce" || p.art === "flame") {
+      disc(0, -1, 1.5, "#e3aa59");
+    } else if (p.art !== "steam" && p.art !== "goldStone") {
+      disc(0, -1, 1.7, feet ? "#55534a" : "#644832");
+    }
+    g.restore();
   }
   return canvas.toDataURL();
 }
@@ -1295,6 +1362,8 @@ export class AtlasScene extends Phaser.Scene {
   /** The tracked task's area, kept across crossings (the page sets it), and the compass's goal cached for this area. */
   private wayTo: AreaId | null = null;
   private wayKey = "";
+  private trailKey = "";
+  private trail: Cell[] = [];
   private wayAt: Cell | null = null;
   private wayExit: Exit | null = null;
   private dev = false;
@@ -1360,6 +1429,7 @@ export class AtlasScene extends Phaser.Scene {
     this.parryAt = this.pressAt = -1e9;
     this.armoured = 0;
     this.vitalsKey = "";
+    this.trailKey = "";
     this.combo = 0;
     this.folk = [];
     this.talk = null;
@@ -1587,8 +1657,8 @@ export class AtlasScene extends Phaser.Scene {
       this.spawn = near;
       for (const p of local.props) if (COVER_ART.has(p.art)) for (const c of footprint(p)) this.cover.add(`${c.col},${c.row}`);
       for (const k of solidCells(local)) this.solid.add(k);
-      const hex = (key: string, x: number, y: number): string => `#${(this.textures.getPixel(x, y, key, "__BASE")?.color ?? 0x5a8a3a).toString(16).padStart(6, "0")}`;
-      this.chart = { url: chart(local, (i) => hex(`tilesetC${i}`, 80, 80)), marks: [...local.fires.map((f) => ({ col: f.col + CHART_PAD, row: f.row + CHART_PAD, kind: "fire" as const })), ...local.exits.map((e) => ({ col: e.at.col + CHART_PAD, row: e.at.row + CHART_PAD, kind: "exit" as const }))] };
+      const ground = (i: number) => `#${(this.textures.getPixel(80, 80, `tilesetC${i}`, "__BASE")?.color ?? 0x5a8a3a).toString(16).padStart(6, "0")}`;
+      this.chart = { url: chart(local, ground), marks: [...local.fires.map((f) => ({ col: f.col + CHART_PAD, row: f.row + CHART_PAD, kind: "fire" as const })), ...local.exits.map((e) => ({ col: e.at.col + CHART_PAD, row: e.at.row + CHART_PAD, kind: e === back && !rest ? "back" as const : "exit" as const }))] };
       for (const p of local.props) this.baseOf(p);
       const { shield, fire: alight } = CLASSES[this.cls];
       const healing = maxFlasks() > 0;
@@ -6396,7 +6466,18 @@ export class AtlasScene extends Phaser.Scene {
         // A jump of more than two tiles is a new map or a lift, not a step: start again from there, still facing as before.
         if (moved > 2 * CELL) Object.assign(h, { x, y });
         else if (moved > 6) Object.assign(h, { deg: (Math.round(Phaser.Math.RadToDeg(Math.atan2(x - h.x, -(y - h.y))) / 15) * 15 + 360) % 360, x, y });
+        if (this.chart && goal) {
+          const at = this.hero.at;
+          const key = `${at.col},${at.row}:${goal.col},${goal.row}:${this.locked.size},${this.sealed.size},${this.broken.size}`;
+          if (this.trailKey !== key) {
+            this.trailKey = key;
+            const path = findRoute(at, (c) => tileDistance(c, goal) <= 1, (c) => this.shut(c));
+            this.trail = (path ?? []).slice(0, 24).flatMap((c, i) =>
+              i % 2 === 0 && i >= 2 && tileDistance(c, goal) > 2 ? [{ col: c.col + CHART_PAD, row: c.row + CHART_PAD }] : []);
+          }
+        }
         if (this.chart) v.chart = {
+            trail: goal ? this.trail : [],
             ...this.chart,
             marks: this.chart.marks.map((m) => (m.kind === "fire" && this.unlit.has(this.fireKey({ col: m.col - CHART_PAD, row: m.row - CHART_PAD })) ? { ...m, kind: "cold" } : m)),
             heading: h.deg,
@@ -6407,7 +6488,7 @@ export class AtlasScene extends Phaser.Scene {
             row: Math.round((2 * this.hero.s.y) / CELL) / 2 + CHART_PAD,
             ...(goal && { goal: { col: goal.col + CHART_PAD, row: goal.row + CHART_PAD } }),
           };
-        const key = `${v.hp},${v.max},${v.stamina},${v.staminaMax},${v.fire},${v.way},${v.saves},${v.chart?.url.length},${v.chart?.col},${v.chart?.row},${v.chart?.heading},${this.unlit.size},${goal?.col},${goal?.row}`;
+        const key = `${v.hp},${v.max},${v.stamina},${v.staminaMax},${v.fire},${v.way},${v.saves},${v.chart?.url.length},${v.chart?.col},${v.chart?.row},${v.chart?.heading},${this.unlit.size},${goal?.col},${goal?.row},${this.trailKey}`;
         if (key !== this.vitalsKey) {
           this.vitalsKey = key;
           this.hooks.onVitals?.(v);
