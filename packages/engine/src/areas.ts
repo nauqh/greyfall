@@ -1571,13 +1571,13 @@ function burg(): AreaMap {
     "TTT.....www^^4444444444444^^www####..............................^4444^^^wwwww^^44444444.TTT",
     "TTT.....^^^^{4444444444444}^^^^####..............................^4444}^^^^^^^^{44444444.TTT",
     "TTT...##^^^^^^^^^^^^^^^^^^^^^^^####..............................^^^^^^^^^^^^^^^^^^^^###.TTT",
-    "TTT...##^^^^^^^^^^^^^^^^^^^^^^^####..........................####^^^^^^^^^^^^^^^^^^^^###.TTT",
-    "TTT...##^^^^^^^^^^^^^^^^^^^^^^^####..........................####^^^^^^^^^^^^^^^^^^^^###.TTT",
-    "TTT...#[^^^^^^^^^^^^^^^^^^^^^^^]###..........................###[^^^^^^^^^^^^^^^^^^^^]##.TTT",
-    "TTT...###^^^^^#########^^^^#######.......................#############^^^^^^############.TTT",
-    "TTT...###^^^^^]########^^^^#######.......................#############^^^^^^############.TTT",
-    "TTT...###.....#########....#######.......................#############......############.TTT",
-    "TTT..<###.....#########....#######>.....................<#############>....<############.TTT",
+    "TTT...##^^^^^^^^^^^^^^^^^^^^^^^####..####....................####^^^^^^^^^^^^^^^^^^^^###.TTT",
+    "TTT...##^^^^^^^^^^^^^^^^^^^^^^^####.#######..........###.....####^^^^^^^^^^^^^^^^^^^^###.TTT",
+    "TTT...#[^^^^^^^^^^^^^^^^^^^^^^^]###.########......#######....###[^^^^^^^^^^^^^^^^^^^^]##.TTT",
+    "TTT...###^^^^^#########^^^^#######..########.....#####################^^^^^^############.TTT",
+    "TTT...###^^^^^]########^^^^#######.<########.....#####################^^^^^^############.TTT",
+    "TTT...###.....#########....#######..########>...<########.############......############.TTT",
+    "TTT..<###.....#########....#######>...####.......######...############>....<############.TTT",
     "TTT.......................................................................................TT",
     "TTT.......................................................................................TT",
     "TTT.....T......TTTT....TT........TT.T..TT...........TTT.......TTTT..........TTTTTTT....TT..T",
@@ -1585,13 +1585,19 @@ function burg(): AreaMap {
   ];
   stamp(t, BURG.map((l) => l.replace(/T/g, ".")), 2, 2);
   BURG.forEach((l, r) => [...l].forEach((ch, c) => ch === "T" && t.put(c + 2, r + 2, "T")));
-  t.bridge({ col: 40, row: 41 }, { col: 40, row: 49 }, 3);
-  t.bridge({ col: 64, row: 41 }, { col: 64, row: 49 }, 3);
+  // The two crossings carry the same street around both banks, from the market to the square.
+  for (const c of [40, 64]) {
+    t.bridge({ col: c, row: 41 }, { col: c, row: 49 }, 3);
+    t.lane([c, 38], [c, 49]);
+    for (const r of [42, 46]) for (const side of [-1, 1]) prop("sconce", c + side, r, pinned);
+  }
+  t.lane([40, 38], [64, 38]);
+  t.lane([40, 49], [48, 49], [48, 52], [54, 52], [54, 51], [64, 51], [64, 49]);
+  t.track([28, 59], [48, 59]);
   edgeWay(t, { col: 48, row: 61 }, { col: 48, row: 62 });
   edgeWay(t, { col: 52, row: 2 }, { col: 52, row: 1 }, 3);
   edgeWay(t, { col: 6, row: 20 }, { col: 1, row: 20 });
-  // Paved where the Burg lived: Market Row to the water, the Upper Street, the back lane, and a lane at the
-  // doors of every row of houses, so each house opens onto a way.
+  // Reserve the streets through the woods. Highward strips the paving when it joins the wards.
   t.road([48, 61], [48, 47]);
   t.road([31, 11], [71, 11]);
   t.lane([33, 24], [66, 24]);
@@ -1604,33 +1610,34 @@ function burg(): AreaMap {
   t.lane([45, 42], [63, 42]);
   t.lane([65, 40], [65, 38], [88, 38]);
 
-  // The Burg Gate, a tower either side of the road, the turned watch on each; lanterns in pairs up Market Row, its
-  // houses in a row down each side, the thieves working the street, and the gallows tree on its square.
+  // The turned watch above the gate, lanterns up Market Row and the gallows tree on its square.
   for (const c of [45, 50]) {
     prop("tower", c, 60, home);
     who("archer", c, 60.25, { ...black, perch: 1.85 });
   }
-  for (const r of [52, 55, 58]) for (const c of [47, 50]) prop("sconce", c, r);
-  for (const r of [53, 56]) {
-    prop(["house1", "house3", "house2"][r % 3]!, 45, r, home);
-    prop(["house2", "house1", "house3"][r % 3]!, 51, r, home);
+  for (const r of [50, 58]) for (const c of [47, 50]) prop("sconce", c, r, pinned);
+  // The hall court opens west to the Shambles. Across the cartway the watch yard joins the Rookery.
+  prop("barracks", 41, 54, home);
+  prop("tower", 44, 54, home);
+  grey(42, 56, { act: "carry", to: { col: 46, row: 51 } });
+  prop("archery", 55, 55, home);
+  prop("tower", 52, 55, home);
+  who("archer", 52, 55.25, { ...black, perch: 1.85 });
+  for (const [c, r, roof] of [[43, 48, 1], [57, 50, 1], [58, 47, 3]] as const) {
+    prop(`house${roof}`, c, r, home);
   }
-  prop("goldStone", 49, 49);
-  // The market square at the street's head by the water, where the Burg brought its goods: each seller behind what
-  // they sell, the meat and hides carried in from the Shambles and the tanneries, the mill's wood, pigs penned for
-  // sale, and buyers going stall to stall with their coin.
-  prop("meat", 42.6, 47.6, pinned);
-  grey(42, 47, { flip: false });
-  prop("woodPile", 42.6, 50.6, pinned);
-  grey(42, 50, { flip: false });
+  prop("tree", 41.4, 59.6, { scale: 1.3, fixed: true });
+  prop("tree", 55.4, 47.6, pinned);
+  // Sellers at the foot of the hall, opposite the pig pen. Buyers cross the street between them.
+  grey(46, 48, { flip: false });
+  grey(46, 51, { flip: false });
   t.fences.push({ col: 51, row: 48, w: 4, h: 4, gate: 1 });
   for (const [c, r] of [[52, 49], [53, 50]] as const) who("pig", c, r);
   grey(50, 49, { flip: true });
-  grey(44, 49, { act: "gold", to: { col: 50, row: 51 } });
-  grey(50, 47, { act: "gold", to: { col: 44, row: 51 }, flip: true });
+  grey(45, 50, { act: "gold", to: { col: 50, row: 51 } });
+  grey(50, 47, { act: "gold", to: { col: 46, row: 52 }, flip: true });
   prop("deadTree", 53, 60.4, { scale: 1.3, fixed: true });
   for (const [c, r] of [[52, 60], [53, 61]] as const) prop("skullSpike", c, r, pinned);
-  prop("bones", 51, 61);
   who("thief", 48, 51, { to: { col: 48, row: 56 } });
   who("thief", 49, 54, { to: { col: 49, row: 48 } });
   // Lanternport's traders come back up once the Warlord is dead.
@@ -1645,7 +1652,7 @@ function burg(): AreaMap {
   t.fences.push({ col: 29, row: 55, w: 5, h: 2, gate: 1 });
   for (const [c, r] of [[30, 55], [32, 56]] as const) who("sheep", c, r);
   grey(28, 56, { act: "knife" });
-  grey(30, 52, { act: "meat", to: { col: 44, row: 48 } });
+  grey(30, 52, { act: "meat", to: { col: 46, row: 49 } });
   prop("deadTree", 13, 54.4, { scale: 1.2, fixed: true });
   prop("tower", 16, 48, home);
   who("archer", 16, 48.25, { ...black, perch: 1.85 });
@@ -1656,8 +1663,15 @@ function burg(): AreaMap {
   who("archer", 88, 48.25, { ...black, perch: 1.85 });
   who("thief", 59, 59, { to: { col: 82, row: 59 } });
 
-  // The bridges, each held at its north end by a man of the watch who turned.
+  // The watch houses stand upstream of the bridge mouths. The traders face them across the water.
+  for (const c of [37, 67]) prop("tower", c, 40, home);
   for (const c of [39, 65]) who("spear", c, 40);
+  for (const [c, r, roof] of [
+    [32, 39, 2], [39, 37, 1], [43, 37, 3], [47, 37, 2],
+    [55, 37, 1], [59, 37, 3], [63, 37, 2], [61, 49, 3],
+  ] as const) prop(`house${roof}`, c, r, home);
+  grey(42, 39, { act: "carry", to: { col: 42, row: 49 } });
+  grey(62, 50, { act: "gold", to: { col: 62, row: 39 }, flip: true });
   const notes: Note[] = [
     { at: { col: 48, row: 56 }, text: "Thieves in the stalls." },
     { at: { col: 48, row: 47 }, text: "Too deep to wade. Find a bridge." },
@@ -1666,9 +1680,9 @@ function burg(): AreaMap {
   // The tanneries: the tanners' row behind their soaking pond, its lane on to the west bridge, and the tanners carrying
   // the hides over it down to the market that buys nothing.
   for (const c of [10, 14, 18, 22]) prop(["house3", "house1", "house2"][c % 3]!, c, 36, home);
-  grey(23, 41, { act: "meat", to: { col: 44, row: 47 } });
-  grey(24, 38, { act: "meat", to: { col: 44, row: 48 }, flip: true });
-  grey(9, 40, { act: "meat", to: { col: 45, row: 47 } });
+  grey(23, 41, { act: "meat", to: { col: 46, row: 47 } });
+  grey(24, 38, { act: "meat", to: { col: 47, row: 48 }, flip: true });
+  grey(9, 40, { act: "meat", to: { col: 45, row: 50 } });
   // Under the square, the creekside houses in a row along the bank, their lane on to the east bridge.
   for (const c of [46, 50, 54, 58]) prop(["house1", "house2", "house3"][c % 3]!, c, 41, home);
   who("skull", 47, 42, { to: { col: 59, row: 42 } });
@@ -1796,7 +1810,18 @@ function burg(): AreaMap {
     { name: "The Garrison", at: { col: 78, row: 19 }, levels: [2], palette: [4, 3], dress: "greyfall", decor: 1 },
     { name: "The Crest", at: { col: 52, row: 4 }, levels: [3], palette: [4, 3, 2], dress: "greyfall", decor: 1 },
   ];
-  const tier = t.finish({}, [{ col: 48, row: 60 }]);
+  // Ridge groves above the streets, where lowland woods would cut holes in the terraces.
+  for (const [c, r] of [
+    [36, 7], [61, 9], [76, 13], [87, 22], [74, 28],
+    [9, 12], [25, 13], [13, 20], [30, 25], [58, 29],
+    [10, 49], [23, 49], [28, 51], [18, 58], [40, 52],
+    [57, 54], [69, 49], [84, 49], [83, 54], [66, 58],
+  ] as const) {
+    prop("tree", c, r, { ...pinned, scale: 1.4 });
+    prop("tree", c + 1.3, r + 0.7, pinned);
+    prop("bush", c - 1, r + 1, pinned);
+  }
+  const tier = t.finish({ burg: 0.18 }, [{ col: 48, row: 60 }]);
   return { ...tier, area: "burg", entry: { col: 48, row: 60 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], streets: true, notes };
 }
 
@@ -5775,7 +5800,7 @@ function seated(m: AreaMap): AreaMap {
 function highward(): AreaMap {
   const fog = [...[8, 9, 10].map((col) => ({ col, row: 50 })), ...[86, 87, 88].map((row) => ({ col: 20, row }))];
   const ways = ["The Ladder", "The Sally Port"];
-  const outer = annex(annex(frayed(unframed(burg())), lifted(ramparts(), 2), 2, -47, [], ways), lifted(bullwall(), 2), 91, -2, fog, ways);
+  const outer = annex(annex(burg(), lifted(ramparts(), 2), 2, -47, [], ways), lifted(bullwall(), 2), 91, -2, fog, ways);
   const belfryOn = annex(frayed(unframed(chapel())), belfry(), 40, -28, [10, 11, 12, 13].map((row) => ({ col: 24, row })), ["The Bell Stair"]);
   const ward = annex(outer, belfryOn, 121, 33, [], [...ways, "The Bell Stair"], { ward: "chapel", weight: 1.3 });
   const whole = annex(ward, frayed(unframed(keepArea())), -64, 38, [], [...ways, "The Bell Stair"], { ward: "keep", weight: 2.1 });
@@ -5821,15 +5846,21 @@ export const MAPPED_AREAS = Object.keys(BUILT) as AreaId[];
 const made = new Map<AreaId, AreaMap>();
 
 /** Areas up on the hill or deep in the wood, not on the shore: the sea round them is woods instead. */
-const HILL: ReadonlySet<AreaId> = new Set(["throne", "peak"]);
+const HILL: ReadonlySet<AreaId> = new Set(["throne", "peak", "burg"]);
 
 /** Every tile of open sea reached from the map's edge (above row `top`, if given) turned to woods of the nearest
  *  district's kind; a pond stays water. */
 function wooded(m: AreaMap, top = Infinity): AreaMap {
   const rows = m.island.rows.map((l) => [...l]);
   const queue: Cell[] = [];
+  const fringe = noise("burg:forest", 4);
   const take = (col: number, row: number): void => {
     if (rows[row]?.[col] !== "~" || row >= top) return;
+    // The forest follows the Burg's slopes, stopping at the creek and the neighbouring wards.
+    if (m.area === "burg") {
+      const x = col - m.entry.col, y = row - m.entry.row;
+      if (Math.abs(x) > 51 + 5 * fringe(row, col) || Math.abs(y + 16 + 2 * fringe(col, row)) < 3) return;
+    }
     rows[row]![col] = "T";
     queue.push({ col, row });
   };
