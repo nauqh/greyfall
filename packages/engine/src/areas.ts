@@ -1045,31 +1045,31 @@ function keepArea(): AreaMap {
     "TTTTTTT^^^^^44444444444444455555544444444444444^TTTTTTTTTTTTTTTT",
     "TTTTTT^^^^^^4444^^^^444444444444444444444^^^444^^^TTTTTTTTTTTTTT",
     "TTTTTT^44^^^4444^^^^^^4444^^^^^^^^4444^^^^^^44444^^^TTTTTTTTTTTT",
-    "TTTTT^^4444^^444^^^^^{4444}^^^^^^{4444}^^^^^44444^^^^TTTTTTTTTTT",
-    "TTTTT^^4444^^444^^^^^^^^^^^^^^^^^^^^^^^^^^^444444^^^^TTTTTTTTTTT",
-    "TTTT^^44444^^4444^^^^^^^^^^^^^^^^^^^^^^^^^^444444^^^^^^TTTTTTTTT",
-    "TTTT^^44444^^^444^^^^^^^^^^^^^^^^^^^^^^^^^^444444^^^^^^TTTTTTTTT",
-    "TTTT^^^4444^^^444^^^^^^^^^^^^^^^^^^^^^^^^^^^444^^^^^^^^^TTTTTTTT",
-    "TTTTT^^4444}^^44^^^^^^^^^^^^^^^^^^^^^^^^^^^^444^^^^^^^^^^TTTTTTT",
+    "TTTTT^^4444^^44444^^^{4444}^^^^^^{4444}^^^^^44444^^^^TTTTTTTTTTT",
+    "TTTTT^^4444^^4444444^^^^^^^^^^^^^^^^^^^^444444444^^^^TTTTTTTTTTT",
+    "TTTT^^44444^^44444444^^^^^^^^^^^^^^^^^^4444444444^^^^^^TTTTTTTTT",
+    "TTTT^^44444^^^4444444^^^^^^^^^^^^^^^^^^4444444444^^^^^^TTTTTTTTT",
+    "TTTT^^^4444^^^4444444}^^^^^^^^^^^^^^^^{44444444^^^^^^^^^TTTTTTTT",
+    "TTTTT^^4444}^^44444^^^^^^^^^^^^^^^^^^^^^^^^^444^^^^^^^^^^TTTTTTT",
     "TTTTT^^^^^^^^444^^^^^^^^^^^^^^^^^^^^^^^^^^^^444^^^^^^^^^^TTTTTTT",
     "TTTT^^^^^^^^^444^^^^4444^^^^^^^^^^^4444^^^^^444^^^^^^^^^^^TTTTTT",
     "TTTT^^^^^^^^^444444444444444^^^4444444444444444^^^^^^^^^^^TTTTTT",
     "TTT^^^^^^^^^^444444444444444^^^4444444444444444^^^^^^^^^^^TTTTTT",
     "TTT^^^^^^^^^{444444444444444^^^4444444444444444}^^^^^^^^^^^TTTTT",
-    "TTT^^^^44^^^^^^^^^4444^^^^^^^^^^^^^^4444^^^^^^^^^^^^^^^^^^^TTTTT",
-    "TTTT^^4444444444^^4444^^^^^^^^^^^^^^4444^^^^^^^^^^^^^^^^^^^TTTTT",
-    "TTTT^44444444444^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^TTTTT",
-    "TTT^{44444444444^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^TTTT",
-    "TTT^^^4444444444}^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^TTT",
-    "TTTT^^^^^##^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^TTT",
+    "TTT^^^^44^^^^^^^^^4444^^4444^^^4444^4444^^^^^^^^^^^^^^^^^^^TTTTT",
+    "TTTT^^4444444444^^4444^^^444^^^444^^4444^^^^^^^^^^^^^4444^^TTTTT",
+    "TTTT^44444444444^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^4444444^TTTTT",
+    "TTT^{44444444444^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^44444444^^TTTT",
+    "TTT^^^4444444444}^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^444444444^^TTT",
+    "TTTT^^^^^##^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^{44444444^^^TTT",
     "TTTT^^^^^##########^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^TTT",
     "TTTTT^^^##########[^^^^^^^^^^^^^##^^^^^^^^^^^^^^^^^^^^^^^^^^^TTT",
     "TTTTT^^^############^^^^^^^^^^^########^^^^^^^^##^^^^^^^^^^^^TTT",
-    "TTTTTT##############^^^^^^^^^^########[^^^^^^^########^^^^^^^TTT",
-    "TTTTTT#############^^^^^^^^^^^^#########^^^^^#########^^^^^^TTTT",
-    "TTTTTTT############^^^^^^^####^########^^^^^^^########^^^^^TTTTT",
-    "TTTTTTTT########^^^^^^^^^^]############^^^^^^^]#######^^^^^TTTTT",
-    "TTTTTTTT#######[^^^^^###############^^^^^################TTTTTTT",
+    "TTTTTT##############^^^^^^^^^^########[^^^^^^^########^444^^^TTT",
+    "TTTTTT#############^^^^^^^^^^^^#########^^^^^#########4444^^TTTT",
+    "TTTTTTT############^^^^^^^####^########^^^^^^^########4444}^TTTT",
+    "TTTTTTTT########^^^^^^^^^^]############^^^^^^^]#######4444^^TTTT",
+    "TTTTTTTT#######[^^^^^###############^^^^^#############^^^^^^TTTT",
     "TTTTTTTTT#########%%%####################%%#############TTTTTTTT",
     "TTTTTTTTTTT######%%%%%##################%%%%##########TTTTTTTTTT",
     "TTTTTTTTTTTTT#####%%%####################%%########TTTTTTTTTTTTT",
@@ -1088,11 +1088,13 @@ function keepArea(): AreaMap {
 
   // The barbican: a tower either side of the road, one of Corwin's boys on the north one watching the Burg's road,
   // a guard walking the gate, the porters' lodges behind, lanterns in pairs in to the square.
-  for (const r of [26, 32]) prop("tower", 55, r, wall);
-  who("archer", 55, 26.25, { ...blue, perch: 1.85 });
+  for (const r of [26, 33]) prop("tower", 56, r, { ...wall, scale: 1.3 });
+  who("archer", 56, 26.25, { ...blue, perch: 2.4 });
+  prop("barracks", 52, 26, wall);
   who("lancer", 58, 28, { ...blue, to: { col: 58, row: 30 } });
-  for (const [c, art] of [[50, "house2"], [53, "house3"]] as const) prop(art, c, 26, wall);
-  for (const [c, r] of [[51, 28], [51, 31], [41, 27], [41, 30], [33, 23], [33, 27]] as const) prop("sconce", c, r);
+  prop("house2", 47, 25, wall);
+  for (const r of [28, 30]) prop("sconce", 56, r, pinned);
+  for (const [c, r] of [[51, 28], [51, 31], [41, 27], [41, 30], [27, 25], [31, 25]] as const) prop("sconce", c, r);
   // The Stable Yard sunk by the gate, empty since the horses rode for Kingsrest: the stalls in a row, the pen, a boy
   // hauling hay from stall to stall for no horse.
   [47, 50].forEach((c) => prop("house1", c, 34, wall));
@@ -1137,21 +1139,31 @@ function keepArea(): AreaMap {
 
   // The ring of wall: towers at its corners and either side of the inner gate, the boys on the gate's.
   for (const [c, r] of [[13, 20], [45, 20], [12, 10], [46, 14]] as const) prop("tower", c, r, wall);
-  for (const c of [26, 31]) {
-    prop("tower", c, 21, wall);
-    who("archer", c, 21.25, { ...blue, perch: 1.85 });
+  for (const c of [26, 32]) {
+    prop("tower", c, 22, { ...wall, scale: 1.3 });
+    who("archer", c, 22.25, { ...blue, perch: 2.4 });
   }
   // The courtyard: the Keep's fire under the great oak, Corwin's lances at drill, lanterns up both landings.
   t.fires.push({ col: 29, row: 14 });
   prop("tree", 33, 15, { scale: 1.6, fixed: true });
   for (const [c, r] of [[21, 13], [26, 13], [33, 13], [38, 13]] as const) prop("sconce", c, r);
-  prop("archery", 41, 17, wall);
+  // The galleries join the wall-walk above the drill, with stairs down into the court.
+  prop("barracks", 17, 14, wall);
+  prop("tower", 19, 14, wall);
+  prop("archery", 42, 15, wall);
+  prop("tower", 40, 14, wall);
+  for (const c of [22, 36]) prop("barracks", c, 21, wall);
   for (const [c, r] of [[19, 17], [37, 16]] as const) who("lancer", c, r, { ...blue, act: "drill", to: { col: c + 2, row: r } });
   // The hall on its rock, the bergfried beside it, the buttery, two guards at an empty door.
-  prop("castle", 29, 6, wall);
-  prop("tower", 34, 5, { ...wall, scale: 1.4 });
-  prop("house3", 25, 5, wall);
+  prop("castle", 29, 6, { ...wall, scale: 1.45 });
+  prop("tower", 34, 5, { ...wall, scale: 1.7 });
+  prop("tower", 24, 5, { ...wall, scale: 1.25 });
+  prop("house3", 20, 6, wall);
+  prop("barracks", 39, 6, wall);
+  for (const c of [25, 34]) prop("sconce", c, 9, pinned);
   for (const c of [27, 32]) who("lancer", c, 9, blue);
+  // The two stair turrets frame the hall from the courtyard below.
+  for (const c of [23, 35]) prop("tower", c, 11, wall);
   // The wall-walk: the Watch Lift's winding tower at its west end, the lookout at its east, the Sally Port's stair
   // down through the lookout's tower.
   prop("tower", 14, 4, wall);
