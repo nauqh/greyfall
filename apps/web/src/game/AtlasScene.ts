@@ -1498,12 +1498,15 @@ export class AtlasScene extends Phaser.Scene {
       const dir = `Units/${COLOR_DIR[d.color]} Units/`;
       const act = d.kind === "pawn" && d.act ? PAWN_ACT[d.act] : undefined;
       const drill = d.act === "drill" ? DRILL[d.kind] : undefined;
+      const back = d.returnAct && PAWN_ACT[d.returnAct];
+      const work = d.returnAct ? back?.idle ?? k.idle : act?.work ?? drill;
+      const haul = d.returnAct ? back?.move ?? k.move : act?.haul;
       const art = (file: string): Art => ({ key: `${d.color}_${file}`, file: dir + file });
       return {
         idle: art(act?.idle ?? k.idle),
         move: art(act?.move ?? k.move),
-        ...((act?.work ?? drill) && { work: art((act?.work ?? drill)!) }),
-        ...(act?.haul && { haul: art(act.haul) }),
+        ...(work && { work: art(work) }),
+        ...(haul && { haul: art(haul) }),
         frame: k.frame,
         anchor: k.anchor,
         scale: d.scale ?? 1,
@@ -5347,7 +5350,7 @@ export class AtlasScene extends Phaser.Scene {
     const points = cells.map((c) => ({ x: (c.col + 0.5) * CELL, y: (c.row + 0.75) * CELL }));
     const reach = points.reduce((m, p) => Math.max(m, Math.abs(p.x - x), Math.abs(p.y - y)), 0);
     // The woodyard's carrier goes anywhere in the area.
-    const carrier = d.act === "carry";
+    const carrier = d.act === "carry" && !d.to;
     this.track(s, carrier ? 200 * CELL : points.length > 1 ? reach + 64 : 0);
     if (points.length < 2 && !carrier) return;
     const speed = look.swim ? 45 : 80;
@@ -5429,7 +5432,7 @@ export class AtlasScene extends Phaser.Scene {
       wait();
       return;
     }
-    if (work && haul && d.to) {
+    if (work && haul && d.to && !d.returnAct && d.act !== "carry") {
       const inside = d.act ? PAWN_ACT[d.act]?.inside : false;
       // A woodcutter: out to its tree, chop while it shakes, the logs carried home, a rest, and out again.
       const [tx, ty] = [(d.to.col + (d.flip ? -0.375 : 1.375)) * CELL, (d.to.row + 0.6) * CELL];
@@ -5474,10 +5477,11 @@ export class AtlasScene extends Phaser.Scene {
       this.time.delayedCall(Math.random() * 3000, trip);
       return;
     }
-    const walk = (way: { x: number; y: number }[]): void =>
-      go(way, look.move?.key, () => {
-        this.loop(s, look.idle.key);
-        this.time.delayedCall(1500 + Math.random() * 3000, () => walk([...way].reverse()));
+    // Routed porters collect at a fixed stop, not at whichever log pile fills first.
+    const walk = (way: { x: number; y: number }[], returning = false): void =>
+      go(way, returning && haul ? haul.key : look.move?.key, () => {
+        this.loop(s, !returning && work ? work.key : look.idle.key);
+        this.time.delayedCall(1500 + Math.random() * 3000, () => walk([...way].reverse(), !returning));
       });
     this.time.delayedCall(Math.random() * 3000, () => walk(points));
   }

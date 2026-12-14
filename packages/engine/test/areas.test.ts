@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { FLYING, MAPPED_AREAS, NPCS, STRAT_COLS, canStep, clearOfHigher, SEA_KINDS, areaMap, cellKey, edges, footprint, illSeated, isSlope, isWalkable, level, solidCells, stairLean, stairsUnderHigh, stepsFrom, sunkWoods, unreached, useIsland, walked, type AreaId, type AreaMap, type Cell } from "../src/index.ts";
+import { FLYING, FOES, MAPPED_AREAS, NPCS, tileDistance, STRAT_COLS, canStep, clearOfHigher, SEA_KINDS, areaMap, cellKey, edges, findPath, footprint, illSeated, isSlope, isWalkable, level, shown, solidCells, stairLean, stairsUnderHigh, stepsFrom, sunkWoods, unreached, useIsland, walked, type AreaId, type AreaMap, type Cell } from "../src/index.ts";
 
 const reach = walked;
 
@@ -23,6 +23,61 @@ it.each(MAPPED_AREAS)("leaves every way out, fire, note and dweller of %s in rea
   for (const n of m.notes ?? []) expect(byOne(n.at), `${id} note ${n.at.col},${n.at.row}`).toBe(true);
   for (const n of NPCS.flatMap((x) => [{ id: x.id, area: x.area, at: x.at }, ...(x.later ?? []).map((s) => ({ id: x.id, area: s.area, at: s.at }))])) {
     if (n.area === id && n.at) expect(byOne(n.at), `${id} ${n.id}`).toBe(true);
+  }
+});
+
+it("keeps Highward's porters on fixed routes and changes traders when the Warlord falls", () => {
+  const m = areaMap("burg");
+  useIsland(m.island);
+  const posts = solidCells(m);
+  const jobs = m.dwellers.filter((d) => d.returnAct || d.act === "carry");
+  for (const d of jobs) {
+    expect(d.to, `porter at ${d.col},${d.row}`).toBeDefined();
+    const to = d.to!;
+    const path = findPath(d, to, (c) => posts.has(`${c.col},${c.row}`));
+    // The scene skips a beat if the detour is too long.
+    expect(path?.length, `${d.col},${d.row}`).toBeLessThanOrEqual(2 * (Math.abs(to.col - d.col) + Math.abs(to.row - d.row)) + 8);
+  }
+  const traders = jobs.filter((d) => d.returnAct);
+  expect(traders.filter((d) => shown(d, new Set())).map((d) => d.color)).toContain("black");
+  expect(traders.filter((d) => shown(d, new Set(["warlordDead"]))).map((d) => d.color)).toEqual(["blue", "blue"]);
+});
+
+it("keeps Lower Burg packs together and beyond the reach of workers and traders", () => {
+  const m = areaMap("burg");
+  useIsland(m.island);
+  const posts = solidCells(m);
+  const folk = NPCS.flatMap((n) => n.area === "burg" ? [n.at] : []);
+  for (const d of m.dwellers) {
+    if (FOES[d.kind]) continue;
+    folk.push(d);
+    if (d.to) folk.push(d.to, ...(findPath(d, d.to, (c) => posts.has(`${c.col},${c.row}`)) ?? []));
+  }
+  // The Lower Burg is 96 by 64, with its entry at (48, 60) before the wards are joined.
+  const camps = m.dwellers.filter((d) => FOES[d.kind] && Math.abs(d.col - m.entry.col) < 48 && d.row >= m.entry.row - 60);
+  expect(camps).toHaveLength(20);
+  for (const foe of camps) {
+    const at = `${foe.kind} at ${foe.col},${foe.row}`;
+    expect(camps.filter((other) => other !== foe && tileDistance(foe, other) <= 4).length, at).toBeGreaterThanOrEqual(2);
+    expect(Math.min(...folk.map((p) => tileDistance(foe, p))), at).toBeGreaterThan(FOES[foe.kind]!.leash);
+  }
+});
+
+it("leaves both halves of each Highward stair clear", () => {
+  const m = areaMap("burg");
+  useIsland(m.island);
+  m.island.rows.forEach((row, r) => [...row].forEach((ch, c) => {
+    if (!isSlope(c, r)) return;
+    const side = "<[{(".includes(ch) ? 1 : -1;
+    const height = level(c, r);
+    expect([level(c + side, r), level(c - side, r), level(c, r + 1)], `${c},${r}`).toEqual([height, height - 1, height - 1]);
+  }));
+});
+
+it("keeps small decorative fires off outdoor maps", () => {
+  for (const id of MAPPED_AREAS) {
+    const m = areaMap(id);
+    if (m.base !== "rock") expect(m.props.filter((p) => p.art === "sconce" || p.art === "flame"), id).toEqual([]);
   }
 });
 
@@ -220,7 +275,6 @@ const CEILING: Partial<Record<AreaId, Partial<{ houses: number; stairs: number; 
   greyfall: { houses: 7, run: 36, flat: 36 },
   gilded: { houses: 5 },
   barrowmoor: { houses: 16 },
-  burg: { stairs: 11 },
   sunhall: { stairs: 1 },
 };
 

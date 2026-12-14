@@ -39,16 +39,16 @@ place, and what is left doing its work:
   The gallows tree on its square, where the Burg hanged its own once the bell
   stopped. At its head by the water, the market square: the Burg's meat,
   hides and wood still carried in to the stalls and its pigs penned for
-  sale, the taken still buying and selling. Thieves work the crowd.
+  sale, the taken still buying and selling. The thieves have left the stalls.
 - **The Rookery**, the poor quarter, a hill-camp east of the market: shanties
   packed onto ledges stacked up its mound, the lookout on its crest over the
-  creek. The thieves camp round their fire down in the hollow between them.
+  creek. The thieves lie low in the hollow between them.
 - **The Shambles**, the butchers' hill west of the market: the butchers' ledge
   along its rim over the valley, the slaughter pen on its far side, the
   smokehouse knoll with the gallows tree, the watch on its crest. The butchers
   still work at the flock and carry the meat down to the market.
-- **The Creek**: too deep to wade. Two bridges, each held by a man of the
-  watch who turned.
+- **The Creek**: too deep to wade. The watch left both bridges. The carriers
+  still cross with their loads.
 - **The Tanneries**, round the soaking pond on the north bank. The tanners,
   the colour gone out of them, still carry the hides down to a market that
   buys nothing.
@@ -82,25 +82,25 @@ row here is cut from the map.
 
 | Place, level | Why a player goes there |
 | --- | --- |
-| Market Row, low | The way in, from the Burg Gate to the creek. Thieves at the stalls to clear, gold by the water, a note that sends you to a bridge. |
+| Market Row, low | The way in, from the Burg Gate to the creek. The stalls, a warning about the hollow and a note that sends you to a bridge. |
 | The Rookery's mound and ledges, raised and high | Up off the market at its west foot; the shanties, and the lookout's tower over the creek on its crest. |
-| The thieves' hollow, low | Off the lane under the hill: the thieves round their fire to clear. |
-| The Creek, water | Bars the way north. Each bridge is held by a turned watchman. |
+| The thieves' hollow, low | Off the lane under the hill: four thieves to clear. |
+| The Creek, water | Bars the way north. Two crossings between the stalls and the workshops. |
 | The Shambles' mound and ledges, raised and high | Up off the market at its east foot; the butchers at the pen, the gallows knoll, the watch on the crest. |
-| The lane under the hills, low | Along both hills' feet from the Burg Gate's road, a skull and a thief walking it. |
+| The lane under the hills, low | Three skulls below the smokehouse, west of the gate road. |
 | The Tanneries, low | Mags in her nook at the well lane's foot, the Burg's one merchant. |
-| The Mill, low | A gnoll past the sawyers; the Ladder comes down here off the Bull's Wall once the boar falls. |
+| The Mill, low | The sawyers at work. The Ladder comes down here off the Bull's Wall once the boar falls. |
 | The mill track, low | The back way up from the Mill to the Garrison's east stair, the plank carriers on it. |
 | The Burg Square, raised rock | The Burg's fire and Hale. |
-| The Well, low | Gold by the well, a skull, and a note on what went down it. The way north from the square. |
+| The Well, low | Gold by the well, three skulls, and a note on what went down it. The way north from the square. |
 | Bell Lane, low | The short way up: its east stair onto the Upper Street. |
 | The west alley, low | The Keep Gate, barred from the Keep side: a door to come back to. |
-| The blind yard at the alley's head, low | Gold, a skull over it. |
-| Church Hill's graves, raised | The Burg's dead in rows, a skull among them; the stair on to the chapel. |
+| The blind yard at the alley's head, low | Three spear goblins camp over the gold. |
+| Church Hill's graves, raised | The Burg's dead in rows, a skull guard and three skulls among them; the stair on to the chapel. |
 | Church Hill's top, high | Gold by the burned chapel. |
-| The back lane, low | From the Well east to the Garrison's stair, a skull on it. |
-| The Upper Street, raised | The way on to the Crest, from Bell Lane's stair or through the Garrison. |
-| The Steps, raised | The short way up from the back lane to the Upper Street, its stair at the lane's west end; a thief in its lanes, the taken at their doors. |
+| The back lane, low | The carriers' way east from the Well to the Garrison's stair. |
+| The Upper Street, raised | Three thieves above Bell Lane's stair. The Garrison gives a second way to the Crest. |
+| The Steps, raised | The short way up from the back lane to the Upper Street, its stair at the lane's west end; the taken at their doors. |
 | The Steps' shelves, high | The houses over the terraces, up the stair at each shelf's corner; the Burg seen from above. |
 | The Rise, raised | The way from the Mill's lane up onto the Garrison's ground, a stair at either end of its foot. |
 | The Rise's shelves, high | Its houses over the treeline, up the stair at each shelf's corner. |

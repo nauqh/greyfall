@@ -127,6 +127,8 @@ export interface Dweller {
   color?: "blue" | "red" | "yellow" | "purple" | "black";
   to?: Cell;
   act?: string;
+  /** A trader swaps loads at `to` and carries this home. */
+  returnAct?: "empty" | "gold" | "wood" | "meat";
   flip?: boolean;
   scale?: number;
   /** Shown only while every when flag is set and no unless flag is. */
