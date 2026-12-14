@@ -224,7 +224,7 @@ export function BestiaryPage() {
     <>
       <div className="packBody bestiary">
         <nav className="beastList" aria-label="Bestiary">
-          {list.length === 0 && <p className="beastLearn">Nothing felled yet. A kind's page is written the first time one falls.</p>}
+          {list.length === 0 && <p className="sackEmpty">Nothing felled yet. A kind's page is written the first time one falls.</p>}
           {families.map((f) => (
             <section key={f}>
               <h3>

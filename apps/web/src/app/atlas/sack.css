@@ -84,7 +84,7 @@
 	/* One flat ground: the pane's parchment darkens to its rim, which at this size takes half the screen. */
 	background:
 		var(--grain),
-		linear-gradient(color-mix(in srgb, var(--paperRaised) 80%, transparent), color-mix(in srgb, var(--paperRaised) 80%, transparent)),
+		linear-gradient(to bottom, color-mix(in srgb, var(--paperRaised) 92%, transparent) 15%, color-mix(in srgb, var(--paperRaised) 84%, transparent) 75%, color-mix(in srgb, var(--paperRaised) 80%, transparent)),
 		var(--art, url("/images/menu.webp")) center / cover,
 		var(--paperRaised);
 }
@@ -124,7 +124,9 @@
 	align-items: center;
 	margin: calc(-1 * var(--padY)) calc(-1 * var(--padX)) 0;
 	/* A little wider than the page under it, so the head reads as laid over the content. */
-	padding: calc(var(--padY) - 4px) calc(var(--padX) - clamp(12px, 2vw, 32px)) 10px;
+	padding: calc(var(--padY) - 4px) calc(var(--padX) - clamp(12px, 2vw, 32px)) 14px;
+	border-bottom: 1px solid;
+	border-image: linear-gradient(90deg, transparent, var(--goldLine) 8% 92%, transparent) 1;
 }
 
 .packTabs {
@@ -149,14 +151,15 @@
 	justify-content: center;
 	gap: 2px;
 	height: 78px;
-	padding: 0 14px;
+	width: 82px;
+	padding: 0;
 	border: 0 solid transparent;
 	background: none;
 	color: var(--mute);
 	font-family: var(--display), serif;
 	font-weight: 900;
-	font-size: 9px;
-	letter-spacing: 0.16em;
+	font-size: 11px;
+	letter-spacing: 0.1em;
 	text-transform: uppercase;
 	white-space: nowrap;
 	cursor: pointer;
@@ -449,6 +452,10 @@
 }
 
 /* Nothing felled, no page to tell of: the empty sheet takes the page's columns too. */
+.bestiary > .beastList:has(.sackEmpty) {
+	grid-column: 1 / -1;
+}
+
 .quests > .sackSheet:has(.sackEmpty) {
 	grid-column: span 2;
 }
@@ -457,9 +464,10 @@
 	margin: auto;
 	max-width: 30ch;
 	text-align: center;
-	font-size: 16px;
+	font-size: 18px;
+	line-height: 1.45;
 	font-style: italic;
-	color: var(--mute);
+	color: var(--bark);
 }
 
 /* Gold rules over and under, so an empty page reads as left blank on purpose. */
