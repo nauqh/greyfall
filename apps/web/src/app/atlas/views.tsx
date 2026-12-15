@@ -292,6 +292,12 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
       else depart(d);
     },
     onArea: () => {},
+    onRegion: (id) => {
+      if (id === now.current.area || now.current.travelling) return;
+      now.current.area = id;
+      setArea(id);
+      window.history.replaceState(null, "", `${base}/${id}`);
+    },
     onTier: () => {},
     ready: (a) => {
       api.current = a;

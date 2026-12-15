@@ -1,8 +1,67 @@
 import { describe, expect, it } from "vitest";
 
-import { FLYING, FOES, MAPPED_AREAS, NPCS, tileDistance, STRAT_COLS, canStep, clearOfHigher, SEA_KINDS, areaMap, cellKey, edges, findPath, footprint, illSeated, isSlope, isWalkable, level, shown, solidCells, stairLean, stairsUnderHigh, stepsFrom, sunkWoods, unreached, useIsland, walked, type AreaId, type AreaMap, type Cell } from "../src/index.ts";
+import { FLYING, FOES, MAPPED_AREAS, NPCS, tileDistance, STRAT_COLS, canStep, clearOfHigher, SEA_KINDS, AREAS, areaMap, playMap, mapCell, savedCell, cellKey, edges, findPath, footprint, illSeated, isSlope, isWalkable, level, shown, solidCells, stairLean, stairsUnderHigh, stepsFrom, sunkWoods, unreached, useIsland, walked, type AreaId, type AreaMap, type Cell } from "../src/index.ts";
 
 const reach = walked;
+
+it("walks the whole Underneath on one floor, with no internal exits or changes to saved fire locations", () => {
+  const m = playMap("landing");
+  useIsland(m.island);
+  const solid = new Set([...solidCells(m)].map((k) => {
+    const [col, row] = k.split(",").map(Number);
+    return cellKey({ col: col!, row: row! });
+  }));
+  const seen = reach(m.entry, solid);
+  const below = AREAS.filter((a) => a.tier === "below").map((a) => a.id);
+  for (const area of below) {
+    const part = playMap(area);
+    expect(part.island).toBe(m.island);
+    expect(seen.has(cellKey(part.entry)), area).toBe(true);
+    for (const { col, row } of areaMap(area).fires) {
+      const at = mapCell(area, { col, row });
+      expect(m.fires).toContainEqual(expect.objectContaining(at));
+      expect(savedCell(m, at)).toEqual({ area, col, row });
+      expect(seen.has(cellKey(at))).toBe(true);
+    }
+  }
+  for (const e of m.exits) expect(below).not.toContain(e.to);
+  for (const c of [...m.bosses, ...m.exits.map((e) => e.at)]) expect(seen.has(cellKey(c))).toBe(true);
+});
+
+it("can bypass the well corridor and Cistern Run through the sluices and burial cells", () => {
+  const m = playMap("undercroft");
+  useIsland(m.island);
+  const shut = new Set(m.locks!.flatMap((l) => l.cells.map(cellKey)));
+  for (let i = -2; i <= 2; i++) {
+    shut.add(cellKey({ col: 160 + i, row: 71 }));
+    shut.add(cellKey({ col: 214, row: 122 + i }));
+  }
+  const seen = reach(m.entry, shut);
+  for (const at of [{ col: 160, row: 43 }, { col: 220, row: 99 }, playMap("deeps").entry])
+    expect(seen.has(cellKey(at))).toBe(true);
+});
+
+it("breaks up the merged cavern walls as well as the shorelines", () => {
+  const m = playMap("landing");
+  // The land survey counts woods but skips rock. Both are solid edges here.
+  const rows = m.island.rows.map((line) => line.replaceAll("%", "T"));
+  const rim = edges({ ...m, island: { ...m.island, rows } });
+  expect(rim.runs).toBeLessThanOrEqual(3.5);
+  expect(rim.flats).toBeLessThanOrEqual(1.5);
+  expect(rim.run.n, rim.run.at).toBeLessThanOrEqual(11);
+});
+
+it("keeps the drain and both lake approaches barred until opened", () => {
+  const m = playMap("landing");
+  useIsland(m.island);
+  const shut = (names: string[]) => new Set(m.locks!.filter((l) => names.includes(l.name)).flatMap((l) => l.cells.map(cellKey)));
+  const seen = reach(m.entry, shut(["Salt Drain"]));
+  expect(seen.has(cellKey(playMap("ring").entry))).toBe(true);
+  expect(seen.has(cellKey(playMap("undercroft").entry))).toBe(false);
+  const lake = cellKey(playMap("hollow").entry);
+  expect(reach(m.entry, shut(["Sinking Stair", "Flood Stair"])).has(lake)).toBe(false);
+  for (const gate of ["Sinking Stair", "Flood Stair"]) expect(reach(m.entry, shut([gate])).has(lake)).toBe(true);
+});
 
 // The scene draws a building from its colour's sheet, so one with no colour has no art and crashes the map.
 it.each(MAPPED_AREAS)("gives every building on %s a colour", (id) => {

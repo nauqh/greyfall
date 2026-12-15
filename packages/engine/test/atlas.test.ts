@@ -75,6 +75,13 @@ describe("the atlas's tiers", () => {
     }
   });
 
+  it("reaches every cavern from the Landing without surfacing", () => {
+    const start = heart("landing");
+    useIsland(map.tiers.below.island);
+    const seen = reach([start]);
+    for (const a of AREAS.filter((a) => a.tier === "below")) expect(seen.has(cellKey(heart(a.id))), a.id).toBe(true);
+  });
+
   it.each(TIERS)("%s: joins its areas only at gates, and each gate joins the two it names", (id) => {
     const t = map.tiers[id];
     const mine = AREAS.filter((a) => a.tier === id);

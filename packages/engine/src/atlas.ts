@@ -1675,6 +1675,8 @@ function below(rng: Rng): AtlasTier {
   // The shrink leaves the Hollow's east shore on a diagonal thread to its lake; a ledge joins them.
   t.bridge({ col: 48, row: 70 }, { col: 50, row: 75 });
   t.gate("ring-gate", "Ring Gate", "open", "landing", "ring", { col: 33, row: 46 }, { col: 37, row: 46 }, "The sea cave's last passage, into the troll's cavern.");
+  t.gate("salt-drain", "Salt Drain", "open", "ring", "undercroft", { col: 39, row: 46 }, { col: 39, row: 54 }, "A drain behind the boat runs down into the town's cisterns.", 5);
+  t.gate("flood-stair", "Flood Stair", "shortcut", "undercroft", "hollow", { col: 41, row: 61 }, { col: 41, row: 68 }, "From the north shore up to the cisterns. The bolt is on the lake side.", 5);
   t.gate("kings-stair", "The King's Stair", "open", "barrow", "deeps", { col: 79, row: 35 }, { col: 81, row: 43 }, "Behind the Barrow King's throne, down out of his barrow into the tombs.");
   t.gate("cistern-run", "Cistern Run", "open", "undercroft", "deeps", { col: 56, row: 52 }, { col: 68, row: 47 }, "A tunnel east out of the cisterns. It comes up in the tombs.");
   t.gate("the-web", "The Web", "open", "deeps", "web", { col: 76, row: 63 }, { col: 69, row: 71 }, "Down off Graveroad's floor into the Weaver's cavern.");

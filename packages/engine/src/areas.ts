@@ -6,7 +6,7 @@
  * land is wild, authored blocks where it is built, like a fortress.
  */
 
-import { AREAS, footprint, noise, solidCells, tierBuilder as anyTier, type AreaId, type AtlasTier, type Dweller, type GateKind, type LiftKind } from "./atlas.ts";
+import { AREA_CODE, AREAS, footprint, noise, solidCells, tierBuilder as anyTier, type AreaId, type AtlasTier, type Dweller, type GateKind, type LiftKind } from "./atlas.ts";
 import { FOES } from "./hero.ts";
 import { islandInUse, useIsland, type Cell } from "./island.ts";
 import { makeRng, type Rng } from "./rng.ts";
@@ -105,7 +105,7 @@ export interface AreaMap extends AtlasTier {
    *  With `from`, a shortcut: no key, unbarred for good with E from the side nearer `from`, setting `flag`. With
    *  `lever`, a heap of boulders opened for good from somewhere else: E there (`verb` on the prompt) sets `flag`, and the
    *  camera goes to watch them tumble off. */
-  locks?: { key?: string; name: string; cells: Cell[]; flag?: string; from?: Cell; lever?: { at: Cell; verb: string } }[];
+  locks?: { guard?: string; key?: string; name: string; cells: Cell[]; flag?: string; from?: Cell; lever?: { at: Cell; verb: string } }[];
 }
 
 export interface Note {
@@ -4113,6 +4113,7 @@ function undercroft(): AreaMap {
     [[52, 18], [52, 40]],
     [[14, 27], [74, 27]],
     [[14, 27], [14, 16]],
+    [[30, 52], [30, 64], [38, 64], [38, 78]],
     [[24, 27], [24, 32]],
     [[86, 31], [86, 50]],
     [[63, 52], [68, 52]],
@@ -4197,7 +4198,11 @@ function undercroft(): AreaMap {
   prop("goldStone", 92, 75);
   crowd(t, rng, "gnoll", { col: 90, row: 73 }, 3, 3);
 
-  const exits: AreaExit[] = [{ to: "deeps", name: "Cistern Run", kind: "open", at: { col: 102, row: 72 } }];
+  const exits: AreaExit[] = [
+    { to: "deeps", name: "Cistern Run", kind: "open", at: { col: 102, row: 72 } },
+    { to: "ring", name: "Salt Drain", kind: "open", at: { col: 14, row: 10 } },
+    { to: "hollow", name: "Flood Stair", kind: "shortcut", at: { col: 38, row: 78 }, shut: "floodStairOpen" },
+  ];
   const districts: District[] = [
     { name: "The Well Bottom", at: { col: 52, row: 6 }, palette: [4], dress: "undercroft" },
     { name: "The Cisterns", at: { col: 22, row: 50 }, palette: [4], dress: "undercroft" },
@@ -4278,6 +4283,7 @@ function deeps(): AreaMap {
 
   // Robbers' Camp: a dead end, grave-robbers round their fire with their haul.
   t.fires.push({ col: 8, row: 65 });
+  t.fires.push({ col: 38, row: 92, name: "The Web Mouth" });
   for (const [c, r] of [[5, 63], [11, 66]] as const) prop("goldStone", c, r);
   prop("meat", 10, 62);
   crowd(t, rng, "thief", { col: 8, row: 64 }, 2, 2);
@@ -4329,6 +4335,7 @@ function hollow(): AreaMap {
   // Stone pillars standing in the water: the drowned trees.
   for (const [x, y] of [[32, 30], [72, 30], [36, 50], [68, 52], [80, 34], [44, 26], [64, 25], [28, 42], [82, 46], [46, 54], [62, 55]] as const) t.pillar(x, y, 1, 2);
 
+  burrow(t, "hollow", [[36, 18], [32, 13], [35, 8], [35, 5]]);
   tunnel(t, [[50, 8], [50, 1]]);
   tunnel(t, [[50, 10], [52, 18]]);
   for (const way of [
@@ -4380,7 +4387,7 @@ function hollow(): AreaMap {
   who("shaman", 93, 31);
   prop("goldStone", 98, 47);
 
-  // Sinkhole Landing: a dead end where the Fen's water falls in, and whatever fell with it.
+  // Sinkhole Landing: the Fen's water falls in above the causeway.
   t.fires.push({ col: 28, row: 63 });
   for (const [c, r] of [[25, 61], [31, 64]] as const) prop("bones", c, r);
   who("rubberDuck", 30, 60);
@@ -4398,8 +4405,9 @@ function hollow(): AreaMap {
   for (const [c, r] of [[40, 40], [74, 42]] as const) prop("goldStone", c, r);
 
   const exits: AreaExit[] = [
+    { to: "undercroft", name: "Flood Stair", kind: "shortcut", at: { col: 35, row: 5 }, opens: "floodStairOpen" },
     { to: "web", name: "Sinking Stair", kind: "open", at: { col: 50, row: 2 } },
-    { to: "shellisle", name: "The Shell", kind: "open", at: { col: 54, row: 38 } },
+    { to: "shellisle", name: "The Shell", kind: "open", at: { col: 28, row: 65 } },
   ];
   const districts: District[] = [
     { name: "The Stair Foot", at: { col: 60, row: 8 }, palette: [4, 5], dress: "deeps" },
@@ -5176,6 +5184,7 @@ function landing(): AreaMap {
   prop("woodPile", 15, 9);
   // The castaway's camp: Hollis's fire, the first; whoever dies before lighting it wakes here all the same.
   t.fires.push({ col: 46, row: 10, name: "Castaway's Camp" });
+  t.fires.push({ col: 69, row: 28, name: "Ring Gate" });
   // The cleft off the camp: gold, for whoever looks.
   prop("goldStone", 58, 8);
   // The flooded gallery: three goblins round the pool, come down for the warm water.
@@ -5233,6 +5242,7 @@ function ring(): AreaMap {
   openEdge(t, 0, 20);
   burrow(t, "ring", [[36, 20], [40, 21], [43, 20]]);
   tunnel(t, [[43, 20], [48, 20]]);
+  burrow(t, "ring", [[40, 21], [40, 26], [42, 28]]);
   // The sea channel at the tunnel's end, the fishers' boat moored in it.
   t.pond(47, 18, 4, 5);
   rubble(t, rng, 26, 20, 13, 10, 7);
@@ -5256,6 +5266,7 @@ function ring(): AreaMap {
   const exits: AreaExit[] = [
     { to: "landing", name: "Ring Gate", kind: "open", at: { col: 1, row: 20 } },
     { to: "harbour", name: "The Boat", kind: "lift", at: { col: 45, row: 20 }, guard: "troll" },
+    { to: "undercroft", name: "Salt Drain", kind: "open", at: { col: 42, row: 28 }, guard: "troll" },
   ];
   const districts: District[] = [
     { name: "The Bull's Ring", at: { col: 26, row: 20 }, palette: [5], dress: "barrowmoor", decor: 0.6 },
@@ -5473,6 +5484,7 @@ function barrow(): AreaMap {
   // Up from the cave's lift the way bends worn through the rock; out east the King's Stair runs past the alcoves of his dead.
   burrow(t, "barrow", [[25, 25], [23, 29], [26, 31], [25, 33]]);
   passage(t, rng, "barrow", [[37, 17], [49, 17]]);
+  chamber(t, "barrow", 44, 17, 4, 4);
   openEdge(t, t.grid[0]!.length - 1, 17);
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
@@ -5484,6 +5496,7 @@ function barrow(): AreaMap {
   who("barrowKing", 25, 16);
   // The grave totems round the hall: while one stands, no blade bites the king.
   for (const [c, r] of [[25, 10], [16, 21], [34, 21]] as const) who("graveTotem", c, r);
+  t.fires.push({ col: 44, row: 17, name: "The King's Stair" });
   t.bosses.push({ name: "The Barrow King", area: "barrow", col: 25, row: 16 });
 
   const notes: Note[] = [{ at: { col: 26, row: 32 }, text: "He leans on his graves. His dead tend them." }];
@@ -5582,6 +5595,7 @@ function shellisle(): AreaMap {
   prop("boat", 15, 30, { flip: true });
   for (const [c, r] of [[30, 21], [38, 27], [34, 28], [37, 20]] as const) prop("bones", c, r, { fixed: true });
   for (const [c, r] of [[20, 16], [49, 21], [29, 35], [42, 34], [15, 20]] as const) prop("waterRock", c, r, { fixed: true });
+  t.fires.push({ col: 9, row: 24, name: "The Causeway" });
   who("shellBelow", 34, 24, { scale: 1.3 });
   t.bosses.push({ name: "The Shell Below", area: "shellisle", col: 34, row: 24 });
 
@@ -5928,6 +5942,232 @@ function clearNotes(m: AreaMap): AreaMap {
   const rows = m.island.rows.map((l) => [...l]);
   for (const n of m.notes) for (let dr = 0; dr <= 2; dr++) for (let dc = -1; dc <= 1; dc++) if (rows[n.at.row + dr]?.[n.at.col + dc] === "T") rows[n.at.row + dr]![n.at.col + dc] = ".";
   return { ...m, island: { ...m.island, rows: rows.map((l) => l.join("")) } };
+}
+
+// Keep authored coordinates for the atlas, travel and old saves. Only play uses the continuous floor.
+const caverns: Partial<Record<AreaId, [number, number]>> = {
+  landing: [0, 0], ring: [80, 8], undercroft: [108, 50], barrow: [216, 54],
+  deeps: [216, 100], hollow: [110, 142], web: [224, 200], shellisle: [144, 222],
+};
+
+export function mapCell(area: AreaId, at: Cell): Cell {
+  const offset = caverns[area];
+  return offset ? { col: at.col + offset[0], row: at.row + offset[1] } : at;
+}
+
+export function savedCell(m: AreaMap, at: Cell): Cell & { area: AreaId } {
+  const code = m.areaAt[Math.round(at.row)]?.[Math.round(at.col)] ?? "-";
+  const area = m.base === "rock" ? AREAS[AREA_CODE.indexOf(code)]?.id ?? m.area : m.area;
+  const [x, y] = caverns[area] ?? [0, 0];
+  return { area, col: at.col - x, row: at.row - y };
+}
+
+function underneath(): AreaMap {
+  const grid = (fill: string) => Array.from({ length: 270 }, () => Array<string>(296).fill(fill));
+  const floor = grid("%"), owner = grid("-"), quarter = grid("-");
+  const join = (g: string[][]) => g.map((row) => row.join(""));
+  const m: AreaMap = {
+    ...areaMap("landing"), districts: [], exits: [], fires: [], props: [], dwellers: [], fences: [],
+    notes: [], bosses: [], arenas: [], locks: [], decks: [], roads: [],
+  };
+  for (const id of Object.keys(caverns) as AreaId[]) {
+    const [x, y] = caverns[id]!;
+    const src = areaMap(id);
+    const part = shifted(src, x, y, 0, 0);
+    const base = m.districts.length;
+    src.island.rows.forEach((line, r) => [...line].forEach((ch, c) => {
+      floor[y + r]![x + c] = ch;
+      owner[y + r]![x + c] = src.areaAt[r]![c]!;
+      const d = QUARTER.indexOf(src.districtAt[r]![c]!);
+      if (d >= 0) quarter[y + r]![x + c] = QUARTER[base + d]!;
+    }));
+    m.districts.push(...part.districts);
+    m.exits.push(...part.exits.filter((e) => !caverns[e.to]));
+    m.fires.push(...part.fires);
+    m.props.push(...part.props);
+    m.dwellers.push(...part.dwellers);
+    m.fences.push(...part.fences);
+    m.notes!.push(...part.notes ?? []);
+    m.bosses.push(...part.bosses);
+    m.arenas!.push(...part.arenas ?? []);
+    m.decks.push(...part.decks);
+    m.roads.push(...part.roads);
+  }
+
+  // Only cut through rock, leaving the authored floors, shores and stairs untouched at either end.
+  const t = tierBuilder("below", makeRng("underneath"), { cols: floor[0]!.length, rows: floor.length });
+  // The tide pool used to end at the edge of the Landing's map.
+  lake(t, 31, 49, 7, 4);
+  lake(t, 37, 50, 4, 5);
+  // Behind the grate a tidal pool gives way to the town's squared masonry.
+  t.ground("ring", 121, 36, 3, 12);
+  chamber(t, "ring", 119, 49, 9, 6);
+  pool(t, 115, 49, 3, 3);
+  t.ground("undercroft", 121, 52, 3, 9);
+  t.ground("deeps", 210, 120, 8, 4);
+  t.ground("undercroft", 145, 127, 3, 11);
+  burrow(t, "hollow", [[146, 137], [145, 147]]);
+  chamber(t, "hollow", 146, 141, 6, 4);
+
+  // Above the well, four sluices round a dry crossing. The west gallery doubles back to the smugglers.
+  const u = "undercroft";
+  t.ground(u, 159, 43, 3, 17);
+  t.ground(u, 147, 39, 27, 9);
+  t.ground(u, 153, 33, 15, 21);
+  for (const x of [154, 162]) for (const y of [35, 45]) {
+    t.pond(x, y, 5, 7);
+    t.pillar(x + 2, y + 2, 1, 2);
+  }
+  t.ground(u, 137, 41, 11, 4);
+  t.ground(u, 137, 42, 3, 22);
+  t.ground(u, 126, 61, 14, 4);
+  t.ground(u, 132, 51, 13, 7);
+  for (const x of [134, 141]) t.pillar(x, 53, 2, 2);
+
+  // A second way into Graveroad above the Dig, between the paired burial cells.
+  t.ground(u, 202, 78, 3, 11);
+  t.ground(u, 202, 86, 19, 4);
+  chamber(t, u, 210, 87, 4, 4);
+  t.ground("deeps", 218, 87, 4, 19);
+  t.ground("deeps", 213, 91, 14, 17);
+  for (const y of [91, 97, 103]) for (const x of [208, 227]) t.ground("deeps", x, y, 5, 5);
+  for (const y of [93, 99, 105]) for (const x of [214, 224]) t.pillar(x, y, 2, 2);
+  t.ground("deeps", 218, 105, 3, 9);
+  t.ground("deeps", 218, 111, 12, 4);
+  t.ground("deeps", 227, 112, 3, 11);
+
+  // Paired piers frame the descent from the barrow. The last pair stands in the water.
+  t.ground("barrow", 264, 69, 8, 4);
+  t.ground("barrow", 269, 71, 3, 15);
+  t.ground("deeps", 255, 84, 19, 14);
+  t.ground("deeps", 263, 97, 3, 12);
+  for (const x of [259, 268]) {
+    t.pond(x - 2, 92, 6, 4);
+    for (const y of [86, 90, 94]) t.pillar(x, y, 2, 2);
+  }
+
+  // The silk runs out above a flooded gallery. The two banks meet again at the broken pier.
+  t.ground("web", 253, 194, 3, 10);
+  burrow(t, "web", [[254, 242], [249, 248], [236, 248], [229, 242], [218, 242], [218, 236]]);
+  chamber(t, "web", 232, 245, 10, 7);
+  pool(t, 232, 243, 4, 3);
+  t.ground("web", 217, 226, 3, 11);
+  burrow(t, "hollow", [[218, 226], [214, 217], [220, 207], [217, 195], [219, 190], [208, 184]]);
+  chamber(t, "hollow", 218, 206, 10, 9);
+  pool(t, 215, 206, 4, 5);
+  pool(t, 224, 204, 2, 3);
+
+  // A drowned cloister closes the loop around the lake without crossing its central shrine.
+  burrow(t, "hollow", [[140, 204], [151, 204], [156, 208], [163, 208]]);
+  t.ground("hollow", 160, 200, 25, 17);
+  t.pond(164, 204, 17, 9);
+  for (const x of [164, 172, 179]) for (const y of [204, 211]) t.pillar(x, y, 2, 2);
+  burrow(t, "hollow", [[183, 208], [192, 208], [198, 202], [198, 188]]);
+  chamber(t, "hollow", 198, 200, 5, 5);
+
+  // A dry lip round the sinkhole gives way to a causeway over the black water.
+  burrow(t, "hollow", [[138, 204], [138, 215], [132, 223], [136, 232]]);
+  chamber(t, "hollow", 132, 222, 7, 5);
+  lake(t, 135, 238, 11, 10);
+  t.ground("shellisle", 135, 225, 3, 21);
+  chamber(t, "shellisle", 136, 245, 5, 4);
+  t.ground("shellisle", 136, 244, 10, 4);
+  for (const x of [130, 140]) for (const y of [234, 240]) t.pillar(x, y, 2, 2);
+
+  const dress: Partial<Record<AreaId, string>> = {
+    ring: "The Sea Channel", undercroft: "The Cisterns", barrow: "The King's Stair", deeps: "The Great Barrow",
+    web: "Sinking Stair", hollow: "The North Shore", shellisle: "The Causeway",
+  };
+  const districts = AREAS.map((a) => QUARTER[m.districts.findIndex((d) => d.name === dress[a.id])] ?? "-");
+  for (let r = 0; r < floor.length; r++) for (let c = 0; c < floor[r]!.length; c++) {
+    const ch = t.grid[r]![c]!;
+    if (ch === "%" || floor[r]![c] !== "%") continue;
+    floor[r]![c] = ch;
+    if (ch === "~") continue;
+    const i = t.area[r]![c]!;
+    owner[r]![c] = AREA_CODE[i]!;
+    quarter[r]![c] = districts[i]!;
+  }
+  for (const [col, row] of [[121, 41], [123, 41], [121, 54], [123, 54], [145, 131], [147, 131], [269, 78], [271, 78], [261, 88], [267, 88], [261, 96], [267, 96], [217, 232], [219, 232], [135, 234], [137, 234], [135, 240], [137, 240]] as const)
+    m.props.push({ art: "sconce", col, row });
+  for (const [art, col, row] of [
+    ["boat", 115, 49], ["woodPile", 119, 51], ["bones", 124, 48], ["goldStone", 112, 47],
+    ["skullSpike", 257, 88], ["skullSpike", 271, 88], ["bones", 262, 90], ["bones", 267, 91],
+    ["bones", 217, 200], ["bones", 223, 211], ["deadTree", 215, 200], ["deadTree", 222, 210], ["goldStone", 214, 212], ["goldStone", 222, 200],
+    ["bones", 228, 246], ["skullSpike", 237, 243], ["flame", 239, 246], ["bones", 235, 249],
+    ["deadTree", 128, 222], ["goldStone", 135, 224], ["goldStone", 134, 245], ["goldStone", 138, 245],
+    ["waterRock", 132, 236], ["waterRock", 140, 238],
+  ] as const) m.props.push({ art, col, row });
+  for (const [col, row] of [[152, 42], [168, 42], [159, 53], [161, 53], [137, 57], [139, 57],
+    [217, 92], [222, 92], [217, 106], [222, 106], [162, 203], [182, 203], [162, 213], [182, 213]] as const)
+    m.props.push({ art: "sconce", col, row });
+  for (const row of [93, 99, 105]) for (const col of [210, 229]) {
+    m.props.push({ art: "bones", col, row }, { art: "skullSpike", col, row: row - 1 });
+  }
+  for (const [col, row] of [[133, 56], [170, 43], [230, 105], [168, 215], [174, 215]] as const)
+    m.props.push({ art: "goldStone", col, row });
+  m.props.push({ art: "woodPile", col: 143, row: 56 }, { art: "boat", col: 170, row: 207 },
+    { art: "waterRock", col: 177, row: 206 }, { art: "deadTree", col: 184, row: 211 });
+  m.dwellers.push(
+    { kind: "thief", col: 138, row: 54, to: { col: 138, row: 51 } },
+    { kind: "skull", col: 212, row: 99, to: { col: 218, row: 99 } },
+    { kind: "skullGuard", col: 222, row: 103 },
+    { kind: "snake", col: 180, row: 203 },
+    { kind: "turtle", col: 167, row: 214, to: { col: 174, row: 214 } },
+    { kind: "skullGuard", col: 264, row: 91 },
+    { kind: "spider", col: 219, row: 203, to: { col: 221, row: 201 } },
+    { kind: "spider", col: 220, row: 209, to: { col: 220, row: 205 } },
+  );
+  const bars = (x: number, row: number) => [x - 1, x, x + 1].map((col) => ({ col, row }));
+  m.locks = [
+    { name: "Salt Drain", guard: "troll", cells: bars(122, 42), from: { col: 122, row: 47 }, flag: "saltDrainOpen" },
+    { name: "The King's Stair", guard: "barrowKing", cells: bars(270, 77), from: { col: 270, row: 81 }, flag: "kingsStairOpen" },
+    { name: "Sinking Stair", guard: "weaver", cells: bars(218, 233), from: { col: 218, row: 229 }, flag: "sinkingStairOpen" },
+    { name: "Flood Stair", flag: "floodStairOpen", cells: bars(146, 133), from: { col: 146, row: 138 } },
+  ];
+  // Wear pockets into long banks, not into the path. Leave a spine between neighbouring rooms.
+  const rng = makeRng("underneath:scree");
+  const barred = m.locks.flatMap((l) => l.cells);
+  const wet = new Set(m.props.filter((p) => p.art === "boat" || p.art === "waterRock").map((p) => `${Math.floor(p.col)},${Math.floor(p.row)}`));
+  const source = floor.map((row) => row.slice());
+  for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]] as const) {
+    const wear = noise(`underneath:rim:${dx},${dy}`, 1.6);
+    for (let r = 2; r < floor.length - 2; r++) for (let c = 2; c < floor[r]!.length - 2; c++) {
+      if (source[r]![c] !== ".") continue;
+      const bank = source[r + dy]![c + dx];
+      if (bank !== "%" && bank !== "~") continue;
+      if (source[r + dx]![c + dy] !== "." || source[r - dx]![c - dy] !== ".") continue;
+      if (barred.some((b) => Math.abs(b.col - c) <= 2 && Math.abs(b.row - r) <= 2)) continue;
+      // A quiet stretch of noise still gets a notch before the seventh straight tile.
+      const straight = [-4, -3, -2, -1, 1, 2].every((k) => floor[r + k * dx]?.[c + k * dy] === "." && floor[r + dy + k * dx]?.[c + dx + k * dy] === bank);
+      const n = straight ? 0.4 : dx ? wear(r, c) : wear(c, r);
+      if (n < -0.06) continue;
+      const depth = n > 0.65 && bank === "%" ? 3 : n > 0.25 ? 2 : 1;
+      for (let i = 1; i <= depth; i++) {
+        const x = c + dx * i, y = r + dy * i;
+        if (floor[y]?.[x] !== bank || floor[y + dy]?.[x + dx] !== bank || wet.has(`${x},${y}`)) break;
+        if ([-1, 1].some((k) => source[y + dx * k]?.[x + dy * k] !== bank)) break;
+        if (bank === "~" && (floor[y + 2 * dy]?.[x + 2 * dx] !== "~" || (i === 2 && floor[y + 3 * dy]?.[x + 3 * dx] !== "~"))) break;
+        floor[y]![x] = ".";
+        owner[y]![x] = owner[r]![c]!;
+        quarter[y]![x] = quarter[r]![c]!;
+        if (dy !== -1 && rng.next() < 0.08) {
+          for (let j = 0; j < 3; j++) m.props.push({
+            art: "rock", col: x + 0.2 + rng.next() * 0.65, row: y + 0.5 + rng.next() * 0.45,
+            scale: j === 0 ? 0.6 : 0.25 + rng.next() * 0.2,
+          });
+        }
+      }
+    }
+  }
+  return { ...m, island: { ...m.island, rows: join(floor) }, areaAt: join(owner), districtAt: join(quarter) };
+}
+
+let below: AreaMap | undefined;
+export function playMap(area: AreaId): AreaMap {
+  if (!caverns[area]) return areaMap(area);
+  below ??= underneath();
+  return { ...below, area, entry: mapCell(area, areaMap(area).entry) };
 }
 
 export function areaMap(id: AreaId): AreaMap {
