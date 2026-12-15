@@ -788,6 +788,8 @@ const LEAN_REACH = 12;
 
 /** Ground under the rock of the Underneath: dark, and darker than the caverns. */
 const ROCK_MOOD = 0x1e1e2a;
+/** Slate, not teal: the floor is grey stone the cavern's light colours, and the water takes that light the same way. */
+const CAVE_WATER = 0x46545c;
 /** How far past its grid the Underneath's rock runs, in tiles, lake and mood alike, so no zoom out sees its edge. */
 const ROCK_PAD = 128;
 
@@ -4797,8 +4799,8 @@ export class AtlasScene extends Phaser.Scene {
       const [W, H, P] = [STRAT_COLS * CELL, STRAT_ROWS * CELL, ROCK_PAD * CELL];
       // In an area's own map the rock past the grid is its ground in the dark, as the rock tiles inside it are.
       const edge = shade ? this.textures.getPixel(80, 80, `tilesetC${shade[0]?.[0] ?? 4}`, "__BASE")?.color : undefined;
-      this.add.rectangle(W / 2, H / 2, W + 2 * P, H + 2 * P, edge ?? 0x1f4656).setDepth(DEPTH.water);
-      if (edge !== undefined) this.add.rectangle(W / 2, H / 2, W, H, 0x1f4656).setDepth(DEPTH.water);
+      this.add.rectangle(W / 2, H / 2, W + 2 * P, H + 2 * P, edge ?? CAVE_WATER).setDepth(DEPTH.water);
+      if (edge !== undefined) this.add.rectangle(W / 2, H / 2, W, H, CAVE_WATER).setDepth(DEPTH.water);
     }
     const sceneryStart = this.children.list.length;
     this.dress(tier, roads);
@@ -4829,6 +4831,8 @@ export class AtlasScene extends Phaser.Scene {
       // Foam round a sky isle is cloud clinging to its rim.
       for (const o of made) if (o instanceof Phaser.GameObjects.Sprite && o.texture.key === "foam") o.setTint(0xf4f8ff).setAlpha(0.85);
     }
+    // A still cave lake barely laps: no surf glowing brighter than the lit floor.
+    if (cavern) for (const o of made) if (o instanceof Phaser.GameObjects.Sprite && o.texture.key === "foam") o.setAlpha(0.35);
     return made;
   }
 
@@ -5242,9 +5246,11 @@ export class AtlasScene extends Phaser.Scene {
     this.track(this.add.image(x, y, "gateClosed").setOrigin(0.5, 1).setScale(k).setDepth(standing(y - CELL / 2)));
   }
 
-  /** Where the ground already catches firelight, keep the glow beneath the actors. */
+  /** Where the ground already catches firelight, keep the glow beneath the actors. Underground it goes under the cave's
+   *  light too (as at dusk), or it lands raw on the dark rock and water by a wall as a brown-yellow stain. */
   private lightDepth(): number {
-    return this.local && (this.local.base === "rock" || DUSK[this.local.area]) ? DEPTH.unit - 1 : DEPTH.clouds - 2;
+    if (this.local?.base === "rock") return DEPTH.unit - 3;
+    return this.local && DUSK[this.local.area] ? DEPTH.unit - 1 : DEPTH.clouds - 2;
   }
 
   /** A bonfire: flames, a warm light that breathes, and stones round it. Unlit, cold logs in the ring until E lights it. */

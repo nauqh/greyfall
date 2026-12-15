@@ -113,7 +113,9 @@ export function prepareTerrain(scene: Phaser.Scene): void {
     const pixels = ctx.getImageData(0, 0, src.width, src.height);
     const p = pixels.data;
     for (let i = 0; i < p.length; i += 4) {
-      const grey = Math.min(255, (p[i]! + p[i + 1]! + p[i + 2]!) * 0.43);
+      // The pack's pale shore rim would grey to pure white: keep it a dim wet lip.
+      const sum = p[i]! + p[i + 1]! + p[i + 2]!;
+      const grey = sum > 600 ? 120 : sum * 0.43;
       p[i] = p[i + 1] = p[i + 2] = grey;
     }
     ctx.putImageData(pixels, 0, 0);
