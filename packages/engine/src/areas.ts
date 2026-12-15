@@ -6008,6 +6008,11 @@ function underneath(): AreaMap {
     m.decks.push(...part.decks);
     m.roads.push(...part.roads);
   }
+  // A rock a cavern sets alone on its floor is meant, as the Ring's that stop the troll's charge: the trim keeps it.
+  const lone = new Set<string>();
+  floor.forEach((line, y) => line.forEach((ch, x) => {
+    if (ch === "%" && ![[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]].some(([c, r]) => floor[r!]?.[c!] === "%")) lone.add(`${x},${y}`);
+  }));
 
   // Only cut through rock, leaving the authored floors, shores and stairs untouched at either end.
   const t = tierBuilder("below", makeRng("underneath"), { cols: floor[0]!.length, rows: floor.length });
@@ -6177,7 +6182,7 @@ function underneath(): AreaMap {
   }
   // Trim narrow rock fingers but keep points with a broad base. A second pass clears any newly detached tips.
   for (const tips of [true, false]) for (let y = 1; y < floor.length - 1; y++) for (let x = 1; x < floor[y]!.length - 1; x++) {
-    if (floor[y]![x] !== "%") continue;
+    if (floor[y]![x] !== "%" || lone.has(`${x},${y}`)) continue;
     const sides = [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]] as const;
     const open = sides.filter(([c, r]) => floor[r]![c] === ".");
     const base = sides.find(([c, r]) => floor[r]![c] === "%");

@@ -41,6 +41,14 @@ it("can bypass the well corridor and Cistern Run through the sluices and burial 
     expect(seen.has(cellKey(at))).toBe(true);
 });
 
+it("keeps the Ring's lone rocks for the troll's charge to break on", () => {
+  const rows = playMap("ring").island.rows;
+  for (const [col, row] of [[31, 15], [37, 18], [19, 22], [23, 26], [21, 27], [30, 25]] as const) {
+    const at = mapCell("ring", { col, row });
+    expect(rows[at.row]![at.col]).toBe("%");
+  }
+});
+
 it("keeps the seven descents clear, including both ways down to Hearthdeep", () => {
   const m = playMap("landing");
   expect(cavernDepth("landing")).toBe(1);
@@ -60,9 +68,17 @@ it("keeps the seven descents clear, including both ways down to Hearthdeep", () 
 it("breaks up the merged cavern walls as well as the shorelines", () => {
   const m = playMap("landing");
   const rock = m.island.rows;
+  // A rock a cavern's own map sets alone on its floor stays alone.
+  const authored = new Set<number>();
+  for (const a of AREAS.filter((a) => cavernDepth(a.id) !== undefined)) {
+    const own = areaMap(a.id).island.rows;
+    own.forEach((line, row) => [...line].forEach((tile, col) => {
+      if (tile === "%" && ![line[col - 1], line[col + 1], own[row - 1]?.[col], own[row + 1]?.[col]].includes("%")) authored.add(cellKey(mapCell(a.id, { col, row })));
+    }));
+  }
   let tips = 0;
   rock.forEach((line, y) => [...line].forEach((tile, x) => {
-    if (tile !== "%") return;
+    if (tile !== "%" || authored.has(cellKey({ col: x, row: y }))) return;
     const sides = [line[x - 1], line[x + 1], rock[y - 1]?.[x], rock[y + 1]?.[x]];
     const connected = sides.filter((side) => side === "%").length;
     if (!connected) throw new Error(`Detached wall at ${x},${y}`);
