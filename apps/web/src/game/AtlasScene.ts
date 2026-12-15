@@ -8,6 +8,7 @@
 import { BEAST, EP } from "./beasts";
 import {
   AREAS,
+  DESCENTS,
   AREA_CODE,
   ATTRIBUTES,
   COMPANIONS,
@@ -155,6 +156,7 @@ import * as Phaser from "phaser";
 import { BUILDINGS, packUrl } from "./art";
 import { DPR, startGame, WATER } from "./boot";
 import { contact, release } from "./bossEffects";
+import { drawCaverns } from "./cavernArt";
 import { CELL, buildMap, loadGroundColours, trailTiles } from "./islandMap";
 import { gives, sackItem } from "./goods";
 import { ITEM_ICON } from "./itemIcons";
@@ -1179,16 +1181,16 @@ const npcLook = (n: Npc): Dweller => ({ kind: n.kind, col: n.at.col, row: n.at.r
  * brightest, a vast cave in pale blue where the gold glows far.
  */
 const UNDER: Partial<Record<AreaId, { rock: number; ambient: number; glow: number; gold: number }>> = {
-  undercroft: { rock: 0x221a16, ambient: 0.23, glow: 0xffc890, gold: 4 },
-  deeps: { rock: 0x0e1214, ambient: 0.21, glow: 0x9cdcb4, gold: 4 },
-  hollow: { rock: 0x16202e, ambient: 0.42, glow: 0xb4e0ff, gold: 8 },
-  shellisle: { rock: 0x142130, ambient: 0.55, glow: 0xbadff5, gold: 7 },
-  barrow: { rock: 0x1b1521, ambient: 0.5, glow: 0xedd3b0, gold: 4 },
-  web: { rock: 0x181520, ambient: 0.5, glow: 0xd1bee9, gold: 4 },
+  undercroft: { rock: 0x19202a, ambient: 0.38, glow: 0xadc4dd, gold: 4 },
+  deeps: { rock: 0x0e1214, ambient: 0.33, glow: 0x76d6b0, gold: 4 },
+  hollow: { rock: 0x16202e, ambient: 0.31, glow: 0x78bcff, gold: 8 },
+  shellisle: { rock: 0x142130, ambient: 0.39, glow: 0xc8ecff, gold: 7 },
+  barrow: { rock: 0x1b1521, ambient: 0.47, glow: 0xe1b8dc, gold: 4 },
+  web: { rock: 0x181520, ambient: 0.38, glow: 0xb69cde, gold: 4 },
   // The tutorial's sea cave: dark, in plain cool light, no warm cast; the torches show the way.
-  landing: { rock: 0x1e2226, ambient: 0.32, glow: 0xe6ecf0, gold: 4 },
+  landing: { rock: 0x1e2226, ambient: 0.46, glow: 0x91d4e0, gold: 4 },
   // The Ring at its end is a fight, so its floor is lit through: a dark centre hid the troll's warnings.
-  ring: { rock: 0x1e2226, ambient: 0.75, glow: 0xe6ecf0, gold: 4 },
+  ring: { rock: 0x1e2226, ambient: 0.75, glow: 0xffca86, gold: 4 },
 };
 
 /** A land above ground kept at dusk, in the same light the underground keeps: dim, but for its fires. */
@@ -4772,7 +4774,8 @@ export class AtlasScene extends Phaser.Scene {
     const roads = !this.local ? trailTiles(tier.roads) : this.local.streets ? trailTiles(tier.roads, true, solidCells(tier)) : new Set<number>();
     const local = this.local;
     // An area map's ground reads a shade lighter each height up; the engine works each tile's colour out.
-    const shade = local ? groundColours(local) : null;
+    const cavern = local && tier.base === "rock";
+    const shade = local && !cavern ? groundColours(local) : null;
     // High ground's layers under its own top show only where that top's edge is cut round: there they are the ground
     // beside it at that height, so a corner shows the floor's colour, not the plateau's own.
     const beside = (c: number, r: number, lv: number): number | null | undefined => {
@@ -4783,12 +4786,13 @@ export class AtlasScene extends Phaser.Scene {
     };
     buildMap(this, roads, (c, r, lv) => {
       // A stair stands on the lower ground at its foot: the art is see-through round the ramp, so that ground shows there.
+      if (cavern) return "cavernStone";
       if (shade) return `tilesetC${(isSlope(c, r) && lv < level(c, r) ? shade[r + 1]?.[c] : lv < level(c, r) ? beside(c, r, lv) : shade[r]?.[c]) ?? 4}`;
       const ch = tier.areaAt[r]?.[c];
       // The rock of the Underneath, and anything outside an area, in the dustiest green.
       const p = ch && ch !== "-" ? AREAS[AREA_CODE.indexOf(ch)]!.palette : [4, 4, 4];
       return `tilesetC${p[Math.min(2, lv - 1)]}`;
-    });
+    }, !!cavern);
     if (tier.base === "sky") this.skyBeneath();
     // Under the rock, black water: the Underneath's lakes. Rock draws no tile of its own, so this under the mood is
     // the rock too, and it runs ROCK_PAD past the grid with the mood.
@@ -4799,10 +4803,16 @@ export class AtlasScene extends Phaser.Scene {
       this.add.rectangle(W / 2, H / 2, W + 2 * P, H + 2 * P, edge ?? 0x1f4656).setDepth(DEPTH.water);
       if (edge !== undefined) this.add.rectangle(W / 2, H / 2, W, H, 0x1f4656).setDepth(DEPTH.water);
     }
+    const sceneryStart = this.children.list.length;
     this.dress(tier, roads);
     for (const p of tier.props) this.addProp(p, tier.base);
     for (const f of tier.fences) this.fence(f.col, f.row, f.w, f.h, f.gate, f.gateW);
     for (const g of tier.gates) this.gatehouse(g.kind, g.cells);
+    // Only standing scenery needs its own light. Boats and ground art are already under the light map.
+    const scenery = cavern ? this.children.list.slice(sceneryStart).filter((o): o is Phaser.GameObjects.Sprite | Phaser.GameObjects.Image =>
+      (o instanceof Phaser.GameObjects.Sprite || o instanceof Phaser.GameObjects.Image) &&
+      o.depth >= DEPTH.unit && o.blendMode === Phaser.BlendModes.NORMAL && o.texture.key !== "fire",
+    ) : [];
     for (const f of tier.fires) this.bonfire(f, !!this.local && !remembered(KINDLED).has(this.fireKey(f)), true);
     // A walker goes round a building as round a fence: never through its walls, though into a cave. A house's or a mine's
     // art spans half of each tile beside its own and the row behind, wider than its footprint: a walker keeps off it all.
@@ -4814,7 +4824,7 @@ export class AtlasScene extends Phaser.Scene {
     }
     for (const d of tier.dwellers) this.addDweller(d, posts);
     for (const e of this.local?.exits ?? []) this.exitMark(e);
-    this.mood(tier);
+    this.mood(tier, scenery);
     this.ambience(tier);
     this.labels(tier);
     const made = this.children.list.filter((o) => !before.has(o));
@@ -4867,6 +4877,7 @@ export class AtlasScene extends Phaser.Scene {
     };
     // Nothing grows in a building's base or the ground round it.
     const built = new Set(tier.props.flatMap((p) => footprint(p, true).map((c) => c.row * STRAT_COLS + c.col)));
+    if (this.local && tier.base === "rock") drawCaverns(this, tier.island.rows, built);
     // No rock in the water under a moored boat.
     const boats = tier.props.filter((p) => p.art === "boat");
     // Nor on a fence's line or the tile outside it, so no bush or rock tangles with the posts.
@@ -5234,10 +5245,9 @@ export class AtlasScene extends Phaser.Scene {
     this.track(this.add.image(x, y, "gateClosed").setOrigin(0.5, 1).setScale(k).setDepth(standing(y - CELL / 2)));
   }
 
-  /** Where a fire's or a torch's light is drawn: over everyone, except at dusk, where the dusk already lights the ground
-   *  round each fire and a glow on top only bleaches whoever stands in it, so there it lies on the ground under them. */
+  /** Where the ground already catches firelight, keep the glow beneath the actors. */
   private lightDepth(): number {
-    return this.local && DUSK[this.local.area] ? DEPTH.unit - 1 : DEPTH.clouds - 2;
+    return this.local && (this.local.base === "rock" || DUSK[this.local.area]) ? DEPTH.unit - 1 : DEPTH.clouds - 2;
   }
 
   /** A bonfire: flames, a warm light that breathes, and stones round it. Unlit, cold logs in the ring until E lights it. */
@@ -5326,7 +5336,7 @@ export class AtlasScene extends Phaser.Scene {
       }
     } else if (e.name === "The Boat") {
       // A boat crossing: the map moors the boat itself in the water beside it, so nothing more is drawn.
-    } else if ((e.name === "The Sisters' Stair" && area === "burg") || (e.kind === "lift" && (area === "fen" || area === "barrow"))) {
+    } else if ((e.name === "The Sisters' Stair" && area === "burg") || (e.kind === "lift" && area === "fen")) {
       this.track(this.add.image(x, y, "exitSteps").setOrigin(0.5, 0.75).setDepth(ground));
     } else if (e.name === "The Old Lift") {
       // Keep the front rail on the landing, clear of the slope below it.
@@ -5335,7 +5345,7 @@ export class AtlasScene extends Phaser.Scene {
       this.track(this.add.image(x, feet, "lift").setOrigin(0.5, (area === "harbour" ? 83 : 80) / 96).setScale(k).setDepth(standing(feet - CELL / 2)));
     } else if (e.kind === "lift" || e.name.includes("Lift")) {
       // The other lifts, the Throne Stair and the surface cave already have a tower, keep or cave.
-      if (area === "shellisle") this.exitGate(e);
+      if (area === "shellisle" || area === "barrow") this.exitGate(e);
     } else if (e.name.includes("Ladder")) {
       // A ladder, from the pack's fence: one upright run of it against the wall, rails and rungs. At a watchtower's door
       // the tower is the climb, and needs nothing more.
@@ -5372,6 +5382,7 @@ export class AtlasScene extends Phaser.Scene {
     let foot = row + 0.75;
     if (moor || tunnel) foot = row;
     else if (area === "shellisle") foot = row + 0.25;
+    else if (area === "barrow" && e.to === "barrowmoor") foot = row + 1.75;
     else if (shore) foot = row + 1;
     const y = foot * CELL;
     const key = barred(e, this.local!.area) ? "gateClosed" : "gateOpen";
@@ -5651,7 +5662,7 @@ export class AtlasScene extends Phaser.Scene {
   }
 
   /** The light over each area, soft across the water between: one texel a tile, multiplied in. Rock is near black. */
-  private mood(tier: AtlasTier): void {
+  private mood(tier: AtlasTier, scenery: (Phaser.GameObjects.Sprite | Phaser.GameObjects.Image)[]): void {
     const pad = tier.base === "rock" ? ROCK_PAD : 6;
     const w = STRAT_COLS + 2 * pad;
     const h = STRAT_ROWS + 2 * pad;
@@ -5720,17 +5731,39 @@ export class AtlasScene extends Phaser.Scene {
     // A bonfire once lit shows the ground round it in its own colours; cold, it keeps the map's dim cast.
     let kindled: Cell[] = [];
     const clear = (c: number, r: number): number => Math.max(0, ...kindled.map((f) => Math.min(1, 1.6 * (1 - Math.hypot(c - f.col, r - f.row) / (9 * reach)))));
+    const regionAt = (c: number, r: number) => AREAS[AREA_CODE.indexOf(tier.areaAt[r]?.[c] ?? "-")];
+    // District borders can fall several tiles before a flight, especially on the causeway.
+    const landings = new Map<number, AreaId>();
+    if (this.local && tier.base === "rock") for (const [x, y, dir, from, to] of DESCENTS) {
+      const stride = dir === "east" ? 1 : dir === "north" ? -w : w;
+      const middle = (y + 1) * w + x + 1;
+      for (const distance of [1, 2]) {
+        landings.set(middle - distance * stride, from);
+        landings.set(middle + distance * stride, to);
+      }
+    }
     const tone = (c: number, r: number): number => {
-      const region = AREAS[AREA_CODE.indexOf(tier.areaAt[r]?.[c] ?? "-")];
+      const landing = landings.get(r * w + c);
+      const region = landing ? AREAS.find((a) => a.id === landing) : regionAt(c, r);
       const palette = this.local && tier.base === "rock" && region ? UNDER[region.id] ?? { rock: ROCK_MOOD, ambient: 0.22, glow: region.mood } : under;
       if (tier.base === "rock" && (rows[r]?.[c] ?? "%") === "%") return palette?.rock ?? ROCK_MOOD;
       if (lights && palette) {
         // Open water has no area of its own: it shows a little more than the floor, so a lake reads as water in the dark.
         const k = Math.min(1, palette.ambient + (!region ? 0.08 : 0) + lit(c, r) * 1.1);
         const day = clear(c, r);
+        // Feather the meeting of two caverns, without spreading torchlight through rock.
+        const nearby = tier.base === "rock" && region && !landing
+          ? [regionAt(c - 2, r), regionAt(c + 2, r), regionAt(c, r - 2), regionAt(c, r + 2)]
+          : [];
         const mix = (shift: number) => {
           const g = ((palette.rock >> shift) & 255) + (((palette.glow >> shift) & 255) - ((palette.rock >> shift) & 255)) * k;
-          return Math.round(g + (255 - g) * day);
+          let light = g;
+          for (const other of nearby) {
+            if (!other || other === region) continue;
+            const neighbour = UNDER[other.id];
+            if (neighbour) light += ((((neighbour.glow >> shift) & 255) - ((palette.glow >> shift) & 255)) * k) / 5;
+          }
+          return Math.round(light + (255 - light) * day);
         };
         return (mix(16) << 16) | (mix(8) << 8) | mix(0);
       }
@@ -5753,15 +5786,27 @@ export class AtlasScene extends Phaser.Scene {
           img.data[k + 3] = 255;
         }
       }
+      if (landings.size) for (const [x, y, dir] of DESCENTS) {
+        const middle = ((y + 1 + pad) * w + x + 1 + pad) * 4;
+        const stride = dir === "east" ? 4 : w * 4;
+        for (let k = middle; k < middle + 3; k++) img.data[k] = (img.data[k - stride]! + img.data[k + stride]!) / 2;
+      }
+      for (const prop of scenery) {
+        if (!prop.active) continue;
+        const col = Math.floor(prop.x / CELL), row = Math.floor((prop.y - 1) / CELL);
+        const k = ((row + pad) * w + col + pad) * 4;
+        const top = Phaser.Display.Color.GetColor(img.data[k]!, img.data[k + 1]!, img.data[k + 2]!);
+        const foot = Phaser.Display.Color.GetColor(img.data[k]! * 0.78, img.data[k + 1]! * 0.78, img.data[k + 2]! * 0.78);
+        prop.setTint(top, top, foot, foot);
+      }
       tex.context.putImageData(img, 0, 0);
       tex.refresh();
       tex.setFilter(Phaser.Textures.FilterMode.LINEAR);
     };
     paint();
     if (this.local) this.relight = lights && under ? paint : null;
-    // Above ground the light colours the land, not who stands on it, so the hero keeps its colours in every area;
-    // underground and at dusk it lies over everything, as the dark it is.
-    const over = under ? DEPTH.clouds - 3 : DEPTH.unit - 2;
+    // Cave light belongs to the stone. Keep actors and combat tells in their own colours.
+    const over = under && tier.base !== "rock" ? DEPTH.clouds - 3 : DEPTH.unit - 2;
     this.add.image(-pad * CELL, -pad * CELL, `atlasMood-${tier.id}`).setOrigin(0).setScale(CELL).setBlendMode(Phaser.BlendModes.MULTIPLY).setDepth(over);
   }
 

@@ -5945,10 +5945,25 @@ function clearNotes(m: AreaMap): AreaMap {
 }
 
 // Keep authored coordinates for the atlas, travel and old saves. Only play uses the continuous floor.
-const caverns: Partial<Record<AreaId, [number, number]>> = {
-  landing: [0, 0], ring: [80, 8], undercroft: [108, 50], barrow: [216, 54],
-  deeps: [216, 100], hollow: [110, 142], web: [224, 200], shellisle: [144, 222],
+const caverns: Partial<Record<AreaId, [x: number, y: number, depth: number]>> = {
+  landing: [0, 0, 1], ring: [80, 8, 1],
+  undercroft: [108, 50, 2], barrow: [216, 54, 2],
+  deeps: [216, 100, 3], hollow: [110, 142, 4],
+  web: [224, 200, 3], shellisle: [144, 222, 5],
 };
+
+export function cavernDepth(area: AreaId): number | undefined {
+  return caverns[area]?.[2];
+}
+
+/** Top-left of each three-tile wall cut, and the direction down its central passage. */
+export const DESCENTS = [
+  [121, 51, "south", "ring", "undercroft"],
+  [218, 90, "south", "undercroft", "deeps"], [269, 79, "south", "barrow", "deeps"],
+  [210, 120, "east", "undercroft", "deeps"],
+  [145, 134, "south", "undercroft", "hollow"], [217, 229, "north", "web", "hollow"],
+  [135, 235, "south", "hollow", "shellisle"],
+] as const;
 
 export function mapCell(area: AreaId, at: Cell): Cell {
   const offset = caverns[area];
@@ -6091,7 +6106,7 @@ function underneath(): AreaMap {
   for (const [col, row] of [[121, 41], [123, 41], [121, 54], [123, 54], [145, 131], [147, 131], [269, 78], [271, 78], [261, 88], [267, 88], [261, 96], [267, 96], [217, 232], [219, 232], [135, 234], [137, 234], [135, 240], [137, 240]] as const)
     m.props.push({ art: "sconce", col, row });
   for (const [art, col, row] of [
-    ["boat", 115, 49], ["woodPile", 119, 51], ["bones", 124, 48], ["goldStone", 112, 47],
+    ["boat", 115, 49], ["woodPile", 119, 49], ["bones", 124, 48], ["goldStone", 112, 47],
     ["skullSpike", 257, 88], ["skullSpike", 271, 88], ["bones", 262, 90], ["bones", 267, 91],
     ["bones", 217, 200], ["bones", 223, 211], ["deadTree", 215, 200], ["deadTree", 222, 210], ["goldStone", 214, 212], ["goldStone", 222, 200],
     ["bones", 228, 246], ["skullSpike", 237, 243], ["flame", 239, 246], ["bones", 235, 249],
@@ -6160,6 +6175,42 @@ function underneath(): AreaMap {
       }
     }
   }
+  // Trim narrow rock fingers but keep points with a broad base. A second pass clears any newly detached tips.
+  for (const tips of [true, false]) for (let y = 1; y < floor.length - 1; y++) for (let x = 1; x < floor[y]!.length - 1; x++) {
+    if (floor[y]![x] !== "%") continue;
+    const sides = [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]] as const;
+    const open = sides.filter(([c, r]) => floor[r]![c] === ".");
+    const base = sides.find(([c, r]) => floor[r]![c] === "%");
+    if (base) {
+      if (!tips || open.length < 3) continue;
+      const [c, r] = base;
+      const dx = c - x, dy = r - y;
+      if (floor[r + dx]![c + dy] === "%" && floor[r - dx]![c - dy] === "%") continue;
+    }
+    const neighbour = open[0] ?? sides.find(([c, r]) => floor[r]![c] === "~");
+    if (!neighbour) continue;
+    const [c, r] = neighbour;
+    floor[y]![x] = floor[r]![c]!;
+    owner[y]![x] = owner[r]![c]!;
+    quarter[y]![x] = quarter[r]![c]!;
+  }
+  // Tie the stair mouths back into the banks after erosion, including the piers on the causeway.
+  for (const [row, left, right] of [
+    [50, 118, 119], [51, 117, 120], [52, 117, 120],
+    [50, 126, 129], [51, 124, 128], [52, 124, 127],
+    [89, 213, 217], [90, 213, 217], [91, 215, 217],
+    [90, 221, 224], [91, 221, 223],
+    [80, 272, 273], [119, 211, 212], [123, 209, 212], [124, 209, 212],
+    [229, 220, 220], [230, 220, 221],
+    [234, 132, 134], [235, 132, 134], [234, 138, 139], [235, 138, 139], [236, 133, 134], [236, 138, 139],
+  ] as const) floor[row]!.fill("%", left, right + 1);
+  for (const [col, row, direction] of DESCENTS) {
+    for (const side of [0, 2]) for (const i of [0, 1]) {
+      const east = direction === "east";
+      floor[row + (east ? side : i)]![col + (east ? i : side)] = "%";
+    }
+  }
+  m.props = m.props.filter((p) => p.art !== "rock" || floor[Math.floor(p.row)]?.[Math.floor(p.col)] !== "%");
   return { ...m, island: { ...m.island, rows: join(floor) }, areaAt: join(owner), districtAt: join(quarter) };
 }
 

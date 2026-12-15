@@ -104,9 +104,25 @@ export function prepareTerrain(scene: Phaser.Scene): void {
     tex.refresh();
   }
 
+  // A neutral mineral base lets the cavern lighting colour the ground instead of tinting grass.
+  if (scene.textures.exists("tilesetC5") && !scene.textures.exists("cavernStone")) {
+    const src = scene.textures.get("tilesetC5").getSourceImage() as HTMLImageElement;
+    const stone = scene.textures.createCanvas("cavernStone", src.width, src.height)!;
+    const ctx = stone.getContext();
+    ctx.drawImage(src, 0, 0);
+    const pixels = ctx.getImageData(0, 0, src.width, src.height);
+    const p = pixels.data;
+    for (let i = 0; i < p.length; i += 4) {
+      const grey = Math.min(255, (p[i]! + p[i + 1]! + p[i + 2]!) * 0.43);
+      p[i] = p[i + 1] = p[i + 2] = grey;
+    }
+    ctx.putImageData(pixels, 0, 0);
+    stone.refresh();
+  }
+
   // Every cell of the 9x6 sheet, for the strategic map's autotiler, on
   // each colour of the sheet a scene has loaded.
-  for (const key of ["tileset", "tilesetLow", "tilesetMid", "tilesetRoad", "tilesetC1", "tilesetC2", "tilesetC3", "tilesetC4", "tilesetC5", "tilesetC6"]) {
+  for (const key of ["tileset", "tilesetLow", "tilesetMid", "tilesetRoad", "tilesetC1", "tilesetC2", "tilesetC3", "tilesetC4", "tilesetC5", "tilesetC6", "cavernStone"]) {
     if (!scene.textures.exists(key)) continue;
     const sheet = scene.textures.get(key);
     for (let c = 0; c < 9; c++) {

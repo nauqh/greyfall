@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { FLYING, FOES, MAPPED_AREAS, NPCS, tileDistance, STRAT_COLS, canStep, clearOfHigher, SEA_KINDS, AREAS, areaMap, playMap, mapCell, savedCell, cellKey, edges, findPath, footprint, illSeated, isSlope, isWalkable, level, shown, solidCells, stairLean, stairsUnderHigh, stepsFrom, sunkWoods, unreached, useIsland, walked, type AreaId, type AreaMap, type Cell } from "../src/index.ts";
+import { FLYING, FOES, MAPPED_AREAS, NPCS, tileDistance, STRAT_COLS, canStep, clearOfHigher, SEA_KINDS, AREAS, areaMap, cavernDepth, DESCENTS, playMap, mapCell, savedCell, cellKey, edges, findPath, footprint, illSeated, isSlope, isWalkable, level, shown, solidCells, stairLean, stairsUnderHigh, stepsFrom, sunkWoods, unreached, useIsland, walked, type AreaId, type AreaMap, type Cell } from "../src/index.ts";
 
 const reach = walked;
 
@@ -41,8 +41,34 @@ it("can bypass the well corridor and Cistern Run through the sluices and burial 
     expect(seen.has(cellKey(at))).toBe(true);
 });
 
+it("keeps the seven descents clear, including both ways down to Hearthdeep", () => {
+  const m = playMap("landing");
+  expect(cavernDepth("landing")).toBe(1);
+  expect(DESCENTS.map(([, , , , area]) => cavernDepth(area))).toEqual([2, 3, 3, 3, 4, 4, 5]);
+  for (const [col, row, direction, from, to] of DESCENTS) {
+    expect(cavernDepth(to)!).toBeGreaterThan(cavernDepth(from)!);
+    const tile = (across: number, along: number) => direction === "east"
+      ? m.island.rows[row + across]![col + along]
+      : m.island.rows[row + along]![col + across];
+    for (const i of [0, 1]) {
+      expect([-1, 0, 1, 2, 3].map((x) => tile(x, i)).join(""), `Passage at ${col},${row}`).toBe("%%.%%");
+    }
+    expect(tile(1, 2)).toBe(".");
+  }
+});
+
 it("breaks up the merged cavern walls as well as the shorelines", () => {
   const m = playMap("landing");
+  const rock = m.island.rows;
+  let tips = 0;
+  rock.forEach((line, y) => [...line].forEach((tile, x) => {
+    if (tile !== "%") return;
+    const sides = [line[x - 1], line[x + 1], rock[y - 1]?.[x], rock[y + 1]?.[x]];
+    const connected = sides.filter((side) => side === "%").length;
+    if (!connected) throw new Error(`Detached wall at ${x},${y}`);
+    if (connected === 1) tips++;
+  }));
+  expect(tips).toBeLessThanOrEqual(203);
   // The land survey counts woods but skips rock. Both are solid edges here.
   const rows = m.island.rows.map((line) => line.replaceAll("%", "T"));
   const rim = edges({ ...m, island: { ...m.island, rows } });

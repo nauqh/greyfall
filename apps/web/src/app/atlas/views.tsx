@@ -1,6 +1,6 @@
 "use client";
 
-import { AREAS, EPILOGUE, GIFTS, NO_LEVELS, heading, heroLevel, taskOn, type AreaId, type Levels, type Voice } from "@greyfall/engine";
+import { AREAS, cavernDepth, EPILOGUE, GIFTS, NO_LEVELS, heading, heroLevel, taskOn, type AreaId, type Levels, type Voice } from "@greyfall/engine";
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
@@ -281,7 +281,10 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
       ];
   // The name mounts two painted frames after the map is in view, so its clock never runs while the first frames are still drawing.
   const announce = (): void => {
-    const name = AREAS.find((a) => a.id === now.current.area)?.name;
+    const area = now.current.area;
+    const depth = cavernDepth(area);
+    const place = AREAS.find((a) => a.id === area)?.name;
+    const name = depth ? `${["", "I", "II", "III", "IV", "V"][depth]} · ${place}` : place;
     if (!now.current.quiet && name) requestAnimationFrame(() => requestAnimationFrame(() => setReveal({ text: name })));
   };
   const hooks = useRef<AtlasHooks>({
@@ -294,8 +297,13 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
     onArea: () => {},
     onRegion: (id) => {
       if (id === now.current.area || now.current.travelling) return;
+      const changedDepth = cavernDepth(id) !== cavernDepth(now.current.area);
       now.current.area = id;
       setArea(id);
+      if (changedDepth) {
+        now.current.quiet = false;
+        announce();
+      }
       window.history.replaceState(null, "", `${base}/${id}`);
     },
     onTier: () => {},

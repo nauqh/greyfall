@@ -1,7 +1,7 @@
 // The war map's island, drawn from the engine's height map. Shared by the map
 // scene and the title screen, which frames a corner of the same island.
 
-import { MINES, WAR_ISLAND, castlePlot, findPath, gatherers, isOpen, makeRng, type BuildingKind, type Cell, type MatchState, type Mine, type Plot, type UnitSide } from "@greyfall/engine";
+import { DESCENTS, MINES, WAR_ISLAND, castlePlot, findPath, gatherers, isOpen, makeRng, type BuildingKind, type Cell, type MatchState, type Mine, type Plot, type UnitSide } from "@greyfall/engine";
 import * as Phaser from "phaser";
 
 import { packUrl, type BuildingName } from "./art";
@@ -217,6 +217,7 @@ export function buildMap(
   roads: ReadonlySet<number> = roadTiles(),
   /** The sheet for ground of level `lv` at a tile; the world map colours each region its own. */
   sheetAt: (c: number, r: number, lv: number) => string = (_c, _r, lv) => SHEET[lv]!,
+  cavern = false,
 ): void {
   // Baked in layer order: as ~2000 images Phaser redrew every tile each frame,
   // on screen or not. In tiles of the bake, as one texture past the GPU's limit is blank.
@@ -326,6 +327,38 @@ export function buildMap(
         tile(c, r + 1, col, 5, sheetAt(c, r, lv));
       }
     }
+  }
+  if (cavern) for (const [col, row, direction] of DESCENTS) {
+    const east = direction === "east";
+    const key = `cavernSteps-${direction}`;
+    if (!scene.textures.exists(key)) {
+      const cut = scene.textures.createCanvas(key, 3 * CELL, 3 * CELL)!;
+      const ctx = cut.getContext();
+      ctx.translate(1.5 * CELL, 1.5 * CELL);
+      ctx.rotate(east ? -Math.PI / 2 : direction === "north" ? Math.PI : 0);
+      const rock = scene.textures.get("cavernStone").getSourceImage() as HTMLCanvasElement;
+      // Leave the landings bare. Only the broken lips and exposed faces interrupt the floor.
+      const lips = [-62, -43, -24, -6, 13, 31, 51, 72];
+      for (const [i, y] of lips.entries()) {
+        const left = -32 - (i * 5) % 8, right = 32 + (i * 3) % 8;
+        const face = i === 0 || i === lips.length - 1 ? 5 : 9;
+        ctx.globalAlpha = face === 5 ? 0.7 : 1;
+        for (let x = left; x < right; x += 2) {
+          const edge = Math.min(x - left, right - x);
+          const top = y + (edge < 10 ? 4 : edge < 18 ? 2 : 0) - ((x + i * 11) % 17 === 0 ? 2 : 0);
+          const sx = 384 + ((x + 64 + i * 14) % 64);
+          ctx.fillStyle = "rgba(19,17,25,0.45)";
+          ctx.fillRect(x, top + face, 2, 4);
+          ctx.drawImage(rock, sx, 274 + i * 2, 2, face, x, top, 2, face);
+          ctx.fillStyle = "rgba(23,20,30,0.36)";
+          ctx.fillRect(x, top, 2, face);
+          ctx.fillStyle = "rgba(255,249,227,0.33)";
+          ctx.fillRect(x, top - 2, 2, 2);
+        }
+      }
+      cut.refresh();
+    }
+    draw(key, undefined, col * CELL, row * CELL, 3 * CELL);
   }
   for (const band of bands) {
     band.rt.beginDraw();
