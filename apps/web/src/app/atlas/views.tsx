@@ -718,9 +718,6 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
                   <span className="chartWindow">
                   <span className="chart" style={{ width: chart.cols * chart.px, height: chart.rows * chart.px, translate: `${-chart.px * chart.col}px ${-chart.px * chart.row}px` }}>
                     <img src={chart.url} alt="" />
-                    {chart.trail.map((p) => (
-                      <i key={`trail${p.col},${p.row}`} className="chartMark trail" style={{ left: (p.col + 0.5) * chart.px, top: (p.row + 0.5) * chart.px }} />
-                    ))}
                     {chart.marks.map((m) => m.kind !== "back" && (
                       <i key={`${m.kind}${m.col},${m.row}`} className={`chartMark ${m.kind}`} style={{ left: (m.col + 0.5) * chart.px, top: (m.row + 0.5) * chart.px }} />
                     ))}
