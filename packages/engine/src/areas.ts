@@ -5145,10 +5145,11 @@ function landing(): AreaMap {
     [[18, 26], [17, 23], [18, 20], [21, 16]],
     [[45, 15], [43, 19], [46, 23]],
   ] as const) burrow(t, l, way);
-  // The narrow mouths: into the camp, the cleft off it, and on to the antechamber.
+  // Leave room for the north wall's face above the path to the gold.
+  burrow(t, l, [[49, 10], [54, 8], [58, 8]], 2.5);
+  // The narrow mouths into the camp and on to the antechamber.
   for (const way of [
     [[27, 13], [31, 12], [34, 11], [39, 12]],
-    [[51, 9], [54, 7], [57, 8]],
     [[51, 28], [54, 30], [58, 29], [62, 28]],
   ] as const) burrow(t, l, way, 1.6);
   erode(t, l);

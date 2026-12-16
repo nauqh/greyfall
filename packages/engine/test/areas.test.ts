@@ -24,6 +24,9 @@ it("walks the whole Underneath on one floor, with no internal exits or changes t
       expect(seen.has(cellKey(at))).toBe(true);
     }
   }
+  const cleft = mapCell("landing", { col: 58, row: 8 });
+  expect(m.props).toContainEqual(expect.objectContaining({ art: "goldStone", ...cleft }));
+  expect(seen.has(cellKey(cleft))).toBe(true);
   for (const e of m.exits) expect(below).not.toContain(e.to);
   for (const c of [...m.bosses, ...m.exits.map((e) => e.at)]) expect(seen.has(cellKey(c))).toBe(true);
 });
