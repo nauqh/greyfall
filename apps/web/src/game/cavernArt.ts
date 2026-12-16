@@ -7,7 +7,7 @@ import { DEPTH } from "./terrain";
 export function drawCaverns(scene: Phaser.Scene, rows: readonly string[], reserved: Set<number>): void {
   const g = scene.add.graphics().setDepth(DEPTH.ground);
   const reserve = (col: number, row: number) => reserved.add(row * rows[0]!.length + col);
-  const ink = 0x252334, stone = 0xa19c94, rim = 0xd6d1bc, brass = 0xe6ad58;
+  const ink = 0x252334, stone = 0xa19c94, rim = 0xd6d1bc;
   const rect = (x: number, y: number, w: number, h: number, colour: number, alpha = 1) => {
     g.fillStyle(colour, alpha).fillRect(x, y, w, h);
   };
@@ -52,18 +52,6 @@ export function drawCaverns(scene: Phaser.Scene, rows: readonly string[], reserv
   g.restore();
   for (let i = 0; i < 9; i++) if (i !== 6) block(31 * CELL - (i % 3) * 4, 45 * CELL + i * 14, 56, 14, 0x98643e);
 
-  // Bronze courses mark the old arena. Broken sections leave its entrances open.
-  const ring = (col: number, row: number, radius: number, colour: number) => {
-    const x = (col + 0.5) * CELL, y = (row + 0.5) * CELL;
-    for (let i = 0; i < 48; i++) {
-      if (i % 12 < 2 || i === 8 || i === 33) continue;
-      const angle = i * Math.PI / 24;
-      for (const [offset, width, paint] of [[0, 18, ink], [0, 10, colour], [24, 4, colour]] as const) {
-        g.lineStyle(width, paint, 0.6).beginPath().arc(x, y, radius + offset, angle, angle + 0.115).strokePath();
-      }
-    }
-  };
-  ring(106, 28, 346, brass);
   // The cistern market: paired stall foundations and the sealed well between them.
   pave(155, 61, 11, 7);
   for (const c of [155, 163]) for (const r of [62, 67]) {
@@ -78,18 +66,20 @@ export function drawCaverns(scene: Phaser.Scene, rows: readonly string[], reserv
     block(wellX + Math.cos(a) * 60 - 14, wellY + Math.sin(a) * 42 - 20, 30, 26);
   }
   rect(wellX - 22, wellY - 14, 32, 4, 0x88d4de);
-  // A processional aisle with recessed grave lids, each inlaid with a long brass key.
+  // A processional aisle between split stone coffins.
   pave(239, 63, 5, 15);
   for (const c of [235, 247]) for (const r of [66, 70, 74]) {
     reserve(c, r);
     reserve(c, r + 1);
     const x = c * CELL, y = r * CELL;
-    block(x - 6, y - 6, 76, 116, 0x625d70);
-    block(x, y, 64, 98);
-    rect(x + 28, y + 24, 8, 52, brass);
-    rect(x + 18, y + 16, 28, 22, brass);
-    rect(x + 24, y + 22, 16, 10, ink);
-    rect(x + 28, y + 66, 18, 6, brass);
+    const split = 34 + (c * r) % 38;
+    const slip = (c === 235 ? -1 : 1) * (r === 70 ? 10 : 4);
+    block(x - 4, y - 4, 72, 116, 0x625d70);
+    rect(x + 4, y + 4, 56, 96, ink);
+    block(x + slip, y, 64, split);
+    block(x, y + split + 4, 64, 102 - split);
+    rect(x + slip + 10, y + 8, 44, 4, rim, 0.5);
+    rect(x + 10, y + 94, 44, 3, ink, 0.4);
   }
   // The Deeps: the tower's forecourt breaks away into the lake.
   pave(232, 143, 10, 5);
@@ -101,21 +91,28 @@ export function drawCaverns(scene: Phaser.Scene, rows: readonly string[], reserv
   // Silk spans the remains of the nave. Leave the middle clear for the Weaver's tells.
   pave(252, 221, 5, 8);
   for (const side of [-1, 1]) {
-    const x = (254.5 + 7 * side) * CELL, y = 220 * CELL;
-    for (const [dx, dy] of [[0, 0], [-side * 248, 0], [0, 248]] as const) {
+    const x = (254.5 + 7 * side) * CELL, y = (side < 0 ? 220 : 223) * CELL;
+    const span = side < 0 ? 260 : 184;
+    const drop = side < 0 ? 196 : 256;
+    for (const [dx, dy] of [[0, 0], [-side * span, 0], [0, drop]] as const) {
       block(x + dx - 26, y + dy - 16, 52, 46, 0x535265);
       block(x + dx - 21, y + dy - 38, 42, 54);
       block(x + dx - 26, y + dy - 48, 52, 26, 0xc4bdd0);
     }
-    for (let i = 0; i <= 6; i++) {
-      const angle = i * Math.PI / 12;
-      const thread = (radius: number) => [x - side * Math.cos(angle) * radius, y + Math.sin(angle) * radius] as const;
-      g.lineStyle(3, 0xe1dbff, 0.55).lineBetween(x, y, ...thread(248));
-      if (i === 0) continue;
-      for (const d of [48, 92, 150, 222]) {
-        const a = angle - Math.PI / 12;
-        g.lineStyle(2, 0xe1dbff, 0.5).lineBetween(x - side * Math.cos(a) * d, y + Math.sin(a) * d, ...thread(d));
+    const silk = 0xe1dbff;
+    let prevX = -side * span, prevY = 0;
+    g.lineStyle(3, silk, 0.65).lineBetween(x, y, x + prevX, y);
+    for (const t of [0.13, 0.32, 0.58, 0.74, 1]) {
+      const dx = -side * span * (1 - t), dy = drop * t;
+      g.lineStyle(3, silk, 0.65).lineBetween(x, y, x + dx, y + dy);
+      for (const f of [0.24, 0.46, 0.72, 1]) {
+        if (t === 0.58 && f > 0.5) continue;
+        const mx = x + (prevX + dx) * f * 0.46, my = y + (prevY + dy) * f * 0.46;
+        g.lineStyle(2, silk, 0.55).beginPath().moveTo(x + prevX * f, y + prevY * f)
+          .lineTo(mx, my).lineTo(x + dx * f, y + dy * f).strokePath();
       }
+      prevX = dx;
+      prevY = dy;
     }
   }
   // The drowned cloister: only the springing stones of the bridge remain above water.
@@ -123,8 +120,5 @@ export function drawCaverns(scene: Phaser.Scene, rows: readonly string[], reserv
   for (const c of [164, 172, 179]) for (const r of [204, 211]) {
     for (let i = 0; i < 3; i++) block(c * CELL + i * 42, (r === 204 ? 206 : 211) * CELL - 12, 42, 24);
   }
-  // The last sanctuary: a pale shell of concentric inlaid stone beyond the causeway.
   pave(146, 245, 25, 3);
-  ring(178, 246, 250, rim);
-  ring(178, 246, 148, 0x87d9ed);
 }

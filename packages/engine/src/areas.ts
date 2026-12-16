@@ -5246,9 +5246,9 @@ function ring(): AreaMap {
   // The sea channel at the tunnel's end, the fishers' boat moored in it.
   t.pond(47, 18, 4, 5);
   rubble(t, rng, 26, 20, 13, 10, 7);
-  // Braziers round the floor, and the spikes and bones of the drowned who washed in before.
-  for (const [c, r] of [[17, 13], [35, 13], [17, 27], [35, 27], [26, 11], [26, 29], [14, 17], [14, 23], [38, 17], [38, 23]] as const) prop("sconce", c, r);
-  for (const [c, r] of [[20, 15], [32, 15], [20, 25], [32, 25]] as const) prop("skullSpike", c, r);
+  // The drowned who washed in before.
+  for (const [c, r] of [[16, 17], [19, 14], [29, 12], [36, 16], [34, 23], [19, 27]] as const) prop("sconce", c, r);
+  for (const [c, r] of [[16, 24], [17, 25], [33, 14]] as const) prop("skullSpike", c, r);
   for (const [c, r] of [[23, 22], [29, 17], [27, 24], [22, 18]] as const) prop("bones", c, r);
   for (const [c, r] of [[6, 19], [43, 18]] as const) prop("sconce", c, r);
   prop("boat", 48, 20);

@@ -5798,8 +5798,12 @@ export class AtlasScene extends Phaser.Scene {
         if (!prop.active) continue;
         const col = Math.floor(prop.x / CELL), row = Math.floor((prop.y - 1) / CELL);
         const k = ((row + pad) * w + col + pad) * 4;
-        const top = Phaser.Display.Color.GetColor(img.data[k]!, img.data[k + 1]!, img.data[k + 2]!);
-        const foot = Phaser.Display.Color.GetColor(img.data[k]! * 0.78, img.data[k + 1]! * 0.78, img.data[k + 2]! * 0.78);
+        // Tall buildings catch more light than the ground at their doors.
+        const lift = prop.texture.key.startsWith("bld_") ? 0.55 : 0;
+        const channel = (i: number) => Phaser.Math.Linear(img.data[k + i]!, 255, lift);
+        const r = channel(0), g = channel(1), b = channel(2);
+        const top = Phaser.Display.Color.GetColor(r, g, b);
+        const foot = Phaser.Display.Color.GetColor(r * 0.78, g * 0.78, b * 0.78);
         prop.setTint(top, top, foot, foot);
       }
       tex.context.putImageData(img, 0, 0);
@@ -5808,7 +5812,22 @@ export class AtlasScene extends Phaser.Scene {
     };
     paint();
     if (this.local) this.relight = lights && under ? paint : null;
-    // Cave light belongs to the stone. Keep actors and combat tells in their own colours.
+    if (this.local && tier.base === "rock") {
+      // Sample the floor as actors move, leaving combat flashes and boss colours alone.
+      const shade = (s: Phaser.GameObjects.Sprite) => {
+        if (!s.active || s.tintFill) return;
+        const k = ((Math.floor(s.y / CELL) + pad) * w + Math.floor(s.x / CELL) + pad) * 4;
+        const tint = Phaser.Display.Color.GetColor(
+          153 + img.data[k]! * 0.4, 153 + img.data[k + 1]! * 0.4, 153 + img.data[k + 2]! * 0.4,
+        );
+        if (s.tintTopLeft !== tint) s.setTint(tint);
+      };
+      this.time.addEvent({ delay: 100, loop: true, callback: () => {
+        for (const s of this.walkers) shade(s);
+        for (const { s } of this.folk) shade(s);
+        for (const f of this.foes) if (!f.dead && !this.isBoss(f) && !BEAST[f.kind]?.tint) shade(f.s);
+      } });
+    }
     const over = under && tier.base !== "rock" ? DEPTH.clouds - 3 : DEPTH.unit - 2;
     this.add.image(-pad * CELL, -pad * CELL, `atlasMood-${tier.id}`).setOrigin(0).setScale(CELL).setBlendMode(Phaser.BlendModes.MULTIPLY).setDepth(over);
   }
