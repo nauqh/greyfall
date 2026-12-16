@@ -41,6 +41,20 @@ it("can bypass the well corridor and Cistern Run through the sluices and burial 
     expect(seen.has(cellKey(at))).toBe(true);
 });
 
+it("never joins rock walls only at a corner", () => {
+  const maps = new Set(MAPPED_AREAS.map((area) => playMap(area).island.rows));
+  const corners: string[] = [];
+  for (const rows of maps) for (let y = 1; y < rows.length; y++) {
+    const above = rows[y - 1]!, row = rows[y]!;
+    for (let x = 1; x < row.length; x++) {
+      const nw = above[x - 1] === "%", ne = above[x] === "%";
+      const sw = row[x - 1] === "%", se = row[x] === "%";
+      if (nw !== ne && nw === se && ne === sw) corners.push(`${x},${y}`);
+    }
+  }
+  expect(corners).toEqual([]);
+});
+
 it("keeps the Ring's lone rocks for the troll's charge to break on", () => {
   const rows = playMap("ring").island.rows;
   for (const [col, row] of [[31, 15], [37, 18], [19, 22], [23, 26], [21, 27], [30, 25]] as const) {

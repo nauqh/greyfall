@@ -6181,24 +6181,29 @@ function underneath(): AreaMap {
     }
   }
   // Trim narrow rock fingers but keep points with a broad base. A second pass clears any newly detached tips.
-  for (const tips of [true, false]) for (let y = 1; y < floor.length - 1; y++) for (let x = 1; x < floor[y]!.length - 1; x++) {
-    if (floor[y]![x] !== "%" || lone.has(`${x},${y}`)) continue;
-    const sides = [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]] as const;
-    const open = sides.filter(([c, r]) => floor[r]![c] === ".");
-    const base = sides.find(([c, r]) => floor[r]![c] === "%");
-    if (base) {
-      if (!tips || open.length < 3) continue;
-      const [c, r] = base;
-      const dx = c - x, dy = r - y;
-      if (floor[r + dx]![c + dy] === "%" && floor[r - dx]![c - dy] === "%") continue;
-    }
-    const neighbour = open[0] ?? sides.find(([c, r]) => floor[r]![c] === "~");
-    if (!neighbour) continue;
-    const [c, r] = neighbour;
+  const cutRock = (x: number, y: number, c: number, r: number) => {
     floor[y]![x] = floor[r]![c]!;
     owner[y]![x] = owner[r]![c]!;
     quarter[y]![x] = quarter[r]![c]!;
-  }
+  };
+  const trim = (tips: boolean) => {
+    for (let y = 1; y < floor.length - 1; y++) for (let x = 1; x < floor[y]!.length - 1; x++) {
+      if (floor[y]![x] !== "%" || lone.has(`${x},${y}`)) continue;
+      const sides = [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]] as const;
+      const open = sides.filter(([c, r]) => floor[r]![c] === ".");
+      const base = sides.find(([c, r]) => floor[r]![c] === "%");
+      if (base) {
+        if (!tips || open.length < 3) continue;
+        const [c, r] = base;
+        const dx = c - x, dy = r - y;
+        if (floor[r + dx]![c + dy] === "%" && floor[r - dx]![c - dy] === "%") continue;
+      }
+      const neighbour = open[0] ?? sides.find(([c, r]) => floor[r]![c] === "~");
+      if (!neighbour) continue;
+      cutRock(x, y, ...neighbour);
+    }
+  };
+  trim(true);
   // Tie the stair mouths back into the banks after erosion, including the piers on the causeway.
   for (const [row, left, right] of [
     [50, 118, 119], [51, 117, 120], [52, 117, 120],
@@ -6215,6 +6220,27 @@ function underneath(): AreaMap {
       floor[row + (east ? side : i)]![col + (east ? i : side)] = "%";
     }
   }
+  // Corner-only joins draw as two cliffs touching. Cut back the weaker tip, favouring lone cover.
+  const support = (x: number, y: number) =>
+    [floor[y]![x - 1], floor[y]![x + 1], floor[y - 1]?.[x], floor[y + 1]?.[x]].filter((v) => v === "%").length;
+  let cut: boolean;
+  do {
+    cut = false;
+    for (let y = 1; y < floor.length; y++) for (let x = 0; x < floor[y]!.length; x++) {
+      if (floor[y]![x] !== "%" || floor[y - 1]![x] === "%") continue;
+      for (const c of [x - 1, x + 1]) {
+        if (floor[y - 1]![c] !== "%" || floor[y]![c] === "%") continue;
+        const lower = support(x, y), upper = support(c, y - 1);
+        const trimLower = lower > 0 && (!upper || lower < upper);
+        const col = trimLower ? x : c, row = trimLower ? y : y - 1;
+        if (floor[y]![c] === ".") cutRock(col, row, c, y);
+        else cutRock(col, row, x, y - 1);
+        cut = true;
+        if (trimLower) break;
+      }
+    }
+  } while (cut);
+  trim(false);
   m.props = m.props.filter((p) => p.art !== "rock" || floor[Math.floor(p.row)]?.[Math.floor(p.col)] !== "%");
   return { ...m, island: { ...m.island, rows: join(floor) }, areaAt: join(owner), districtAt: join(quarter) };
 }
