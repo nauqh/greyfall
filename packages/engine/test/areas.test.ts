@@ -114,7 +114,14 @@ it("keeps the drain and both lake approaches barred until opened", () => {
   const m = playMap("landing");
   useIsland(m.island);
   const shut = (names: string[]) => new Set(m.locks!.filter((l) => names.includes(l.name)).flatMap((l) => l.cells.map(cellKey)));
-  const seen = reach(m.entry, shut(["Salt Drain"]));
+  const drain = m.locks!.find((l) => l.name === "Salt Drain")!;
+  expect(drain.guard).toBeUndefined();
+  expect(drain.flag).toBe("saltDrainOpen");
+  const bars = shut(["Salt Drain"]);
+  const seen = reach(m.entry, bars);
+  expect(seen.has(cellKey(m.exits.find((e) => e.name === "The Boat")!.at))).toBe(true);
+  expect(seen.has(cellKey(drain.from!))).toBe(false);
+  expect(reach(playMap("undercroft").entry, bars).has(cellKey(drain.from!))).toBe(true);
   expect(seen.has(cellKey(playMap("ring").entry))).toBe(true);
   expect(seen.has(cellKey(playMap("undercroft").entry))).toBe(false);
   const lake = cellKey(playMap("hollow").entry);

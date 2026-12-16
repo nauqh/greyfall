@@ -1467,7 +1467,6 @@ export class AtlasScene extends Phaser.Scene {
     if (data.area === "burg" && data.from === "steps") this.flag("watchLiftOpen");
     if (data.area === "harbour" && data.from === "barrowmoor") this.flag("moorGateOpen");
     if (data.area === "greyfall") this.flag("greyfallReached");
-    // The drain now leads past the Ring without putting in at the harbour.
     if (data.area && AREAS.some((a) => a.id === data.area && a.tier !== "below")) this.flag("lanternportReached");
     if (data.area) remember(VISITED, new Set([...remembered<string>(VISITED), ...[...remembered<string>(KINDLED)].map((k) => k.split(":")[0]!), data.area]));
     for (const k of remembered<string>(SLAIN)) if (BOSS_FLAG[k]) this.flag(BOSS_FLAG[k]);

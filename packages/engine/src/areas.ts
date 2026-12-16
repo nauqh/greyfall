@@ -4200,7 +4200,7 @@ function undercroft(): AreaMap {
 
   const exits: AreaExit[] = [
     { to: "deeps", name: "Cistern Run", kind: "open", at: { col: 102, row: 72 } },
-    { to: "ring", name: "Salt Drain", kind: "open", at: { col: 14, row: 10 } },
+    { to: "ring", name: "Salt Drain", kind: "open", at: { col: 14, row: 10 }, opens: "saltDrainOpen" },
     { to: "hollow", name: "Flood Stair", kind: "shortcut", at: { col: 38, row: 78 }, shut: "floodStairOpen" },
   ];
   const districts: District[] = [
@@ -5270,7 +5270,7 @@ function ring(): AreaMap {
   const exits: AreaExit[] = [
     { to: "landing", name: "Ring Gate", kind: "open", at: { col: 1, row: 20 } },
     { to: "harbour", name: "The Boat", kind: "lift", at: { col: 45, row: 20 }, guard: "troll" },
-    { to: "undercroft", name: "Salt Drain", kind: "open", at: { col: 42, row: 28 }, guard: "troll" },
+    { to: "undercroft", name: "Salt Drain", kind: "open", at: { col: 42, row: 28 }, shut: "saltDrainOpen" },
   ];
   const districts: District[] = [
     { name: "The Bull's Ring", at: { col: 26, row: 20 }, palette: [5], dress: "barrowmoor", decor: 0.6 },
@@ -6144,7 +6144,7 @@ function underneath(): AreaMap {
   );
   const bars = (x: number, row: number) => [x - 1, x, x + 1].map((col) => ({ col, row }));
   m.locks = [
-    { name: "Salt Drain", guard: "troll", cells: bars(122, 42), from: { col: 122, row: 47 }, flag: "saltDrainOpen" },
+    { name: "Salt Drain", cells: bars(122, 42), from: { col: 122, row: 47 }, flag: "saltDrainOpen" },
     { name: "The King's Stair", guard: "barrowKing", cells: bars(270, 77), from: { col: 270, row: 81 }, flag: "kingsStairOpen" },
     { name: "Sinking Stair", guard: "weaver", cells: bars(218, 233), from: { col: 218, row: 229 }, flag: "sinkingStairOpen" },
     { name: "Flood Stair", flag: "floodStairOpen", cells: bars(146, 133), from: { col: 146, row: 138 } },
