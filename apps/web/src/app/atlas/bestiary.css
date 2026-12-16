@@ -19,6 +19,19 @@
 	scrollbar-width: none;
 }
 
+.beastList .sackEmpty svg {
+	display: block;
+	margin: 0 auto 18px;
+	color: var(--gold);
+}
+
+.beastList .sackEmpty strong {
+	display: block;
+	margin-bottom: 8px;
+	font: normal 800 28px var(--display), serif;
+	color: var(--brown);
+}
+
 /* Each family a bar of its own, as The Witcher 3 boxes its kinds of monster, with how many of it are felled. */
 .beastList h3 {
 	display: flex;
@@ -63,11 +76,15 @@
 	background: color-mix(in srgb, var(--paperRaised) 50%, transparent);
 }
 
-/* The picked one framed in gold, as The Witcher 3 marks its pick. */
 .beastRow[aria-pressed="true"] {
 	border-color: var(--gold);
-	background: color-mix(in srgb, var(--paperRaised) 80%, transparent);
-	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--goldLine) 40%, transparent);
+	background: var(--brown);
+	box-shadow: inset 3px 0 var(--goldLine);
+}
+
+.beastRow[aria-pressed="true"] b,
+.beastRow[aria-pressed="true"] span {
+	color: var(--onPicked);
 }
 
 .beastRow b {
@@ -116,9 +133,15 @@
 	animation: beastFade 220ms ease-out both;
 }
 
-/* The figure's box sits under the name as the captain's does, not stretched to the pane; the numbers keep to the foot. */
-/* Takes what height is left and stands the figure in the middle of it: on a short screen the figure shrinks, never the
-   numbers' line. */
+.beastMiddle .sackWho {
+	font-size: clamp(26px, 2.4vw, 38px);
+	text-align: center;
+}
+
+.beastMiddle .sackWho small {
+	order: -1;
+}
+
 .beastScene {
 	flex: 1 1 0;
 	display: flex;
@@ -126,8 +149,6 @@
 	justify-content: center;
 	min-height: 0;
 	width: 100%;
-	padding: 8px 0;
-	background: radial-gradient(ellipse 30% 46% at 50% 55%, color-mix(in srgb, var(--paperRaised) 80%, transparent), transparent);
 }
 
 .beastStage {
@@ -170,8 +191,9 @@
 	min-height: 0;
 	/* Framed all round, its foot on the list's last line. */
 	margin: 0 0 var(--beastFoot);
-	padding: 16px 22px;
-	border: 1px solid var(--goldLine);
+	padding: clamp(18px, 2vw, 34px);
+	border-block: 1px solid var(--goldLine);
+	background: color-mix(in srgb, var(--paperRaised) 48%, transparent);
 	overflow-y: auto;
 	scrollbar-width: none;
 	animation: beastFade 220ms ease-out both;
@@ -179,30 +201,24 @@
 
 .beastPage p {
 	margin: 0;
-	font-size: 15px;
+	font-size: clamp(16px, 1.1vw, 18px);
 	line-height: 1.6;
 	color: var(--bark);
 }
 
 /* The kind's one line set apart in italic, as The Witcher 3 heads its pages with a quote; the writing under it. */
 .beastPage .beastAbout {
-	padding-left: 12px;
-	border-left: 2px solid var(--goldLine);
-	font-style: italic;
-	color: var(--mute);
-}
-
-.beastLearn {
+	font-size: 1.2em;
+	line-height: 1.4;
+	padding-block: 6px 12px;
+	border-bottom: 1px solid var(--goldLine);
 	font-style: italic;
 	color: var(--mute);
 }
 
 /* Section heads as the sack's Status: gold caps over a fading rule. */
 .beastPage h3 {
-	margin: 8px 0 0;
-	padding-bottom: 4px;
-	border-bottom: 1px solid;
-	border-image: linear-gradient(90deg, var(--goldLine), transparent) 1;
+	margin: 0;
 	font-family: var(--display), serif;
 	font-weight: 800;
 	font-size: 12px;
@@ -306,11 +322,13 @@
 	}
 
 	.beastScene {
+		flex: none;
 		height: 300px;
 	}
 }
 
 @media (prefers-reduced-motion: reduce) {
+	.beastMiddle,
 	.beastStage,
 	.beastPage {
 		animation: none;

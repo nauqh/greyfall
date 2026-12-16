@@ -188,7 +188,7 @@ const NUMBERED = ["Health", "Winds up", "A parry", "No blade"];
  * family; the picked one alive and large in the middle; its page on the right with its
  * numbers once it has fallen `KNOWN` times, and the oil it is vulnerable to.
  */
-export function BestiaryPage() {
+export function BestiaryPage({ mark }: { mark: string }) {
   const [pick, setPick] = useState(0);
   useTick(pick);
   const all = pages(kills());
@@ -224,7 +224,15 @@ export function BestiaryPage() {
     <>
       <div className="packBody bestiary">
         <nav className="beastList" aria-label="Bestiary">
-          {list.length === 0 && <p className="sackEmpty">Nothing felled yet. A kind's page is written the first time one falls.</p>}
+          {list.length === 0 && (
+            <p className="sackEmpty">
+              <svg viewBox="0 0 512 512" width={84} height={84} fill="currentColor" aria-hidden>
+                <path d={mark} />
+              </svg>
+              <strong>Nothing felled yet.</strong>
+              A kind's page is written the first time one falls.
+            </p>
+          )}
           {families.map((f) => (
             <section key={f}>
               <h3>
@@ -243,7 +251,7 @@ export function BestiaryPage() {
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => setPick(i)}
                   >
-                    <Avatar kind={b.kind} size={30} />
+                    <Avatar kind={b.kind} size={36} />
                     <b>{b.name}</b>
                     <span>{b.kills}</span>
                   </button>

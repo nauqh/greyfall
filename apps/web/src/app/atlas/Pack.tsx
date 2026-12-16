@@ -134,7 +134,7 @@ export function Pack({ sack, gold, area, tracked, quests, game, esc, onOpen, onT
               </div>
             </header>
             {view === "Sack" ? <SackPage sack={sack} area={area} onWear={page ? onWear : () => {}} /> : view === "Quests" ? <QuestsPage area={area} tracked={tracked} onTrack={onTrack} /> : view === "Bestiary" ? (
-              <BestiaryPage />
+              <BestiaryPage mark={TAB_ICON.Bestiary} />
             ) : (
               <SettingsPage game={game} />
             )}
