@@ -5171,7 +5171,10 @@ function landing(): AreaMap {
   // of the tide's reach. Rocks out in the water, and a fall of rock off the north wall.
   prop("boat", 33, 46);
   for (const [c, r] of [[29, 41], [39, 42]] as const) prop("flame", c, r);
-  for (const [c, r, scale] of [[28.5, 46.9, 1], [38.5, 46.8, 0.8], [34.8, 47.6, 0.7]] as const) prop("waterRock", c, r, { scale, fixed: true });
+  for (const [c, r, scale] of [
+    [28.5, 46.9, 1], [34.8, 47.6, 0.7],
+    [37.6, 47.3, 0.8], [38.5, 46.8, 1.6], [39.3, 46.6, 1], [40.5, 47.4, 0.55],
+  ] as const) prop("waterRock", c, r, { scale, fixed: true });
   for (const [c, r, scale] of [[36.3, 40.6, 0.9], [37.1, 40.8, 0.5]] as const) prop("rock", c, r, { scale, fixed: true });
   // Fish crowd to the gallery's warm flood.
   who("bombFish", 43, 28, { to: { col: 46, row: 29 } });

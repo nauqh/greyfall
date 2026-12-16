@@ -35,23 +35,6 @@ export function drawCaverns(scene: Phaser.Scene, rows: readonly string[], reserv
     for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) reserve(col + i, row + j);
   }
 
-  // Tidewake: the keel and sprung ribs of a wreck, with a broken landing beside the boat.
-  g.save().translateCanvas(37 * CELL, 47 * CELL).rotateCanvas(0.19);
-  for (let i = 0; i < 11; i++) {
-    const x = i * 24, span = [12, 30, 44, 54, 60, 62, 60, 54, 48, 38, 22][i]!;
-    if (i === 7) continue;
-    for (const side of [-1, 1]) {
-      const h = side === 1 && i > 5 ? 12 : span;
-      rect(x, Math.min(0, side * h), 12, h, 0x382933);
-      rect(x + 2, Math.min(0, side * h), 6, h, 0xad754e);
-      if (i !== 6 && h > 12) block(x - 3, side * h - 6, 30, 16, 0x98643e);
-    }
-    block(x, -6, 28, 16, 0x98643e);
-  }
-  for (let i = 0; i < 4; i++) block(46 + i * 8, -28 + i * 12, 94 - i * 10, 14, 0xb77b52);
-  g.restore();
-  for (let i = 0; i < 9; i++) if (i !== 6) block(31 * CELL - (i % 3) * 4, 45 * CELL + i * 14, 56, 14, 0x98643e);
-
   // The cistern market: paired stall foundations and the sealed well between them.
   pave(155, 61, 11, 7);
   for (const c of [155, 163]) for (const r of [62, 67]) {
