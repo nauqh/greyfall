@@ -1,0 +1,42 @@
+.loadGame {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  overflow: auto;
+  padding: 24px;
+  background: var(--grain), radial-gradient(ellipse, var(--bark), var(--brown));
+  color: var(--bark);
+  font: 20px var(--book), serif;
+  text-align: center;
+}
+
+.loadGame section {
+  margin: auto;
+  width: min(100%, 420px);
+  padding: clamp(22px, 5vw, 42px);
+  background: var(--grain), var(--parchmentPane);
+  outline: 1px solid var(--frame);
+  outline-offset: -10px;
+  box-shadow: 0 12px 40px var(--brown);
+  overflow-wrap: anywhere;
+}
+
+.loadGame :is(section, form, label) {
+  display: grid;
+  gap: 16px;
+}
+
+.loadGame :is(h1, h2, p) { margin: 0; }
+.loadGame h1 { font: 36px var(--display), serif; border-bottom: 1px solid var(--frame); padding-bottom: 14px; }
+.loadGame label { text-align: left; gap: 4px; }
+.loadGame input {
+  min-width: 0;
+  padding: 8px;
+  font: inherit;
+  color: var(--brown);
+  background: var(--paperRaised);
+  border: 1px solid var(--frame);
+  user-select: text;
+}
+.loadGame :is(button:not(.btn), a) { font: inherit; color: var(--rust); background: none; border: none; text-decoration: underline; }
+.loadGame [role="alert"] { color: var(--bad); }

@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 const config: NextConfig = {
   // The engine is a workspace package that exports raw TypeScript source.
   transpilePackages: ["@greyfall/engine"],
+  serverExternalPackages: ["pg", "better-auth"],
   // Dev bundles each async chunk with the whole unminified Phaser inside it,
   // a 24MB download per scene and the reason the first scene takes ages to
   // show. Sharing the one copy fixes dev; prod already splits this way.

@@ -1,3 +1,4 @@
+import { journeyStorage } from "../shared/journey";
 // A playthrough kept area by area for tuning: time, deaths, gold and level on arrival. Read at /atlas/run.
 
 import type { AreaId } from "@greyfall/engine";
@@ -19,7 +20,7 @@ let unsaved = 0;
 
 export function runLog(): Visit[] {
   try {
-    return JSON.parse(localStorage.getItem(RUN) ?? "[]") as Visit[];
+    return JSON.parse(journeyStorage().getItem(RUN) ?? "[]") as Visit[];
   } catch {
     return [];
   }
@@ -28,7 +29,7 @@ export function runLog(): Visit[] {
 function save(): void {
   unsaved = 0;
   try {
-    if (visits) localStorage.setItem(RUN, JSON.stringify(visits));
+    if (visits) journeyStorage().setItem(RUN, JSON.stringify(visits));
   } catch {}
 }
 

@@ -1,3 +1,4 @@
+import { journeyStorage } from "../../shared/journey";
 import { BEASTS, GIFTS, QUESTS, questLog, type AreaId, type ItemName } from "@greyfall/engine";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 
@@ -34,7 +35,7 @@ export function Pack({ sack, gold, area, tracked, quests, game, esc, onOpen, onT
   const pages: readonly Page[] = quests ? PAGES : PAGES.filter((p) => p !== "Quests");
   const [opened, setOpened] = useState(() => {
     try {
-      return localStorage.getItem(OPENED) === "1";
+      return journeyStorage().getItem(OPENED) === "1";
     } catch {
       return false;
     }
@@ -45,7 +46,7 @@ export function Pack({ sack, gold, area, tracked, quests, game, esc, onOpen, onT
     if (page !== "Sack" || !worth) return;
     setOpened(true);
     try {
-      localStorage.setItem(OPENED, "1");
+      journeyStorage().setItem(OPENED, "1");
     } catch {}
   }, [page, worth]);
   const tell = useRef(onOpen);

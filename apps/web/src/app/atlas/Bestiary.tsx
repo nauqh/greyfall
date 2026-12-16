@@ -1,3 +1,4 @@
+import { journeyStorage } from "../../shared/journey";
 import { BEASTS, BOSS_KITS, KNOWN, PARRY, bestiaryPage, oilFor, statsOf, type BestiaryPage as Page } from "@greyfall/engine";
 import { useEffect, useRef, useState } from "react";
 
@@ -50,7 +51,7 @@ const AVATAR: Record<string, string> = {
 /** The kinds felled, how many times each. */
 export function kills(): Record<string, number> {
   try {
-    return JSON.parse(localStorage.getItem("greyfall.bestiary") ?? "{}");
+    return JSON.parse(journeyStorage().getItem("greyfall.bestiary") ?? "{}");
   } catch {
     return {};
   }

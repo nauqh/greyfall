@@ -1,3 +1,4 @@
+import { journeyStorage } from "../shared/journey";
 // The Atlas: Aurum in three tiers, drawn with the war map's
 // autotiler and dressed area by area. Each tier renders to its own camera and
 // shows alone: the sky over its cloud bank, the Surface on the sea, the
@@ -970,7 +971,7 @@ interface Folk {
 /** What the captain has heard and done, kept on this browser; a blocked store only means folk repeat themselves. */
 function remembered<T extends string>(key: string): Set<T> {
   try {
-    return new Set(JSON.parse(localStorage.getItem(key) ?? "[]") as T[]);
+    return new Set(JSON.parse(journeyStorage().getItem(key) ?? "[]") as T[]);
   } catch {
     return new Set();
   }
@@ -980,7 +981,7 @@ let saves = 0;
 function remember(key: string, set: ReadonlySet<string>): void {
   saves++;
   try {
-    localStorage.setItem(key, JSON.stringify([...set]));
+    journeyStorage().setItem(key, JSON.stringify([...set]));
   } catch {}
 }
 const HEARD = "greyfall.heard";
@@ -993,7 +994,7 @@ const VISITED = "greyfall.visited";
 /** The bonfire last rested at; none yet, and the captain wakes at the Landing's entry, by the boat. */
 function restPoint(): { area: AreaId; col: number; row: number } | null {
   try {
-    const r = JSON.parse(localStorage.getItem(REST) ?? "null") as { area: AreaId; col: number; row: number } | null;
+    const r = JSON.parse(journeyStorage().getItem(REST) ?? "null") as { area: AreaId; col: number; row: number } | null;
     if (r && areaMap(r.area).fires.some((f) => f.col === r.col && f.row === r.row)) return r;
   } catch {}
   return null;
@@ -1117,7 +1118,7 @@ const held = (): Partial<Record<LootName, number>> => stored(HELD, {});
 type Lost = { area: AreaId; col: number; row: number; gold: number };
 function stored<T>(key: string, empty: T): T {
   try {
-    return (JSON.parse(localStorage.getItem(key) ?? "null") as T | null) ?? empty;
+    return (JSON.parse(journeyStorage().getItem(key) ?? "null") as T | null) ?? empty;
   } catch {
     return empty;
   }
@@ -1125,8 +1126,8 @@ function stored<T>(key: string, empty: T): T {
 function store(key: string, value: unknown): void {
   saves++;
   try {
-    if (value === null) localStorage.removeItem(key);
-    else localStorage.setItem(key, JSON.stringify(value));
+    if (value === null) journeyStorage().removeItem(key);
+    else journeyStorage().setItem(key, JSON.stringify(value));
   } catch {}
 }
 /** How many of the engine's map moves (MOVED) this browser's save has followed; New game keeps it, its save being new. */
@@ -2880,7 +2881,7 @@ export class AtlasScene extends Phaser.Scene {
   private rest(fire: Cell): void {
     const hero = this.hero!;
     try {
-      localStorage.setItem(REST, JSON.stringify(savedCell(this.local!, fire)));
+      journeyStorage().setItem(REST, JSON.stringify(savedCell(this.local!, fire)));
     } catch {}
     remember(KINDLED, remembered(KINDLED).add(this.fireKey(fire)));
     this.gone = true;
@@ -3427,7 +3428,7 @@ export class AtlasScene extends Phaser.Scene {
   private huntGoal(): Cell | null | undefined {
     let id: string | null = null;
     try {
-      id = localStorage.getItem("greyfall.tracked");
+      id = journeyStorage().getItem("greyfall.tracked");
     } catch {}
     const n = NOTICES.find((m) => m.contract && m.id === id);
     if (!n?.contract) return undefined;

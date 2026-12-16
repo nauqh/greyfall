@@ -1,5 +1,6 @@
 "use client";
 
+import { journeyStorage } from "../../shared/journey";
 // Travel from a bonfire: every bonfire in Aurum, lit or not, by tier and land (TravelPane), shown alone at the fire. The
 // map of Aurum beside it (TravelMap) is set aside for now, opened from the dev panel only.
 
@@ -45,7 +46,7 @@ export function LandBanner({ land }: { land: keyof typeof BANNERS }) {
 export function checkpoints(dev: boolean): Fire[] {
   let lit = new Set<string>();
   try {
-    lit = new Set(JSON.parse(localStorage.getItem(KINDLED) ?? "[]") as string[]);
+    lit = new Set(JSON.parse(journeyStorage().getItem(KINDLED) ?? "[]") as string[]);
   } catch {}
   // Lanternport, the town, heads the surface, and Tidewake, where the hero wakes, the Underneath.
   const head = (id: AreaId) => +(id === "harbour" || id === "landing");
@@ -56,7 +57,7 @@ export function checkpoints(dev: boolean): Fire[] {
 /** The bonfire last rested at, the one the map is opened from. */
 export function restedAt(): { area: AreaId; col: number; row: number } | null {
   try {
-    return JSON.parse(localStorage.getItem(REST) ?? "null") as { area: AreaId; col: number; row: number } | null;
+    return JSON.parse(journeyStorage().getItem(REST) ?? "null") as { area: AreaId; col: number; row: number } | null;
   } catch {
     return null;
   }
@@ -65,7 +66,7 @@ export function restedAt(): { area: AreaId; col: number; row: number } | null {
 /** Travelling to `f` rests there: the scene wakes the hero at it. */
 export function restAt(f: Fire): void {
   try {
-    localStorage.setItem(REST, JSON.stringify({ area: f.area, col: f.col, row: f.row }));
+    journeyStorage().setItem(REST, JSON.stringify({ area: f.area, col: f.col, row: f.row }));
   } catch {}
 }
 

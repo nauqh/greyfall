@@ -1,5 +1,7 @@
 "use client";
 
+import { clearJourney, journeyStorage } from "../../shared/journey";
+import { CloudSync } from "./CloudSync";
 import { AREAS, cavernDepth, EPILOGUE, GIFTS, NO_LEVELS, heading, heroLevel, taskOn, type AreaId, type Levels, type Voice } from "@greyfall/engine";
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -130,7 +132,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   // The quest picked to track, kept on this browser; the compass follows the first open one until one is picked, "" none.
   const [trackSaved, setTrackSaved] = useState<string | null>(() => {
     try {
-      return localStorage.getItem("greyfall.tracked");
+      return journeyStorage().getItem("greyfall.tracked");
     } catch {
       return null;
     }
@@ -184,7 +186,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   // Before the first paint: a new game from the title lands on the sheet it morphed into, never on the loader.
   useLayoutEffect(() => {
     try {
-      now.current.prologue = !devRoute && first === "landing" && localStorage.getItem("greyfall.prologue") !== "1";
+      now.current.prologue = !devRoute && first === "landing" && journeyStorage().getItem("greyfall.prologue") !== "1";
     } catch {}
     setPicking(now.current.prologue || new URLSearchParams(window.location.search).has("create"));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -365,7 +367,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   const newGame = (create: boolean): void =>
     exit.leave(() => {
       try {
-        for (const k of ["band", "bestiary", "xp", "standing", "bought", "class", "flags", "gold", "heard", "hero", "keys", "kindled", "levels", "lost", "loot", "met", "notices", "prologue", "rest", "run", "sackOpened", "slain", "taken", "thrown", "tracked", "visited", "worn"]) localStorage.removeItem(`greyfall.${k}`);
+        clearJourney(journeyStorage());
       } catch {}
       window.location.assign(`${base}/landing?rest${create ? "&create" : ""}`);
     });
@@ -380,7 +382,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
     else {
       // The prologue plays on the game's own route only, for a run not yet begun there.
       try {
-        localStorage.removeItem("greyfall.prologue");
+        journeyStorage().removeItem("greyfall.prologue");
       } catch {}
       window.location.assign("/atlas/landing");
     }
@@ -388,7 +390,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   // The title gone, the black lifts close on the captain and the camera eases back; the name comes up as it settles.
   const revealLanding = (): void => {
     try {
-      localStorage.setItem("greyfall.prologue", "1");
+      journeyStorage().setItem("greyfall.prologue", "1");
     } catch {}
     const landed = (): void => {
       now.current.prologue = false;
@@ -468,6 +470,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   );
   return (
     <main ref={stage} className={devView ? "stage" : "stage noMouse"}>
+      {!devRoute && <CloudSync />}
       <GameCanvas
         start={(el) => {
           // Arrived by a link with ?from=: the map opens at the exit back there; travelled to with ?rest=, at the bonfire.
@@ -826,7 +829,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
             onTrack={(id) => {
               setTrackSaved(id);
               try {
-                localStorage.setItem("greyfall.tracked", id);
+                journeyStorage().setItem("greyfall.tracked", id);
               } catch {}
             }}
           />

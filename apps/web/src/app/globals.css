@@ -374,6 +374,7 @@ textarea {
 /* Every entry keeps the side borders, so the pill can overhang them. */
 .menuItem {
 	display: flex;
+	white-space: nowrap;
 	align-items: center;
 	justify-content: center;
 	height: var(--h);
@@ -410,6 +411,11 @@ textarea {
 	background: var(--paperRaised);
 	box-shadow: 3px 4px 0 var(--brown);
 	transition: background 200ms ease-out;
+}
+
+.menuItem[aria-disabled="true"] {
+	opacity: 0.55;
+	cursor: default;
 }
 
 .menuItem.on {
