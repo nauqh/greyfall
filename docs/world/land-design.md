@@ -12,6 +12,8 @@ Lanternport sits near 4 props per 100 land tiles, 100 buildings and 50 folk at w
 
 Edges and purpose are the structure, and density passing does not make up for them. A land is done at or under Lanternport's straight edges (about 7 tiles per 100 land, none longer than 6 but a stair or bridge row) and flat edges (about 4, none longer than 12), with every place and every raised level holding a reason to go there. The Highward wards passed density and were rejected as boxes; reworked to 1 to 3 on both, they were taken.
 
+**Rock walls meet along an edge or stay apart.** Never leave two rock tiles (`%`) in opposite corners of a 2x2 square with floor or water in both other corners. The cliff faces look disconnected. Trim the weaker tip rather than block a path or remove deliberate cover. The test `never joins rock walls only at a corner` in `packages/engine/test/areas.test.ts` checks every playable map after the caverns are joined.
+
 ## The order of work
 
 1. **Lore first.** Give each area of interest one job in the land's `lore.md`: what was done there, and what is left doing it. The map is built to the lore, never the other way.
