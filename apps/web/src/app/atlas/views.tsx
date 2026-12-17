@@ -181,7 +181,8 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   const facing = useRef(0);
   if (chart) facing.current += ((((chart.heading - facing.current) % 360) + 540) % 360) - 180;
   // The goal shows on the minimap once it lies inside the dial, short of the rim; until then the rim's arrow points it.
-  const goalNear = !!chart?.goal && Math.hypot(chart.goal.col + 0.5 - chart.col, chart.goal.row + 0.5 - chart.row) * chart.px < 70;
+  const goalDistance = chart?.goal ? Math.hypot(chart.goal.col + 0.5 - chart.col, chart.goal.row + 0.5 - chart.row) * chart.px : Infinity;
+  const goalNear = goalDistance < 70;
   const now = useRef({ area: first, cameFrom: undefined as AreaId | undefined, quiet: false, travelling: false, prologue: false, screen: undefined as "level" | "travel" | undefined });
   // Before the first paint: a new game from the title lands on the sheet it morphed into, never on the loader.
   useLayoutEffect(() => {
@@ -284,9 +285,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   // The name mounts two painted frames after the map is in view, so its clock never runs while the first frames are still drawing.
   const announce = (): void => {
     const area = now.current.area;
-    const depth = cavernDepth(area);
-    const place = AREAS.find((a) => a.id === area)?.name;
-    const name = depth ? `${["", "I", "II", "III", "IV", "V"][depth]} · ${place}` : place;
+    const name = AREAS.find((a) => a.id === area)?.name;
     if (!now.current.quiet && name) requestAnimationFrame(() => requestAnimationFrame(() => setReveal({ text: name })));
   };
   const hooks = useRef<AtlasHooks>({
@@ -484,6 +483,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
             .then(({ startAtlas }) => startAtlas(el, hooks));
         }}
       >
+        <div className={firePanel || shopPanel || boardPanel ? "fieldShade dim" : "fieldShade"} aria-hidden="true" />
         {/* A boss met: black bars in from the top and bottom, as in a film. */}
         <div className={`cinema${cinema ? " on" : ""}`} aria-hidden="true" />
         {reveal && (
@@ -725,7 +725,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
                       <i key={`${m.kind}${m.col},${m.row}`} className={`chartMark ${m.kind}`} style={{ left: (m.col + 0.5) * chart.px, top: (m.row + 0.5) * chart.px }} />
                     ))}
                     {goalNear && (
-                      <i className="chartMark goal" style={{ left: (chart.goal!.col + 0.5) * chart.px, top: (chart.goal!.row + 0.5) * chart.px }}>
+                      <i className={`chartMark goal${goalDistance < 22 ? " close" : ""}${chart.goal!.row + 0.5 > chart.row ? " below" : ""}`} style={{ left: (chart.goal!.col + 0.5) * chart.px, top: (chart.goal!.row + 0.5) * chart.px }}>
                         {tracked && <StatIcon stat={tracked.quest.tasks[taskOn(tracked.tasks)]?.icon ?? "walk"} size={14} mono />}
                       </i>
                     )}

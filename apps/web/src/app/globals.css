@@ -25,6 +25,7 @@
 	--frame: #ae8e6c;
 	--gold: #8a5a10;
 	--goldLine: #c9a35c;
+	--ribbon: linear-gradient(#ae492b, #721f18 85%, #501711);
 	--good: #2e6b2a;
 	--bad: #b3261e;
 	/* A picked row's text over the brown bar, and its second line. */
@@ -1317,6 +1318,15 @@ textarea {
 	}
 }
 
+.fieldShade.dim ~ .areaReveal {
+	top: 8%;
+	left: min(48vw, 560px);
+}
+
+.fieldShade.dim ~ .areaReveal .areaRevealName {
+	font-size: clamp(21px, 3vw, 42px);
+}
+
 .areaReveal.lit .areaRevealName {
 	color: #ffd65a;
 	animation-duration: 2200ms;
@@ -2027,7 +2037,17 @@ textarea {
 	100% { opacity: 0; transform: scale(1.03); }
 }
 
-/* The captain's vitals after Dark Souls 1: a round bronze badge with the flasks, thin bevelled bars run out beside it, top left as The Witcher 3 keeps them. */
+.fieldShade {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background: radial-gradient(ellipse at center, transparent 34%, rgb(12 15 27 / 0.19) 71%, rgb(6 8 16 / 0.52));
+}
+
+.fieldShade.dim {
+	background-color: rgb(12 9 16 / 0.32);
+}
+
 .vitals {
 	position: absolute;
 	left: 32px;
@@ -2111,6 +2131,10 @@ textarea {
 	outline-offset: 0;
 	background: linear-gradient(#0d0e10, #1c1d20);
 	box-shadow: 0 1px 3px rgb(0 0 0 / 0.7);
+}
+
+.vitalBars .hp {
+	height: 18px;
 }
 
 .vitalBar.stamina {
@@ -2516,9 +2540,9 @@ textarea {
 .compassDial.charted {
 	width: 170px;
 	height: 170px;
-	border: 1px solid #8a7a58;
+	border: 1px solid #c5a16b;
 	background: #0b0c0f;
-	box-shadow: none;
+	box-shadow: 0 3px 10px 2px #08071099;
 }
 
 /* The map is clipped to the dial; the svg over it is not, so the quest's ray can stand out past the rim. */
@@ -2527,6 +2551,14 @@ textarea {
 	inset: 0;
 	border-radius: 50%;
 	overflow: hidden;
+}
+
+.chartWindow::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	box-shadow: inset 0 0 15px 3px #090c14ad;
 }
 
 .compassDial.charted svg {
@@ -2595,6 +2627,30 @@ textarea {
 	box-shadow: 0 0 0 1.5px #2a1a05, 0 0 8px rgb(242 182 50 / 0.7);
 }
 
+/* Lift the task badge above its exact point when the captain would cover it. */
+.chartMark.goal.close {
+	translate: -50% -36px;
+}
+
+.chartMark.goal.close.below {
+	translate: -50% 16px;
+}
+
+.chartMark.goal.close.below::after {
+	top: auto;
+	bottom: 100%;
+	rotate: 180deg;
+}
+
+.chartMark.goal.close::after {
+	content: "";
+	position: absolute;
+	top: 100%;
+	border: 5px solid transparent;
+	border-top: 9px solid #f2b632;
+	filter: drop-shadow(0 1px 1px #211307);
+}
+
 /* Off the map, after The Witcher 3: the task's mark in a gold-edged badge inside the rim, and a gold ray out from it
    past the rim, a sun's on a dial. Both turn with the needle. */
 .chartQuest {
@@ -2642,7 +2698,7 @@ textarea {
 }
 
 .compassQuest b {
-	font: 900 14px var(--display), serif;
+	font: 900 17px var(--display), serif;
 	color: #e9c46a;
 }
 

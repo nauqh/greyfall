@@ -12,6 +12,14 @@ it("walks the whole Underneath on one floor, with no internal exits or changes t
     return cellKey({ col: col!, row: row! });
   }));
   const seen = reach(m.entry, solid);
+  const stranded: Cell[] = [];
+  m.island.rows.forEach((line, row) => [...line].forEach((tile, col) => {
+    if (tile !== "." || !isWalkable(col, row)) return;
+    const key = cellKey({ col, row });
+    if (!solid.has(key) && !seen.has(key)) stranded.push({ col, row });
+  }));
+  expect(stranded).toEqual([]);
+  for (const p of m.props) if (p.art === "goldStone") expect(seen.has(cellKey(p)), `Gold at ${p.col},${p.row}`).toBe(true);
   const below = AREAS.filter((a) => a.tier === "below").map((a) => a.id);
   for (const area of below) {
     const part = playMap(area);
@@ -68,18 +76,41 @@ it("keeps the Ring's lone rocks for the troll's charge to break on", () => {
 
 it("keeps the seven descents clear, including both ways down to Hearthdeep", () => {
   const m = playMap("landing");
+  useIsland(m.island);
+  const solid = solidCells(m);
   expect(cavernDepth("landing")).toBe(1);
   expect(DESCENTS.map(([, , , , area]) => cavernDepth(area))).toEqual([2, 3, 3, 3, 4, 4, 5]);
-  for (const [col, row, direction, from, to] of DESCENTS) {
+  for (const [col, row, direction, from, to, length] of DESCENTS) {
     expect(cavernDepth(to)!).toBeGreaterThan(cavernDepth(from)!);
-    const tile = (across: number, along: number) => direction === "east"
-      ? m.island.rows[row + across]![col + along]
-      : m.island.rows[row + along]![col + across];
-    for (const i of [0, 1]) {
-      expect([-1, 0, 1, 2, 3].map((x) => tile(x, i)).join(""), `Passage at ${col},${row}`).toBe("%%.%%");
+    expect(length % 3).toBe(0);
+    for (const lane of [1, 2]) {
+      let previous: Cell | undefined;
+      for (let i = -1; i <= length; i++) {
+        const along = direction === "north" ? length - 1 - i : i;
+        const at = direction === "east" ? { col: col + along, row: row + lane } : { col: col + lane, row: row + along };
+        const key = `${at.col},${at.row}`;
+        expect(solid.has(key), key).toBe(false);
+        expect(savedCell(m, at).area, key).toBe(i < length / 2 ? from : to);
+        if (previous) expect(canStep(previous, at) && canStep(at, previous), key).toBe(true);
+        previous = at;
+      }
     }
-    expect(tile(1, 2)).toBe(".");
   }
+});
+
+it("only changes depth on the seven stairways, never through a gap in a bank", () => {
+  const m = playMap("landing");
+  useIsland(m.island);
+  const rows = m.island.rows;
+  const depth = (col: number, row: number) => cavernDepth(savedCell(m, { col, row }).area);
+  let crossings = 0;
+  rows.forEach((line, y) => [...line].forEach((tile, x) => {
+    if (tile !== "." || !isWalkable(x, y)) return;
+    const here = depth(x, y);
+    if (isWalkable(x + 1, y) && depth(x + 1, y) !== here) crossings++;
+    if (isWalkable(x, y + 1) && depth(x, y + 1) !== here) crossings++;
+  }));
+  expect(crossings).toBe(2 * DESCENTS.length);
 });
 
 it("breaks up the merged cavern walls as well as the shorelines", () => {

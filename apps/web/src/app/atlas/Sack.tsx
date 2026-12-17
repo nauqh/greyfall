@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 import type { SackView } from "../../game/AtlasScene";
 import { packUrl } from "../../game/art";
+import { ITEM_ICON } from "../../game/itemIcons";
 import { useTick } from "../sound";
 import { CLASS_ROWS } from "./Creation";
 import { ItemIcon } from "./ItemIcon";
@@ -39,6 +40,13 @@ const STEP: Record<string, number> = { w: -1, arrowup: -1, s: 1, arrowdown: 1 };
 
 /** What a worn good's slot is called, as the note under it says. */
 const SLOT_WORD = { charm: "Charm", weapon: "Weapon", armour: "Armour", oil: "Oil" } as const;
+
+const SLOT_ICON = {
+  weapon: ITEM_ICON["Brenna's Edge"],
+  armour: ITEM_ICON["Keeper's Mail"],
+  oil: ITEM_ICON["Pitch Oil"],
+  charm: ITEM_ICON["Drowned Locket"],
+};
 
 /** The sack's page of the field menu, after The Witcher 3 and Kingdom Come: the goods down the left, the picked good at their
  *  foot as Kingdom Come tells of its pick, the captain in the middle with what they wear about them, their numbers on the right. W/S or the arrows pick a good; E puts a
@@ -84,12 +92,12 @@ export function SackPage({ sack, area, onWear }: { sack: SackView; area: AreaId;
   // Only the hold the captain stands in, as its folk's word is the one that counts here; none out in the wilds.
   const hold = sack.standing.find((h) => h.hold === holdOf(area));
   const gear = (["weapon", "armour", "oil"] as const).map((k) => [k, sack.items.find((s) => s.slot === k && s.worn)] as const);
-  const slot = (label: string, s: SackView["items"][number] | undefined, key: string) => (
-    <figure key={key} className="sackGear">
+  const slot = (kind: keyof typeof SLOT_WORD, s: SackView["items"][number] | undefined, key: string) => (
+    <figure key={key} className="sackGear" data-match={good?.slot === kind && (kind !== "charm" || (good.worn ? good === s : !s))}>
       <span className="sackIcon" title={s?.label ?? "Empty"}>
-        {s && <ItemIcon icon={s.icon} size={48} />}
+        {s ? <ItemIcon icon={s.icon} size={48} /> : <span className="slotEtching"><ItemIcon icon={SLOT_ICON[kind]} size={36} /></span>}
       </span>
-      <figcaption>{label}</figcaption>
+      <figcaption>{SLOT_WORD[kind]}</figcaption>
     </figure>
   );
   const name = sack.name ?? "The Wanderer";
@@ -172,13 +180,13 @@ export function SackPage({ sack, area, onWear }: { sack: SackView; area: AreaId;
             )}
           </header>
           <div className="sackDoll">
-            {gear.map(([k, s]) => slot(SLOT_WORD[k], s, k))}
+            {gear.map(([k, s]) => slot(k, s, k))}
             <span
               className="sackFigure"
               aria-hidden="true"
               style={{ backgroundImage: `url("${packUrl(cls.idle)}")`, backgroundSize: `${cls.frames * 192}px 192px`, "--frames": cls.frames } as CSSProperties}
             />
-            {Array.from({ length: CHARM_SLOTS }, (_, i) => slot("Charm", worn[i], `charm${i}`))}
+            {Array.from({ length: CHARM_SLOTS }, (_, i) => slot("charm", worn[i], `charm${i}`))}
           </div>
           <div className="sackAttrs">
             <h3>Attributes</h3>

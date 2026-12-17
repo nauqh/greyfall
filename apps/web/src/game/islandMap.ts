@@ -328,7 +328,7 @@ export function buildMap(
       }
     }
   }
-  if (cavern) for (const [col, row, direction] of DESCENTS) {
+  if (cavern) for (const [col, row, direction, , , length] of DESCENTS) {
     const east = direction === "east";
     const key = `cavernSteps-${direction}`;
     if (!scene.textures.exists(key)) {
@@ -337,10 +337,24 @@ export function buildMap(
       ctx.translate(1.5 * CELL, 1.5 * CELL);
       ctx.rotate(east ? -Math.PI / 2 : direction === "north" ? Math.PI : 0);
       const rock = scene.textures.get("cavernStone").getSourceImage() as HTMLCanvasElement;
-      // Leave the landings bare. Only the broken lips and exposed faces interrupt the floor.
-      const lips = [-62, -43, -24, -6, 13, 31, 51, 72];
+      // Broken stone cheeks catch the light on the inside of the shaft.
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.scale(side, 1);
+        for (let y = -96; y < 96; y += 32) {
+          ctx.fillStyle = "#191822";
+          ctx.fillRect(57, y, 12, 32);
+          ctx.drawImage(rock, 384, 274, 10, 28, 58, y, 10, 28);
+          ctx.fillStyle = "#f5e0bc99";
+          ctx.fillRect(58, y, 3, 26);
+          ctx.fillStyle = "#19182288";
+          ctx.fillRect(65, y, 4, 30);
+        }
+        ctx.restore();
+      }
+      const lips = [-82, -62, -43, -24, -6, 13, 31, 51, 72];
       for (const [i, y] of lips.entries()) {
-        const left = -32 - (i * 5) % 8, right = 32 + (i * 3) % 8;
+        const left = -56 - (i * 5) % 6, right = 56 + (i * 3) % 6;
         const face = i === 0 || i === lips.length - 1 ? 5 : 9;
         ctx.globalAlpha = face === 5 ? 0.7 : 1;
         for (let x = left; x < right; x += 2) {
@@ -358,7 +372,9 @@ export function buildMap(
       }
       cut.refresh();
     }
-    draw(key, undefined, col * CELL, row * CELL, 3 * CELL);
+    for (let i = 0; i < length; i += 3) {
+      draw(key, undefined, (col + (east ? i : 0.5)) * CELL, (row + (east ? 0.5 : i)) * CELL, 3 * CELL);
+    }
   }
   for (const band of bands) {
     band.rt.beginDraw();

@@ -17,7 +17,11 @@ const SOURCES = [
   "game/art.ts",
   "game/sprites.ts",
   "game/BattleScene.ts",
-  "game/IntroScene.ts",
+  "game/introAtlas.ts",
+  "game/introIsland.ts",
+  "game/introSkirmish.ts",
+  "game/introVersus.ts",
+  "game/AtlasScene.ts",
   "game/terrain.ts",
   "game/ui.ts",
   "app/page.tsx",
@@ -67,7 +71,8 @@ for (const rel of SOURCES.slice(1)) {
   for (const [, path] of text.matchAll(LITERAL)) {
     // A leading slash means public/, not the pack: the cursors are ours and
     // are committed, so they are not this script's business.
-    if (!path.startsWith("/")) wanted.add(path);
+    // Atlas combat frames also reference Phaser keys like blue_Warrior/Warrior_Guard.png.
+    if (!path.startsWith("/")) wanted.add(path.replace(/^blue_/, "Units/Blue Units/"));
   }
 }
 

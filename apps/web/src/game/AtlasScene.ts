@@ -155,7 +155,7 @@ import {
 import * as Phaser from "phaser";
 
 import { BUILDINGS, packUrl } from "./art";
-import { DPR, startGame, WATER } from "./boot";
+import { DPR, startGame } from "./boot";
 import { contact, release } from "./bossEffects";
 import { drawCaverns } from "./cavernArt";
 import { CELL, buildMap, loadGroundColours, trailTiles } from "./islandMap";
@@ -645,7 +645,7 @@ const COVER_ART: ReadonlySet<string> = new Set(["castle", "monastery", "barracks
 const CHART_PX = 5;
 /** Tiles the minimap runs on past the area's edge, each the edge tile's colour, as the game draws on its woods or sea. */
 const CHART_PAD = 20;
-const CHART_BASE: Record<AreaMap["base"], string> = { sea: WATER, sky: "#bfe0f0", rock: "#1c2431" };
+const CHART_BASE: Record<AreaMap["base"], string> = { sea: "#203e49", sky: "#45556c", rock: "#1c2431" };
 // Shadow and highlight from each building set's roof.
 const ROOFS = {
   blue: ["#4c5c8b", "#4795a7"],
@@ -712,15 +712,24 @@ function chart(local: AreaMap, ground: (tileset: number) => string): string {
     g.roundRect(x - k / 2 - margin, y - k / 2 - margin, k + 2 * margin, k + 2 * margin, margin + 1);
     g.fill();
   };
-  for (const { x, y } of floor) wash(x, y, 3, rock ? "#344755" : "#82cdc0");
+  for (const { x, y } of floor) wash(x, y, 3, rock ? "#526473" : "#89af9d");
   for (const { x, y, colour } of floor) wash(x, y, 1, colour);
   if (local.streets) {
     for (const t of local.roads) wash((t.col + 0.5) * k, (t.row + 0.5) * k, 0, "#c7a671");
   }
-  g.fillStyle = "rgba(242, 217, 159, 0.24)";
+  // Dark scarps stop at the stair treads so the way up reads even on pale ground.
   for (let r = 0; r < STRAT_ROWS; r++) {
     for (let c = 0; c < STRAT_COLS; c++) {
-      if (!open(c, r) || isSlope(c, r)) continue;
+      if (!open(c, r)) continue;
+      if (isSlope(c, r)) {
+        g.fillStyle = "#342b24";
+        g.fillRect(c * k, r * k, k, k);
+        g.fillStyle = "#efcf91";
+        g.fillRect(c * k, r * k + 1, k, 1);
+        g.fillRect(c * k, r * k + 3, k, 1);
+        continue;
+      }
+      g.fillStyle = "rgba(35, 26, 23, 0.68)";
       const cliff = (x: number, y: number) => open(x, y) && !isSlope(x, y) && level(x, y) !== level(c, r);
       if (cliff(c + 1, r)) g.fillRect((c + 1) * k - 1, r * k, 2, k);
       if (cliff(c, r + 1)) g.fillRect(c * k, (r + 1) * k - 1, k, 2);
@@ -1187,7 +1196,7 @@ const UNDER: Partial<Record<AreaId, { rock: number; ambient: number; glow: numbe
   undercroft: { rock: 0x19202a, ambient: 0.38, glow: 0xadc4dd, gold: 4 },
   deeps: { rock: 0x0e1214, ambient: 0.33, glow: 0x76d6b0, gold: 4 },
   hollow: { rock: 0x16202e, ambient: 0.31, glow: 0x78bcff, gold: 8 },
-  shellisle: { rock: 0x142130, ambient: 0.39, glow: 0xc8ecff, gold: 7 },
+  shellisle: { rock: 0x100f21, ambient: 0.32, glow: 0xd8adff, gold: 6 },
   barrow: { rock: 0x1b1521, ambient: 0.47, glow: 0xe1b8dc, gold: 4 },
   web: { rock: 0x181520, ambient: 0.38, glow: 0xb69cde, gold: 4 },
   // The tutorial's sea cave: dark, in plain cool light, no warm cast; the torches show the way.
@@ -2961,6 +2970,14 @@ export class AtlasScene extends Phaser.Scene {
     const local = this.local;
     if (!local || !this.wayTo) return null;
     if (local.area === this.wayTo) {
+      if (local.area === "harbour" && !this.flags.has("embersGiven")) {
+        const fire = local.fires.find((f) => this.unlit.has(this.fireKey(f)));
+        if (fire) {
+          // The troll can leave the captain beside the fire instead of on Ferrow's pier.
+          if (this.heard.has("ferrow.first") || tileDistance(this.hero!.at, fire) <= 3) return fire;
+          return this.folk.find((f) => f.npc.id === "ferrow")?.at ?? fire;
+        }
+      }
       const hunt = this.huntGoal();
       if (hunt !== undefined) return hunt;
       const folk = this.questFolk();
@@ -5735,19 +5752,8 @@ export class AtlasScene extends Phaser.Scene {
     let kindled: Cell[] = [];
     const clear = (c: number, r: number): number => Math.max(0, ...kindled.map((f) => Math.min(1, 1.6 * (1 - Math.hypot(c - f.col, r - f.row) / (9 * reach)))));
     const regionAt = (c: number, r: number) => AREAS[AREA_CODE.indexOf(tier.areaAt[r]?.[c] ?? "-")];
-    // District borders can fall several tiles before a flight, especially on the causeway.
-    const landings = new Map<number, AreaId>();
-    if (this.local && tier.base === "rock") for (const [x, y, dir, from, to] of DESCENTS) {
-      const stride = dir === "east" ? 1 : dir === "north" ? -w : w;
-      const middle = (y + 1) * w + x + 1;
-      for (const distance of [1, 2]) {
-        landings.set(middle - distance * stride, from);
-        landings.set(middle + distance * stride, to);
-      }
-    }
     const tone = (c: number, r: number): number => {
-      const landing = landings.get(r * w + c);
-      const region = landing ? AREAS.find((a) => a.id === landing) : regionAt(c, r);
+      const region = regionAt(c, r);
       const palette = this.local && tier.base === "rock" && region ? UNDER[region.id] ?? { rock: ROCK_MOOD, ambient: 0.22, glow: region.mood } : under;
       if (tier.base === "rock" && (rows[r]?.[c] ?? "%") === "%") return palette?.rock ?? ROCK_MOOD;
       if (lights && palette) {
@@ -5755,7 +5761,7 @@ export class AtlasScene extends Phaser.Scene {
         const k = Math.min(1, palette.ambient + (!region ? 0.08 : 0) + lit(c, r) * 1.1);
         const day = clear(c, r);
         // Feather the meeting of two caverns, without spreading torchlight through rock.
-        const nearby = tier.base === "rock" && region && !landing
+        const nearby = tier.base === "rock" && region
           ? [regionAt(c - 2, r), regionAt(c + 2, r), regionAt(c, r - 2), regionAt(c, r + 2)]
           : [];
         const mix = (shift: number) => {
@@ -5789,10 +5795,14 @@ export class AtlasScene extends Phaser.Scene {
           img.data[k + 3] = 255;
         }
       }
-      if (landings.size) for (const [x, y, dir] of DESCENTS) {
-        const middle = ((y + 1 + pad) * w + x + 1 + pad) * 4;
-        const stride = dir === "east" ? 4 : w * 4;
-        for (let k = middle; k < middle + 3; k++) img.data[k] = (img.data[k - stride]! + img.data[k + stride]!) / 2;
+      // The two pools of light at a stair's mouths fall away halfway down the shaft.
+      if (this.local && tier.base === "rock") for (const [x, y, dir, , , length] of DESCENTS) {
+        for (let i = 0; i < length; i++) for (const lane of [1, 2]) {
+          const col = x + (dir === "east" ? i : lane), row = y + (dir === "east" ? lane : i);
+          const k = ((row + pad) * w + col + pad) * 4;
+          const shade = 1 - 0.56 * Math.sin(Math.PI * i / (length - 1));
+          for (let j = k; j < k + 3; j++) img.data[j] = img.data[j]! * shade;
+        }
       }
       for (const prop of scenery) {
         if (!prop.active) continue;

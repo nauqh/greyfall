@@ -31,8 +31,17 @@ export function drawCaverns(scene: Phaser.Scene, rows: readonly string[], reserv
       }
     }
   };
-  for (const [col, row] of DESCENTS) {
-    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) reserve(col + i, row + j);
+  for (const [col, row, dir, , , length] of DESCENTS) {
+    for (let i = 0; i < length; i++) for (let j = 0; j < 4; j++) {
+      reserve(col + (dir === "east" ? i : j), row + (dir === "east" ? j : i));
+    }
+  }
+  // The tide leaves bare sand above the first stair. Below it the drains run under flagstones.
+  pave(120, 56, 7, 5);
+  for (const c of [121, 123]) {
+    const x = c * CELL + 10, y = 58 * CELL;
+    rect(x, y, 44, 68, ink);
+    for (let i = 0; i < 5; i++) block(x + 2, y + i * 14, 40, 10, 0x77695c);
   }
 
   // The cistern market: paired stall foundations and the sealed well between them.
@@ -64,6 +73,15 @@ export function drawCaverns(scene: Phaser.Scene, rows: readonly string[], reserv
     rect(x + slip + 10, y + 8, 44, 4, rim, 0.5);
     rect(x + 10, y + 94, 44, 3, ink, 0.4);
   }
+  // A coffin stranded in a flooded vault, its lid slid off into the water.
+  pave(216, 95, 6, 3);
+  for (const col of [216, 220]) pave(col, 98, 1, 5);
+  const bier = 218 * CELL, head = 99 * CELL - 24;
+  block(bier - 9, head, 82, 154, 0x807a74);
+  rect(bier, head + 10, 64, 126, ink);
+  block(bier + 14, head + 38, 78, 138);
+  rect(bier + 49, head + 60, 6, 76, ink, 0.65);
+  rect(bier + 32, head + 78, 40, 6, ink, 0.65);
   // The Deeps: the tower's forecourt breaks away into the lake.
   pave(232, 143, 10, 5);
   for (const c of [233, 239]) for (const r of [143, 145, 147]) {
@@ -103,5 +121,15 @@ export function drawCaverns(scene: Phaser.Scene, rows: readonly string[], reserv
   for (const c of [164, 172, 179]) for (const r of [204, 211]) {
     for (let i = 0; i < 3; i++) block(c * CELL + i * 42, (r === 204 ? 206 : 211) * CELL - 12, 42, 24);
   }
+  // The last stair ends at a shell inlaid in the causeway, echoed by the curve of the isle.
   pave(146, 245, 25, 3);
+  const cx = 136.5 * CELL, cy = 244.5 * CELL;
+  for (let i = 0; i < 42; i++) {
+    const angle = i * 0.28, radius = 9 + i * 2.2;
+    const x = cx + Math.round(Math.cos(angle) * radius);
+    const y = cy + Math.round(Math.sin(angle) * radius * 0.78);
+    const side = 7 + Math.floor(i / 4);
+    block(x - side / 2, y - side / 2, side, side, 0xf2ddba);
+    reserve(Math.floor(x / CELL), Math.floor(y / CELL));
+  }
 }

@@ -4133,9 +4133,12 @@ function undercroft(): AreaMap {
   };
   for (const way of corridors) sconces(way);
 
-  // The Cisterns: three straight channels across the hall, two walkways bridging them.
+  // Two through routes, with offset crossings to flank the dead on the middle walks.
   for (const r of [35, 39, 43]) river(t, [[10, r], [33, r]], 2);
   for (const c of [16, 28]) t.bridge({ col: c, row: 33 }, { col: c, row: 46 });
+  t.bridge({ col: 24, row: 33 }, { col: 24, row: 36 });
+  t.bridge({ col: 22, row: 37 }, { col: 22, row: 40 });
+  t.bridge({ col: 20, row: 41 }, { col: 20, row: 44 });
   // The Spider Pillars: a hall of square pillars in two rows.
   for (const x of [75, 81, 87, 93]) for (const y of [16, 22]) t.pillar(x, y, 2, 2);
   // The Drowned Chapel: a square pool, the chapel on its platform, a causeway out from the spine.
@@ -5960,13 +5963,13 @@ export function cavernDepth(area: AreaId): number | undefined {
   return caverns[area]?.[2];
 }
 
-/** Top-left of each three-tile wall cut, and the direction down its central passage. */
+/** NW corner, downhill direction, upper and lower lands, length in tiles (three per flight). */
 export const DESCENTS = [
-  [121, 51, "south", "ring", "undercroft"],
-  [218, 90, "south", "undercroft", "deeps"], [269, 79, "south", "barrow", "deeps"],
-  [210, 120, "east", "undercroft", "deeps"],
-  [145, 134, "south", "undercroft", "hollow"], [217, 229, "north", "web", "hollow"],
-  [135, 235, "south", "hollow", "shellisle"],
+  [121, 50, "south", "ring", "undercroft", 6],
+  [218, 89, "south", "undercroft", "deeps", 6], [269, 79, "south", "barrow", "deeps", 6],
+  [208, 120, "east", "undercroft", "deeps", 6],
+  [145, 134, "south", "undercroft", "hollow", 6], [217, 225, "north", "web", "hollow", 6],
+  [135, 232, "south", "hollow", "shellisle", 9],
 ] as const;
 
 export function mapCell(area: AreaId, at: Cell): Cell {
@@ -5993,10 +5996,12 @@ function underneath(): AreaMap {
     const [x, y] = caverns[id]!;
     const src = areaMap(id);
     const part = shifted(src, x, y, 0, 0);
+    const code = AREA_CODE[AREAS.findIndex((a) => a.id === id)]!;
     const base = m.districts.length;
     src.island.rows.forEach((line, r) => [...line].forEach((ch, c) => {
       floor[y + r]![x + c] = ch;
-      owner[y + r]![x + c] = src.areaAt[r]![c]!;
+      const land = src.areaAt[r]![c]!;
+      owner[y + r]![x + c] = land === "-" && ch === "." ? code : land;
       const d = QUARTER.indexOf(src.districtAt[r]![c]!);
       if (d >= 0) quarter[y + r]![x + c] = QUARTER[base + d]!;
     }));
@@ -6052,7 +6057,8 @@ function underneath(): AreaMap {
   t.ground(u, 202, 78, 3, 11);
   t.ground(u, 202, 86, 19, 4);
   chamber(t, u, 210, 87, 4, 4);
-  t.ground("deeps", 218, 87, 4, 19);
+  t.ground(u, 218, 87, 4, 3);
+  t.ground("deeps", 218, 90, 4, 16);
   t.ground("deeps", 213, 91, 14, 17);
   for (const y of [91, 97, 103]) for (const x of [208, 227]) t.ground("deeps", x, y, 5, 5);
   for (const y of [93, 99, 105]) for (const x of [214, 224]) t.pillar(x, y, 2, 2);
@@ -6093,7 +6099,8 @@ function underneath(): AreaMap {
   burrow(t, "hollow", [[138, 204], [138, 215], [132, 223], [136, 232]]);
   chamber(t, "hollow", 132, 222, 7, 5);
   lake(t, 135, 238, 11, 10);
-  t.ground("shellisle", 135, 225, 3, 21);
+  t.ground("hollow", 135, 225, 3, 11);
+  t.ground("shellisle", 135, 236, 3, 10);
   chamber(t, "shellisle", 136, 245, 5, 4);
   t.ground("shellisle", 136, 244, 10, 4);
   for (const x of [130, 140]) for (const y of [234, 240]) t.pillar(x, y, 2, 2);
@@ -6112,10 +6119,10 @@ function underneath(): AreaMap {
     owner[r]![c] = AREA_CODE[i]!;
     quarter[r]![c] = districts[i]!;
   }
-  for (const [col, row] of [[121, 41], [123, 41], [121, 54], [123, 54], [145, 131], [147, 131], [269, 78], [271, 78], [261, 88], [267, 88], [261, 96], [267, 96], [217, 232], [219, 232], [135, 234], [137, 234], [135, 240], [137, 240]] as const)
+  for (const [col, row] of [[121, 41], [123, 41], [121, 57], [123, 57], [145, 131], [147, 131], [269, 78], [271, 78], [261, 88], [267, 88], [261, 96], [267, 96], [217, 232], [219, 232], [135, 231], [137, 231]] as const)
     m.props.push({ art: "sconce", col, row });
   for (const [art, col, row] of [
-    ["boat", 115, 49], ["woodPile", 119, 49], ["bones", 124, 48], ["goldStone", 112, 47],
+    ["boat", 115, 49], ["goldStone", 113, 56], ["woodPile", 119, 49], ["bones", 124, 48], ["goldStone", 112, 47],
     ["skullSpike", 257, 88], ["skullSpike", 271, 88], ["bones", 262, 90], ["bones", 267, 91],
     ["bones", 217, 200], ["bones", 223, 211], ["deadTree", 215, 200], ["deadTree", 222, 210], ["goldStone", 214, 212], ["goldStone", 222, 200],
     ["bones", 228, 246], ["skullSpike", 237, 243], ["flame", 239, 246], ["bones", 235, 249],
@@ -6123,7 +6130,7 @@ function underneath(): AreaMap {
     ["waterRock", 132, 236], ["waterRock", 140, 238],
   ] as const) m.props.push({ art, col, row });
   for (const [col, row] of [[152, 42], [168, 42], [159, 53], [161, 53], [137, 57], [139, 57],
-    [217, 92], [222, 92], [217, 106], [222, 106], [162, 203], [182, 203], [162, 213], [182, 213]] as const)
+    [216, 95], [222, 95], [217, 106], [222, 106], [162, 203], [182, 203], [162, 213], [182, 213]] as const)
     m.props.push({ art: "sconce", col, row });
   for (const row of [93, 99, 105]) for (const col of [210, 229]) {
     m.props.push({ art: "bones", col, row }, { art: "skullSpike", col, row: row - 1 });
@@ -6134,7 +6141,7 @@ function underneath(): AreaMap {
     { art: "waterRock", col: 177, row: 206 }, { art: "deadTree", col: 184, row: 211 });
   m.dwellers.push(
     { kind: "thief", col: 138, row: 54, to: { col: 138, row: 51 } },
-    { kind: "skull", col: 212, row: 99, to: { col: 218, row: 99 } },
+    { kind: "skull", col: 212, row: 99, to: { col: 216, row: 99 } },
     { kind: "skullGuard", col: 222, row: 103 },
     { kind: "snake", col: 180, row: 203 },
     { kind: "turtle", col: 167, row: 214, to: { col: 174, row: 214 } },
@@ -6210,20 +6217,77 @@ function underneath(): AreaMap {
   trim(true);
   // Tie the stair mouths back into the banks after erosion, including the piers on the causeway.
   for (const [row, left, right] of [
-    [50, 118, 119], [51, 117, 120], [52, 117, 120],
+    [50, 118, 119], [51, 117, 120], [52, 116, 120], [53, 110, 120], [53, 125, 126], [54, 125, 126],
     [50, 126, 129], [51, 124, 128], [52, 124, 127],
-    [89, 213, 217], [90, 213, 217], [91, 215, 217],
+    [89, 213, 217], [90, 207, 217], [91, 215, 217],
     [90, 221, 224], [91, 221, 223],
-    [80, 272, 273], [119, 211, 212], [123, 209, 212], [124, 209, 212],
+    [80, 272, 273], [81, 273, 273], [82, 273, 273], [89, 223, 224],
+    [118, 211, 211], [119, 211, 212], [123, 209, 212], [124, 209, 212], [125, 209, 213], [126, 210, 212],
     [229, 220, 220], [230, 220, 221],
     [234, 132, 134], [235, 132, 134], [234, 138, 139], [235, 138, 139], [236, 133, 134], [236, 138, 139],
   ] as const) floor[row]!.fill("%", left, right + 1);
-  for (const [col, row, direction] of DESCENTS) {
-    for (const side of [0, 2]) for (const i of [0, 1]) {
-      const east = direction === "east";
-      floor[row + (east ? side : i)]![col + (east ? i : side)] = "%";
+  // Keep both banks of the salt drain accessible without joining them across the wall.
+  for (const row of [44, 45]) for (const col of [113, 114]) cutRock(col, row, 116, 45);
+  // Keep the change of land on the stair, even where two authored maps overlap.
+  for (const [col, row, direction, from, to, length] of DESCENTS) {
+    const east = direction === "east";
+    for (let i = 0; i < length; i++) {
+      const c = col + (east ? i : 1), r = row + (east ? 1 : i);
+      const down = direction === "north" ? length - 1 - i : i;
+      const land = AREAS.findIndex((a) => a.id === (down < length / 2 ? from : to));
+      // Two abreast through the throat. Flare the banks at each landing.
+      for (let side = -2; side <= 3; side++) {
+        const x = c + (east ? 0 : side), y = r + (east ? side : 0);
+        const landing = i < 2 || i >= length - 2;
+        // A north wall casts its cliff face onto the next row; cut that row too.
+        if (side < (landing || east ? -1 : 0) || side > (landing ? 2 : 1)) {
+          floor[y]![x] = "%";
+          continue;
+        }
+        floor[y]![x] = ".";
+        owner[y]![x] = AREA_CODE[land]!;
+        quarter[y]![x] = districts[land]!;
+      }
     }
   }
+  // Keep one full row clear below the cliff face at the feet of both flights.
+  for (let row = 54; row <= 56; row++) for (let col = 112; col <= 121; col++) cutRock(col, row, 122, 57);
+  for (let col = 141; col <= 151; col++) for (const row of [138, 139, 140]) cutRock(col, row, 146, 140);
+  // The silk gallery fans out at the lake. Leave the barred end only as wide as its gate.
+  for (const row of [225, 226]) for (const col of [216, 221]) cutRock(col, row, 218, row);
+  const flood = (col: number, row: number, width: number) => {
+    floor[row]!.fill("~", col, col + width);
+    owner[row]!.fill("-", col, col + width);
+    quarter[row]!.fill("-", col, col + width);
+  };
+  // The grave road splits round a sunken bier. Keep both aisles open to the burial cells.
+  for (let row = 98; row <= 101; row++) flood(217, row, 3);
+  m.props.push({ art: "goldStone", col: 218, row: 102 });
+  // Spillways either side of the dry tongue at the foot of the Flood Stair.
+  for (let row = 141; row <= 143; row++) {
+    flood(143, row, 2);
+    flood(148, row, 2);
+  }
+  m.props.push({ art: "deadTree", col: 142, row: 141 }, { art: "goldStone", col: 150, row: 142 });
+  // No isolated shingle between the causeway and the lake.
+  for (const [col, row] of [[139, 237], [133, 238], [133, 239]] as const) flood(col, row, 1);
+  // Walk behind the cistern pool, round the barrow stake and along the flooded gallery's bank.
+  for (const col of [182, 183]) for (const row of [60, 61]) cutRock(col, row, 181, 61);
+  for (const col of [243, 245]) cutRock(col, 62, 244, 62);
+  for (const col of [210, 211]) for (const row of [200, 201, 202, 203]) cutRock(col, row, 212, 200);
+  for (const col of [248, 249]) for (const row of [141, 142]) cutRock(col, row, 247, 142);
+  // Leave a dry rim round the silk gallery's pool instead of isolated stones at its corners.
+  for (let col = 234; col <= 237; col++) for (const row of [238, 239]) cutRock(col, row, 232, 239);
+  for (const col of [230, 236]) cutRock(col, 244, 231, 244);
+  // The lake laps against the high island and the outer lip of Shell Isle. No false paths on the far bank.
+  for (const [row, col, width] of [
+    [176, 160, 9], [177, 160, 3], [177, 167, 2],
+    [228, 167, 1], [229, 167, 1], [230, 165, 1], [231, 163, 2], [232, 161, 1], [233, 160, 1],
+    [229, 190, 1], [230, 190, 1], [231, 192, 3], [232, 197, 1], [233, 199, 1],
+    [238, 197, 1], [239, 199, 1], [246, 204, 1],
+  ] as const) flood(col, row, width);
+  // The old mine at the seam of the two maps lost its west wall recess to the lake's rim.
+  for (const row of [161, 162, 163]) for (const col of [220, 221]) cutRock(col, row, 223, 163);
   // Corner-only joins draw as two cliffs touching. Cut back the weaker tip, favouring lone cover.
   const support = (x: number, y: number) =>
     [floor[y]![x - 1], floor[y]![x + 1], floor[y - 1]?.[x], floor[y + 1]?.[x]].filter((v) => v === "%").length;
