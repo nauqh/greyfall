@@ -158,6 +158,7 @@ import { BUILDINGS, packUrl } from "./art";
 import { DPR, startGame } from "./boot";
 import { contact, release } from "./bossEffects";
 import { drawCaverns } from "./cavernArt";
+import { drawSunhold } from "./sunholdArt";
 import { CELL, buildMap, loadGroundColours, trailTiles } from "./islandMap";
 import { gives, sackItem } from "./goods";
 import { ITEM_ICON } from "./itemIcons";
@@ -1947,7 +1948,7 @@ export class AtlasScene extends Phaser.Scene {
    *  it once did (`keepReached`). */
   private reachWard(): void {
     const hero = this.hero;
-    if (hero && this.local?.base === "rock") {
+    if (hero && this.local?.regions) {
       const area = savedCell(this.local, hero.at).area;
       if (area !== this.local.area) {
         if (this.local.area === "ring" && area === "undercroft") {
@@ -2863,6 +2864,9 @@ export class AtlasScene extends Phaser.Scene {
       this.piles.splice(this.piles.indexOf(p), 1);
       if (p.key) {
         remember(KEYS, remembered(KEYS).add(p.key));
+        for (const l of this.local?.locks ?? []) {
+          if (l.key === p.key && l.cells.some((c) => this.locked.has(`${c.col},${c.row}`))) this.unbar(l);
+        }
         p.shine?.destroy();
         p.s.destroy();
         play(LATCH);
@@ -2934,7 +2938,8 @@ export class AtlasScene extends Phaser.Scene {
     hero.way = [];
     this.crackle?.();
     this.crackle = on ? loop(CRACKLE, 0.7) : null;
-    const fire = restPoint() ?? hero.at;
+    const rest = restPoint();
+    const fire = rest ? mapCell(rest.area, rest) : hero.at;
     if (on) hero.s.setFlipX((fire.col + 0.5) * CELL < hero.s.x);
     this.play(hero.s, hero.idle);
     // The pair framed, the captain's middle and the flames', not the feet.
@@ -2993,6 +2998,10 @@ export class AtlasScene extends Phaser.Scene {
       if (gate) this.wayAt = gate.cells[Math.floor(gate.cells.length / 2)]!;
       else if (this.wayExit) this.wayAt = mapCell(local.area, this.wayExit.at);
       else this.wayAt = local.area === this.wayTo ? (local.bosses.find((b) => b.area === local.area) ?? null) : null;
+    }
+    // Once on the crown, point along the high road instead of back to the old doorway.
+    if (local.area === "gilded" && this.wayExit?.to === "sunhall" && level(this.hero!.at.col, this.hero!.at.row) === 4) {
+      return local.fires.find((f) => savedCell(local, f).area === "sunhall") ?? this.wayAt;
     }
     const guard = this.wayExit?.guard;
     // An arena boss that drops in is not among the foes until its room is entered: its place, until then.
@@ -4800,7 +4809,7 @@ export class AtlasScene extends Phaser.Scene {
       }
       return shade?.[r]?.[c];
     };
-    buildMap(this, roads, (c, r, lv) => {
+    const ground = buildMap(this, roads, (c, r, lv) => {
       // A stair stands on the lower ground at its foot: the art is see-through round the ramp, so that ground shows there.
       if (cavern) return "cavernStone";
       if (shade) return `tilesetC${(isSlope(c, r) && lv < level(c, r) ? shade[r + 1]?.[c] : lv < level(c, r) ? beside(c, r, lv) : shade[r]?.[c]) ?? 4}`;
@@ -4820,7 +4829,7 @@ export class AtlasScene extends Phaser.Scene {
       if (edge !== undefined) this.add.rectangle(W / 2, H / 2, W, H, CAVE_WATER).setDepth(DEPTH.water);
     }
     const sceneryStart = this.children.list.length;
-    this.dress(tier, roads);
+    this.dress(tier, roads, ground);
     for (const p of tier.props) this.addProp(p, tier.base);
     for (const f of tier.fences) this.fence(f.col, f.row, f.w, f.h, f.gate, f.gateW);
     for (const g of tier.gates) this.gatehouse(g.kind, g.cells);
@@ -4867,7 +4876,7 @@ export class AtlasScene extends Phaser.Scene {
   }
 
   /** Trees, undergrowth, rocks, bones and stumps, by each area's own taste. */
-  private dress(tier: AtlasTier, roads: ReadonlySet<number>): void {
+  private dress(tier: AtlasTier, roads: ReadonlySet<number>, ground: Phaser.GameObjects.RenderTexture[]): void {
     let seed = tier.id.length * 7919;
     const r01 = (): number => {
       // A fixed sequence, so the atlas is dressed the same every visit.
@@ -4896,6 +4905,7 @@ export class AtlasScene extends Phaser.Scene {
     // Nothing grows in a building's base or the ground round it.
     const built = new Set(tier.props.flatMap((p) => footprint(p, true).map((c) => c.row * STRAT_COLS + c.col)));
     if (this.local && tier.base === "rock") drawCaverns(this, tier.island.rows, built);
+    if (this.local && tier.base === "sky") drawSunhold(this, this.local, built, ground);
     // No rock in the water under a moored boat.
     const boats = tier.props.filter((p) => p.art === "boat");
     // Nor on a fence's line or the tile outside it, so no bush or rock tangles with the posts.
@@ -5916,7 +5926,7 @@ export class AtlasScene extends Phaser.Scene {
   }
 
   private onMap(area: AreaId): boolean {
-    return area === this.local?.area || (this.local?.base === "rock" && AREAS.some((a) => a.id === area && a.tier === "below"));
+    return area === this.local?.area || !!this.local?.regions?.includes(area);
   }
 
   /** The folk in this area as it was entered, with where each stands. */

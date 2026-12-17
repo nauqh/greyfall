@@ -87,6 +87,8 @@ const QUARTER = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 export interface AreaMap extends AtlasTier {
   area: AreaId;
+  /** Regions sharing one play grid, with saves still relative to each original map. */
+  regions?: AreaId[];
   /** Where the camera opens, and where a traveller arrives. */
   entry: Cell;
   exits: AreaExit[];
@@ -3784,6 +3786,35 @@ function greyfall(): AreaMap {
   return { ...tier, area: "greyfall", entry: { col: 6, row: 44 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [...decks, ...keepBridge, ...gallery], notes };
 }
 
+// The two stairs off the plaza climb round the guard court and meet at the Hall.
+const SUN_STEPS = [
+  "............############............",
+  ".........#################..........",
+  "......########################......",
+  "......####^^^^^^^^^^^^^^^#####......",
+  "....#####^^^^^^^^^^^^^^^^^^^####....",
+  "....####^^^^^^^^4444^^^^^^^^####....",
+  "..######^^^^^^44444444^^^^#######...",
+  "..#####^^^^^^4444444444^^^^######...",
+  "...####^^^^^^4444444444^^^^#####....",
+  "...#####^^^^^^444444444^^^^^^^##....",
+  "...#####^^^^^^44444444^^^^^^^^####..",
+  "...#####^^^^^^^4444444^^^^^^^#####..",
+  ".########^^^^^{4444444}^^^^^^#####..",
+  ".########^^^^^^^^^^^^^^^^^^^#######.",
+  "..#########^^^^^^^^^^^^^^^#########.",
+  "...#########^^^^^^^^^^^^^##########.",
+  "..<########[^^^^^^^^^^^^^]#########.",
+  "...#############^^^^^#############..",
+  "...#############^^^^^###########....",
+  ".....###########################....",
+  ".......#######################......",
+  ".........###################........",
+  "........<###################>.......",
+  ".............#######................",
+  ".............#######................",
+];
+
 function gilded(): AreaMap {
   const rng = makeRng("area:gilded");
   const t = tierBuilder("sky", rng, { cols: 112, rows: 72 });
@@ -3791,30 +3822,54 @@ function gilded(): AreaMap {
   const gold = { color: "yellow" } as const;
   const black = { color: "black" } as const;
 
-  // A city of isles in the sky, after Anor Londo and Leyndell: each quarter its own isle, joined by narrow bridges.
-  t.blob("gilded", 12, 36, 7, 6);
-  t.blob("gilded", 32, 34, 11, 10);
-  t.blob("gilded", 36, 10, 12, 7);
-  t.blob("gilded", 26, 58, 9, 7);
-  t.blob("gilded", 64, 34, 22, 17);
-  t.blob("gilded", 70, 8, 11, 5);
-  t.blob("gilded", 64, 61, 11, 6);
+  // The two circuits meet at the Gold Market and the foot of the Sun Steps.
+  t.blob("gilded", 12, 36, 7, 7);
+  t.blob("gilded", 13, 30, 5, 4);
+  t.blob("gilded", 32, 34, 11, 11);
+  t.blob("gilded", 26, 37, 7, 8);
+  t.blob("gilded", 36, 10, 13, 8);
+  t.blob("gilded", 26, 58, 10, 8);
+  t.blob("gilded", 64, 34, 20, 16);
+  t.blob("gilded", 70, 8, 12, 6);
+  t.blob("gilded", 64, 61, 11, 7);
+  // A second road from the salt lift via the foundation works. Beyond the chapel the ward has split in two.
+  t.blob("gilded", 44, 59, 8, 7);
+  t.blob("gilded", 47, 54, 5, 5);
+  t.blob("gilded", 84, 58, 7, 6);
+  t.blob("gilded", 97, 63, 6, 5);
   // The Throne Isle: nothing but its black plaza, hung off the city's east end.
   t.blob("gilded", 98, 34, 8, 7);
 
-  t.bridge({ col: 17, row: 36 }, { col: 23, row: 35 });
-  t.bridge({ col: 32, row: 26 }, { col: 34, row: 16 });
-  t.bridge({ col: 28, row: 43 }, { col: 26, row: 52 });
-  t.bridge({ col: 42, row: 34 }, { col: 47, row: 34 });
-  t.bridge({ col: 66, row: 19 }, { col: 68, row: 12 });
-  t.bridge({ col: 64, row: 49 }, { col: 64, row: 56 });
-  t.bridge({ col: 47, row: 10 }, { col: 60, row: 9 });
+  // Open sky between the quays. Keep the bridges wide enough to pass a porter.
+  t.pond(18, 30, 3, 13);
+  t.pond(42, 29, 4, 12);
+  t.pond(35, 52, 3, 13);
+  t.pond(51, 55, 4, 11);
+  t.pond(56, 50, 18, 4);
+  t.pond(74, 54, 5, 10);
+  t.pond(90, 55, 3, 11);
+  t.bridge({ col: 17, row: 36 }, { col: 23, row: 35 }, 4);
+  t.bridge({ col: 32, row: 26 }, { col: 34, row: 16 }, 3);
+  t.bridge({ col: 28, row: 43 }, { col: 26, row: 52 }, 3);
+  t.bridge({ col: 41, row: 34 }, { col: 49, row: 34 }, 4);
+  t.bridge({ col: 66, row: 19 }, { col: 68, row: 12 }, 3);
+  t.bridge({ col: 64, row: 49 }, { col: 64, row: 56 }, 4);
+  t.bridge({ col: 47, row: 10 }, { col: 60, row: 9 }, 3);
   t.bridge({ col: 6, row: 36 }, { col: 1, row: 36 }, 3);
+  for (const [x, y, end, row] of [[31, 58, 42, 59], [48, 59, 58, 61], [71, 60, 80, 58], [88, 59, 95, 63]] as const) {
+    t.bridge({ col: x, row: y }, { col: end, row }, 3);
+  }
+  t.road([26, 58], [31, 58], [42, 59], [48, 59], [58, 61], [60, 59], [68, 59], [71, 60], [80, 58]);
+  t.road([88, 59], [95, 63]);
 
-  // The Sun Steps: the capital rises in three ragged tiers to the Sun Hall, each its own landform.
-  t.shape(2, 64, 32, 16, 12, 0.4, "The Sun Steps");
-  t.shape(3, 65, 29, 11, 8, 0.35, "The Sun Steps");
-  t.shape(4, 65, 26, 6, 4, 0.3, "The Sun Steps");
+  SUN_STEPS.forEach((line, i) => {
+    const start = line.indexOf("#");
+    t.ground("gilded", 46 + start, 18 + i, line.lastIndexOf("#") - start + 3, 1);
+  });
+  stamp(t, SUN_STEPS, 47, 18);
+  // Keep the span's south watchtower on the terrace, short of the barred tiles.
+  t.ground("gilded", 77, 35, 4, 4);
+  t.block(2, 77, 35, 4, 4);
   // The Throne Isle, raised to the lower city's height and reached only by the Gilded Span.
   t.shape(2, 98, 34, 7, 6, 0.3, "The Throne Isle");
   const decks = t.span(2, 79, 33, 13, 2);
@@ -3823,10 +3878,19 @@ function gilded(): AreaMap {
   fray(t, "gilded:rim", 0.2, -0.3, (c, r) => raised.has(`${c},${r}`) || t.paths.has(`${c},${r}`));
 
   // The main way through the isles: landing, market, the capital's west stair.
-  t.road([6, 36], [20, 36], [32, 35], [48, 34], [50, 43]);
+  t.road([1, 36], [20, 36], [32, 35], [48, 34], [50, 43], [64, 46], [76, 42]);
+  t.road([26, 58], [28, 43], [35, 36], [32, 26], [34, 16]);
+  t.road([34, 12], [47, 10], [60, 9], [68, 10], [66, 18]);
+  t.road([64, 47], [64, 59]);
+  t.road([78, 34], [99, 34]);
+  t.road([50, 34], [57, 34], [60, 33], [65, 33], [71, 33], [74, 34], [78, 34]);
+  t.road([56, 39], [74, 39]);
+  t.road([62, 30], [65, 27], [68, 30]);
 
   // Cloud Landing: where the rope bridge from the Steps comes in.
   t.fires.push({ col: 11, row: 38 });
+  for (const row of [33, 39]) prop("tower", 8, row, { ...gold, fixed: true });
+  prop("barracks", 13, 29, gold);
   prop("tower", 14, 33, gold);
   who("archer", 14.25, 33.25, { ...gold, perch: 1.85 });
   for (const r of [34, 38]) prop("sconce", 7, r);
@@ -3834,14 +3898,14 @@ function gilded(): AreaMap {
   who("lancer", 8, 36, { ...gold, to: { col: 17, row: 36 } });
 
   // The Gold Market: the gnome-kings' traders, their gold in heaps, their stores.
-  for (const [c, r, art] of [[26, 30, "house1"], [30, 28, "house2"], [37, 29, "house3"], [25, 39, "house2"], [36, 40, "house1"]] as const) prop(art, c, r, gold);
+  for (const [c, r, art] of [[26, 30, "house1"], [30, 28, "house2"], [37, 29, "house3"], [32, 41, "house2"], [36, 40, "house1"]] as const) prop(art, c, r, gold);
   for (const [c, r] of [[29, 34], [34, 36], [39, 33], [27, 36]] as const) prop("goldStone", c, r);
   for (const [c, r] of [[32, 31], [24, 34]] as const) prop("meat", c, r);
   prop("woodPile", 38, 37);
   // The livestock pen at the market's edge: the city eats what it can keep on an isle.
-  t.fences.push({ col: 28, row: 38, w: 5, h: 3 });
-  for (const c of [29, 31]) who("sheep", c, 39);
-  who("pawn", 27, 41, { ...gold, act: "knife" });
+  t.fences.push({ col: 23, row: 39, w: 5, h: 3, gate: 2, gateW: 1 });
+  for (const c of [24, 26]) who("sheep", c, 40);
+  who("pawn", 29, 41, { ...gold, act: "knife" });
   t.fires.push({ col: 33, row: 33 });
   crowd(t, rng, "gnome", { col: 32, row: 34 }, 5, 6);
   crowd(t, rng, "pawn", { col: 31, row: 35 }, 3, 5, { ...gold, act: "gold" });
@@ -3853,7 +3917,7 @@ function gilded(): AreaMap {
   for (const [c, r] of [[38, 34], [26, 35]] as const) who("pawn", c, r, { ...gold, act: "gold", to: { col: 60, row: 39 } });
 
   // The Bee Gardens: the kings' hives in a hanging grove, the swarm in its east end, the keepers' houses at its west.
-  t.grove(36, 9, 10, 5, 0.35);
+  t.grove(36, 9, 10, 5, 0.25);
   prop("house3", 32, 8, gold);
   prop("house1", 30, 14, gold);
   crowd(t, rng, "bee", { col: 43, row: 7 }, 6, 3);
@@ -3877,6 +3941,32 @@ function gilded(): AreaMap {
   for (const c of [24, 28]) prop("sconce", c, 52);
   for (const [c, r] of [[56, 44], [72, 44]] as const) who("pawn", c, r, { ...gold, act: "fetch", to: { col: 27, row: 57 } });
 
+  // The salt presses and the gold they keep warm. Carriers work across the lower road.
+  for (const c of [41, 48]) {
+    prop("gnomeTower", c, 56);
+    prop("gnomeHut", c, 62);
+    prop("tools", c + 1, 57);
+    who("gnome", c, 57, { act: "hammer" });
+    who("pawn", c, 60, { ...gold, act: "carry", to: { col: 32, row: 58 } });
+  }
+  for (const c of [43, 46]) prop("goldStone", c, 58);
+  prop("logStack", 45, 54);
+  prop("woodPile", 47, 53);
+  // The broken ward has no way across to the throne.
+  prop("tower", 84, 55, black);
+  prop("house3", 81, 58, black);
+  prop("house2", 86, 61, black);
+  prop("deadTree", 97, 61);
+  prop("bones", 94, 63);
+  prop("bones", 84, 57);
+  prop("stump", 86, 56);
+  prop("tools", 82, 60);
+  prop("bones", 88, 60);
+  prop("goldStone", 99, 64);
+  who("imp", 84, 59, { to: { col: 87, row: 58 } });
+  who("imp", 96, 64);
+  who("skullGuard", 98, 63);
+
   // The Gilded Gate, north: the yellow guard's garrison isle, its barracks and drill yard, off the city's ways.
   prop("barracks", 66, 7, gold);
   prop("tower", 60, 8, gold);
@@ -3893,16 +3983,18 @@ function gilded(): AreaMap {
   // The Sun Steps: the lower city, the guard's terrace, and the Sun Hall where the Sentinel stands.
   for (const [c, r, art] of [[54, 40, "house2"], [58, 41, "house1"], [71, 41, "house3"], [75, 40, "house2"], [54, 26, "house1"], [76, 26, "house3"]] as const) prop(art, c, r, gold);
   for (const [c, r] of [[53, 23], [77, 23]] as const) prop("tower", c, r, gold);
-  prop("barracks", 59, 34, gold);
-  prop("archery", 71, 34, gold);
-  prop("monastery", 58, 27, gold);
-  prop("castle", 65, 26, gold);
+  const royal = { ...gold, fixed: true };
+  prop("barracks", 53, 31, royal);
+  prop("archery", 78, 31, royal);
+  prop("monastery", 57, 27, royal);
+  prop("castle", 65, 25, royal);
+  for (const c of [57, 73]) prop("tower", c, 37, gold);
   for (const [c, r] of [[57, 33], [72, 31]] as const) prop("goldStone", c, r);
   for (const [c, r] of [[57, 23], [73, 23]] as const) who("archer", c, r, gold);
   who("warrior", 60, 38, { ...gold, to: { col: 70, row: 38 } });
   who("monk", 66, 33, gold);
   for (const [c, r] of [[49, 40], [80, 40], [54, 34], [78, 34], [58, 30], [72, 30]] as const) prop("sconce", c, r);
-  for (const [c, r, art] of [[51, 31, "house2"], [80, 31, "house1"]] as const) prop(art, c, r, gold);
+  for (const [c, r, art] of [[52, 27, "house2"], [72, 26, "house1"]] as const) prop(art, c, r, gold);
   for (const [c, r] of [[62, 28], [68, 28]] as const) prop("goldStone", c, r);
   for (const [c, r] of [[60, 39], [70, 39]] as const) who("pawn", c, r, { ...gold, act: "gold", to: { col: 65, row: 29 } });
 
@@ -3916,8 +4008,8 @@ function gilded(): AreaMap {
   for (const [c, r] of [[57, 63], [71, 64]] as const) prop("bush", c, r);
   who("pawn", 70, 65, { ...gold, act: "wood", to: { col: 65, row: 64 } });
 
-  // The span's head: the guard hold the one way in from the Throne Isle, a tower either side, archers watching it.
-  for (const [c, r] of [[83, 31], [81, 37]] as const) prop("tower", c, r, gold);
+  // The two watchtowers and archers look down the span.
+  for (const [c, r] of [[79, 28], [79, 37]] as const) prop("tower", c, r, royal);
   for (const [c, r] of [[79, 32], [79, 35]] as const) who("archer", c, r, gold);
   who("lancer", 78, 34, { ...gold, to: { col: 75, row: 34 } });
   for (const r of [31, 37]) prop("sconce", 79, r);
@@ -3938,7 +4030,7 @@ function gilded(): AreaMap {
   ];
   const districts: District[] = [
     // All gold and sunlight: the city in fresh green climbing to gold, the market, gate and chapel gold; the gardens
-    // green; only the Throne Isle dark.
+    // green; the Fallen Quarter and Throne Isle dark.
     { name: "The Sun Steps", at: { col: 64, row: 48 }, levels: [1, 2, 3, 4], palette: [2, 1, 1, 1], dress: "gilded", decor: 2 },
     { name: "The Throne Isle", at: { col: 98, row: 43 }, levels: [1, 2], palette: [4], dress: "greyfall", decor: 2 },
     { name: "Cloud Landing", at: { col: 12, row: 40 }, palette: [2], dress: "gilded", clearing: 4 },
@@ -3946,16 +4038,18 @@ function gilded(): AreaMap {
     { name: "The Bee Gardens", at: { col: 36, row: 10 }, palette: [2], dress: "emberwood", clearing: 5 },
     { name: "Gnome Landing", at: { col: 26, row: 63 }, palette: [2], dress: "crags", clearing: 5 },
     { name: "The Gilded Gate", at: { col: 70, row: 8 }, palette: [1], dress: "gilded", clearing: 5 },
+    { name: "Foundation Works", at: { col: 44, row: 58 }, palette: [1], dress: "crags", clearing: 5 },
+    { name: "The Fallen Quarter", at: { col: 85, row: 58 }, palette: [4], dress: "greyfall", box: { x: 77, y: 50, w: 33, h: 21 } },
     { name: "The Sun Chapel", at: { col: 64, row: 61 }, palette: [1], dress: "gilded", clearing: 5 },
   ];
-  // A city, not a maze: open plazas, trees in avenues along its ways, and the Bee Gardens hanging thick.
-  avenue(t, [[10, 36], [20, 36], [32, 35], [46, 34]]);
-  avenue(t, [[52, 45], [78, 45]], 1, 3);
-  t.grove(36, 9, 10, 5, 0.6);
+  // Leave the approaches clear for the guards and the carriers.
+  avenue(t, [[14, 36], [16, 36]]);
+  for (const c of [53, 77]) avenue(t, [[c, 43], [c, 46]], 1, 3);
+  t.grove(39, 7, 5, 3, 0.45);
   const tier = t.finish({}, [{ col: 6, row: 36 }]);
   // The Gilded Span barred at the city's end until the Sentinel's Sun Key is carried: the Throne Isle is the far side of its hall.
   const locks = [{ key: "sunSentinel", name: "The Gilded Span", cells: [{ col: 81, row: 33 }, { col: 81, row: 34 }] }];
-  return { ...tier, area: "gilded", entry: { col: 6, row: 36 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks, locks, notes: [{ at: { col: 32, row: 34 }, text: "The isles ride lower. Heap the gold in the Hall, and spend none." }] };
+  return seated({ ...tier, area: "gilded", entry: { col: 6, row: 36 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks, locks, notes: [{ at: { col: 32, row: 34 }, text: "The isles ride lower. Heap the gold in the Hall, and spend none." }] });
 }
 
 function steps(): AreaMap {
@@ -3965,24 +4059,30 @@ function steps(): AreaMap {
   const blue = { color: "blue" } as const;
   const gold = { color: "yellow" } as const;
 
-  // A chain of drifting isles stepping down westward from the Cloud Bridge to the Harbour's lift,
-  // after the Ringed City's broken stairs: rope bridges between, raised spans across the ruined steps.
+  // Between the Watch Lift and Cloud Pier the old high road and the barge route meet at the Broken Stair.
   t.blob("steps", 100, 16, 9, 6);
   t.blob("steps", 80, 21, 11, 8);
   t.blob("steps", 58, 18, 11, 9);
   t.blob("steps", 58, 40, 11, 8);
   t.blob("steps", 36, 32, 10, 8);
   t.blob("steps", 14, 46, 9, 7);
-  // Two side isles, dead ends off the way down: the hermit's rock, and a wreck of gold.
+  // The hermit's path north and the wreckers' lower route.
   t.blob("steps", 26, 10, 6, 5);
   t.blob("steps", 88, 54, 8, 6);
+  t.blob("steps", 82, 51, 5, 4);
+  t.blob("steps", 91, 38, 6, 5);
+  t.blob("steps", 39, 11, 5, 4);
+  t.blob("steps", 50, 43, 6, 5);
+  t.blob("steps", 17, 41, 6, 5);
 
   // The Broken Stair rises in two ragged steps; the Windward Rest stands level with its top, the Old Span between.
   t.shape(2, 80, 20, 9, 6, 0.4, "The Broken Stair");
   t.shape(3, 79, 18, 5, 3, 0.3, "The Broken Stair");
   t.shape(2, 58, 17, 9, 7, 0.4, "Windward Rest");
   t.shape(3, 59, 16, 5, 3, 0.3, "Windward Rest");
-  const decks = t.span(3, 63, 17, 13, 2);
+  const decks = t.span(3, 63, 17, 13, 3);
+  // Fill the hollow behind the way-tower up to the Old Span.
+  t.block(3, 74, 14, 9, 5);
   // The Bell Isle: a raised ruin on its own mound.
   t.shape(2, 36, 30, 6, 4, 0.35, "The Bell Isle");
   // The isles' rims run smooth on their blobs: frayed, clear of the raised ground and the span. The bridges come after.
@@ -3991,12 +4091,22 @@ function steps(): AreaMap {
 
   // Every bridge runs from well inside one isle to a stair's foot or deep into the next: a ragged rim never leaves one short.
   t.bridge({ col: 100, row: 16 }, { col: 110, row: 16 }, 3);
-  t.bridge({ col: 97, row: 18 }, { col: 88, row: 27 });
-  t.bridge({ col: 60, row: 24 }, { col: 58, row: 38 });
-  t.bridge({ col: 54, row: 41 }, { col: 43, row: 35 });
-  t.bridge({ col: 30, row: 36 }, { col: 15, row: 46 });
-  t.bridge({ col: 36, row: 25 }, { col: 26, row: 11 });
-  t.bridge({ col: 64, row: 43 }, { col: 88, row: 55 });
+  t.bridge({ col: 97, row: 18 }, { col: 88, row: 27 }, 4);
+  t.bridge({ col: 60, row: 24 }, { col: 58, row: 38 }, 3);
+  t.bridge({ col: 54, row: 41 }, { col: 43, row: 35 }, 4);
+  t.bridge({ col: 30, row: 36 }, { col: 15, row: 46 }, 4);
+  t.bridge({ col: 36, row: 25 }, { col: 26, row: 11 }, 3);
+  t.bridge({ col: 64, row: 43 }, { col: 88, row: 55 }, 4);
+  t.bridge({ col: 28, row: 10 }, { col: 39, row: 11 }, 3);
+  t.bridge({ col: 39, row: 11 }, { col: 50, row: 16 }, 3);
+  t.bridge({ col: 88, row: 52 }, { col: 91, row: 38 }, 3);
+  t.bridge({ col: 91, row: 38 }, { col: 87, row: 27 }, 3);
+  t.bridge({ col: 87, row: 27 }, { col: 79, row: 28 }, 3);
+
+  for (const k of t.gaps) {
+    const [col, row] = k.split(",").map(Number);
+    decks.push({ col: col!, row: row! });
+  }
 
   // Trails: down the Broken Stair, along the Span, and down the Bell Isle.
   t.road([88, 26], [80, 25], [77, 22]);
@@ -4023,7 +4133,7 @@ function steps(): AreaMap {
   for (const [c, r] of [[76, 21], [81, 24], [88, 24], [72, 24], [83, 27]] as const) prop("bones", c, r);
 
   // The Windward Rest: a fire on the high isle, an old house where the steps' keepers slept.
-  t.fires.push({ col: 58, row: 18 });
+  t.fires.push({ col: 58, row: 17 });
   prop("house3", 55, 15, gold);
   prop("goldStone", 62, 15);
   who("monk", 60, 17, { ...gold, to: { col: 56, row: 19 } });
@@ -4068,6 +4178,19 @@ function steps(): AreaMap {
   prop("goldStone", 29, 12);
   who("monk", 24, 11, { ...gold, to: { col: 28, row: 12 } });
   for (const [c, r, art] of [[23, 8, "bush"], [30, 9, "bush"], [22, 12, "woodPile"], [28, 8, "tools"]] as const) prop(art, c, r);
+
+  // The abandoned watches on the two crossings.
+  prop("tower", 39, 10, blue);
+  prop("bones", 37, 12);
+  prop("woodPile", 41, 12);
+  prop("watchtower", 92, 37);
+  prop("bones", 89, 39);
+  prop("tools", 92, 40);
+  who("skullGuard", 90, 37);
+  prop("deadTree", 49, 45);
+  prop("bones", 52, 44);
+  prop("logStack", 81, 50);
+  prop("woodPile", 83, 52);
 
   // The Gold Wreck: a gnome barge that fell short of the isle and hangs off its edge in the sky, its timbers and gold
   // spilt across the rock, the imps picking it over.
@@ -5736,28 +5859,31 @@ function sunhall(): AreaMap {
   const { prop, who } = t;
   const gold = { color: "yellow" } as const;
 
-  // After Anor Londo: a forecourt isle, the hall's own isle and the east landing, each hung apart and joined by a short
-  // span, so the way in and the way on are both narrow.
-  t.blob("sunhall", 11, 15, 5, 4);
-  t.blob("sunhall", 34, 15, 15, 8);
-  t.blob("sunhall", 55, 15, 4, 4);
-  t.bridge({ col: 1, row: 15 }, { col: 7, row: 15 }, 3);
-  t.bridge({ col: 15, row: 15 }, { col: 21, row: 15 }, 3);
-  t.bridge({ col: 47, row: 15 }, { col: 52, row: 15 }, 3);
-  t.bridge({ col: 58, row: 15 }, { col: 62, row: 15 }, 3);
+  // The outer courts hang away from the treasury. Leave a full dodge lane around each plinth.
+  t.blob("sunhall", 11, 15, 6, 6);
+  t.blob("sunhall", 34, 15, 15, 10);
+  t.blob("sunhall", 55, 15, 5, 5);
+  for (const [left, right] of [[1, 8], [15, 22], [46, 53], [57, 62]] as const)
+    t.bridge({ col: left, row: 15 }, { col: right, row: 15 }, 4);
   t.road([1, 15], [62, 15]);
-  // A gallery raised along the hall's north side, its stairs found at its flanks: up one and down the other comes out at its back.
-  t.shape(2, 34, 9, 9, 2.5, 0.35);
-  t.stair(2, 25, 10, "L");
-  // Two plinths either side of where it stands, cover to circle round to its back.
-  t.shape(2, 26, 16, 2, 1.5, 0.3);
-  t.shape(2, 42, 15, 2, 1.5, 0.3);
+  t.ground("sunhall", 23, 6, 23, 15);
+  // Two ways onto the gallery, both clear of the south bays when the floor falls.
+  stamp(t, [
+    "......#########......",
+    "...###############...",
+    "..#################..",
+    "..#####..###..#####..",
+    ".<#####.......#####>.",
+  ], 24, 7);
+  for (const c of [25, 40]) stamp(t, [".###.", ".###.", "<###>"], c, 15);
   // The isles' rims frayed, the spans and the road never cut, clear of the gallery and the plinths.
   const raised = nearRaised(t);
   fray(t, "sunhall:rim", -0.1, -0.3, (c, r) => raised.has(`${c},${r}`) || t.paths.has(`${c},${r}`) || t.roadSet.has(`${c},${r}`));
-  for (const [c, r] of [[23, 11], [45, 11], [23, 20], [45, 20]] as const) prop("tower", c, r, { ...gold, fixed: true });
+  for (const [c, r] of [[22, 11], [46, 11], [23, 20], [45, 20]] as const) prop("tower", c, r, { ...gold, fixed: true });
   for (const [c, r] of [[8, 12], [8, 18], [57, 12], [57, 18]] as const) prop("sconce", c, r);
-  for (const [c, r] of [[12, 13], [29, 12], [41, 18]] as const) prop("goldStone", c, r);
+  for (const [c, r] of [[12, 13], [27, 9], [31, 8], [36, 8], [41, 9], [41, 18]] as const) prop("goldStone", c, r);
+  for (const c of [10, 55]) for (const r of [12, 18]) prop("tower", c, r, gold);
+  t.fires.push({ col: 12, row: 17 });
   who("sunSentinel", 32, 15);
   t.bosses.push({ name: "The Sun Sentinel", area: "sunhall", col: 32, row: 15 });
 
@@ -5972,41 +6098,50 @@ export const DESCENTS = [
   [135, 232, "south", "hollow", "shellisle", 9],
 ] as const;
 
+const sky: Partial<Record<AreaId, [number, number]>> = {
+  steps: [0, 40], gilded: [130, 20], sunhall: [210, 2],
+};
+
 export function mapCell(area: AreaId, at: Cell): Cell {
-  const offset = caverns[area];
+  const offset = caverns[area] ?? sky[area];
   return offset ? { col: at.col + offset[0], row: at.row + offset[1] } : at;
 }
 
 export function savedCell(m: AreaMap, at: Cell): Cell & { area: AreaId } {
   const code = m.areaAt[Math.round(at.row)]?.[Math.round(at.col)] ?? "-";
-  const area = m.base === "rock" ? AREAS[AREA_CODE.indexOf(code)]?.id ?? m.area : m.area;
-  const [x, y] = caverns[area] ?? [0, 0];
+  if (!m.regions) return { area: m.area, col: at.col, row: at.row };
+  const area = AREAS[AREA_CODE.indexOf(code)]?.id ?? m.area;
+  const [x, y] = caverns[area] ?? sky[area] ?? [0, 0];
   return { area, col: at.col - x, row: at.row - y };
 }
 
-function underneath(): AreaMap {
-  const grid = (fill: string) => Array.from({ length: 270 }, () => Array<string>(296).fill(fill));
-  const floor = grid("%"), owner = grid("-"), quarter = grid("-");
+function compose(first: AreaId, parts: Partial<Record<AreaId, readonly [number, number, ...number[]]>>, width: number, height: number, outside: string) {
+  const grid = (fill: string) => Array.from({ length: height }, () => Array<string>(width).fill(fill));
+  const regions = Object.keys(parts) as AreaId[];
+  const floor = grid(outside), owner = grid("-"), quarter = grid("-");
   const join = (g: string[][]) => g.map((row) => row.join(""));
   const m: AreaMap = {
-    ...areaMap("landing"), districts: [], exits: [], fires: [], props: [], dwellers: [], fences: [],
+    ...areaMap(first), regions, districts: [], exits: [], fires: [], props: [], dwellers: [], fences: [],
     notes: [], bosses: [], arenas: [], locks: [], decks: [], roads: [],
   };
-  for (const id of Object.keys(caverns) as AreaId[]) {
-    const [x, y] = caverns[id]!;
+  for (const id of regions) {
+    const [x, y] = parts[id]!;
     const src = areaMap(id);
     const part = shifted(src, x, y, 0, 0);
     const code = AREA_CODE[AREAS.findIndex((a) => a.id === id)]!;
     const base = m.districts.length;
     src.island.rows.forEach((line, r) => [...line].forEach((ch, c) => {
-      floor[y + r]![x + c] = ch;
+      if (outside === "~" && ch === "~") return;
+      // The treasury stands at crown height; its gallery is the fifth table.
+      floor[y + r]![x + c] = id === "sunhall" ? ("45()~"[".#<>T".indexOf(ch)] ?? ch) : ch;
       const land = src.areaAt[r]![c]!;
       owner[y + r]![x + c] = land === "-" && ch === "." ? code : land;
       const d = QUARTER.indexOf(src.districtAt[r]![c]!);
       if (d >= 0) quarter[y + r]![x + c] = QUARTER[base + d]!;
     }));
     m.districts.push(...part.districts);
-    m.exits.push(...part.exits.filter((e) => !caverns[e.to]));
+    m.exits.push(...part.exits.filter((e) => !parts[e.to]));
+    m.locks!.push(...part.locks ?? []);
     m.fires.push(...part.fires);
     m.props.push(...part.props);
     m.dwellers.push(...part.dwellers);
@@ -6017,6 +6152,81 @@ function underneath(): AreaMap {
     m.decks.push(...part.decks);
     m.roads.push(...part.roads);
   }
+  const finish = (): AreaMap => ({ ...m, island: { ...m.island, rows: join(floor) }, areaAt: join(owner), districtAt: join(quarter) });
+  return { m, floor, owner, quarter, finish };
+}
+
+function skyWorld(): AreaMap {
+  const { m, floor, owner, quarter, finish } = compose("gilded", sky, 288, 114, "~");
+  const sentinel = m.arenas!.find((a) => a.boss === "sunSentinel")!;
+  // Coordinates in Sunhold's unpadded plan. The two bridges turn north off the crown and south to Throne Isle.
+  const at = (x: number, y: number) => mapCell("gilded", { col: x + 3, row: y + 3 });
+  const lay = (x: number, y: number, tile: string, id: "steps" | "gilded" | "sunhall", district: string) => {
+    const { col, row } = at(x, y);
+    floor[row]![col] = tile;
+    owner[row]![col] = AREA_CODE[AREAS.findIndex((a) => a.id === id)]!;
+    quarter[row]![col] = QUARTER[m.districts.findIndex((d) => d.name === district)]!;
+  };
+  // The old edge roads meet on a timber deck. Ownership changes over open sky.
+  for (let x = -19; x < -3; x++) for (let y = 35; y <= 37; y++) {
+    const west = x < -9;
+    lay(x, y, ".", west ? "steps" : "gilded", west ? "Cloud Pier" : "Cloud Landing");
+    m.decks.push(at(x, y));
+  }
+
+  // The King's road leaves the east side of the castle at its own height.
+  for (let y = 20; y <= 27; y++) for (let x = 67; x <= 69; x++) lay(x, y, "4", "gilded", "The Sun Steps");
+  for (let y = 17; y <= 20; y++) for (let x = 67; x <= 87; x++) lay(x, y, "4", "gilded", "The Sun Steps");
+  for (let y = -3; y <= 20; y++) for (let x = 84; x <= 87; x++) {
+    if (y < 6) lay(x, y, "4", "sunhall", "The West Bridge");
+    else lay(x, y, "4", "gilded", "The Sun Steps");
+  }
+
+  // A watch at the turn, with the four-tile road clear between the towers.
+  for (let y = 13; y <= 22; y++) for (let x = 80; x <= 91; x++) {
+    if (Math.abs(x - 85.5) + Math.abs(y - 17.5) <= 8) lay(x, y, "4", "gilded", "The Sun Steps");
+  }
+  for (const x of [82, 89]) m.props.push({ art: "tower", color: "yellow", ...at(x, 16) });
+  m.props.push({ art: "goldStone", ...at(89, 20) });
+
+  // The west bridge is four tiles across before it narrows at the far gate.
+  const across = (x: number) => [-4, -3, -2].map((y) => at(x, y));
+  sentinel.gate = [at(97, -5), ...across(97)];
+  m.locks!.push({ guard: "sunSentinel", name: "The Gilded Span", cells: across(143) });
+  // A pair of stair courts down to the black towers. Each flight has a landing on either flank.
+  const court = (x: number, y: number, top: string, low: string, left: string, right: string) => {
+    for (let dy = -3; dy <= 4; dy++) for (let dx = -6; dx <= 6; dx++) {
+      if (Math.abs(dx) + Math.abs(dy) > 8) continue;
+      const ch = dy <= 0 && Math.abs(dx) <= 2 ? top : dy === 0 && dx === -3 ? left : dy === 0 && dx === 3 ? right : low;
+      lay(x + dx, y + dy, ch, "sunhall", "The Gilded Span");
+    }
+  };
+  for (let y = -4; y <= 6; y++) for (let x = 145; x <= 148; x++) lay(x, y, "4", "sunhall", "The Gilded Span");
+  court(146, 8, "4", "^", "{", "}");
+  for (let y = 12; y <= 20; y++) for (let x = 144; x <= 147; x++) lay(x, y, "^", "sunhall", "The Gilded Span");
+  court(146, 23, "^", "#", "[", "]");
+  for (const [x, y] of [[146, 7], [146, 22]] as const) {
+    for (const dx of [-5, 5]) m.props.push({ art: "tower", color: y === 7 ? "yellow" : "black", ...at(x + dx, y) });
+    m.props.push({ art: "goldStone", ...at(x, y + 4) });
+  }
+  // A deserted watch between the stairs and Throne Isle.
+  for (let dy = -5; dy <= 5; dy++) for (let dx = -7; dx <= 7; dx++) {
+    if (dx * dx + dy * dy * 2 < 55) lay(124 + dx, 30 + dy, "#", "sunhall", "The Gilded Span");
+  }
+  m.props.push({ art: "tower", color: "black", ...at(124, 27) }, { art: "bones", ...at(122, 32) }, { art: "skullSpike", ...at(127, 32) });
+  for (let x = 102; x <= 146; x++) {
+    const y = 26 + Math.round((146 - x) / 6);
+    for (let i = -1; i <= 1; i++) {
+      m.decks.push(at(x, y + i));
+      if (x <= 108) lay(x, y + i, "#", "gilded", "The Throne Isle");
+      else lay(x, y + i, "#", "sunhall", "The Gilded Span");
+    }
+  }
+  return finish();
+}
+
+function underneath(): AreaMap {
+  const { m, floor, owner, quarter, finish } = compose("landing", caverns, 296, 270, "%");
   // A rock a cavern sets alone on its floor is meant, as the Ring's that stop the troll's charge: the trim keeps it.
   const lone = new Set<string>();
   floor.forEach((line, y) => line.forEach((ch, x) => {
@@ -6310,14 +6520,14 @@ function underneath(): AreaMap {
   } while (cut);
   trim(false);
   m.props = m.props.filter((p) => p.art !== "rock" || floor[Math.floor(p.row)]?.[Math.floor(p.col)] !== "%");
-  return { ...m, island: { ...m.island, rows: join(floor) }, areaAt: join(owner), districtAt: join(quarter) };
+  return finish();
 }
 
 let below: AreaMap | undefined;
+let above: AreaMap | undefined;
 export function playMap(area: AreaId): AreaMap {
-  if (!caverns[area]) return areaMap(area);
-  below ??= underneath();
-  return { ...below, area, entry: mapCell(area, areaMap(area).entry) };
+  const world = caverns[area] ? (below ??= underneath()) : sky[area] ? (above ??= skyWorld()) : null;
+  return world ? { ...world, area, entry: mapCell(area, areaMap(area).entry) } : areaMap(area);
 }
 
 export function areaMap(id: AreaId): AreaMap {

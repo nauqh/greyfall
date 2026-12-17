@@ -218,19 +218,12 @@ export function buildMap(
   /** The sheet for ground of level `lv` at a tile; the world map colours each region its own. */
   sheetAt: (c: number, r: number, lv: number) => string = (_c, _r, lv) => SHEET[lv]!,
   cavern = false,
-): void {
+): Phaser.GameObjects.RenderTexture[] {
   // Baked in layer order: as ~2000 images Phaser redrew every tile each frame,
   // on screen or not. In tiles of the bake, as one texture past the GPU's limit is blank.
   const W = STRAT_COLS * CELL;
   const H = (STRAT_ROWS + 1) * CELL;
-  const bands: { rt: Phaser.GameObjects.RenderTexture; x: number; y: number }[] = [];
-  for (let y = 0; y < H; y += BAND_PX) {
-    for (let x = 0; x < W; x += BAND_PX) {
-      // A cell wider and taller than its share: at a fractional zoom abutting textures leave a seam.
-      const rt = scene.add.renderTexture(x, y, Math.min(BAND_PX + CELL, W - x), Math.min(BAND_PX + CELL, H - y)).setOrigin(0).setDepth(DEPTH.island);
-      bands.push({ rt, x, y });
-    }
-  }
+  const bands: Phaser.GameObjects.RenderTexture[] = [];
   // Queued, then painted a band at a time: a render texture draws only while it alone is begun.
   const ops: [key: string, frame: string | undefined, x: number, y: number, w: number][] = [];
   const draw = (key: string, frame: string | undefined, x: number, y: number, w: number): void => {
@@ -376,14 +369,21 @@ export function buildMap(
       draw(key, undefined, (col + (east ? i : 0.5)) * CELL, (row + (east ? 0.5 : i)) * CELL, 3 * CELL);
     }
   }
-  for (const band of bands) {
-    band.rt.beginDraw();
-    // Art is never taller than two tiles plus the shadow's reach.
+  for (let left = 0; left < W; left += BAND_PX) for (let top = 0; top < H; top += BAND_PX) {
+    // No texture for empty sky. Overlap by one cell to avoid seams at fractional zoom.
+    let rt: Phaser.GameObjects.RenderTexture | undefined;
     for (const [key, frame, x, y, w] of ops) {
-      if (x < band.x + BAND_PX + CELL && x + w > band.x && y < band.y + BAND_PX + CELL && y + 3 * CELL > band.y) band.rt.batchDrawFrame(key, frame, x - band.x, y - band.y);
+      if (x >= left + BAND_PX + CELL || x + w <= left || y >= top + BAND_PX + CELL || y + 3 * CELL <= top) continue;
+      if (!rt) {
+        rt = scene.add.renderTexture(left, top, Math.min(BAND_PX + CELL, W - left), Math.min(BAND_PX + CELL, H - top)).setOrigin(0).setDepth(DEPTH.island);
+        bands.push(rt);
+        rt.beginDraw();
+      }
+      rt.batchDrawFrame(key, frame, x - left, y - top);
     }
-    band.rt.endDraw();
+    rt?.endDraw();
   }
+  return bands;
 }
 
 /** Turns a spot half round to the other half, as the island is. */

@@ -298,10 +298,10 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
     onArea: () => {},
     onRegion: (id) => {
       if (id === now.current.area || now.current.travelling) return;
-      const changedDepth = cavernDepth(id) !== cavernDepth(now.current.area);
+      const announceRegion = cavernDepth(id) === undefined || cavernDepth(id) !== cavernDepth(now.current.area);
       now.current.area = id;
       setArea(id);
-      if (changedDepth) {
+      if (announceRegion) {
         now.current.quiet = false;
         announce();
       }

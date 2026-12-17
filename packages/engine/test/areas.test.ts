@@ -4,13 +4,97 @@ import { FLYING, FOES, MAPPED_AREAS, NPCS, tileDistance, STRAT_COLS, canStep, cl
 
 const reach = walked;
 
-it("walks the whole Underneath on one floor, with no internal exits or changes to saved fire locations", () => {
-  const m = playMap("landing");
-  useIsland(m.island);
-  const solid = new Set([...solidCells(m)].map((k) => {
+function blockedCells(m: AreaMap): Set<number> {
+  return new Set([...solidCells(m)].map((k) => {
     const [col, row] = k.split(",").map(Number);
     return cellKey({ col: col!, row: row! });
   }));
+}
+
+it("joins the sky from the Watch Lift to the Throne Stair around solid scenery", () => {
+  const m = playMap("steps");
+  expect(m.exits.map((e) => e.name)).toEqual(["Watch Lift", "Gnome Lift", "Throne Stair"]);
+  expect(illSeated(m)).toEqual([]);
+  expect(stairsUnderHigh(m)).toEqual([]);
+  useIsland(m.island);
+  const solid = blockedCells(m);
+  const seen = reach(m.entry, solid);
+  const stranded: Cell[] = [];
+  m.island.rows.forEach((line, row) => [...line].forEach((_, col) => {
+    const key = cellKey({ col, row });
+    if (isWalkable(col, row) && !solid.has(key) && !seen.has(key)) stranded.push({ col, row });
+  }));
+  expect(stranded).toEqual([]);
+  for (const p of m.props) if (p.art === "goldStone") expect(seen.has(cellKey(p)), `Gold at ${p.col},${p.row}`).toBe(true);
+  for (const e of m.exits) expect(seen.has(cellKey(e.at)), e.name).toBe(true);
+});
+
+it.each(["gilded", "sunhall"] as const)("can lose either stair flight in %s without cutting off the upper floors", (id) => {
+  const m = areaMap(id);
+  useIsland(m.island);
+  const solid = blockedCells(m);
+  const floor = reach(m.entry, solid);
+  m.island.rows.forEach((line, row) => [...line].forEach((_, col) => {
+    if (!isSlope(col, row)) return;
+    const shut = new Set([...solid, cellKey({ col, row })]);
+    expect(reach(m.entry, shut).size, `Without stair at ${col},${row}`).toBe(floor.size - 1);
+  }));
+});
+
+it("keeps sky saves in regional coordinates from every entrance", () => {
+  const m = playMap("steps");
+  expect(areaMap("steps").fires.map(({ col, row }) => [col, row])).toEqual([[102, 21], [61, 20], [15, 50]]);
+  for (const area of ["steps", "gilded", "sunhall"] as const) {
+    const part = playMap(area);
+    expect(part.island).toBe(m.island);
+    expect(savedCell(part, part.entry).area).toBe(area);
+    for (const { col, row } of areaMap(area).fires) {
+      const at = mapCell(area, { col, row });
+      expect(part.fires).toContainEqual(expect.objectContaining(at));
+      expect(savedCell(m, at)).toEqual({ area, col, row });
+    }
+  }
+});
+
+it("holds both roads to Throne Isle until the Sentinel falls and keeps the return open after the collapse", () => {
+  const m = playMap("gilded");
+  useIsland(m.island);
+  const arena = m.arenas!.find((a) => a.boss === "sunSentinel")!;
+  const throne = m.exits.find((e) => e.to === "throne")!.at;
+  const solid = blockedCells(m);
+  const gates = m.locks!.flatMap((l) => l.cells.map(cellKey));
+  const outside = reach(m.entry, new Set([...solid, ...gates, ...arena.gate.map(cellKey)]));
+  for (const f of m.fires) expect(outside.has(cellKey(f))).toBe(true);
+  expect(outside.has(cellKey(arena.inside))).toBe(false);
+  const fighting = reach(arena.inside, new Set([...solid, ...gates, ...arena.gate.map(cellKey)]));
+  expect(fighting.has(cellKey(throne))).toBe(false);
+  const inside = reach(m.entry, new Set([...solid, ...gates]));
+  expect(inside.has(cellKey(arena.inside))).toBe(true);
+  expect(inside.has(cellKey(throne))).toBe(false);
+  const span = m.locks!.find((l) => l.key === "sunSentinel")!;
+  const fall = arena.shifts!.flatMap((s) => s.fall ?? []).map(cellKey);
+  const open = reach(arena.inside, solid);
+  const collapsed = reach(arena.inside, new Set([...solid, ...fall]));
+  expect(collapsed.size).toBe(open.size - fall.length);
+  const after = reach(arena.inside, new Set([...solid, ...fall, ...span.cells.map(cellKey)]));
+  expect(after.has(cellKey(throne))).toBe(true);
+  expect(after.has(cellKey(m.entry))).toBe(true);
+});
+
+it("keeps Sunhold's saved fires and bars only Throne Isle before the Sentinel falls", () => {
+  const m = areaMap("gilded");
+  useIsland(m.island);
+  expect(m.fires.map(({ col, row }) => [col, row])).toEqual([[14, 41], [36, 36], [75, 12], [67, 67]]);
+  const span = m.locks!.find((lock) => lock.key === "sunSentinel")!;
+  const seen = reach(m.entry, new Set([...blockedCells(m), ...span.cells.map(cellKey)]));
+  for (const f of m.fires) expect(seen.has(cellKey(f))).toBe(true);
+  expect(m.exits.filter((e) => !seen.has(cellKey(e.at))).map((e) => e.name)).toEqual(["Throne Stair", "The Gilded Span"]);
+});
+
+it("walks the whole Underneath on one floor, with no internal exits or changes to saved fire locations", () => {
+  const m = playMap("landing");
+  useIsland(m.island);
+  const solid = blockedCells(m);
   const seen = reach(m.entry, solid);
   const stranded: Cell[] = [];
   m.island.rows.forEach((line, row) => [...line].forEach((tile, col) => {
@@ -429,9 +513,7 @@ const CEILING: Partial<Record<AreaId, Partial<{ houses: number; stairs: number; 
   emberwood: { houses: 3 },
   crags: { run: 24, flat: 25 },
   greyfall: { houses: 7, run: 36, flat: 36 },
-  gilded: { houses: 5 },
   barrowmoor: { houses: 16 },
-  sunhall: { stairs: 1 },
 };
 
 describe.each(MAPPED_AREAS)("the survey of %s", (id) => {
