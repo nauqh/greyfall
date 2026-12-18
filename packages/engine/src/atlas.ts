@@ -279,7 +279,7 @@ export const AREAS: readonly AtlasArea[] = [
     land: "Cloudstair",
     blurb: "A chain of drifting isles, Highward's watch posts in the sky, from the Cloud Bridge west to a lift that drops onto its Keep. Nobody below can open it; whoever comes down it can.",
     palette: [1, 1, 1],
-    mood: 0xfff4e0,
+    mood: 0xfffffb,
     label: { col: 42, row: 21 },
   },
   {
@@ -289,7 +289,7 @@ export const AREAS: readonly AtlasArea[] = [
     land: "Sunhold",
     blurb: "The sky city of the gnome-kings, gold and sunlight behind a shut gate. When the Grey rose it sent no spears; its yellow guard still holds the walls, the Sentinel keeps the hall of gold, and off its east end hangs the Throne Isle, the Citadel's old hall at court, barred off and left to the Grey.",
     palette: [1, 1, 1],
-    mood: 0xfff0d0,
+    mood: 0xfffbee,
     label: { col: 102, row: 11 },
   },
   {
@@ -415,7 +415,7 @@ export const AREAS: readonly AtlasArea[] = [
     land: "Sunhold",
     blurb: "The gnome-kings' hall of gold, hung between the city and the Throne Isle. The Sun Sentinel keeps it behind its shield, and it holds the key to the span beyond.",
     palette: [1, 1, 1],
-    mood: 0xfff0d0,
+    mood: 0xfffbee,
     label: { col: 102, row: 25 },
   },
 ];

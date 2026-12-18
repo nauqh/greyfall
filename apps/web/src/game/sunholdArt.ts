@@ -1,4 +1,4 @@
-import { mapCell, savedCell, type AreaMap, type Cell } from "@greyfall/engine";
+import { districtOf, mapCell, savedCell, type AreaMap, type Cell } from "@greyfall/engine";
 import type Phaser from "phaser";
 import { CELL } from "./islandMap";
 import { isSlope, isWalkable, level, STRAT_COLS } from "./stratMap";
@@ -6,6 +6,7 @@ import { isSlope, isWalkable, level, STRAT_COLS } from "./stratMap";
 export function drawSunhold(scene: Phaser.Scene, map: AreaMap, built: Set<number>, ground: Phaser.GameObjects.RenderTexture[]): void {
   const chalk = 0xffe6ad, brass = 0xeab74c, ink = 0x574339;
   const stone = [0x959d99, 0x8b9694, 0xa4aaa1, 0x949e9f, 0x9ea49d];
+  const marble = [0xced5db, 0xc7d1d9, 0xbecbd4, 0xc3ced8, 0xcad2d6];
   const key = ({ col, row }: Cell) => row * STRAT_COLS + col;
   const road = new Set(map.roads.map(key));
   const bridges = new Set(map.decks.map(key));
@@ -18,37 +19,74 @@ export function drawSunhold(scene: Phaser.Scene, map: AreaMap, built: Set<number
   if (!centre) return;
   const g = scene.make.graphics({});
   const paving = new Set<number>();
+  const hall = new Set<number>();
+  const landingTiles = new Set<number>();
   map.island.rows.forEach((line, r) => [...line].forEach((_, c) => {
-    if (!isWalkable(c, r) || isSlope(c, r)) return;
+    if (!isWalkable(c, r)) return;
+    if (isSlope(c, r)) {
+      // Leave one tile of native ground around both halves, including the corners.
+      for (let y = r - 1; y <= r + 2; y++) for (let x = c - 1; x <= c + 1; x++) {
+        landingTiles.add(y * STRAT_COLS + x);
+      }
+    }
     const k = r * STRAT_COLS + c;
     const here = savedCell(map, { col: c, row: r });
     if (wood.has(k) || here.area === "steps") return;
-    const street = level(c, r) === 1 && [k, k - 1, k + 1, k - STRAT_COLS, k + STRAT_COLS].some((n) => road.has(n));
-    if (here.area === "sunhall" || level(c, r) >= 4 || bridges.has(k) || street) paving.add(k);
+    // Keep the cliff lip, side edges and the shadow at the foot on their native tiles.
+    const height = level(c, r);
+    if (level(c - 1, r) !== height || level(c + 1, r) !== height ||
+        level(c, r - 1) !== height || level(c, r + 1) !== height || !isWalkable(c, r - 1)) return;
+    if (districtOf(map, c, r)?.name === "The Sun Hall") {
+      if (height !== level(centre.col, centre.row) || r < centre.row - 1) return;
+      hall.add(k);
+    }
+    const street = height === 1 && [k, k - 1, k + 1, k - STRAT_COLS, k + STRAT_COLS].some((n) => road.has(n));
+    if (here.area === "sunhall" || height >= 4 || bridges.has(k) || street) paving.add(k);
   }));
+
+  for (const k of landingTiles) {
+    wood.delete(k);
+    paving.delete(k);
+  }
+
+  // A slab belongs to a floor only if it fits in a two-by-two patch.
+  const square = (k: number) => paving.has(k) && paving.has(k + 1) &&
+    paving.has(k + STRAT_COLS) && paving.has(k + STRAT_COLS + 1);
+  for (const k of paving) {
+    if (!square(k) && !square(k - 1) && !square(k - STRAT_COLS) && !square(k - STRAT_COLS - 1)) paving.delete(k);
+  }
 
   const pave = (k: number) => {
     const c = k % STRAT_COLS, r = Math.floor(k / STRAT_COLS);
     const x = c * CELL, y = r * CELL;
     const worn = (c * 17 + r * 31 + r * c) % 9;
-    const court = level(c, r) >= 4;
+    if (hall.has(k)) {
+      g.fillStyle(0x99a7ad).fillRect(x, y, CELL, CELL);
+      g.fillStyle(marble[worn % marble.length]!).fillRect(x + 2, y + 2, 62, 62);
+      g.fillStyle(0xf3f1e1, 0.6).fillRect(x + 4, y + 2, 56, 2);
+      if ((c + r) % 2 === 0 && paving.has(k - 1) && paving.has(k - STRAT_COLS) && paving.has(k - STRAT_COLS - 1)) {
+        g.fillStyle(0x586c81).fillRect(x - 8, y - 4, 16, 8).fillRect(x - 4, y - 8, 8, 16);
+        g.fillStyle(brass).fillRect(x - 4, y - 2, 8, 4).fillRect(x - 2, y - 4, 4, 8);
+      }
+      return;
+    }
     g.fillStyle(0x697775).fillRect(x, y, CELL, CELL);
     g.fillStyle(stone[worn % stone.length]!).fillRect(x + 2, y + 2, CELL - 2, CELL - 2);
     g.fillStyle(0xe2e4d3, 0.4).fillRect(x + 4, y + 2, 54, 2);
     g.fillStyle(0x606e70, 0.4).fillRect(x + 6 + worn * 5, y + 48 - worn * 4, 6, 2);
     if (worn % 3 === 0) g.fillRect(x + 2, y + 2, 6, 4);
-    if (court) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]] as const) {
-      if (isSlope(c + dx, r + dy) || (paving.has(k + dx + dy * STRAT_COLS) && level(c, r) === level(c + dx, r + dy))) continue;
-      g.fillStyle(brass).fillRect(x + (dx === 1 ? 58 : 2), y + (dy === 1 ? 58 : 2), dx ? 4 : 60, dy ? 4 : 60);
-    }
-    if (weak.has(k)) {
-      const start = 12 + ((c * 19 + r * 23) % 40);
-      const end = 12 + ((c * 19 + (r + 1) * 23) % 40);
-      for (let i = 0; i < 16; i++) {
-        const dx = Math.round(start + (end - start) * i / 16) + (i * 7 + worn) % 6;
-        g.fillStyle(ink, 0.86).fillRect(x + dx, y + i * 4, 6, 4);
-        if (i === 6) g.fillRect(x + dx - 12, y + 24, 14, 3);
-      }
+  };
+
+  const crack = (k: number) => {
+    const c = k % STRAT_COLS, r = Math.floor(k / STRAT_COLS);
+    const x = c * CELL, y = r * CELL;
+    const worn = (c * 17 + r * 31 + r * c) % 9;
+    const start = 12 + ((c * 19 + r * 23) % 40);
+    const end = 12 + ((c * 19 + (r + 1) * 23) % 40);
+    for (let i = 0; i < 16; i++) {
+      const dx = Math.round(start + (end - start) * i / 16) + (i * 7 + worn) % 6;
+      g.fillStyle(ink, 0.86).fillRect(x + dx, y + i * 4, 6, 4);
+      if (i === 6) g.fillRect(x + dx - 12, y + 24, 14, 3);
     }
   };
 
@@ -78,6 +116,18 @@ export function drawSunhold(scene: Phaser.Scene, map: AreaMap, built: Set<number
     }
   };
 
+  const posts = [];
+  for (const k of wood) {
+    const inward = !wood.has(k - 1) ? 1 : !wood.has(k + 1) ? -1 : 0;
+    if (!inward) continue;
+    for (const side of [-1, 1]) {
+      if (wood.has(k + side * STRAT_COLS)) continue;
+      const x = (k % STRAT_COLS) * CELL + (inward === 1 ? 6 : CELL - 6);
+      const y = Math.floor(k / STRAT_COLS) * CELL + (side === 1 ? CELL : 0);
+      posts.push({ x, y, inward });
+    }
+  }
+
   // Bake the stonework into the terrain once, not thousands of graphics commands per frame.
   const cells = [...paving, ...wood];
   for (const k of cells) built.add(k);
@@ -90,6 +140,29 @@ export function drawSunhold(scene: Phaser.Scene, map: AreaMap, built: Set<number
       if (!overlaps(x, y, CELL + 8)) continue;
       if (wood.has(k)) plank(x, y, k);
       else pave(k);
+    }
+    for (const { x, y, inward } of posts) {
+      if (!overlaps(x, y, 96)) continue;
+      for (let i = 0; i <= 22; i++) {
+        const px = x + inward * i * 4, py = y - Math.round(18 * (1 - i / 22) ** 2) * 2;
+        g.fillStyle(ink).fillRect(px - 3, py - 4, 8, 8);
+        g.fillStyle(0xd8af70).fillRect(px - 2, py - 2, 4, 4);
+      }
+      g.fillStyle(0x332831).fillRect(x - 20, y - 10, 40, 20).fillRect(x - 14, y - 52, 28, 48);
+      g.fillStyle(0x736d63).fillRect(x - 16, y - 6, 32, 12);
+      g.fillStyle(ink).fillRect(x - 10, y - 48, 20, 46);
+      g.fillStyle(0xb07a43).fillRect(x - 10, y - 48, 12, 44);
+      for (const dy of [-38, -32, -12]) {
+        g.fillStyle(ink).fillRect(x - 14, y + dy, 28, 6);
+        g.fillStyle(0xd8af70).fillRect(x - 12, y + dy, 24, 4);
+      }
+      g.fillStyle(0x332831).fillRect(x - 18, y - 58, 36, 16).fillRect(x - 12, y - 64, 24, 8);
+      g.fillStyle(brass).fillRect(x - 14, y - 54, 28, 8).fillRect(x - 8, y - 60, 16, 6);
+      g.fillStyle(chalk).fillRect(x - 12, y - 54, 14, 4).fillRect(x - 8, y - 60, 8, 4);
+    }
+    // Collapse warnings also belong on unpaved landings.
+    for (const k of weak) {
+      if (overlaps((k % STRAT_COLS) * CELL, Math.floor(k / STRAT_COLS) * CELL, CELL)) crack(k);
     }
     for (let c = centre.col - 32; c <= centre.col + 33; c++) {
       if (c >= centre.col - 6 && c <= centre.col + 11) continue;

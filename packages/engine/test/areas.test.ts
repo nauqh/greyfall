@@ -41,6 +41,20 @@ it.each(["gilded", "sunhall"] as const)("can lose either stair flight in %s with
   }));
 });
 
+it("keeps both tiles of every sky stair clear of props and overhanging towers", () => {
+  const m = playMap("steps");
+  useIsland(m.island);
+  m.island.rows.forEach((line, row) => [...line].forEach((_, col) => {
+    if (!isSlope(col, row)) return;
+    const over = m.props.filter((p) => {
+      const dx = Math.abs(p.col - col), dy = p.row - row;
+      if (p.art === "tower") return dx <= 1 && dy >= 0 && dy <= 3;
+      return dx === 0 && (dy === 0 || dy === 1);
+    });
+    expect(over, `stair at ${col},${row}`).toEqual([]);
+  }));
+});
+
 it("keeps the sky landmarks on level ground and two clear lanes on each side of the fountain", () => {
   const m = playMap("gilded");
   useIsland(m.island);

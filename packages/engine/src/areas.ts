@@ -3983,7 +3983,7 @@ function gilded(): AreaMap {
   prop("archery", 78, 31, royal);
   prop("monastery", 57, 27, royal);
   prop("castle", 65, 25, royal);
-  for (const c of [57, 73]) prop("tower", c, 37, gold);
+  for (const c of [56, 74]) prop("tower", c, 37, gold);
   for (const [c, r] of [[57, 33], [72, 31]] as const) prop("goldStone", c, r);
   for (const [c, r] of [[57, 23], [73, 23]] as const) who("archer", c, r, gold);
   who("warrior", 60, 38, { ...gold, to: { col: 70, row: 38 } });
@@ -4098,6 +4098,9 @@ function steps(): AreaMap {
   // The isles' rims run smooth on their blobs: frayed, clear of the raised ground and the span. The bridges come after.
   const raised = nearRaised(t, decks);
   fray(t, "steps:rim", 0.2, -0.3, (c, r) => raised.has(`${c},${r}`));
+
+  // Fill the pinholes under the Old Span beside the east stair of Windward Rest.
+  t.ground("steps", 68, 20, 3, 4);
 
   // Every bridge runs from well inside one isle to a stair's foot or deep into the next: a ragged rim never leaves one short.
   t.bridge({ col: 100, row: 16 }, { col: 110, row: 16 }, 3);
@@ -5894,9 +5897,9 @@ function sunhall(): AreaMap {
   // The isles' rims frayed, the spans and the road never cut, clear of the gallery and the plinths.
   const raised = nearRaised(t);
   fray(t, "sunhall:rim", -0.1, -0.3, (c, r) => raised.has(`${c},${r}`) || t.paths.has(`${c},${r}`) || t.roadSet.has(`${c},${r}`));
-  for (const [c, r] of [[22, 11], [46, 11], [23, 20], [45, 20]] as const) prop("tower", c, r, { ...gold, fixed: true });
+  for (const [c, r] of [[22, 11], [46, 11], [22, 20], [46, 20]] as const) prop("tower", c, r, { ...gold, fixed: true });
   for (const [c, r] of [[8, 12], [8, 18], [57, 12], [57, 18]] as const) prop("sconce", c, r);
-  for (const [c, r] of [[12, 13], [27, 9], [31, 8], [36, 8], [41, 9], [41, 18]] as const) prop("goldStone", c, r);
+  for (const [c, r] of [[12, 13], [27, 9], [31, 8], [36, 8], [41, 9], [42, 16]] as const) prop("goldStone", c, r);
   for (const c of [10, 55]) for (const r of [12, 18]) prop("tower", c, r, gold);
   t.fires.push({ col: 12, row: 17 });
   who("sunSentinel", 32, 15);
