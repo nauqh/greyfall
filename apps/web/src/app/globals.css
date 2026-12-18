@@ -2044,6 +2044,10 @@ textarea {
 	background: radial-gradient(ellipse at center, transparent 34%, rgb(12 15 27 / 0.19) 71%, rgb(6 8 16 / 0.52));
 }
 
+.fieldShade[data-tier="sky"] {
+	background-image: none;
+}
+
 .fieldShade.dim {
 	background-color: rgb(12 9 16 / 0.32);
 }
