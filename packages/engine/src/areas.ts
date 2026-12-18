@@ -3894,14 +3894,12 @@ function gilded(): AreaMap {
   prop("tower", 14, 33, gold);
   who("archer", 14.25, 33.25, { ...gold, perch: 1.85 });
   for (const r of [34, 38]) prop("sconce", 7, r);
-  prop("woodPile", 16, 40);
   who("lancer", 8, 36, { ...gold, to: { col: 17, row: 36 } });
 
   // The Gold Market: the gnome-kings' traders, their gold in heaps, their stores.
   for (const [c, r, art] of [[26, 30, "house1"], [30, 28, "house2"], [37, 29, "house3"], [32, 41, "house2"], [36, 40, "house1"]] as const) prop(art, c, r, gold);
   for (const [c, r] of [[29, 34], [34, 36], [39, 33], [27, 36]] as const) prop("goldStone", c, r);
   for (const [c, r] of [[32, 31], [24, 34]] as const) prop("meat", c, r);
-  prop("woodPile", 38, 37);
   // The livestock pen at the market's edge: the city eats what it can keep on an isle.
   t.fences.push({ col: 23, row: 39, w: 5, h: 3, gate: 2, gateW: 1 });
   for (const c of [24, 26]) who("sheep", c, 40);
@@ -3911,7 +3909,7 @@ function gilded(): AreaMap {
   crowd(t, rng, "pawn", { col: 31, row: 35 }, 3, 5, { ...gold, act: "gold" });
   for (const [c, r, art] of [[34, 27, "house1"], [23, 31, "house3"], [40, 39, "house2"]] as const) prop(art, c, r, gold);
   for (const [c, r] of [[25, 33], [36, 32], [31, 37]] as const) prop("goldStone", c, r);
-  for (const [c, r, art] of [[37, 36, "meat"], [23, 37, "tools"], [41, 31, "woodPile"]] as const) prop(art, c, r);
+  for (const [c, r, art] of [[37, 36, "meat"], [23, 37, "tools"]] as const) prop(art, c, r);
   for (const c of [21, 43]) for (const r of [34, 38]) prop("sconce", c, r);
   // What the market takes in goes up to the Sun Hall's hoard, to keep the isles in the air.
   for (const [c, r] of [[38, 34], [26, 35]] as const) who("pawn", c, r, { ...gold, act: "gold", to: { col: 60, row: 39 } });
@@ -3937,7 +3935,6 @@ function gilded(): AreaMap {
   who("gnome", 24, 57, { act: "hammer" });
   who("gnome", 29, 58, { act: "hammer", flip: true });
   prop("gnomeHut", 19, 56);
-  for (const [c, r, art] of [[32, 59, "logStack"], [20, 62, "woodPile"]] as const) prop(art, c, r);
   for (const c of [24, 28]) prop("sconce", c, 52);
   for (const [c, r] of [[56, 44], [72, 44]] as const) who("pawn", c, r, { ...gold, act: "fetch", to: { col: 27, row: 57 } });
 
@@ -3950,8 +3947,6 @@ function gilded(): AreaMap {
     who("pawn", c, 60, { ...gold, act: "carry", to: { col: 32, row: 58 } });
   }
   for (const c of [43, 46]) prop("goldStone", c, 58);
-  prop("logStack", 45, 54);
-  prop("woodPile", 47, 53);
   // The broken ward has no way across to the throne.
   prop("tower", 84, 55, black);
   prop("house3", 81, 58, black);
@@ -3977,7 +3972,7 @@ function gilded(): AreaMap {
   for (const c of [60, 78]) who("archer", c, 8.25, { ...gold, perch: 1.85 });
   prop("archery", 75, 5, gold);
   prop("house1", 62, 11, gold);
-  for (const [c, r, art] of [[80, 10, "woodPile"], [69, 11, "meat"]] as const) prop(art, c, r);
+  prop("meat", 69, 11);
   for (const c of [66, 70]) prop("sconce", c, 13);
 
   // The Sun Steps: the lower city, the guard's terrace, and the Sun Hall where the Sentinel stands.
@@ -4103,11 +4098,6 @@ function steps(): AreaMap {
   t.bridge({ col: 91, row: 38 }, { col: 87, row: 27 }, 3);
   t.bridge({ col: 87, row: 27 }, { col: 79, row: 28 }, 3);
 
-  for (const k of t.gaps) {
-    const [col, row] = k.split(",").map(Number);
-    decks.push({ col: col!, row: row! });
-  }
-
   // Trails: down the Broken Stair, along the Span, and down the Bell Isle.
   t.road([88, 26], [80, 25], [77, 22]);
   t.road([76, 18], [64, 18]);
@@ -4117,9 +4107,9 @@ function steps(): AreaMap {
   t.fires.push({ col: 99, row: 18 });
   prop("tower", 103, 13, gold);
   who("archer", 103.25, 13.25, { ...gold, perch: 1.85 });
-  // The pier the barges tied up at: its lanterns, the last barge's timber, the toll in gold nobody came for.
+  // The toll in gold nobody came for.
   for (const r of [14, 18]) prop("sconce", 107, r);
-  for (const [c, r, art] of [[104, 20, "logStack"], [95, 21, "woodPile"], [98, 13, "goldStone"]] as const) prop(art, c, r);
+  prop("goldStone", 98, 13);
 
   // The Broken Stair: a ruined way-tower on each step, the wind's harpies (bats) about it.
   prop("tower", 75, 25, blue);
@@ -4137,9 +4127,9 @@ function steps(): AreaMap {
   prop("house3", 55, 15, gold);
   prop("goldStone", 62, 15);
   who("monk", 60, 17, { ...gold, to: { col: 56, row: 19 } });
-  // The keepers' bunkhouse under the rest, their wood and tools, the isle gone back to scrub.
+  // The keepers' bunkhouse under the rest, the isle gone back to scrub.
   prop("house1", 54, 23, gold);
-  for (const [c, r, art] of [[61, 21, "woodPile"], [57, 25, "tools"], [50, 24, "bush"], [64, 25, "bush"]] as const) prop(art, c, r);
+  for (const [c, r, art] of [[57, 25, "tools"], [50, 24, "bush"], [64, 25, "bush"]] as const) prop(art, c, r);
 
   // The Hanging Graves: the fallen of the Steps, laid out on a drifting field.
   for (const [c, r] of [[52, 38], [56, 36], [60, 37], [64, 39], [54, 43], [62, 44]] as const) prop("skullSpike", c, r);
@@ -4168,7 +4158,7 @@ function steps(): AreaMap {
   who("pawn", 16, 47, { ...blue, act: "hammer", flip: true });
   // The watch's quarters and its wood; a second man at the chain, another feeding the fire, none of them relieved.
   prop("house1", 19, 50, blue);
-  for (const [c, r, art] of [[8, 48, "woodPile"], [18, 46, "logStack"]] as const) prop(art, c, r);
+  prop("woodPile", 8, 48);
   for (const [c, r] of [[13, 43], [19, 48]] as const) prop("sconce", c, r);
   who("pawn", 12, 45, { ...blue, act: "hammer" });
   who("pawn", 9, 49, { ...blue, act: "wood", to: { col: 12, row: 48 } });
@@ -4177,26 +4167,23 @@ function steps(): AreaMap {
   prop("house1", 26, 9, gold);
   prop("goldStone", 29, 12);
   who("monk", 24, 11, { ...gold, to: { col: 28, row: 12 } });
-  for (const [c, r, art] of [[23, 8, "bush"], [30, 9, "bush"], [22, 12, "woodPile"], [28, 8, "tools"]] as const) prop(art, c, r);
+  for (const [c, r, art] of [[23, 8, "bush"], [30, 9, "bush"], [28, 8, "tools"]] as const) prop(art, c, r);
 
   // The abandoned watches on the two crossings.
   prop("tower", 39, 10, blue);
   prop("bones", 37, 12);
-  prop("woodPile", 41, 12);
   prop("watchtower", 92, 37);
   prop("bones", 89, 39);
   prop("tools", 92, 40);
   who("skullGuard", 90, 37);
   prop("deadTree", 49, 45);
   prop("bones", 52, 44);
-  prop("logStack", 81, 50);
-  prop("woodPile", 83, 52);
 
   // The Gold Wreck: a gnome barge that fell short of the isle and hangs off its edge in the sky, its timbers and gold
   // spilt across the rock, the imps picking it over.
   prop("boat", 97, 55, { scale: 1.6 });
   for (const [c, r] of [[86, 52], [90, 55], [84, 56], [92, 51], [93, 56]] as const) prop("goldStone", c, r);
-  for (const [c, r] of [[88, 53], [92, 54], [86, 57]] as const) prop("woodPile", c, r);
+  prop("woodPile", 92, 54);
   crowd(t, rng, "imp", { col: 89, row: 55 }, 3, 3, { act: "hammer", walk: false });
   for (const [c, r, art] of [[84, 53, "goldStone"], [89, 58, "goldStone"], [95, 52, "rock"]] as const) prop(art, c, r);
 
@@ -6168,7 +6155,7 @@ function skyWorld(): AreaMap {
     quarter[row]![col] = QUARTER[m.districts.findIndex((d) => d.name === district)]!;
   };
   // The old edge roads meet on a timber deck. Ownership changes over open sky.
-  for (let x = -19; x < -3; x++) for (let y = 35; y <= 37; y++) {
+  for (let x = -21; x < -3; x++) for (let y = 35; y <= 37; y++) {
     const west = x < -9;
     lay(x, y, ".", west ? "steps" : "gilded", west ? "Cloud Pier" : "Cloud Landing");
     m.decks.push(at(x, y));

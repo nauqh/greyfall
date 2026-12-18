@@ -4,44 +4,42 @@ import { CELL } from "./islandMap";
 import { isSlope, isWalkable, level, STRAT_COLS } from "./stratMap";
 
 export function drawSunhold(scene: Phaser.Scene, map: AreaMap, built: Set<number>, ground: Phaser.GameObjects.RenderTexture[]): void {
-  const stone = 0xb5a284, chalk = 0xffe6ad, brass = 0xeab74c, ink = 0x574339;
+  const chalk = 0xffe6ad, brass = 0xeab74c, ink = 0x574339;
+  const stone = [0x959d99, 0x8b9694, 0xa4aaa1, 0x949e9f, 0x9ea49d];
   const key = ({ col, row }: Cell) => row * STRAT_COLS + col;
-  const road = new Set([...map.roads, ...map.decks].map(key));
+  const road = new Set(map.roads.map(key));
+  const bridges = new Set(map.decks.map(key));
   const weak = new Set(map.arenas?.flatMap((a) => a.shifts?.flatMap((s) => s.fall?.map(key) ?? []) ?? []));
   const centre = map.bosses.find((b) => b.area === "sunhall");
   const castle = map.props.find((p) => p.art === "castle");
   const wood = new Set<number>();
   const landing = mapCell("gilded", { col: 0, row: 0 });
-  for (const cell of map.decks) if (cell.col < landing.col) wood.add(key(cell));
+  for (const cell of map.decks) if (cell.col < landing.col && level(cell.col, cell.row) === 1) wood.add(key(cell));
   if (!centre) return;
   const g = scene.make.graphics({});
   const paving = new Set<number>();
   map.island.rows.forEach((line, r) => [...line].forEach((_, c) => {
     if (!isWalkable(c, r) || isSlope(c, r)) return;
     const k = r * STRAT_COLS + c;
-    if (wood.has(k) || savedCell(map, { col: c, row: r }).area === "steps") return;
-    const street = [k, k - 1, k + 1, k - STRAT_COLS, k + STRAT_COLS].some((n) => road.has(n));
-    if (street || weak.has(k) || level(c, r) >= 3) paving.add(k);
+    const here = savedCell(map, { col: c, row: r });
+    if (wood.has(k) || here.area === "steps") return;
+    const street = level(c, r) === 1 && [k, k - 1, k + 1, k - STRAT_COLS, k + STRAT_COLS].some((n) => road.has(n));
+    if (here.area === "sunhall" || level(c, r) >= 4 || bridges.has(k) || street) paving.add(k);
   }));
 
   const pave = (k: number) => {
     const c = k % STRAT_COLS, r = Math.floor(k / STRAT_COLS);
     const x = c * CELL, y = r * CELL;
     const worn = (c * 17 + r * 31 + r * c) % 9;
-    g.fillStyle(ink, 0.6).fillRect(x, y, CELL, CELL);
-    for (let i = 0; i < 2; i++) {
-      const top = y + i * 32;
-      g.fillStyle(stone, 0.73 + ((worn + i * 3) % 5) * 0.05).fillRect(x + 2, top + 2, 62, 30);
-      g.fillStyle(chalk, 0.43).fillRect(x + 2, top + 2, 60, 2);
-      if (i) g.fillStyle(ink, 0.42).fillRect(x + 32, top, 2, 32);
-      g.fillStyle(ink, 0.2).fillRect(x + 6 + 4 * worn, top + 14, 6, 2);
-    }
-    for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]] as const) {
-      if (paving.has(k + dx + dy * STRAT_COLS) && level(c, r) === level(c + dx, r + dy)) continue;
-      const side = dx !== 0;
-      const left = x + (dx === 1 ? 56 : 0), top = y + (dy === 1 ? 56 : 0);
-      g.fillStyle(ink, 0.85).fillRect(left, top, side ? 8 : 64, side ? 64 : 8);
-      g.fillStyle(brass).fillRect(left + 2, top + 2, side ? 4 : 60, side ? 60 : 4);
+    const court = level(c, r) >= 4;
+    g.fillStyle(0x697775).fillRect(x, y, CELL, CELL);
+    g.fillStyle(stone[worn % stone.length]!).fillRect(x + 2, y + 2, CELL - 2, CELL - 2);
+    g.fillStyle(0xe2e4d3, 0.4).fillRect(x + 4, y + 2, 54, 2);
+    g.fillStyle(0x606e70, 0.4).fillRect(x + 6 + worn * 5, y + 48 - worn * 4, 6, 2);
+    if (worn % 3 === 0) g.fillRect(x + 2, y + 2, 6, 4);
+    if (court) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]] as const) {
+      if (isSlope(c + dx, r + dy) || (paving.has(k + dx + dy * STRAT_COLS) && level(c, r) === level(c + dx, r + dy))) continue;
+      g.fillStyle(brass).fillRect(x + (dx === 1 ? 58 : 2), y + (dy === 1 ? 58 : 2), dx ? 4 : 60, dy ? 4 : 60);
     }
     if (weak.has(k)) {
       const start = 12 + ((c * 19 + r * 23) % 40);
