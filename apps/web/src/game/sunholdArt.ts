@@ -96,7 +96,14 @@ export function drawSunhold(scene: Phaser.Scene, map: AreaMap, built: Set<number
       if (overlaps(c * CELL, centre.row * CELL, 2 * CELL) && paving.has(centre.row * STRAT_COLS + c)) runner(c);
     }
     if (overlaps(centre.col * CELL, centre.row * CELL, 3 * CELL)) sun(g, centre, 92);
-    if (castle && overlaps(castle.col * CELL, (castle.row + 3) * CELL, 2 * CELL)) sun(g, { col: castle.col, row: castle.row + 3 }, 42);
+    if (castle && overlaps(castle.col * CELL, (castle.row + 3) * CELL, 2 * CELL)) {
+      const dial = { col: castle.col, row: castle.row + 3 };
+      const x = (dial.col + 0.5) * CELL, y = (dial.row + 0.5) * CELL;
+      sun(g, dial, 66);
+      g.fillStyle(ink, 0.7).fillTriangle(x - 8, y, x + 7, y, x + 42, y + 36);
+      g.fillStyle(ink).fillTriangle(x - 12, y + 4, x + 8, y + 4, x - 8, y - 42);
+      g.fillStyle(brass).fillTriangle(x - 8, y, x + 4, y, x - 6, y - 32);
+    }
     if (g.commandBuffer.length) band.draw(g, -band.x, -band.y);
   }
   g.destroy();

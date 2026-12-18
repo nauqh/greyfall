@@ -476,6 +476,9 @@ type Builder = ReturnType<typeof tierBuilder>;
  * their own height all round, so nothing stands on a cliff's lip or the shore.
  */
 const FOOT: Record<string, { w: number; d: number; clear: boolean }> = {
+  skyFountain: { w: 3, d: 1, clear: true },
+  skyEngine: { w: 3, d: 1, clear: true },
+  skyObservatory: { w: 3, d: 1, clear: true },
   castle: { w: 4, d: 2, clear: true },
   monastery: { w: 3, d: 2, clear: true },
   barracks: { w: 3, d: 2, clear: true },
@@ -513,7 +516,7 @@ export function footprint(p: Placed, ring = false): Cell[] {
 
 /** Props walked over, not into: gold to pick up, ore nuggets, bones in the grass, a torch on the wall, whatever floats,
  *  and what is too small to read as in the way: a bush, a stump, a rack of tools. */
-const UNDERFOOT: ReadonlySet<string> = new Set(["goldStone", "ore1", "ore2", "ore3", "bones", "sconce", "boat", "pirateTowerWater", "bush", "waterRock", "stump", "tools", "steam"]);
+const UNDERFOOT: ReadonlySet<string> = new Set(["skyFlowers", "goldStone", "ore1", "ore2", "ore3", "bones", "sconce", "boat", "pirateTowerWater", "bush", "waterRock", "stump", "tools", "steam"]);
 
 /** The largest a rock is drawn and still walked over: a pebble. Any bigger stands in the way. */
 export const PEBBLE = 0.6;

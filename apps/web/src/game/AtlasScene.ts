@@ -159,6 +159,7 @@ import { DPR, startGame } from "./boot";
 import { contact, release } from "./bossEffects";
 import { drawCaverns } from "./cavernArt";
 import { drawSunhold } from "./sunholdArt";
+import { skyLandmark } from "./skyLandmarks";
 import { CELL, buildMap, loadGroundColours, trailTiles } from "./islandMap";
 import { gives, sackItem } from "./goods";
 import { ITEM_ICON } from "./itemIcons";
@@ -5147,6 +5148,17 @@ export class AtlasScene extends Phaser.Scene {
     }
     const x = (p.col + 0.5) * CELL;
     const y = (p.row + 0.95) * CELL;
+    if (p.art.startsWith("sky")) {
+      this.track(skyLandmark(this, p.art, x, y));
+      if (p.art === "skyVault" && this.local) {
+        const stone = this.fireKey(p);
+        if (!stored<string[]>(TAKEN, []).includes(stone)) {
+          const s = this.track(skyLandmark(this, "skyHoard", x, y));
+          this.piles.push({ at: p, gold: 2 * GOLD_STONE, s, stone });
+        }
+      }
+      return;
+    }
     if (p.color) {
       const spec = BUILDINGS[p.art as keyof typeof BUILDINGS];
       this.add.image(x, y, this.buildingKey(p)).setOrigin(0.5, spec.anchorY / spec.h).setScale(p.scale ?? 1).setFlipX(p.flip ?? false).setDepth(standing(y));

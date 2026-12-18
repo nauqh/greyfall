@@ -41,6 +41,31 @@ it.each(["gilded", "sunhall"] as const)("can lose either stair flight in %s with
   }));
 });
 
+it("keeps the sky landmarks on level ground and two clear lanes on each side of the fountain", () => {
+  const m = playMap("gilded");
+  useIsland(m.island);
+  const solid = blockedCells(m);
+  for (const p of m.props.filter((p) => p.art.startsWith("sky"))) {
+    for (const c of footprint(p)) {
+      expect(isWalkable(c.col, c.row) && !isSlope(c.col, c.row), p.art).toBe(true);
+      expect(level(c.col, c.row), p.art).toBe(level(p.col, p.row));
+    }
+  }
+  const seen = reach(m.entry, solid);
+  const vaults = m.props.filter((p) => p.art === "skyVault");
+  expect(vaults).toHaveLength(2);
+  for (const vault of vaults) {
+    expect(solid.has(cellKey(vault))).toBe(true);
+    expect(seen.has(cellKey({ col: vault.col, row: vault.row + 1 }))).toBe(true);
+  }
+  const fountain = m.props.find((p) => p.art === "skyFountain")!;
+  for (const dy of [-2, -1, 1, 2]) for (let dx = -4; dx < 4; dx++) {
+    const a = { col: fountain.col + dx, row: fountain.row + dy };
+    const b = { col: a.col + 1, row: a.row };
+    expect(canStep(a, b) && canStep(b, a) && !solid.has(cellKey(a)) && !solid.has(cellKey(b))).toBe(true);
+  }
+});
+
 it("keeps sky saves in regional coordinates from every entrance", () => {
   const m = playMap("steps");
   expect(areaMap("steps").fires.map(({ col, row }) => [col, row])).toEqual([[102, 21], [61, 20], [15, 50]]);
