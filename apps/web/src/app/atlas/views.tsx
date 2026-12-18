@@ -19,7 +19,7 @@ import { LevelUp, STATS } from "./LevelUp";
 import { RestPanel } from "./RestPanel";
 import { KeyHints, SidePanel } from "./SidePanel";
 import "../settings/settings.css";
-import { Creation } from "./Creation";
+import { CLASS_ROWS, ClassThumb, Creation } from "./Creation";
 import { Prologue } from "./ProloguePlayer";
 import { Pack } from "./Pack";
 import { Shop } from "./Shop";
@@ -794,21 +794,30 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
               <b>{gold}</b>
             </div>
           )}
-          {band && band.members.length > 0 && (
-            <div className="bandPanel">
-              <div className="bandOrder">
-                Band: {band.order === "follow" ? "Follow (1)" : band.order === "attack" ? "Attack (2)" : "Hold (3)"}
+          {band?.members.map((m) => (
+            <div key={m.kind} className="bandPanel">
+              <span className="vitalBadge">
+                <ClassThumb row={CLASS_ROWS.find((row) => row.cls === m.kind)!} />
+              </span>
+              <div className="bandMember">
+                <b>{m.name}</b>
+                <span>{m.hp} / {m.max}</span>
+                <span className="vitalBar hp" role="meter" aria-label={`${m.name}'s health`} aria-valuenow={m.hp} aria-valuemin={0} aria-valuemax={m.max}>
+                  <i style={{ width: `${(100 * m.hp) / m.max}%` }} />
+                  <span style={{ width: `${(100 * m.hp) / m.max}%` }} />
+                </span>
+                <span className="bandOrder" role="status">
+                  {m.hp === 0
+                    ? "Fallen. Rest at a bonfire."
+                    : band.order === "hold"
+                      ? "Hold position"
+                      : m.kind === "monk"
+                        ? "Follow and heal"
+                        : band.order === "attack" ? "Attack my target" : "Follow and guard"}
+                </span>
               </div>
-              {band.members.map((m, i) => (
-                <div key={i} className={`bandMember${m.hp === 0 ? " down" : ""}`}>
-                  <span>{m.name}</span>
-                  <span className="bandBar">
-                    <span style={{ width: `${(100 * m.hp) / m.max}%` }} />
-                  </span>
-                </div>
-              ))}
             </div>
-          )}
+          ))}
         </div>
         {/* Outside the HUD, so Tab opens the sack with the HUD hidden too, from the first step, goods or none. */}
         {sack && !atlas && !fire && !menu && !board && !intro && !prologue && !picking && (

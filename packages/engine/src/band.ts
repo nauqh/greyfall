@@ -80,19 +80,24 @@ export function companionPlan(
   post: Cell,
 ): Plan {
   const range = COMPANIONS[kind].range;
-  const nearest = (ok: (f: Cell) => boolean): number => {
+  const nearest = (from: Cell, ok: (f: Cell) => boolean): number => {
     let best = -1;
     foes.forEach((f, i) => {
-      if (ok(f) && (best < 0 || tileDistance(f, me) < tileDistance(foes[best]!, me))) best = i;
+      if (ok(f) && (best < 0 || tileDistance(f, from) < tileDistance(foes[best]!, from))) best = i;
     });
     return best;
   };
   if (order === "hold") {
-    const foe = nearest((f) => tileDistance(f, me) <= range);
+    const foe = nearest(me, (f) => tileDistance(f, me) <= range);
     if (foe >= 0) return { do: "strike", foe };
     return tileDistance(me, post) === 0 ? { do: "stay" } : { do: "go", to: post };
   }
-  const foe = order === "attack" && target >= 0 ? target : nearest((f) => tileDistance(f, captain) <= GUARD);
+  // Wren covers the captain with a shot before moving for a closer threat. Corwin intercepts it himself.
+  let foe = order === "attack" ? target : -1;
+  if (foe < 0 && kind === "archer") {
+    foe = nearest(captain, (f) => tileDistance(f, captain) <= GUARD && tileDistance(f, me) <= range);
+  }
+  if (foe < 0) foe = nearest(captain, (f) => tileDistance(f, captain) <= GUARD);
   if (foe >= 0) return tileDistance(foes[foe]!, me) <= range ? { do: "strike", foe } : { do: "close", foe };
   return tileDistance(me, captain) > CLOSE ? { do: "go", to: captain } : { do: "stay" };
 }

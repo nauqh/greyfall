@@ -148,6 +148,11 @@ come ashore alone.
 | Wren (Archer) | Ranged | Keeps 5 tiles back and shoots | From the Lanternport butts, the same way; until the bull is dead (`trollKey`), when she stays shooting at Smoke Bluff's foot |
 | A Drowned Sister (Monk) | Healer | Heals whoever is lowest below 60% within 4 tiles for 30, 8 s cooldown; never fights | Joins as soon as she is freed in the Drowned Chapel (Underwell); sent home, she waits there to be asked again |
 
+- **1 Follow** guards the four tiles around you. Corwin intercepts the foe
+  closest to you. Wren favours the closest threat within bow range before
+  moving. **2 Attack** takes your last target instead, falling back to Follow
+  without one. **3 Hold** sets a post. The Sister only follows or holds,
+  mending in either case.
 - Taking one along sends whoever walked with you home, to where their
   questline has them stand. The menu's note says who.
 - When a companion's questline moves them on, they leave your side at once

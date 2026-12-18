@@ -2232,48 +2232,56 @@ textarea {
 	}
 }
 
-/* The band, under the vitals: its order, and each companion's health. */
-.bandPanel {
+/* The band shares the captain's badge and health bar, one size down. */
+.worldHud > .bandPanel {
 	position: absolute;
 	left: 32px;
 	top: 98px;
-	display: grid;
-	gap: 4px;
-	padding: 6px 12px 8px;
-	border-radius: 4px;
-	background: rgb(7 10 16 / 0.72);
-	color: #fdfaf0;
-	font: 700 13px var(--display), serif;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	pointer-events: none;
 }
 
-.bandOrder {
-	color: #9cc4e8;
+.fireSlot ~ .bandPanel {
+	top: 134px;
+}
+
+.bandPanel .vitalBadge {
+	width: 50px;
+	height: 50px;
 }
 
 .bandMember {
 	display: grid;
-	grid-template-columns: 56px 80px;
-	align-items: center;
-	gap: 8px;
+	grid-template-columns: 1fr auto;
+	align-items: baseline;
+	width: min(174px, calc(100vw - 112px));
+	gap: 4px;
+	color: var(--onPicked);
+	font: 700 14px/1.1 var(--book), serif;
+	font-variant-numeric: tabular-nums;
+	text-shadow: 0 1px 0 var(--outline), 0 0 4px var(--outline), 0 0 2px var(--outline);
 }
 
-.bandMember.down {
-	opacity: 0.45;
+.bandMember b {
+	font: 900 17px/1.1 var(--display), serif;
 }
 
-.bandBar {
-	height: 6px;
-	border-radius: 2px;
-	background: rgb(253 250 240 / 0.15);
-	overflow: hidden;
+.bandMember .vitalBar,
+.bandOrder {
+	grid-column: 1 / -1;
 }
 
-.bandBar > span {
-	display: block;
-	height: 100%;
-	background: #6fb0e0;
+.bandOrder {
+	color: var(--onPickedNote);
 }
 
+@media (prefers-reduced-motion: reduce) {
+	.bandMember .vitalBar > * {
+		transition: none;
+	}
+}
 
 /* --- versus mode pick ---------------------------------------------------
    The entry splits the screen into two live scenes: the solo run against the

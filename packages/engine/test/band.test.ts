@@ -29,6 +29,22 @@ describe("a companion's plan", () => {
     expect(companionPlan(at(12, 10), "lancer", "follow", captain, -1, [at(13, 10)], at(0, 0))).toEqual({ do: "strike", foe: 0 });
   });
 
+  it("Corwin leaves a nearby foe to intercept the one on the captain", () => {
+    const me = at(7, 10);
+    const foes = [at(6, 10), at(11, 10)];
+    expect(companionPlan(me, "lancer", "follow", captain, -1, foes, me)).toEqual({ do: "close", foe: 1 });
+    expect(companionPlan(me, "lancer", "attack", captain, 0, foes, me)).toEqual({ do: "strike", foe: 0 });
+  });
+
+  it("Wren covers the closest threat she can shoot unless ordered onto another", () => {
+    const me = at(6, 10);
+    const foes = [at(6, 9), at(8, 10), at(11, 10)];
+    expect(companionPlan(me, "archer", "follow", captain, -1, foes, me)).toEqual({ do: "strike", foe: 2 });
+    foes[2] = at(12, 10);
+    expect(companionPlan(me, "archer", "attack", captain, -1, foes, me)).toEqual({ do: "strike", foe: 1 });
+    expect(companionPlan(me, "archer", "attack", captain, 2, foes, me)).toEqual({ do: "close", foe: 2 });
+  });
+
   it("shoots from range as an archer", () => {
     expect(companionPlan(at(9, 10), "archer", "follow", captain, -1, [at(13, 10)], at(0, 0))).toEqual({ do: "strike", foe: 0 });
   });

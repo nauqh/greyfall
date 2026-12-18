@@ -72,7 +72,7 @@ const NAMELESS = "Nameless";
 
 /** A keycap; the word keys (Esc, Enter) are drawn wide. */
 /** A class's face for its row: its head and shoulders in its first idle frame, drawn at half. */
-function Thumb({ row }: { row: (typeof CLASS_ROWS)[number] }) {
+export function ClassThumb({ row }: { row: (typeof CLASS_ROWS)[number] }) {
   const style = {
     backgroundImage: `url("${packUrl(row.idle)}")`,
     backgroundSize: `${(row.frames * row.frame) / 2}px ${row.frame / 2}px`,
@@ -229,7 +229,7 @@ export function Creation({ gifts: giftsNow, onBegin, onDone, onLeave }: { gifts:
             <div className="crOptions">
               {CLASS_ROWS.map((c, i) => (
                 <button key={c.cls} type="button" className={`crOption${c.cls === cls ? " chosen" : ""}`} aria-pressed={c.cls === cls} onFocus={() => setAt(i)} {...pointer}>
-                  <Thumb row={c} />
+                  <ClassThumb row={c} />
                   <span className="panelOptionText">
                     <span className="panelOptionName">{c.name}</span>
                   </span>
