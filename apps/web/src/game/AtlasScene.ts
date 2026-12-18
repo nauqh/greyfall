@@ -25,6 +25,7 @@ import {
   companionOf,
   companionPlan,
   foeTarget,
+  fogEntry,
   mendTarget,
   willWalk,
   TIERS,
@@ -531,7 +532,8 @@ const PROP: Record<string, Sheet> = {
 
 /** A solid's base in world pixels, as the hero's feet meet it. */
 /** Something E does on the ground besides swing. */
-type ETarget = { folk: Folk } | { fire: Cell } | { note: Note } | { board: true } | { exit: Exit } | { fog: true } | { lock: string } | { unbar: Lock } | { horn: Lock } | { loot: Pile };
+type FogEntry = NonNullable<ReturnType<typeof fogEntry>>;
+type ETarget = { folk: Folk } | { fire: Cell } | { note: Note } | { board: true } | { exit: Exit } | { fog: FogEntry } | { lock: string } | { unbar: Lock } | { horn: Lock } | { loot: Pile };
 
 interface Box {
   x0: number;
@@ -657,7 +659,7 @@ const ROOFS = {
   black: ["#413e52", "#54667e"],
 } as const;
 
-function chart(local: AreaMap, ground: (tileset: number) => string): string {
+function chart(local: AreaMap, ground: (tileset: number) => string): HTMLCanvasElement {
   const k = CHART_PX;
   const P = CHART_PAD;
   const canvas = document.createElement("canvas");
@@ -776,7 +778,7 @@ function chart(local: AreaMap, ground: (tileset: number) => string): string {
     }
     g.restore();
   }
-  return canvas.toDataURL();
+  return canvas;
 }
 /** Space, after Dark Souls on a keyboard: a tap rolls (or backsteps, standing still), held while moving it sprints. */
 const TAP = 250;
@@ -1306,7 +1308,8 @@ export class AtlasScene extends Phaser.Scene {
   /** Each living boss's fog, by its kind. */
   private fog = new Map<string, Phaser.GameObjects.Sprite[]>();
   /** Mist over each boss room, by its boss's kind, hiding it until the captain is inside. */
-  private mist = new Map<string, Phaser.GameObjects.Image[]>();
+  private mist = new Map<string, { veil: Phaser.GameObjects.Container; mask: Path2D }>();
+  private chartBase?: HTMLCanvasElement;
   /** F held: the hero stands behind its shield. */
   private guarding = false;
   /** A swing or a strong attack pressed before the last swing was through: it goes the moment it can, not never. */
@@ -1380,6 +1383,7 @@ export class AtlasScene extends Phaser.Scene {
   private readonly blocks = (c: Cell): boolean => this.cover.has(`${c.col},${c.row}`) || isForest(c.col, c.row);
   /** Resting or dead: the page is darkening and nothing more is done here. */
   private gone = false;
+  private crossingFog = false;
   private heard = new Set<string>();
   private flags = new Set<WorldFlag>();
   /** The tracked task's area, kept across crossings (the page sets it), and the compass's goal cached for this area. */
@@ -1421,11 +1425,13 @@ export class AtlasScene extends Phaser.Scene {
     this.torchGlows = [];
     this.solid = new Set();
     this.chart = undefined;
+    this.chartBase = undefined;
     this.boxed = new Set();
     this.bases = [];
     this.walkers = [];
     this.logPiles = [];
     this.fog = new Map();
+    this.crossingFog = false;
     this.mist = new Map();
     // The page keeps the last area's bar through a crossing; clear it, or a key of "" never sends the null.
     this.bossKey = "";
@@ -1675,7 +1681,8 @@ export class AtlasScene extends Phaser.Scene {
       for (const p of local.props) if (COVER_ART.has(p.art)) for (const c of footprint(p)) this.cover.add(`${c.col},${c.row}`);
       for (const k of solidCells(local)) this.solid.add(k);
       const ground = (i: number) => `#${(this.textures.getPixel(80, 80, `tilesetC${i}`, "__BASE")?.color ?? 0x5a8a3a).toString(16).padStart(6, "0")}`;
-      this.chart = { url: chart(local, ground), marks: [...local.fires.map((f) => ({ col: f.col + CHART_PAD, row: f.row + CHART_PAD, kind: "fire" as const })), ...local.exits.map((e) => ({ col: e.at.col + CHART_PAD, row: e.at.row + CHART_PAD, kind: e === back && !rest ? "back" as const : "exit" as const }))] };
+      this.chartBase = chart(local, ground);
+      this.chart = { url: "", marks: [...local.fires.map((f) => ({ col: f.col + CHART_PAD, row: f.row + CHART_PAD, kind: "fire" as const })), ...local.exits.map((e) => ({ col: e.at.col + CHART_PAD, row: e.at.row + CHART_PAD, kind: e === back && !rest ? "back" as const : "exit" as const }))] };
       for (const p of local.props) this.baseOf(p);
       const { shield, fire: alight } = CLASSES[this.cls];
       const healing = maxFlasks() > 0;
@@ -1694,6 +1701,7 @@ export class AtlasScene extends Phaser.Scene {
       this.walking().forEach((kind, i) => this.addCompanion(kind, this.hooks.carry?.band[i]));
       this.emitBand();
       this.fogGate();
+      this.refreshChart();
       this.lockGates();
       if (this.hooks.dev && new URLSearchParams(window.location.search).has("walls")) this.showWalls();
       const k = this.input.keyboard;
@@ -1892,6 +1900,7 @@ export class AtlasScene extends Phaser.Scene {
       for (const c of arena.gate) this.sealed.add(`${c.col},${c.row}`);
       // One gate for each run of fog cells: the Bull's Wall is fogged at both its ends.
       const left = [...arena.gate];
+      const approach: Cell[] = [];
       const fog: Phaser.GameObjects.Sprite[] = [];
       while (left.length > 0) {
         const run = [left.shift()!];
@@ -1899,22 +1908,82 @@ export class AtlasScene extends Phaser.Scene {
           for (let j = left.length - 1; j >= 0; j--) if (Math.abs(left[j]!.col - run[i]!.col) + Math.abs(left[j]!.row - run[i]!.row) === 1) run.push(...left.splice(j, 1));
         }
         fog.push(...this.fogVeil(run));
-      }
-      this.fog.set(arena.boss, fog);
-      // The room itself, every tile of its quarter, under mist: what waits in it is seen only from inside. Dev mode sees in.
-      if (this.dev) continue;
-      const room = this.roomOf(arena);
-      const tiers = this.local!.island.rows;
-      const mist: Phaser.GameObjects.Image[] = [];
-      for (let r = 0; r < tiers.length; r += 2) {
-        for (let c = 0; c < tiers[r]!.length; c += 2) {
-          if (districtOf(this.local!, c, r)?.name !== room) continue;
-          const [x, y] = [(c + 1) * CELL, (r + 1) * CELL];
-          mist.push(this.add.image(x, y, `cloud${1 + ((c * 7 + r * 3) % 8)}`).setScale(1.4).setTint(0xe8e6e0).setDepth(DEPTH.clouds - 1));
+        const horizontal = run[0]!.row === run[1]?.row;
+        for (const { col, row } of run) {
+          approach.push({
+            col: col + (horizontal ? 0 : Math.sign(arena.inside.col - col)),
+            row: row + (horizontal ? Math.sign(arena.inside.row - row) : 0),
+          });
         }
       }
-      this.mist.set(arena.boss, mist);
+      this.fog.set(arena.boss, fog);
+      const room = this.roomOf(arena);
+      if (!room) continue;
+      // The Gun Bridge bends between its fog and the boss district.
+      const bridge = new Set<string>();
+      for (const cell of approach) {
+        const { col, row } = cell;
+        const key = `${col},${row}`;
+        if (bridge.has(key) || this.sealed.has(key) || districtOf(this.local!, col, row)?.name === room) continue;
+        bridge.add(key);
+        approach.push(...stepsFrom(cell));
+      }
+      const covered = (c: number, r: number) => {
+        const key = `${c},${r}`;
+        return bridge.has(key) || (!this.sealed.has(key) && districtOf(this.local!, c, r)?.name === room);
+      };
+      const veil = this.add.container().setDepth(DEPTH.clouds - 1);
+      const bank = this.add.graphics().fillStyle(0x8e9695);
+      const rng = new Phaser.Math.RandomDataGenerator([arena.boss]);
+      veil.add(bank);
+      const mask = new Path2D();
+      const rows = this.local!.island.rows;
+      // Clouds have transparent edges. Back each run of room tiles with solid mist on both maps.
+      for (let r = 0; r < rows.length; r++) {
+        for (let c = 0; c < rows[r]!.length;) {
+          const start = c;
+          while (c < rows[r]!.length && covered(c, r)) c++;
+          if (c === start) {
+            c++;
+            continue;
+          }
+          bank.fillRect(start * CELL, r * CELL, (c - start) * CELL, CELL);
+          mask.rect(start, r, c - start, 1);
+          for (let x = start; x < c; x++) {
+            if (x !== start && x !== c - 1 && covered(x, r - 1) && covered(x, r + 1)) continue;
+            const atDoor = arena.gate.some((g) => Math.abs(g.col - x) + Math.abs(g.row - r) === 1);
+            const fringe = this.add.image((x + rng.realInRange(0.3, 0.7)) * CELL, (r + rng.realInRange(0.25, 0.75)) * CELL, "fogPuff", 0);
+            veil.add(fringe.setScale(rng.realInRange(1.9, 2.5)).setFlipX(rng.frac() < 0.5)
+              .setTint(atDoor ? 0xf2f0ea : 0xb8c1c2).setAlpha(atDoor ? 0.8 : rng.realInRange(0.26, 0.52)));
+          }
+          for (let x = start; x < c; x += rng.between(2, 4)) {
+            const cloud = this.add.image((x + rng.frac()) * CELL, (r + rng.frac()) * CELL, `cloud${rng.between(1, 8)}`);
+            veil.add(cloud.setScale(rng.realInRange(0.7, 1.1)).setTint(0xdee6ef).setAlpha(0.24));
+          }
+        }
+      }
+      this.mist.set(arena.boss, { veil, mask });
     }
+  }
+
+  private refreshChart(): void {
+    const base = this.chartBase;
+    if (!base || !this.chart) return;
+    if (!this.mist.size) {
+      this.chart.url = base.toDataURL();
+      this.chartBase = undefined;
+      return;
+    }
+    const canvas = document.createElement("canvas");
+    canvas.width = base.width;
+    canvas.height = base.height;
+    const g = canvas.getContext("2d")!;
+    g.drawImage(base, 0, 0);
+    g.scale(CHART_PX, CHART_PX);
+    g.translate(CHART_PAD, CHART_PAD);
+    g.fillStyle = "#979e94";
+    for (const { mask } of this.mist.values()) g.fill(mask);
+    this.chart.url = canvas.toDataURL();
   }
 
   /** The quarter a boss room's boss stands in. */
@@ -1979,12 +2048,23 @@ export class AtlasScene extends Phaser.Scene {
     if (this.mist.size === 0 || this.gone) return;
     const hero = this.hero!;
     const room = districtOf(this.local!, hero.at.col, hero.at.row)?.name;
-    for (const [boss, mist] of this.mist) {
+    for (const boss of this.mist.keys()) {
       const arena = this.arenaOf(boss);
-      if (!arena || room !== this.roomOf(arena)) continue;
-      for (const m of mist) this.tweens.add({ targets: m, alpha: 0, scale: 1.4, duration: 1400, ease: "Sine.easeOut", onComplete: () => m.destroy() });
-      this.mist.delete(boss);
+      if (arena && room === this.roomOf(arena)) this.clearMist(boss, 1400);
     }
+  }
+
+  private clearMist(boss: string, duration: number, dc = 0, dr = 0): void {
+    const mist = this.mist.get(boss);
+    if (!mist) return;
+    this.tweens.add({
+      targets: mist.veil, x: dc * CELL * 2, y: dr * CELL * 2, alpha: 0, duration, ease: "Sine.easeInOut",
+      onComplete: () => {
+        mist.veil.destroy();
+        this.refreshChart();
+      },
+    });
+    this.mist.delete(boss);
   }
 
   private shut(c: Cell): boolean {
@@ -2101,52 +2181,72 @@ export class AtlasScene extends Phaser.Scene {
     return this.local?.locks?.find((l) => l.cells.some((c) => this.locked.has(`${c.col},${c.row}`) && tileDistance(c, at) <= 1));
   }
 
-  /** The boss room whose fog the captain stands beside, on the outside of it. */
-  private fogBeside(): Arena | undefined {
+  private enterFog({ boss, gate, first, end }: FogEntry): void {
     const hero = this.hero!;
-    return (this.local?.arenas ?? []).find((arena) => {
-      if (!this.fog.has(arena.boss)) return false;
-      const gate = arena.gate.reduce((a, c) => (tileDistance(c, hero.at) < tileDistance(a, hero.at) ? c : a));
-      return tileDistance(gate, hero.at) <= 1 && tileDistance(hero.at, arena.inside) > tileDistance(gate, arena.inside);
-    });
-  }
-
-  /** Beside a fog, on the outside of it. */
-  private atFog(): boolean {
-    return !!this.fogBeside();
-  }
-
-  /** E at the fog: through it, slowly, into the boss room; it stays shut behind. */
-  private enterFog(): void {
-    const hero = this.hero!;
-    // Walked through, not carried: from where the captain stands, straight through the nearest fog tile and two steps
-    // on into the room, at a walking pace; never set down before the boss.
-    const arena = this.fogBeside()!;
-    const gate = arena.gate.reduce((a, c) => (tileDistance(c, hero.at) < tileDistance(a, hero.at) ? c : a));
-    const [dc, dr] = [Math.sign(gate.col - hero.at.col), Math.sign(gate.row - hero.at.row)];
-    const to = [2, 1].map((k) => ({ col: gate.col + dc * k, row: gate.row + dr * k })).find((c) => isWalkable(c.col, c.row) && !this.shut(c)) ?? arena.inside;
-    this.gone = true;
-    hero.way = [];
-    this.play(hero.s, hero.move ?? hero.idle);
-    if (dc) hero.s.setFlipX(dc < 0);
-    const [x, y] = [(to.col + 0.5) * CELL, (to.row + 0.75) * CELL];
-    this.tweens.add({
-      targets: hero.s,
-      x,
-      y,
-      alpha: { from: 1, to: 0.6 },
-      yoyo: false,
-      duration: 260 * Math.max(Math.abs(to.col - hero.at.col), Math.abs(to.row - hero.at.row)),
-      ease: "Linear",
+    if (this.time.now < this.roll.until || this.time.now < hero.busy) return;
+    this.gone = this.crossingFog = true;
+    this.queued = false;
+    this.drawAt = -1;
+    const walk = (b: Body, route: Cell[], hiddenAt: number) => {
+      b.way = [];
+      this.play(b.s, b.move ?? b.idle);
+      b.s.anims.timeScale = 0.65;
+      const xs = [b.s.x, ...route.map((c) => (c.col + 0.5) * CELL)];
+      const ys = [b.s.y, ...route.map((c) => (c.row + 0.75) * CELL)];
+      return (t: number) => {
+        const x = Phaser.Math.Interpolation.CatmullRom(xs, t);
+        const y = Phaser.Math.Interpolation.CatmullRom(ys, t);
+        if (Math.abs(x - b.s.x) > 1) b.s.setFlipX(x < b.s.x);
+        const fade = Phaser.Math.SmoothStep(Math.abs(t * route.length - hiddenAt), 0, 1);
+        b.s.setPosition(x, y).setDepth(standing(y)).setAlpha(hiddenAt === 0 ? fade : 0.4 + 0.6 * fade);
+      };
+    };
+    const lead = walk(hero, [gate, first, end], 1);
+    const ally = this.band.find((c) => !c.dead);
+    const distant = ally && tileDistance(ally.at, hero.at) > 1;
+    let follow = ally && !distant ? walk(ally, [hero.at, gate, first], 2) : undefined;
+    if (ally && distant) {
+      ally.way = [];
+      this.tweens.add({
+        targets: ally.s, alpha: 0, duration: 300,
+        onComplete: () => {
+          ally.s.setPosition((gate.col + 0.5) * CELL, (gate.row + 0.75) * CELL);
+          const emerge = walk(ally, [first], 0);
+          follow = (t) => {
+            if (t >= 2 / 3) emerge(t * 3 - 2);
+          };
+        },
+      });
+    }
+    const duration = 1950;
+    this.tweens.addCounter({
+      from: 0, to: 1, duration, ease: "Sine.easeInOut",
+      onUpdate: (tw) => {
+        const t = tw.getValue() ?? 0;
+        lead(t);
+        follow?.(t);
+        if (t >= 0.25 && this.mist.has(boss)) this.clearMist(boss, duration * 0.6, first.col - gate.col, first.row - gate.row);
+      },
       onComplete: () => {
-        hero.s.setAlpha(1).setDepth(standing(y));
-        hero.at = { ...to };
+        hero.at = { ...end };
+        hero.s.anims.timeScale = 1;
+        if (ally) {
+          ally.s.anims.timeScale = 1;
+          this.play(ally.s, ally.idle);
+          ally.at = { ...first };
+          ally.post = { ...first };
+          this.bandOrder = "follow";
+          this.emitBand();
+        }
+        this.crossingFog = false;
+        // The far end of the arena can be well outside the camera at the gate.
+        const foe = this.foes.find((f) => f.kind === boss && !f.dead && this.isBoss(f));
+        if (foe && !this.met.has(boss)) return this.meet(foe);
         this.gone = false;
+        if (this.aloft?.kind === boss) this.drop();
       },
     });
   }
-
-  /** The boss down: its fog thins away and the way back opens. */
   /** A boss down: its fog thins away, and its room is open. */
   private liftFog(kind: string): void {
     for (const c of this.arenaOf(kind)?.gate ?? []) this.sealed.delete(`${c.col},${c.row}`);
@@ -2298,6 +2398,7 @@ export class AtlasScene extends Phaser.Scene {
   private setFree(on: boolean, at?: Cell, snap = false): void {
     on &&= this.dev;
     this.free = on;
+    for (const { veil } of this.mist.values()) veil.setVisible(!on);
     this.shieldUp = false;
     this.devLabels();
     this.devKey = "";
@@ -2544,6 +2645,7 @@ export class AtlasScene extends Phaser.Scene {
   /** A blow landing: the target's flash and the number off it; a guarding hero takes little from the front. */
   private hurt(from: Body, to: Body, attack: number, open = false, heavy = false): void {
     const now = this.time.now;
+    if (this.crossingFog && (to === this.hero || this.band.includes(to as Companion))) return;
     // Mid-roll nothing lands, as in Dark Souls.
     if (to === this.hero && (now < this.roll.safe || this.devGod)) return;
     let blocked = !open && to === this.hero && this.guarding && this.facing(to, from);
@@ -2745,7 +2847,11 @@ export class AtlasScene extends Phaser.Scene {
     for (const loot of this.piles) if ((loot.loot || loot.item) && tileDistance(loot.at, at) <= 1) all.push({ loot });
     const exit = this.local?.exits.find((e) => tileDistance(e.at, at) <= 1);
     if (exit) all.push({ exit });
-    if (this.atFog()) all.push({ fog: true });
+    for (const arena of this.local?.arenas ?? []) {
+      if (!this.fog.has(arena.boss)) continue;
+      const fog = fogEntry(arena, at, (c) => this.shut(c) || this.foes.some((f) => !f.dead && tileDistance(f.at, c) === 0));
+      if (fog) all.push({ fog });
+    }
     const horn = this.local?.locks?.find((l) => l.lever && tileDistance(l.lever.at, at) <= 1 && l.cells.some((c) => this.locked.has(`${c.col},${c.row}`)));
     if (horn) all.push({ horn });
     const lock = this.lockNear();
@@ -3732,6 +3838,7 @@ export class AtlasScene extends Phaser.Scene {
 
   /** The fight, once a frame: the hero walks or strikes, each monster near enough strikes, chases or goes home. */
   private fight(time: number, dt: number): void {
+    if (this.crossingFog) return;
     const hero = this.hero!;
     const rolling = time < this.roll.until;
     if (!hero.dead) hero.s.setAngle(0);
@@ -6072,7 +6179,7 @@ export class AtlasScene extends Phaser.Scene {
     if ("note" in t) return this.readClue(t.note), this.read(t.note);
     if ("board" in t) return this.openBoard();
     if ("exit" in t) return this.traverse(t.exit);
-    if ("fog" in t) return this.enterFog();
+    if ("fog" in t) return this.enterFog(t.fog);
     if ("lock" in t) return;
     if ("unbar" in t) return this.unbar(t.unbar);
     if ("horn" in t) return this.pullLever(t.horn);
@@ -6633,7 +6740,7 @@ export class AtlasScene extends Phaser.Scene {
         const inRoom = !!arena && !this.mist.has(arena.boss) && districtOf(this.local!, hero.at.col, hero.at.row)?.name === this.roomOf(arena);
         const seen = (f: Foe): boolean => this.active.worldView.contains(f.s.x, f.s.y);
         // No fight under the free camera, and its whole map has every boss in view.
-        const found = hero.dead || this.free
+        const found = hero.dead || this.free || this.crossingFog
           ? undefined
           : this.foes.find((f) => this.isBoss(f) && !f.dead && (f.kind === arena?.boss ? inRoom && seen(f) : tileDistance(f.at, hero.at) <= f.stats.leash));
         const name = found && this.local?.bosses.slice().sort((a, b) => tileDistance(a, found.home) - tileDistance(b, found.home))[0]?.name;

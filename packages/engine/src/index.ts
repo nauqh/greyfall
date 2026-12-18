@@ -191,6 +191,7 @@ export {
   type TierBase,
   type TierId,
 } from "./atlas.ts";
+export { fogEntry } from "./fog.ts";
 export { MAPPED_AREAS, MOVED, areaMap, cavernDepth, DESCENTS, playMap, mapCell, savedCell, districtOf, fireName, groundColours, type AreaExit, type AreaMap, type Arena, type District, type Note } from "./areas.ts";
 export { edges, height, illSeated, standsWell, stairsUnderHigh, sunkWoods, unreached, walked } from "./survey.ts";
 export { FIRES } from "./fires.ts";
