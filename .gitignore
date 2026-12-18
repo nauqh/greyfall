@@ -3,8 +3,8 @@ dist/
 .next/
 *.tsbuildinfo
 
-# Agent session state: live, not history
-.agents/status/
+# Local agent state, screenshots and test logs
+/.agents/
 
 # Tiny Swords pack forbids redistribution - keep it out of the repo
 tiny-swords/
