@@ -155,11 +155,11 @@ import {
 } from "@greyfall/engine";
 import * as Phaser from "phaser";
 
-import { BUILDINGS, packUrl } from "./art";
+import { BUILDINGS, DECOR, packUrl } from "./art";
 import { DPR, startGame } from "./boot";
 import { contact, release } from "./bossEffects";
 import { drawCaverns } from "./cavernArt";
-import { drawSunhold } from "./sunholdArt";
+import { drawSunhold, plank } from "./sunholdArt";
 import { skyLandmark } from "./skyLandmarks";
 import { CELL, buildMap, loadGroundColours, trailTiles } from "./islandMap";
 import { gives, sackItem } from "./goods";
@@ -1209,13 +1209,6 @@ const UNDER: Partial<Record<AreaId, { rock: number; ambient: number; glow: numbe
   ring: { rock: 0x1e2226, ambient: 0.75, glow: 0xffca86, gold: 4 },
 };
 
-/** A land above ground kept at dusk, in the same light the underground keeps: dim, but for its fires. */
-const DUSK: Partial<Record<AreaId, { rock: number; ambient: number; glow: number; gold: number; reach: number }>> = {
-  // Under the canopy the light goes blue and low; the goblins' fires show the way in small pools of near-white, so the
-  // wood keeps its greens rather than going all to amber.
-  emberwood: { rock: 0x2c3654, ambient: 0.64, glow: 0xfff0dc, gold: 3, reach: 0.65 },
-};
-
 type Exit = AreaMap["exits"][number];
 type Lock = NonNullable<AreaMap["locks"]>[number];
 
@@ -1291,7 +1284,7 @@ export class AtlasScene extends Phaser.Scene {
   private locked = new Set<string>();
   /** The posts barring each locked way, taken down when a shortcut is unbarred. */
   private lockPosts: { lock: Lock; s: Phaser.GameObjects.Image }[] = [];
-  /** The light each torch goblin carries at dusk, kept on it. */
+  /** Emberwood torchlight follows the goblin. */
   private torchGlows: { s: Phaser.GameObjects.Sprite; glow: Phaser.GameObjects.Image }[] = [];
   /** What no one walks through: buildings, heaps, fence posts, and the rocks and stumps standing in open ground. */
   private solid = new Set<string>();
@@ -1924,13 +1917,13 @@ export class AtlasScene extends Phaser.Scene {
       for (const cell of approach) {
         const { col, row } = cell;
         const key = `${col},${row}`;
-        if (bridge.has(key) || this.sealed.has(key) || districtOf(this.local!, col, row)?.name === room) continue;
+        if (bridge.has(key) || this.sealed.has(key) || districtOf(this.local!, col, row) === room) continue;
         bridge.add(key);
         approach.push(...stepsFrom(cell));
       }
       const covered = (c: number, r: number) => {
         const key = `${c},${r}`;
-        return bridge.has(key) || (!this.sealed.has(key) && districtOf(this.local!, c, r)?.name === room);
+        return bridge.has(key) || (!this.sealed.has(key) && districtOf(this.local!, c, r) === room);
       };
       const veil = this.add.container().setDepth(DEPTH.clouds - 1);
       const bank = this.add.graphics().fillStyle(0x8e9695);
@@ -1987,9 +1980,9 @@ export class AtlasScene extends Phaser.Scene {
   }
 
   /** The quarter a boss room's boss stands in. */
-  private roomOf(arena: Arena): string | undefined {
+  private roomOf(arena: Arena) {
     const home = this.local!.dwellers.find((d) => d.kind === arena.boss);
-    return home && districtOf(this.local!, home.col, home.row)?.name;
+    return home && districtOf(this.local!, home.col, home.row);
   }
 
   /** The boss room a boss of this kind holds here. */
@@ -2002,7 +1995,7 @@ export class AtlasScene extends Phaser.Scene {
     const hero = this.hero;
     const arenas = this.local?.arenas ?? [];
     if (!hero) return arenas[0];
-    const room = districtOf(this.local!, hero.at.col, hero.at.row)?.name;
+    const room = districtOf(this.local!, hero.at.col, hero.at.row);
     return arenas.find((a) => this.roomOf(a) === room) ?? arenas.slice().sort((a, b) => tileDistance(a.inside, hero.at) - tileDistance(b.inside, hero.at))[0];
   }
 
@@ -2035,6 +2028,7 @@ export class AtlasScene extends Phaser.Scene {
         this.hooks.onRegion?.(area);
         remember(VISITED, remembered(VISITED).add(area));
         if (area === "undercroft") this.flag("wellDescended");
+        if (area === "greyfall") this.flag("greyfallReached");
       }
     }
     const ward = hero && this.local ? districtOf(this.local, hero.at.col, hero.at.row)?.ward : undefined;
@@ -2047,7 +2041,7 @@ export class AtlasScene extends Phaser.Scene {
   private partMist(): void {
     if (this.mist.size === 0 || this.gone) return;
     const hero = this.hero!;
-    const room = districtOf(this.local!, hero.at.col, hero.at.row)?.name;
+    const room = districtOf(this.local!, hero.at.col, hero.at.row);
     for (const boss of this.mist.keys()) {
       const arena = this.arenaOf(boss);
       if (arena && room === this.roomOf(arena)) this.clearMist(boss, 1400);
@@ -2076,7 +2070,7 @@ export class AtlasScene extends Phaser.Scene {
   private lockGates(): void {
     const keys = remembered(KEYS);
     for (const l of this.local?.locks ?? []) {
-      if ((l.guard && remembered(SLAIN).has(l.guard)) || (l.key && keys.has(l.key)) || (l.flag && this.flags.has(l.flag as WorldFlag))) continue;
+      if ((l.crown && l.crown.every((k) => keys.has(k))) || (l.guard && remembered(SLAIN).has(l.guard)) || (l.key && keys.has(l.key)) || (l.flag && this.flags.has(l.flag as WorldFlag))) continue;
       for (const c of l.cells) {
         this.locked.add(`${c.col},${c.row}`);
         // A lever's way is heaped shut: two boulders a tile, big enough to stand over the captain, set at odd angles.
@@ -2484,8 +2478,7 @@ export class AtlasScene extends Phaser.Scene {
     const at = { col: d.col, row: d.row };
     const attack = BEAST[d.kind]?.attack ? `beast_${d.kind}_attack` : undefined;
     this.foes.push({ ...this.body(s, at, stats.hp, stats.speed, { idle: look.idle.key, move: look.move?.key, attack }), kind: d.kind, home: at, stats, windup: null });
-    // At dusk a goblin's torch is seen before the goblin: its light goes with it.
-    if (d.kind === "torch" && this.local && DUSK[this.local.area]) {
+    if (d.kind === "torch" && this.local?.area === "emberwood") {
       const glow = this.add.image(s.x, s.y, "glow").setBlendMode(Phaser.BlendModes.ADD).setTint(0xffd2a0).setAlpha(0.35).setScale(1.1).setDepth(this.lightDepth());
       this.tweens.add({ targets: glow, alpha: 0.5, duration: 500 + Math.random() * 400, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
       this.torchGlows.push({ s, glow });
@@ -2858,6 +2851,7 @@ export class AtlasScene extends Phaser.Scene {
     if (lock?.lever) all.push({ lock: `${lock.name}: shut` });
     // A shortcut opens only from its far side: nearer `from` than the gate is.
     else if (lock?.from) all.push(tileDistance(at, lock.from) < tileDistance(lock.cells[0]!, lock.from) ? { unbar: lock } : { lock: `${lock.name}: barred from the other side` });
+    else if (lock?.crown) all.push({ lock: "Too cold to go on: the crown is not whole" });
     else if (lock) all.push({ lock: `${lock.name}: locked. The ${(lock.key && BOSS_KEY[lock.key]) ?? "key"} opens it` });
     if (!all.length && folk) all.push({ folk });
     return all;
@@ -2972,7 +2966,7 @@ export class AtlasScene extends Phaser.Scene {
       if (p.key) {
         remember(KEYS, remembered(KEYS).add(p.key));
         for (const l of this.local?.locks ?? []) {
-          if (l.key === p.key && l.cells.some((c) => this.locked.has(`${c.col},${c.row}`))) this.unbar(l);
+          if ((l.key === p.key || l.crown?.every((k) => remembered(KEYS).has(k))) && l.cells.some((c) => this.locked.has(`${c.col},${c.row}`))) this.unbar(l);
         }
         p.shine?.destroy();
         p.s.destroy();
@@ -5014,6 +5008,18 @@ export class AtlasScene extends Phaser.Scene {
     const built = new Set(tier.props.flatMap((p) => footprint(p, true).map((c) => c.row * STRAT_COLS + c.col)));
     if (this.local && tier.base === "rock") drawCaverns(this, tier.island.rows, built);
     if (this.local && tier.base === "sky") drawSunhold(this, this.local, built, ground);
+    if (this.local?.decks.some((d) => d.planks)) {
+      const g = this.make.graphics({});
+      const decks = this.local.decks.filter((d) => d.planks);
+      const wood = new Set(decks.map(({ col, row }) => row * STRAT_COLS + col));
+      for (const { col, row, planks } of decks) {
+        const k = row * STRAT_COLS + col;
+        built.add(k);
+        plank(g, wood, col * CELL, row * CELL, k, planks === "north");
+      }
+      for (const band of ground) band.draw(g, -band.x, -band.y);
+      g.destroy();
+    }
     // No rock in the water under a moored boat.
     const boats = tier.props.filter((p) => p.art === "boat");
     // Nor on a fence's line or the tile outside it, so no bush or rock tangles with the posts.
@@ -5123,8 +5129,15 @@ export class AtlasScene extends Phaser.Scene {
             if (r01() < 0.35) decor("tree", (c + r01()) * CELL, (r + 0.45) * CELL);
           } else if (id === "emberwood") {
             const pick = r01() < 0.55 ? 0 : 1;
-            // Still, not swaying: the first frame of the sheet.
-            spot(c, r, `bigTree${pick}`, BIG_TREE[pick]!, 0, edge(c, r) || low(c, r), low(c, r));
+            const short = low(c, r);
+            const square = edge(c, r) || short;
+            if (stand(c, r) > 0.38) {
+              const tree = DECOR.tree[pick]!;
+              const crown = spot(c, r, tree.key, { ...tree, anchor: tree.anchorY / tree.frame, scale: 1.05 }, 0, square, short);
+              crown.setTint(clump(c, r) > 0.5 ? 0xffab73 : 0xffffa8);
+            } else {
+              spot(c, r, `bigTree${pick}`, BIG_TREE[pick]!, 0, square, short);
+            }
             if (!edge(c, r) && !low(c, r) && r01() < 0.3) decor("tree", (c + 0.2 + r01() * 0.6) * CELL, (r + 0.5) * CELL);
           } else if (tier.base === "rock" && this.local) {
             // An underground map's walls stay bare: a rock set on a wall tile draws on its face. The floor's scatter
@@ -5392,11 +5405,10 @@ export class AtlasScene extends Phaser.Scene {
     this.track(this.add.image(x, y, "gateClosed").setOrigin(0.5, 1).setScale(k).setDepth(standing(y - CELL / 2)));
   }
 
-  /** Where the ground already catches firelight, keep the glow beneath the actors. Underground it goes under the cave's
-   *  light too (as at dusk), or it lands raw on the dark rock and water by a wall as a brown-yellow stain. */
+  /** Keep the glow under the cave light so it doesn't stain dark rock and water. */
   private lightDepth(): number {
     if (this.local?.base === "rock") return DEPTH.unit - 3;
-    return this.local && DUSK[this.local.area] ? DEPTH.unit - 1 : DEPTH.clouds - 2;
+    return this.local?.area === "emberwood" ? DEPTH.unit - 1 : DEPTH.clouds - 2;
   }
 
   /** A bonfire: flames, a warm light that breathes, and stones round it. Unlit, cold logs in the ring until E lights it. */
@@ -5850,9 +5862,7 @@ export class AtlasScene extends Phaser.Scene {
     }
     // Underground in an area's own map, the dark is the point: ground is near black but in pools of light
     // round its fires, its ways out, and the gold glowing in the rock.
-    const under = this.local && tier.base === "rock" ? (UNDER[this.local.area] ?? { rock: ROCK_MOOD, ambient: 0.22, glow: AREAS.find((a) => a.id === this.local!.area)!.mood, gold: 4 }) : this.local ? (DUSK[this.local.area] ?? null) : null;
-    // A dusk land's lights reach less far than a cavern's: many fires, each its own pool.
-    const reach = (this.local && DUSK[this.local.area]?.reach) ?? 1;
+    const under = this.local && tier.base === "rock" ? (UNDER[this.local.area] ?? { rock: ROCK_MOOD, ambient: 0.22, glow: AREAS.find((a) => a.id === this.local!.area)!.mood, gold: 4 }) : null;
     const lights = this.local && under
       ? [
           ...tier.fires.map((f) => ({ c: f.col, r: f.row, reach: 9 })),
@@ -5862,7 +5872,7 @@ export class AtlasScene extends Phaser.Scene {
           ...tier.props.filter((p) => p.art === "flame").map((p) => ({ c: p.col, r: p.row, reach: 7 })),
         ]
       : null;
-    const lit = (c: number, r: number): number => Math.max(0, ...lights!.map((l) => 1 - Math.hypot(c - l.c, r - l.r) / (l.reach * reach)));
+    const lit = (c: number, r: number): number => Math.max(0, ...lights!.map((l) => 1 - Math.hypot(c - l.c, r - l.r) / l.reach));
     // Near a way out to a land on the same tier the light leans toward that land's, half way at the crossing, so
     // the two maps meet in one light.
     const tierOf = (id: AreaId) => AREAS.find((a) => a.id === id)?.tier;
@@ -5879,7 +5889,7 @@ export class AtlasScene extends Phaser.Scene {
     };
     // A bonfire once lit shows the ground round it in its own colours; cold, it keeps the map's dim cast.
     let kindled: Cell[] = [];
-    const clear = (c: number, r: number): number => Math.max(0, ...kindled.map((f) => Math.min(1, 1.6 * (1 - Math.hypot(c - f.col, r - f.row) / (9 * reach)))));
+    const clear = (c: number, r: number): number => Math.max(0, ...kindled.map((f) => Math.min(1, 1.6 * (1 - Math.hypot(c - f.col, r - f.row) / 9))));
     const regionAt = (c: number, r: number) => AREAS[AREA_CODE.indexOf(tier.areaAt[r]?.[c] ?? "-")];
     const tone = (c: number, r: number): number => {
       const region = regionAt(c, r);
@@ -5967,8 +5977,7 @@ export class AtlasScene extends Phaser.Scene {
         for (const f of this.foes) if (!f.dead && !this.isBoss(f) && !BEAST[f.kind]?.tint) shade(f.s);
       } });
     }
-    const over = under && tier.base !== "rock" ? DEPTH.clouds - 3 : DEPTH.unit - 2;
-    this.add.image(-pad * CELL, -pad * CELL, `atlasMood-${tier.id}`).setOrigin(0).setScale(CELL).setBlendMode(Phaser.BlendModes.MULTIPLY).setDepth(over);
+    this.add.image(-pad * CELL, -pad * CELL, `atlasMood-${tier.id}`).setOrigin(0).setScale(CELL).setBlendMode(Phaser.BlendModes.MULTIPLY).setDepth(DEPTH.unit - 2);
   }
 
   /** Weather by area: grey murk over the Greyfall, mist on the fen, the moor and in the deeps. */
@@ -6737,7 +6746,7 @@ export class AtlasScene extends Phaser.Scene {
         // in view; any other within its leash.
         const hero = this.hero;
         const arena = this.arenaHere();
-        const inRoom = !!arena && !this.mist.has(arena.boss) && districtOf(this.local!, hero.at.col, hero.at.row)?.name === this.roomOf(arena);
+        const inRoom = !!arena && !this.mist.has(arena.boss) && districtOf(this.local!, hero.at.col, hero.at.row) === this.roomOf(arena);
         const seen = (f: Foe): boolean => this.active.worldView.contains(f.s.x, f.s.y);
         // No fight under the free camera, and its whole map has every boss in view.
         const found = hero.dead || this.free || this.crossingFog

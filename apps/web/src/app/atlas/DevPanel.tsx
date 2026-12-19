@@ -1,17 +1,15 @@
 "use client";
 
-import { AREAS, ATTRIBUTES, LANDS, MAPPED_AREAS, companionOf, type AreaId, type Levels } from "@greyfall/engine";
+import { AREAS, ATTRIBUTES, MAPPED_AREAS, areaMap, companionOf, mapCell, playMapId, type AreaId, type Levels } from "@greyfall/engine";
 import { useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 
 import type { AtlasApi, DevState } from "../../game/AtlasScene";
 import { CLASS_ROWS } from "./Creation";
 import "./dev.css";
 
-const TIERS = (["sky", "surface", "below"] as const).map((tier) => ({
-  tier,
-  lands: LANDS.map((land) => ({ land, areas: AREAS.filter((a) => a.land === land && a.tier === tier && MAPPED_AREAS.includes(a.id)) })).filter((l) => l.areas.length > 0),
-})).filter((t) => t.lands.length > 0);
-const TIER = { sky: "Sky", surface: "Surface", below: "Below" };
+const MAP_NAMES: Partial<Record<AreaId, string>> = { saltreach: "Southern Lowlands", steps: "The Sky", landing: "The Underneath" };
+const destinations = AREAS.filter((a) => MAPPED_AREAS.includes(a.id));
+const maps = destinations.filter((a) => playMapId(a.id) === a.id);
 const TABS = ["Go", "Hero", "Screens"] as const;
 type Tab = (typeof TABS)[number];
 const TAB_KEY = "greyfall.devTab";
@@ -94,7 +92,7 @@ export function DevPanel({
         ))}
       </nav>
       <div className="devBody">
-        {tab === "Go" && <Go s={s} api={api} onArea={onArea} />}
+        {tab === "Go" && <Go key={playMapId(s.area)} s={s} api={api} onArea={onArea} />}
         {tab === "Hero" && <Hero s={s} set={set} />}
         {tab === "Screens" && <Screens s={s} api={api} onScreen={onScreen} />}
       </div>
@@ -107,6 +105,8 @@ export function DevPanel({
 
 function Go({ s, api, onArea }: { s: DevState; api: RefObject<AtlasApi | null>; onArea: (to: AreaId) => void }) {
   // The place last flown to: a second click on it sets the hero down there.
+  const current = playMapId(s.area);
+  const regions = destinations.filter((a) => playMapId(a.id) === current);
   const [aim, setAim] = useState<string | null>(null);
   const go = (key: string, col: number, row: number): void => {
     if (aim === key) {
@@ -130,7 +130,24 @@ function Go({ s, api, onArea }: { s: DevState; api: RefObject<AtlasApi | null>; 
   const spots = (kind: DevState["spots"][number]["kind"]) => s.spots.filter((p) => p.kind === kind);
   return (
     <>
+      <Section title="Maps" count={maps.length}>
+        <div className="devMaps">
+          {maps.map(({ id, name }) => (
+            <button key={id} type="button" className="devChip" aria-current={id === current || undefined} disabled={id === current} onClick={() => onArea(id)}>
+              {MAP_NAMES[id] ?? name}
+            </button>
+          ))}
+        </div>
+      </Section>
       <p className="devHint">Click to look, again to go.</p>
+      {regions.length > 1 && (
+        <Section title="On this map" count={regions.length}>
+          {regions.map(({ id, name }) => {
+            const at = mapCell(id, areaMap(id).entry);
+            return place(`area:${id}`, name, at.col, at.row, id === s.area && <i className="devTag">here</i>);
+          })}
+        </Section>
+      )}
       <Section title="Folk" count={s.npcs.length}>
         {s.npcs.map((n) =>
           place(
@@ -161,25 +178,6 @@ function Go({ s, api, onArea }: { s: DevState; api: RefObject<AtlasApi | null>; 
           {spots("note").map((p) => place(`note:${p.col},${p.row}`, p.name, p.col, p.row))}
         </Section>
       )}
-      <Section title="Areas">
-        {TIERS.map(({ tier, lands }) => (
-          <div key={tier} className="devTier">
-            <h4>{TIER[tier]}</h4>
-            {lands.map(({ land, areas }) => (
-              <div key={land} className="devLand">
-                <span>{land}</span>
-                <div>
-                  {areas.map((a) => (
-                    <button key={a.id} type="button" className="devChip" aria-current={a.id === s.area || undefined} onClick={() => onArea(a.id)}>
-                      {a.name.replace(/^The /, "")}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        ))}
-      </Section>
     </>
   );
 }

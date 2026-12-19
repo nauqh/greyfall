@@ -2041,11 +2041,10 @@ textarea {
 	position: absolute;
 	inset: 0;
 	pointer-events: none;
-	background: radial-gradient(ellipse at center, transparent 34%, rgb(12 15 27 / 0.19) 71%, rgb(6 8 16 / 0.52));
 }
 
-.fieldShade[data-tier="sky"] {
-	background-image: none;
+.fieldShade[data-tier="below"] {
+	background-image: radial-gradient(ellipse at center, transparent 34%, rgb(12 15 27 / 0.19) 71%, rgb(6 8 16 / 0.52));
 }
 
 .fieldShade.dim {

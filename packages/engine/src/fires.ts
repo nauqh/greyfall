@@ -3,8 +3,11 @@ import type { AreaId } from "./atlas.ts";
 
 export const FIRES: readonly { area: AreaId; col: number; row: number; name: string }[] = [
   { area: "harbour", col: 49, row: 56, name: "The Lower Town" },
+  { area: "harbour", col: 33, row: 18, name: "The Northwood" },
+  { area: "harbour", col: 93, row: 74, name: "Lantern Point" },
   { area: "emberwood", col: 117, row: 97, name: "Postern Crag" },
   { area: "emberwood", col: 51, row: 71, name: "Cinder Ford" },
+  { area: "emberwood", col: 31, row: 49, name: "Warren Hill" },
   { area: "crags", col: 13, row: 51, name: "Crag Gate" },
   { area: "crags", col: 51, row: 65, name: "Tinker Town" },
   { area: "crags", col: 77, row: 14, name: "The Bridgehead" },
@@ -49,6 +52,7 @@ export const FIRES: readonly { area: AreaId; col: number; row: number; name: str
   { area: "burg", col: 153, row: 11, name: "The Wall Walk" },
   { area: "burg", col: 234, row: 42, name: "The Chapel" },
   { area: "burg", col: 32, row: 20, name: "The Courtyard" },
+  { area: "burg", col: 239, row: 29, name: "The Bell Stair" },
   { area: "barrow", col: 44, row: 17, name: "The King's Stair" },
   { area: "shellisle", col: 9, row: 24, name: "The Causeway" },
   { area: "sunhall", col: 15, row: 19, name: "The West Bridge" },

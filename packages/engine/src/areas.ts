@@ -96,7 +96,7 @@ export interface AreaMap extends AtlasTier {
   /** The district each tile belongs to, one QUARTER character a tile, "-" for water. */
   districtAt: string[];
   /** Raised bridge decks, drawn in their own colour. */
-  decks: Cell[];
+  decks: (Cell & { planks?: "north" | "east" })[];
   /** Draws its roads as streets in the road colour: a town's, where a way should read as a way. */
   streets?: boolean;
   /** Notes left on the ground, after the Souls games' messages: read with E. */
@@ -107,7 +107,7 @@ export interface AreaMap extends AtlasTier {
    *  With `from`, a shortcut: no key, unbarred for good with E from the side nearer `from`, setting `flag`. With
    *  `lever`, a heap of boulders opened for good from somewhere else: E there (`verb` on the prompt) sets `flag`, and the
    *  camera goes to watch them tumble off. */
-  locks?: { guard?: string; key?: string; name: string; cells: Cell[]; flag?: string; from?: Cell; lever?: { at: Cell; verb: string } }[];
+  locks?: { guard?: string; key?: string; crown?: readonly string[]; name: string; cells: Cell[]; flag?: string; from?: Cell; lever?: { at: Cell; verb: string } }[];
 }
 
 export interface Note {
@@ -583,13 +583,13 @@ export function groundColours(m: AreaMap): (number | null)[][] {
   const rows = m.island.rows;
   const [W, H] = [rows[0]!.length, rows.length];
   const area = AREAS.find((a) => a.id === m.area)!;
-  const rise = area.rise !== undefined && !area.ownGround ? area.rise : null;
   const out: (number | null)[][] = rows.map((l, r) =>
     [...l].map((g, c) => {
       const d = districtOf(m, c, r);
       if (!d) return null;
-      if (area.tiers && !d.gloom) return area.tiers[Math.max(1, heightOf(g)) - 1]!;
-      if (rise !== null && !d.gloom) return worldShade(rise + heightOf(g));
+      const land = m.regions ? AREAS[AREA_CODE.indexOf(m.areaAt[r]![c]!)] ?? area : area;
+      if (land.tiers && !d.gloom) return land.tiers[Math.max(1, heightOf(g)) - 1]!;
+      if (land.rise !== undefined && !land.ownGround && !d.gloom) return worldShade(land.rise + heightOf(g));
       return d.palette[Math.min(d.palette.length - 1, Math.max(1, heightOf(g)) - 1)]!;
     }),
   );
@@ -2056,7 +2056,7 @@ function harbour(): AreaMap {
   for (const [x, y, rx, ry, d] of [[44, 39.5, 2, 1.5, 0.6], [65.5, 39.5, 1.5, 1, 0.7]] as const) t.grove(x, y, rx, ry, d);
 
   // The Harbour's one bonfire, first, so a fall at the Ring wakes here: on the Lower Town's shore under the Old Well.
-  t.fires.push({ col: 47, row: 53 });
+  t.fires.push({ col: 47, row: 53 }, { col: 30, row: 15 }, { col: 90, row: 71 });
 
   // The Upper Town, after Whiterun, drawn tile by tile (UPPER_TOWN), three districts each a height up: the wide lower
   // circle with the gate, the chapel and the garrison; the Wind Ward's horseshoe round a moat; and on its own crag in
@@ -2804,7 +2804,7 @@ function emberwood(): AreaMap {
   for (const [c, r] of [[22, 14], [27, 13], [32, 14]] as const) prop("goblinHut", c, r, pinned);
 
   // Cinder Ford: the last rest before the bull, on the north bank where the Ash Road starts; goblins watch the crossing.
-  t.fires.push({ col: 48, row: 31 });
+  t.fires.push({ col: 48, row: 31 }, { col: 28, row: 8, name: "Warren Hill" });
   // The old timber landing round it, where Highward's road met the ford: stumps, a stack nobody came back for.
   for (const [c, r, art] of [[45, 29, "stump"], [51, 30, "stump"], [46, 33, "stump"], [51, 32.4, "logPile"], [44, 31, "rock"]] as const) prop(art, c, r);
   who("pig", 56, 42, { to: { col: 63, row: 41 } });
@@ -2947,6 +2947,19 @@ function emberwood(): AreaMap {
   for (const f of t.fires) hold(f.col, f.row, 2.9);
   for (const k of [...t.roadSet, ...t.paths]) hold(...(k.split(",").map(Number) as [number, number]), 1.5);
   for (let r = 0; r < 72; r++) for (let c = 0; c < 128; c++) if (lane(c, r)) hold(c, r, 0);
+  // A sheltered track skirts the west face of Warren Hill, from the ford to the cutting.
+  const track = [[12, 32], [7, 29], [6, 25], [9, 21], [7, 17], [11, 13], [16, 12], [20, 10]] as const;
+  for (let i = 1; i < track.length; i++) {
+    const [x, y] = track[i - 1]!;
+    const [u, v] = track[i]!;
+    for (let j = 0; j < 6; j++) {
+      const c = Math.round(x + (u - x) * j / 6), r = Math.round(y + (v - y) * j / 6);
+      ragged("warren", c, r, 4, 3, (a, b) => {
+        if (t.at(a, b) === "~") t.ground("emberwood", a, b, 1, 1);
+      });
+      hold(c, r, 1.7);
+    }
+  }
   // Glades where a lane would otherwise run ruled for ten tiles.
   for (const [c, r] of [[101, 47], [60, 31], [25, 54], [99, 52], [44, 24]] as const) hold(c, r, 2.2);
   const pines = (c: number, r: number): boolean => ((c - 13) / 10) ** 2 + ((r - 56) / 9) ** 2 <= 1;
@@ -3002,7 +3015,39 @@ function emberwood(): AreaMap {
   ];
   const wood: AreaMap = { ...tier, area: "emberwood", entry: { col: 40, row: 64 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [...treetop, ...ashWalk], notes, locks };
   // The Ash Road runs on off the wood's north shore into the hollow, the fog where it comes out of the pines.
-  return annex(wood, emberHollow(), 32, -38, [28, 29, 30, 31].map((col) => ({ col, row: 38 })));
+  const forest = annex(wood, emberHollow(), 32, -38, [28, 29, 30, 31].map((col) => ({ col, row: 38 })));
+
+  // Behind Crag Foot, the prospectors' road forks round flooded workings. Leave the Bull's east wall intact.
+  const spur: [number, number, string][] = [];
+  const bankAt = (x: number, y: number, w: number, h: number, tile: string) =>
+    ragged("prospect", x, y, w, h, (c, r) => spur.push([c, r, tile]));
+  bankAt(106, 22, 19, 19, "T");
+  bankAt(110, 36, 17, 10, "T");
+  for (const [x, y, w, h] of [
+    [95, 38, 3, 7], [99, 33, 6, 5], [94, 26, 4, 7], [97, 19, 6, 6],
+    [104, 12, 8, 6], [114, 15, 7, 6], [118, 24, 5, 7], [115, 31, 7, 5],
+    [108, 34, 6, 5], [115, 39, 5, 6], [117, 46, 3, 6], [114, 49, 4, 3],
+    [105, 22, 4, 9], [106, 29, 4, 4],
+  ] as const) bankAt(x, y, w, h, ".");
+  bankAt(98, 18, 2, 3, "T");
+  bankAt(110, 16, 2, 3, "T");
+  bankAt(100, 25, 2, 4, "~");
+  bankAt(112, 23, 3, 5, "~");
+  bankAt(106, 31, 2, 2, "T");
+  const prospect = carved(forest, spur, "Crag Foot");
+  for (const [col, row, art] of [
+    [95, 35, "logPile"], [101, 32, "stump"], [103, 29, "rock"], [97, 21, "bush"],
+    [93, 24, "stump"], [96, 15, "rock"], [100, 12, "rock"], [102, 9, "goldStone"],
+    [105, 8, "goldStone"], [108, 10, "tools"], [112, 13, "logPile"], [116, 14, "stump"],
+    [118, 18, "rock"], [117, 25, "bush"], [120, 27, "deadTree"], [116, 32, "rock"],
+    [107, 20, "goldStone"], [104, 24, "stump"], [109, 33, "deadTree"], [113, 39, "logPile"],
+  ] as const) prospect.props.push({ col, row, art, fixed: true });
+  prospect.dwellers.push(
+    { kind: "bear", col: 102, row: 13, to: { col: 108, row: 12 } },
+    { kind: "snake", col: 96, row: 26 }, { kind: "snake", col: 117, row: 23 },
+    { kind: "imp", col: 105, row: 20 }, { kind: "imp", col: 104, row: 10 },
+  );
+  return prospect;
 }
 
 const MOUNTAIN = [4, 3, 2, 1, 1] as const;
@@ -6005,9 +6050,9 @@ function highward(): AreaMap {
   const fog = [...[8, 9, 10].map((col) => ({ col, row: 50 })), ...[86, 87, 88].map((row) => ({ col: 20, row }))];
   const ways = ["The Ladder", "The Sally Port"];
   const outer = annex(annex(burg(), lifted(ramparts(), 2), 2, -47, [], ways), lifted(bullwall(), 2), 91, -2, fog, ways);
-  const belfryOn = annex(frayed(unframed(chapel())), belfry(), 40, -28, [10, 11, 12, 13].map((row) => ({ col: 24, row })), ["The Bell Stair"]);
-  const ward = annex(outer, belfryOn, 121, 33, [], [...ways, "The Bell Stair"], { ward: "chapel", weight: 1.3 });
-  const whole = annex(ward, frayed(unframed(keepArea())), -64, 38, [], [...ways, "The Bell Stair"], { ward: "keep", weight: 2.1 });
+  const belfryOn = annex(frayed(unframed(chapel())), belfry(), 40, -28, [10, 11, 12, 13].map((row) => ({ col: 24, row })));
+  const ward = annex(outer, belfryOn, 121, 33, [], ways, { ward: "chapel", weight: 1.3 });
+  const whole = annex(ward, frayed(unframed(keepArea())), -64, 38, [], ways, { ward: "keep", weight: 2.1 });
   // Each two-tile ramp needs one stair mark. Another mark below it paints over its foot.
   const [x, y] = [177, 86];
   const bridge: [number, number, string][] = [];
@@ -6036,7 +6081,25 @@ function highward(): AreaMap {
   // The open sea over the wall cut away, two rows kept.
   const top = Math.max(0, hill.island.rows.findIndex((l) => /[^~]/.test(l)) - 2);
   // No paving anywhere: the hill is walked on its own ground.
-  return { ...shifted(hill, 0, -top, hill.island.rows[0]!.length, hill.island.rows.length - top), roads: [], streets: false };
+  const city = shifted(hill, 0, -top, hill.island.rows[0]!.length, hill.island.rows.length - top);
+  // The chapel roof drops three flights onto the open gallery outside the Warden's fog.
+  const stair: [number, number, string][] = [];
+  for (let r = 18; r <= 30; r++) for (let c = 208; c <= 210; c++) stair.push([c, r, "4"]);
+  for (let i = 0; i < 3; i++) for (let r = 19 + i; r <= 23 + i; r++) {
+    const edge = r === 20 + i ? "}]>"[i]! : "^#."[i]!;
+    stair.push([211 + 2 * i, r, "4^#"[i]!], [212 + 2 * i, r, edge]);
+  }
+  stair.push([213, 19, "^"], [215, 20, "#"]);
+  for (let c = 217; c <= 254; c++) {
+    const bend = Math.round(3 * Math.sin((c - 217) * Math.PI / 37));
+    const width = Math.max(0, 4 - Math.floor(Math.abs(c - 236) / 2));
+    for (let r = 22 + bend - width; r <= 24 + bend + width; r++) stair.push([c, r, "."]);
+  }
+  for (let r = 10; r < 22; r++) for (let c = 252; c <= 254; c++) stair.push([c, r, "."]);
+  const gallery = carved(city, stair, "The Bell Stair");
+  gallery.fires.push({ col: 236, row: 26 });
+  for (const col of [233, 239]) gallery.props.push({ art: "tower", color: "blue", col, row: 24, fixed: true });
+  return { ...gallery, roads: [], streets: false };
 }
 
 const BUILT: Partial<Record<AreaId, () => AreaMap>> = { harbour, emberwood, crags, greyfall, gilded, steps, undercroft, deeps, hollow, barrowmoor, fen, saltreach, landing, burg: highward, ring, barrow, web, shellisle, throne, peak, sunhall };
@@ -6121,7 +6184,7 @@ const sky: Partial<Record<AreaId, [number, number]>> = {
 };
 
 export function mapCell(area: AreaId, at: Cell): Cell {
-  const offset = caverns[area] ?? sky[area];
+  const offset = caverns[area] ?? sky[area] ?? surface[area];
   return offset ? { col: at.col + offset[0], row: at.row + offset[1] } : at;
 }
 
@@ -6129,7 +6192,7 @@ export function savedCell(m: AreaMap, at: Cell): Cell & { area: AreaId } {
   const code = m.areaAt[Math.round(at.row)]?.[Math.round(at.col)] ?? "-";
   if (!m.regions) return { area: m.area, col: at.col, row: at.row };
   const area = AREAS[AREA_CODE.indexOf(code)]?.id ?? m.area;
-  const [x, y] = caverns[area] ?? sky[area] ?? [0, 0];
+  const [x, y] = caverns[area] ?? sky[area] ?? surface[area] ?? [0, 0];
   return { area, col: at.col - x, row: at.row - y };
 }
 
@@ -6144,7 +6207,7 @@ function compose(first: AreaId, parts: Partial<Record<AreaId, readonly [number, 
   };
   for (const id of regions) {
     const [x, y] = parts[id]!;
-    const src = areaMap(id);
+    const src = id === "peak" || id === "throne" ? lifted(areaMap(id), 3) : areaMap(id);
     const part = shifted(src, x, y, 0, 0);
     const code = AREA_CODE[AREAS.findIndex((a) => a.id === id)]!;
     const base = m.districts.length;
@@ -6172,6 +6235,62 @@ function compose(first: AreaId, parts: Partial<Record<AreaId, readonly [number, 
   }
   const finish = (): AreaMap => ({ ...m, island: { ...m.island, rows: join(floor) }, areaAt: join(owner), districtAt: join(quarter) });
   return { m, floor, owner, quarter, finish };
+}
+
+const lowlands = { saltreach: [0, 70], fen: [96, 106], barrowmoor: [68, 0] } as const;
+const mountain = { crags: [0, 60], peak: [50, 0] } as const;
+const citadel = { greyfall: [0, 60], throne: [52, 0] } as const;
+const surface: Partial<Record<AreaId, readonly [number, number]>> = { ...lowlands, ...mountain, ...citadel };
+
+function southernCoast(): AreaMap {
+  const { m, floor, owner, quarter, finish } = compose("saltreach", lowlands, 194, 174, "~");
+  const lay = (x: number, y: number, sx: number, sy: number, planks?: "north" | "east") => {
+    floor[y]![x] = ".";
+    owner[y]![x] = owner[sy]![sx]!;
+    quarter[y]![x] = quarter[sy]![sx]!;
+    if (planks) m.decks.push({ col: x, row: y, planks });
+  };
+  // The Fen Causeway is the only crossing between the two spits.
+  for (let y = 136; y <= 137; y++) for (let x = 69; x <= 86; x++) {
+    if (x < 78) lay(x, y, 61, 134, "east");
+    else lay(x, y, 97, 140, "east");
+  }
+  for (const [y, west, east, end] of [
+    [136, 60, 87, 89], [137, 60, 87, 90], [138, 60, 87, 92],
+    [139, 61, 88, 95], [140, 63, 88, 95], [141, 66, 90, 95],
+  ] as const) {
+    for (let x = west; x <= 68; x++) lay(x, y, 61, 134);
+    for (let x = east; x <= end; x++) lay(x, y, 97, 140);
+  }
+  // The last reed beds break the plank road into two spans.
+  for (let y = 86; y < 106; y++) {
+    const bank = Math.max(0, 4 - Math.abs(y - 96));
+    for (let x = 130 - bank; x <= 132 + bank; x++) lay(x, y, 131, y < 96 ? 84 : 107, bank ? undefined : "north");
+  }
+  for (const [col, row] of [[128, 96], [134, 95], [64, 139], [88, 140]] as const)
+    m.props.push({ art: "bush", col, row });
+  return finish();
+}
+
+function stronghold(land: "crags" | "greyfall"): AreaMap {
+  const keep = land === "greyfall";
+  const { m, floor, owner, quarter, finish } = compose(land, keep ? citadel : mountain, keep ? 130 : 118, keep ? 138 : 156, "~");
+  const x = keep ? 83 : 77;
+  const upper = x + 4;
+  // A switchback steps off the fifth table onto the arena's fourth, clear of the gate.
+  for (let y = 50; y < (keep ? 68 : 60); y++) {
+    const high = y >= 52;
+    for (let c = high ? x - 1 : upper - 1; c <= (y <= 56 ? upper + 1 : x + 1); c++) {
+      const top = c <= x || (c === x + 1 && (y === 54 || y > 56));
+      floor[y]![c] = top ? (c === x + 1 && y === 54 ? ")" : "5") : "4";
+      owner[y]![c] = top ? owner[keep ? 71 : 61]![x]! : owner[48]![upper]!;
+      quarter[y]![c] = top ? quarter[keep ? 71 : 61]![x]! : quarter[48]![upper]!;
+    }
+  }
+  const across = (col: number, row: number) => [-1, 0, 1].map((dx) => ({ col: col + dx, row }));
+  m.arenas![0]!.gate = across(upper, 46);
+  if (keep) m.locks!.push({ name: "The Grey Keep", crown: LORDS, cells: across(x, 62) });
+  return finish();
 }
 
 function skyWorld(): AreaMap {
@@ -6543,8 +6662,27 @@ function underneath(): AreaMap {
 
 let below: AreaMap | undefined;
 let above: AreaMap | undefined;
+let coast: AreaMap | undefined;
+let brasscrag: AreaMap | undefined;
+let greyKeep: AreaMap | undefined;
+/** The default entry for each shared map, without building its terrain. */
+export function playMapId(area: AreaId): AreaId {
+  if (caverns[area]) return "landing";
+  if (sky[area]) return "steps";
+  if (area in lowlands) return "saltreach";
+  if (area in mountain) return "crags";
+  if (area in citadel) return "greyfall";
+  return area;
+}
+
 export function playMap(area: AreaId): AreaMap {
-  const world = caverns[area] ? (below ??= underneath()) : sky[area] ? (above ??= skyWorld()) : null;
+  const id = playMapId(area);
+  const world = id === "landing" ? (below ??= underneath())
+    : id === "steps" ? (above ??= skyWorld())
+    : id === "saltreach" ? (coast ??= southernCoast())
+    : id === "crags" ? (brasscrag ??= stronghold("crags"))
+    : id === "greyfall" ? (greyKeep ??= stronghold("greyfall"))
+    : null;
   return world ? { ...world, area, entry: mapCell(area, areaMap(area).entry) } : areaMap(area);
 }
 

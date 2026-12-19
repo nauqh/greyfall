@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { FLYING, FOES, MAPPED_AREAS, NPCS, tileDistance, STRAT_COLS, canStep, clearOfHigher, SEA_KINDS, AREAS, areaMap, cavernDepth, DESCENTS, playMap, mapCell, savedCell, cellKey, edges, findPath, footprint, illSeated, isSlope, isWalkable, level, shown, solidCells, stairLean, stairsUnderHigh, stepsFrom, sunkWoods, unreached, useIsland, walked, type AreaId, type AreaMap, type Cell } from "../src/index.ts";
+import { FLYING, FOES, MAPPED_AREAS, NPCS, tileDistance, STRAT_COLS, canStep, clearOfHigher, SEA_KINDS, AREAS, areaMap, cavernDepth, DESCENTS, playMap, playMapId, mapCell, savedCell, cellKey, edges, findPath, footprint, illSeated, isSlope, isWalkable, level, shown, solidCells, stairLean, stairsUnderHigh, stepsFrom, sunkWoods, unreached, useIsland, walked, type AreaId, type AreaMap, type Cell } from "../src/index.ts";
 
 const reach = walked;
 
@@ -10,6 +10,59 @@ function blockedCells(m: AreaMap): Set<number> {
     return cellKey({ col: col!, row: row! });
   }));
 }
+
+it("groups every dev destination under exactly one of the eight playable maps", () => {
+  const entries = new Set(MAPPED_AREAS.map(playMapId));
+  expect(entries.size).toBe(8);
+  expect(new Set([...entries].map((id) => playMap(id).island)).size).toBe(8);
+  for (const id of MAPPED_AREAS) expect(playMap(id).island).toBe(playMap(playMapId(id)).island);
+});
+
+it.each(["saltreach", "crags", "greyfall"] as const)("walks the joined surface from %s without changing saved coordinates", (first) => {
+  const m = playMap(first);
+  useIsland(m.island);
+  expect(unreached(m)).toEqual([]);
+  expect(stairsUnderHigh(m)).toEqual([]);
+  const seen = reach(m.entry, blockedCells(m));
+  for (const area of m.regions!) {
+    expect(playMap(area).island).toBe(m.island);
+    expect(m.exits.some((e) => e.to === area)).toBe(false);
+    const src = areaMap(area);
+    for (const { col, row } of [src.entry, ...src.fires, ...src.exits.map((e) => e.at)]) {
+      const at = mapCell(area, { col, row });
+      expect(savedCell(m, at)).toEqual({ area, col, row });
+      expect(seen.has(cellKey(at)), `${area} at ${col},${row}`).toBe(true);
+    }
+  }
+});
+
+it("requires the timber bridge to walk from Stiltwater to Stillmere", () => {
+  const m = playMap("saltreach");
+  useIsland(m.island);
+  const shut = blockedCells(m);
+  for (const d of m.decks) if (d.planks === "east") shut.add(cellKey(d));
+  expect(reach(m.entry, shut).has(cellKey(playMap("fen").entry))).toBe(false);
+});
+
+it.each(["crags", "greyfall"] as const)("keeps the boss and sky crossing beyond the fog in %s", (area) => {
+  const m = playMap(area);
+  useIsland(m.island);
+  const arena = m.arenas![0]!;
+  const blocked = blockedCells(m);
+  const lift = m.exits.find((e) => e.kind === "lift")!;
+  expect(lift.guard).toBe(arena.boss);
+  expect(reach(m.entry, blocked).has(cellKey(lift.at))).toBe(true);
+  const outside = reach(m.entry, new Set([...blocked, ...arena.gate.map(cellKey)]));
+  expect(outside.has(cellKey(arena.inside))).toBe(false);
+  expect(outside.has(cellKey(lift.at))).toBe(false);
+  if (area === "greyfall") {
+    const lock = m.locks!.find((l) => l.crown)!;
+    expect(lock.crown).toEqual(["barrowKing", "weaver", "oldBamboo", "sunSentinel"]);
+    const barred = reach(m.entry, new Set([...blocked, ...lock.cells.map(cellKey)]));
+    expect(barred.has(cellKey(arena.inside))).toBe(false);
+    for (const fire of m.fires) expect(barred.has(cellKey(fire))).toBe(true);
+  }
+});
 
 it("joins the sky from the Watch Lift to the Throne Stair around solid scenery", () => {
   const m = playMap("steps");
@@ -493,7 +546,8 @@ it("walks Highward from the Burg Gate to the Bull's Wall, the Chapel Ward and th
   const seen = reach(m.exits.find((e) => e.name === "Burg Gate")!.at, shut);
   const byOne = (c: Cell) => [-1, 0, 1].some((dr) => [-1, 0, 1].some((dc) => seen.has(cellKey({ col: c.col + dc, row: c.row + dr }))));
   expect(m.arenas!.find((a) => a.boss === "rampartBull")!.gate.some(byOne), "the Bull's Wall's fog").toBe(true);
-  for (const name of ["The Old Lift", "Watch Lift"]) expect(byOne(m.exits.find((e) => e.name === name)!.at), name).toBe(true);
+  expect(m.arenas!.find((a) => a.boss === "stoneWarden")!.gate.some(byOne)).toBe(true);
+  for (const name of ["The Old Lift", "Watch Lift", "The Postern"]) expect(byOne(m.exits.find((e) => e.name === name)!.at), name).toBe(true);
   const port = m.exits.filter((e) => e.name === "The Sally Port");
   expect(port.map((e) => [e.opens, e.shut])).toEqual([[undefined, "sallyPortOpen"], ["sallyPortOpen", undefined]]);
   for (const e of port) expect(byOne(e.at), `the Sally Port at ${e.at.col},${e.at.row}`).toBe(true);

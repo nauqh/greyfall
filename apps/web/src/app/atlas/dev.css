@@ -212,38 +212,14 @@
 	font: inherit;
 }
 
-.devTier h4 {
-	margin: 4px 0 2px;
-	color: var(--dim);
-	font-size: 10px;
-	font-weight: 800;
-	letter-spacing: 0.14em;
-	text-transform: uppercase;
-}
-
-.devLand {
+.devMaps {
 	display: grid;
-	grid-template-columns: 76px 1fr;
-	align-items: baseline;
-	gap: 6px;
-	padding: 1px 0;
-}
-
-.devLand > span {
-	color: var(--dim);
-	font-size: 11px;
-	font-weight: 400;
-	overflow-wrap: anywhere;
-}
-
-.devLand > div {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 3px;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 4px;
 }
 
 .devChip {
-	padding: 0 6px;
+	padding: 4px 2px;
 	border: 1px solid var(--line);
 	border-radius: 8px;
 	background: none;
@@ -258,6 +234,7 @@
 }
 
 .devChip[aria-current] {
+	cursor: default;
 	border-color: var(--gold);
 	background: var(--gold);
 	color: #0b0f16;

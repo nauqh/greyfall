@@ -3,6 +3,26 @@ import type Phaser from "phaser";
 import { CELL } from "./islandMap";
 import { isSlope, isWalkable, level, STRAT_COLS } from "./stratMap";
 
+export function plank(g: Phaser.GameObjects.Graphics, wood: Set<number>, x: number, y: number, k: number, vertical = false) {
+  const chalk = 0xffe6ad, ink = 0x574339;
+  if (vertical) g.save().translateCanvas(x + CELL, y).rotateCanvas(Math.PI / 2).translateCanvas(-x, -y);
+  g.fillStyle(0x49372a).fillRect(x, y, CELL, CELL);
+  for (let i = 0; i < 4; i++) {
+    const left = x + 16 * i;
+    g.fillStyle((k + i) % 3 ? 0xa97b4c : 0x95663b).fillRect(left + 2, y, 14, 62);
+    g.fillStyle(chalk, 0.35).fillRect(left + 2, y + 2, 2, 54);
+    g.fillStyle(ink).fillRect(left + 8, y + 6, 4, 4).fillRect(left + 8, y + 52, 4, 4);
+  }
+  for (const side of [-1, 1]) {
+    if (wood.has(k + side * (vertical ? -1 : STRAT_COLS))) continue;
+    const top = y + (side === 1 ? 56 : 0);
+    g.fillStyle(ink).fillRect(x, top, CELL, 8);
+    g.fillStyle(chalk).fillRect(x, top + 2, CELL, 3);
+    if (x % (3 * CELL) === 0) g.fillStyle(ink).fillRect(x + 22, top - 6, 16, 18);
+  }
+  if (vertical) g.restore();
+}
+
 export function drawSunhold(scene: Phaser.Scene, map: AreaMap, built: Set<number>, ground: Phaser.GameObjects.RenderTexture[]): void {
   const chalk = 0xffe6ad, brass = 0xeab74c, ink = 0x574339;
   const stone = [0x959d99, 0x8b9694, 0xa4aaa1, 0x949e9f, 0x9ea49d];
@@ -99,23 +119,6 @@ export function drawSunhold(scene: Phaser.Scene, map: AreaMap, built: Set<number
     }
   };
 
-  const plank = (x: number, y: number, k: number) => {
-    g.fillStyle(0x49372a).fillRect(x, y, CELL, CELL);
-    for (let i = 0; i < 4; i++) {
-      const left = x + 16 * i;
-      g.fillStyle((k + i) % 3 ? 0xa97b4c : 0x95663b).fillRect(left + 2, y, 14, 62);
-      g.fillStyle(chalk, 0.35).fillRect(left + 2, y + 2, 2, 54);
-      g.fillStyle(ink).fillRect(left + 8, y + 6, 4, 4).fillRect(left + 8, y + 52, 4, 4);
-    }
-    for (const side of [-1, 1]) {
-      if (wood.has(k + side * STRAT_COLS)) continue;
-      const top = y + (side === 1 ? 56 : 0);
-      g.fillStyle(ink).fillRect(x, top, CELL, 8);
-      g.fillStyle(chalk).fillRect(x, top + 2, CELL, 3);
-      if (x % (3 * CELL) === 0) g.fillStyle(ink).fillRect(x + 22, top - 6, 16, 18);
-    }
-  };
-
   const posts = [];
   for (const k of wood) {
     const inward = !wood.has(k - 1) ? 1 : !wood.has(k + 1) ? -1 : 0;
@@ -138,7 +141,7 @@ export function drawSunhold(scene: Phaser.Scene, map: AreaMap, built: Set<number
     for (const k of cells) {
       const x = (k % STRAT_COLS) * CELL, y = Math.floor(k / STRAT_COLS) * CELL;
       if (!overlaps(x, y, CELL + 8)) continue;
-      if (wood.has(k)) plank(x, y, k);
+      if (wood.has(k)) plank(g, wood, x, y, k);
       else pave(k);
     }
     for (const { x, y, inward } of posts) {
