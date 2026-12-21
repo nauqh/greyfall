@@ -44,7 +44,9 @@ Edges and purpose are the structure, and density passing does not make up for th
 
 **Draw terraces by hand.** Terraces generated from rings or noise read as a template or lose ledges to the reach check; draw them tile by tile, as Lanternport's `UPPER_TOWN` and the Lower Burg's hills are, each ledge sized for the row it holds and each stair placed.
 
-**Each height its colour.** The pack's tilemap guide gives every elevation its own tileset; Highward does it with `AtlasArea.tiers`, darker below.
+**Let the cliffs be the walls.** In `BigBanner_03.gif` the keep sits on a broad crown, the guards have a shelf barely deep enough to patrol, and a tower stands on a scrap of rock in the bay. Draw the silhouette before placing buildings. Cut a deep inlet under a lookout, carry a narrow battery out over the water or turn a stair round the end of a wall. Keep the stone square at the turn. Break the long runs, not every corner. See Lantern Point in `harbour()` and the Militia Fort in `saltreach()`.
+
+**Check the [Tiny Swords Tilemap Guide](https://pixelfrog-assets.itch.io/tiny-swords/devlog/1138989/tilemap-guide) at play scale.** Give successive heights distinct grass colours. On the 64 px grid, paint water and staggered foam, then flat ground. For each rise repeat the overlapping 128 px shadows one cell south of the walkable tops, then the elevated ground. A cliff ending in water needs the wet face and foam; one over a yard needs the dry face. A stair beside open ground joins at the top only; beside a cliff it joins at the foot too. Check both ends in a screenshot. `apps/web/src/game/islandMap.ts` draws these layers.
 
 **Woods stand at two heights.** The alphabet has woods on the lowland (`T`) and on the first table (`%`) only. Higher up, a wood is the table's own ground with trees on it as props; a clump of `T` ringed by higher ground is a pit cut to hold trees. `lifted()` keeps a ward's woods on its ground.
 

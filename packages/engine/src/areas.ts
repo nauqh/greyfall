@@ -2400,11 +2400,24 @@ function harbour(): AreaMap {
 
   // Lantern Point, the lighthouse on the south-east headland at the Graves road's foot, the cove's gold behind it. Dark
   // three winters, with no ship to light in; lit again the day the Warlord falls.
-  prop("tower", 101, 71, blue);
+  // The road climbs the light from the west. The far stair drops into the gold cove.
+  stamp(t, [
+    "~~####~~~",
+    "~~#####~~",
+    "~~#####>~",
+    "~<#####~~",
+    "~~~###ww~",
+    "~~wwwwwww",
+    "~~wwwwwww",
+    "~~wwwwwww",
+    "~~~wwwwww",
+  ], 97, 69);
+  prop("tower", 101, 71, { ...blue, fixed: true });
   prop("sconce", 99, 72, { when: "warlordDead" });
   prop("house1", 92, 69, blue);
   prop("fishHut", 87, 71);
-  who("archer", 99, 75, { ...blue, to: { col: 103, row: 74 } });
+  who("archer", 101, 71.25, { ...blue, perch: 1.85 });
+  for (const [c, r] of [[92, 71], [93, 72], [97, 75], [106, 74]] as const) prop("tree", c, r, { fixed: true });
   for (const [c, r] of [[91, 78], [98, 78]] as const) prop("boat", c, r, { flip: c > 95 });
   prop("goldStone", 108, 73);
   t.grove(106, 71, 1.5, 1.5, 0.8);
@@ -2532,7 +2545,7 @@ function harbour(): AreaMap {
     ...([[4, 61, 10, 5, true], [16, 61, 10, 5, true], [28, 61, 9, 5, true], [4, 68, 10, 6, false], [16, 68, 8, 5, false]] as const).map(([x, y, w, h, crops]): District => ({ name: "", at: { col: x + (w >> 1), row: y + (h >> 1) }, palette: [3], dress: "harbour", decor: 0.4, crops, box: { x, y, w, h } })),
     { name: "The Northwood", at: { col: 18, row: 30 }, levels: [1, 2, 3], palette: ramp, dress: "emberwood", decor: 1.5, groves: true },
     { name: "Mine Hills", at: { col: 95, row: 26 }, levels: [1, 2, 3, 4], palette: ramp, dress: "crags", decor: 2.5, trees: 0.06 },
-    { name: "Lantern Point", at: { col: 97, row: 71 }, levels: [1], palette: ramp, dress: "saltreach", decor: 1.5 },
+    { name: "Lantern Point", at: { col: 97, row: 71 }, levels: [1, 2], palette: ramp, dress: "saltreach", decor: 1.5 },
     { name: "The Burg Gate", at: { col: 55, row: 11 }, levels: [2, 3, 4, 5], palette: ramp, dress: "harbour", decor: 0 },
     // Down into the Charnel the ground darkens a shade a height: the crest as the hill has it, the ledge teal, the
     // floor the web's dimmed teal (6), darker than any ground outside.
@@ -5165,11 +5178,7 @@ function saltreach(): AreaMap {
   t.bridge({ col: 84, row: 14 }, { col: 90, row: 14 }, 3);
   t.bridge({ col: 58, row: 50 }, { col: 58, row: 58 }, 3);
 
-  // The raised rooms: the militia's fort on its piled rock, the lighthouse on its crag.
-  // Each lower tier stands well out round the one above, so a stair off the top lands on open ground with room to
-  // walk, never on a sliver straight over the next stair down.
-  t.shape(2, 22, 42, 8.5, 5, 0.3, "The Militia Fort");
-  t.shape(3, 22, 40, 4, 2.6, 0.25, "The Militia Fort");
+  // Lighthouse Rock keeps a landing between the keeper's stair and the one down to the walk.
   t.shape(2, 13, 10, 6.5, 4.2, 0.3, "Lighthouse Rock");
   t.shape(3, 12, 8, 2.5, 1.6, 0.25, "Lighthouse Rock");
   // The platforms and walks are drawn as shoal, so a ruled walk or a blob's flat top reads as a ruled coast: every
@@ -5189,6 +5198,24 @@ function saltreach(): AreaMap {
     if (t.at(c, r) === "." && shoal(c, r) < -0.3 && side(c, r, "~") && !t.paths.has(`${c},${r}`)) fray.push([c, r, "~"]);
   }
   for (const [c, r, ch] of fray) t.put(c, r, ch);
+
+  // The guns stand out over the cove. A low drill yard runs under the curtain to the gate tower.
+  t.pond(17, 36, 10, 1);
+  t.ground("saltreach", 12, 37, 20, 12);
+  stamp(t, [
+    "wwwwwwww~~~^^^^~~www",
+    "ww~~~####^^^^^^###ww",
+    "w#######^^^^^^^####w",
+    "w#######^^^^^^^####~",
+    "ww#####[^^^^^^^]###~",
+    "ww#######^^^^^#####~",
+    "w#################~~",
+    "w~####~~##########~~",
+    "w<####~<##########>~",
+    "w~~~~~~~~~~~~~##~~~~",
+    "www~~~~~~~~~~~~~~www",
+    "wwww~~~~~ww~~~~~wwww",
+  ], 12, 37);
 
   // Old Bridge Landing: the toll post where the Harbour's road comes in, the carts loading the town's goods for it.
   prop("tower", 84, 11, yellow);
@@ -5256,13 +5283,14 @@ function saltreach(): AreaMap {
   who("pawn", 17, 14, { ...yellow, act: "wood", to: { col: 13, row: 10 } });
 
   // The Militia Fort: the barracks on the piled rock, its guns turned west to the cove, the garrison drilling.
-  prop("barracks", 23, 40, yellow);
+  prop("barracks", 23, 40, { ...yellow, fixed: true });
+  prop("tower", 29, 40, { ...yellow, fixed: true });
   // A battery on the lower tier's west ledge toward the cove, three tiles apart, clear of the stairs' landings.
   for (const [c, r] of [[14, 40], [14, 43]] as const) prop("cannon", c, r, { flip: true });
   crowd(t, rng, "warrior", { col: 24, row: 45 }, 3, 2, yellow);
-  who("archer", 16, 45, { ...yellow, to: { col: 28, row: 45 } });
+  who("archer", 29, 40.25, { ...yellow, perch: 1.85 });
   // Sunhold's sergeant drills them on the clock, facing the cove.
-  for (const c of [18, 21, 27]) who("lancer", c, 47, { ...yellow, act: "drill", to: { col: c, row: 45 }, flip: true });
+  for (const c of [18, 21, 24]) who("lancer", c, 47, { ...yellow, act: "drill", to: { col: c, row: 46 }, flip: true });
 
   // Smugglers' Steps: a low landing under the village, no way on but the water: crates, a lookout, a boat waiting.
   for (const [c, r] of [[37, 48], [39, 50]] as const) prop("woodPile", c, r);

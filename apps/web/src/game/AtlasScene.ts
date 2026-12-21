@@ -592,6 +592,7 @@ const KNIGHT: Record<string, { idle: string; move: string; frame: number; anchor
 };
 /** A knight at drill (`act: "drill"`) idles at its post and, at each muster, walks to its spot to practise this blow. */
 const DRILL: Partial<Record<string, string>> = { warrior: "Warrior/Warrior_Attack1.png", lancer: "Lancer/Lancer_Right_Attack.png", archer: "Archer/Archer_Shoot.png" };
+type Tower = Phaser.GameObjects.Image | Phaser.GameObjects.Sprite;
 /** How often the drill is called, and how long it runs, in ms. */
 const DRILL_EVERY = 30000;
 const DRILL_FOR = 10000;
@@ -4932,7 +4933,8 @@ export class AtlasScene extends Phaser.Scene {
     }
     const sceneryStart = this.children.list.length;
     this.dress(tier, roads, ground);
-    for (const p of tier.props) this.addProp(p, tier.base);
+    const towers: Tower[] = [];
+    for (const p of tier.props) this.addProp(p, tier.base, towers);
     for (const f of tier.fences) this.fence(f.col, f.row, f.w, f.h, f.gate, f.gateW);
     for (const g of tier.gates) this.gatehouse(g.kind, g.cells);
     // Only standing scenery needs its own light. Boats and ground art are already under the light map.
@@ -4949,7 +4951,7 @@ export class AtlasScene extends Phaser.Scene {
       const [col, row] = [Math.round(p.col), Math.round(p.row)];
       for (let r = row - 1; r <= row; r++) for (let c = col - 1; c <= col + 1; c++) posts.add(`${c},${r}`);
     }
-    for (const d of tier.dwellers) this.addDweller(d, posts);
+    for (const d of tier.dwellers) this.addDweller(d, posts, towers);
     for (const e of this.local?.exits ?? []) this.exitMark(e);
     this.mood(tier, scenery);
     this.ambience(tier);
@@ -5257,7 +5259,20 @@ export class AtlasScene extends Phaser.Scene {
     pile.logs.forEach((l, i) => l.setVisible(i < pile.n));
   }
 
-  private addProp(p: Placed, base: AtlasTier["base"]): void {
+  private towerArcher(tower: Tower, d: Dweller, flip: boolean): Phaser.GameObjects.Sprite {
+    const { idle, anchor } = this.look(d);
+    const { x, y, scaleY: scale } = tower;
+    // Deck and front rim in source pixels, before the tower is scaled.
+    const [deck, rim]: [number, number] = tower.texture.key === "prop_watchtower" ? [84, 94] : [108, 113];
+    const bow = this.add.sprite(x, y + (deck - tower.displayOriginY) * scale, idle.key)
+      .setOrigin(0.5, anchor).setScale(scale).setDepth(tower.depth + 0.1).setFlipX(flip);
+    this.loop(bow, idle.key);
+    this.add.image(x, y, tower.texture.key).setOrigin(0.5, tower.originY).setScale(scale)
+      .setCrop(0, rim, tower.width, 44).setDepth(tower.depth + 0.2);
+    return bow;
+  }
+
+  private addProp(p: Placed, base: AtlasTier["base"], towers: Tower[]): void {
     if (p.art === "tree" || p.art === "bush" || p.art === "rock" || p.art === "waterRock") {
       if (p.art === "rock" && base !== "rock" && !clearOfHigher(p.col, p.row)) return;
       // Scenery set by hand, at its feet as the title scene places it.
@@ -5281,7 +5296,8 @@ export class AtlasScene extends Phaser.Scene {
     }
     if (p.color) {
       const spec = BUILDINGS[p.art as keyof typeof BUILDINGS];
-      this.add.image(x, y, this.buildingKey(p)).setOrigin(0.5, spec.anchorY / spec.h).setScale(p.scale ?? 1).setFlipX(p.flip ?? false).setDepth(standing(y));
+      const building = this.add.image(x, y, this.buildingKey(p)).setOrigin(0.5, spec.anchorY / spec.h).setScale(p.scale ?? 1).setFlipX(p.flip ?? false).setDepth(standing(y));
+      if (p.art === "tower") towers.push(building);
       return;
     }
     if (LOGS[p.art]) {
@@ -5334,6 +5350,7 @@ export class AtlasScene extends Phaser.Scene {
       .setScale((p.scale ?? 1) * (spec.scale ?? 1))
       .setFlipX(p.flip ?? false)
       .setDepth(p.art === "boat" || p.art === "pirateTowerWater" ? DEPTH.foam + 2 : standing(y));
+    if (p.art === "watchtower") towers.push(s);
     // A dead troll lies as his last frame; a hut keeps its variant; the rest move.
     if (p.art === "trollDead") s.setFrame(this.textures.get(key).frameTotal - 2);
     else if (p.frame === undefined && ["cave", "fishHut", "pirateTowerWater", "boat", "goldMine"].includes(p.art)) this.loop(s, key);
@@ -5657,7 +5674,7 @@ export class AtlasScene extends Phaser.Scene {
   }
 
   /** Creatures and knights, idle at their spot or walking their beat. */
-  private addDweller(d: Dweller, posts: ReadonlySet<string>): void {
+  private addDweller(d: Dweller, posts: ReadonlySet<string>, towers: readonly Tower[]): void {
     if (this.local && FOES[d.kind]) {
       if (!this.slain(d)) this.addFoe(d);
       return;
@@ -5665,6 +5682,14 @@ export class AtlasScene extends Phaser.Scene {
     const look = this.look(d);
     const x = (d.col + 0.5) * CELL;
     const y = (d.row + 0.75) * CELL;
+    if (d.perch && d.kind === "archer") {
+      // The fitter can shift a tower one row from its authored post.
+      const tower = towers.find((t) => t.x === x && Math.abs(t.y - (d.row + 0.7) * CELL) <= CELL);
+      if (tower) {
+        this.towerArcher(tower, d, d.flip ?? Math.random() < 0.3);
+        return;
+      }
+    }
     const s = this.add.sprite(x, y - (d.perch ?? 0) * CELL, look.idle.key).setOrigin(0.5, look.anchor).setScale(look.scale).setDepth(look.swim ? DEPTH.foam + 2 : standing(y));
     s.setFlipX(d.flip ?? Math.random() < 0.3);
     this.loop(s, look.idle.key);
