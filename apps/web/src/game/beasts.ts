@@ -56,6 +56,8 @@ export const BEAST: Record<string, Beast> = {
   // Old Bamboo, the pandas' grandsire, and the cubs he calls.
   oldBamboo: { idle: `${EP}Panda/Panda_Idle.png`, move: `${EP}Panda/Panda_Run.png`, attack: `${EP}Panda/Panda_Attack.png`, frame: 256, anchor: 0.68, scale: 1.9, tint: 0xe8e0d0 },
   pandaCub: { idle: `${EP}Panda/Panda_Idle.png`, move: `${EP}Panda/Panda_Run.png`, attack: `${EP}Panda/Panda_Attack.png`, strike: 5, frame: 256, anchor: 0.68, scale: 0.6 },
+  // The pack joins anticipation, start and end for one two-fisted blow.
+  golem: { idle: `${EP}Golem/Golem_Idle.png`, move: `${EP}Golem/Golem_Walk.png`, attack: `${EP}Golem/Golem_Attack.png`, strike: 6, frame: 256, anchor: 177 / 256 },
   // The Warden's mate, smaller, the same stone.
   gargoyle: { idle: `${EP}Giant Bat/Giant Bat_Idle.png`, move: `${EP}Giant Bat/Giant Bat_Move.png`, attack: `${EP}Giant Bat/Giant Bat_Attack.png`, strike: 4, frame: 192, anchor: 0.7, scale: 1.3, tint: 0x989ca4 },
   // The Rampart Boar's chief, thrown: a spear goblin, big, in the boar's iron-dark.

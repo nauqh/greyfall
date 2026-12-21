@@ -29,6 +29,7 @@ const AVATAR: Record<string, string> = {
   weaver: "Enemy Pack/Spider/Spider_Avatar.png",
   snake: "Enemy Pack/Snake/Snake_Avatar.png",
   bat: "Enemy Pack/Giant Bat/Giant Bat_Avatar.png",
+  golem: "Enemy Pack/Golem/Golem_Avatar.png",
   gargoyle: "Enemy Pack/Giant Bat/Giant Bat_Avatar.png",
   stoneWarden: "Enemy Pack/Giant Bat/Giant Bat_Avatar.png",
   bee: "Enemy Pack/Bumblebee/Bumblebee_Avatar.png",

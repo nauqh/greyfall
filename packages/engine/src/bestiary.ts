@@ -40,6 +40,7 @@ export const BEASTS: Record<string, { name: string; family: Family; about: strin
   pandaCub: { name: "Panda Cub", family: "beast", about: "The youngest of the bamboo-folk still answer their grandsire's call." },
   lizard: { name: "Lizard", family: "fen", about: "The old kings found the lizard-folk settled in Stillmere and left the fen to them." },
   shaman: { name: "Hex Shaman", family: "masks", about: "On the moor a man may meet the face of a king buried a thousand years ago." },
+  golem: { name: "Golem", family: "stone", about: "The gnomes of Brasscrag cut steps in the rock for their porters. A golem takes them two at a time." },
   gargoyle: { name: "Gargoyle", family: "stone", about: "Highward's bell ringers once shared their loft with a pair of bats." },
   troll: { name: "Cinder Troll", family: "beast", about: "There is a warm spring under the floor of the Bull's Ring." },
   minotaur: { name: "Ember Bull", family: "beast", about: "The goblins of Ember Hollow feed their lord at the camp fire." },
@@ -146,6 +147,10 @@ export const LORE: Record<string, string[]> = {
   shaman: [
     "The masks carve the old kings' likenesses in bone. They were keeping the Old Law long before the Order came to Kingsrest. A gravedigger who has gone too deep may see one watching from the next rise.",
     "The first sign of a hex is often a sudden heaviness in the legs. The distance to the mask seems much greater on the way back.",
+  ],
+  golem: [
+    "Before the hoist went up, golems carried the gold down from the Works. The morning after the cage fell, one came back to the foot of the slope and held out its hands.",
+    "A golem lifts both fists before it strikes. A blade cannot turn the blow. Step aside as the fists come down and strike while the knuckles are still in the dirt.",
   ],
   gargoyle: [
     "The second bat took to roosting on the far turret. From the street below it looked like a piece of the stonework, and for years after the bell fell silent it gave no one cause to think otherwise.",

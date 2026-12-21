@@ -3326,6 +3326,8 @@ function crags(): AreaMap {
   prop("goldStone", 64, 79);
   who("gnome", 66, 80, { to: { col: 74, row: 82 } });
 
+  who("golem", 85, 55);
+
   // The Foothills and the Windward Shore under the ridge: rock and scrub on the road, the fishers' huts and boats.
   for (const [c, r] of [[78, 60], [86, 63]] as const) who("turtle", c, r, { to: { col: c - 6, row: r + 2 } });
   who("snake", 92, 64);

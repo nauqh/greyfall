@@ -136,6 +136,7 @@ export const FOES: Partial<Record<string, FoeStats>> = {
   // The last: the Citadel's lord, kept warm by his crown, quick for his weight.
   warlord: { hp: 850, attack: 48, every: 2.0, windup: 0.75, poise: true, aggro: 10, leash: 18, speed: 2.2, gold: 400 },
   oldBamboo: { hp: 520, attack: 32, every: 2.4, windup: 0.9, poise: true, aggro: 9, leash: 16, speed: 2.0, gold: 220 },
+  golem: { hp: 135, attack: 16, every: 2.8, windup: 0.9, parry: 0, poise: true, aggro: 4, leash: 7, speed: 1.6, gold: 25 },
   // The Belfry's other gargoyle, woken off the far turret when the Warden is half broken.
   gargoyle: { hp: 120, attack: 14, every: 2.2, windup: 0.7, parry: 0.18, poise: true, aggro: 12, leash: 16, speed: 2.4, gold: 30 },
   // The Rampart Boar's rider, thrown off it at half: a goblin chief afoot.
