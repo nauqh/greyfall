@@ -149,7 +149,7 @@ export const LORE: Record<string, string[]> = {
     "The first sign of a hex is often a sudden heaviness in the legs. The distance to the mask seems much greater on the way back.",
   ],
   golem: [
-    "Before the hoist went up, golems carried the gold down from the Works. The morning after the cage fell, one came back to the foot of the slope and held out its hands.",
+    "Before the lift went up, golems carried gold down from the Works. One still paces below the ore yard. Another waits at the foot of the ridge stair. The morning after the cage fell, the miners found a third among the timbers and a fourth at the Workshop, its hands held out for the next load.",
     "A golem lifts both fists before it strikes. A blade cannot turn the blow. Step aside as the fists come down and strike while the knuckles are still in the dirt.",
   ],
   gargoyle: [

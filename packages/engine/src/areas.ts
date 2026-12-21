@@ -3232,6 +3232,7 @@ function crags(): AreaMap {
   // stacked for a lift that no longer takes it.
   prop("goldMine", 69, 41, pinned);
   heap(t, 66, 44);
+  who("golem", 72, 49, { to: { col: 75, row: 49 } });
   for (const [c, r] of [[72, 45], [66, 46], [73, 43]] as const) who("gnome", c, r, { to: { col: 69, row: 42 } });
   for (const [c, r, art] of [[64, 42, "rock"], [72, 42, "logPile"]] as const) prop(art, c, r);
 
@@ -3291,6 +3292,7 @@ function crags(): AreaMap {
   prop("logStack", 52, 5.3, pinned);
   prop("woodPile", 56, 6);
   prop("rock", 57, 10);
+  who("golem", 55, 9);
 
   // The Bridgehead: the fire, the gnomes' towers and toll huts either side of the summit path's foot, lanterns up the
   // path; a gun on each bastion of the south rim; the gatehouse over the Sky Bridge held by gnolls come over from
@@ -3327,6 +3329,7 @@ function crags(): AreaMap {
   who("gnome", 66, 80, { to: { col: 74, row: 82 } });
 
   who("golem", 85, 55);
+  who("golem", 94, 44);
 
   // The Foothills and the Windward Shore under the ridge: rock and scrub on the road, the fishers' huts and boats.
   for (const [c, r] of [[78, 60], [86, 63]] as const) who("turtle", c, r, { to: { col: c - 6, row: r + 2 } });
