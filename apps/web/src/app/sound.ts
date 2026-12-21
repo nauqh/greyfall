@@ -55,6 +55,9 @@ try {
   Object.assign(level, JSON.parse(localStorage.getItem(LEVELS) ?? "{}"));
 } catch {}
 
+// Mouse presses unlock audio on pointerdown, but touch and pen need pointerup.
+const unlockEvents = ["keydown", "pointerdown", "pointerup"] as const;
+
 // Each channel through its own Web Audio gain, which unlike an element's volume can go past full.
 let ctx: AudioContext | undefined;
 const buses: Partial<Record<Channel, GainNode>> = {};
@@ -65,8 +68,7 @@ function route(a: HTMLAudioElement, ch: Channel): void {
       const c = (ctx = new AudioContext());
       // Made before any touch it starts suspended, and everything routed through it is silent till it resumes.
       const wake = (): void => void c.resume();
-      window.addEventListener("keydown", wake, true);
-      window.addEventListener("pointerdown", wake, true);
+      for (const event of unlockEvents) window.addEventListener(event, wake, true);
     }
     let bus = buses[ch];
     if (!bus) {
@@ -133,11 +135,9 @@ export function loop(src: string, volume = 1, fadeMs = 500, riseMs = 0): () => v
       else if (riseMs) ramp(volume, riseMs);
     }, () => {});
   const unhook = (): void => {
-    window.removeEventListener("keydown", start, true);
-    window.removeEventListener("pointerdown", start, true);
+    for (const event of unlockEvents) window.removeEventListener(event, start, true);
   };
-  window.addEventListener("keydown", start, true);
-  window.addEventListener("pointerdown", start, true);
+  for (const event of unlockEvents) window.addEventListener(event, start, true);
   start();
   return () => {
     stopped = true;
