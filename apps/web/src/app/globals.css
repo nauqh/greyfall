@@ -96,6 +96,11 @@ textarea {
 	display: block;
 }
 
+/* Phaser scales the world itself. Keep the Atlas overlays at a 1536 x 864 layout or larger. */
+.canvas:has(> .worldHud) > :not(canvas) {
+	zoom: max(1, min(100vw / 1536px, 100vh / 864px));
+}
+
 /* Loading screen: the veil (Veil.tsx) with the painting over it. CSS, not
    JS, so it keeps drawing while the main thread is busy booting. */
 .loader {
