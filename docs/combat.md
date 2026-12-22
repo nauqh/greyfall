@@ -1,5 +1,10 @@
 # Combat after Dark Souls, Witcher 3 and Sekiro
 
+Dec 22, 2026 (GRE-240): the captain is always the Warrior. The Lancer's,
+Archer's and Monk's player kits are gone, and Intelligence, which only the
+Monk used, with them. What is said of those classes below is history. The
+band's Lancer, Archer and Monk stay.
+
 Dec 10, 2026. GRE-209.
 
 ## Summary

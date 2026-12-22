@@ -12,34 +12,19 @@ import type { WorldFlag } from "./npcs.ts";
 /** The player: a Warrior in blue, nameless here. */
 /** A walk, not a sprint: 2.8 tiles a second (4 read as running everywhere). */
 /** Swings: the first two of a combo `chain` seconds apart, the finisher's recovery `every`; a swing within `combo` seconds of
- *  being ready again chains. A raised shield lets a fifth of a blow from the front through. A blow that lands whole on
- *  a shield-bearer holds it `flinch` seconds and undoes a swing not yet landed. */
+ *  being ready again chains. A raised shield lets a fifth of a blow from the front through. A blow that lands whole
+ *  holds it `flinch` seconds and undoes a swing not yet landed. */
 export const HERO = { hp: 100, attack: 12, chain: 0.65, every: 1.1, hit: 0.2, speed: 2.8, sprint: 1.6, guard: 0.2, combo: 1.4, flasks: 3, flask: 40, flinch: 0.3 } as const;
 
-/** The class picked at a new game's start. */
-export type HeroClass = "warrior" | "lancer" | "archer" | "monk";
 /** The attributes levelled at a bonfire, after the Souls games and Kingdom Come. */
-export const ATTRIBUTES = ["vigour", "endurance", "strength", "agility", "intelligence", "warmth", "luck"] as const;
+export const ATTRIBUTES = ["vigour", "endurance", "strength", "agility", "warmth", "luck"] as const;
 export type Attribute = (typeof ATTRIBUTES)[number];
 
 /** Levels in each attribute. */
 export type Levels = Record<Attribute, number>;
 
-/**
- * What a class changes of `HERO`. Only the Warrior and the Lancer carry something to guard with. `start`: its
- * attributes at a new game, twenty in all, as a Dark Souls class is its starting spread. `weapon`: its blow's own
- * weight, before `scales`, the attributes its attack grows with, each level a share of `LEVEL_UP.attack`.
- */
-export const CLASSES: Record<HeroClass, { start: Levels; weapon: number; chain: number; every: number; speed: number; reach: number; shield: boolean; scales: Partial<Record<Attribute, number>>; knockAll?: boolean; pin?: boolean; mend?: number; draw?: Draw; fire?: FireArrow }> = {
-  warrior: { start: { vigour: 5, endurance: 4, strength: 2, agility: 2, intelligence: 1, warmth: 3, luck: 3 }, weapon: 6, chain: HERO.chain, every: HERO.every, speed: HERO.speed, reach: 1, shield: true, scales: { strength: 1, agility: 0.5 } },
-  // Every thrust throws the foe back, not only the finisher; the most health, slow between blows.
-  lancer: { start: { vigour: 8, endurance: 3, strength: 4, agility: 1, intelligence: 0, warmth: 3, luck: 1 }, weapon: 5, chain: 0.9, every: 1.4, speed: 2.5, reach: 1, shield: true, knockAll: true, scales: { strength: 1, vigour: 0.25 } },
-  // Shoots from afar, fliers too, the third arrow pinning its mark; the shot held to draw it, and a fire arrow in place of a
-  // guard. Reach is paid for in health, a Warrior's less one hit, and a draw any blow breaks.
-  archer: { start: { vigour: 3, endurance: 4, strength: 1, agility: 5, intelligence: 1, warmth: 2, luck: 4 }, weapon: 2, chain: 0.8, every: 1.3, speed: 3, reach: 5, shield: false, pin: true, scales: { agility: 1 }, draw: { least: 0.25, full: 1, most: 2.5, reach: 2, stamina: 24, walk: 0.4 }, fire: { burn: 4, tick: 0.5, share: 0.25, stamina: 30, wait: 2 } },
-  // Casts from afar, the third prayer mending this much of its own health; the least health, and no guard.
-  monk: { start: { vigour: 3, endurance: 4, strength: 0, agility: 2, intelligence: 5, warmth: 4, luck: 2 }, weapon: 1, chain: 0.8, every: 1.3, speed: 2.6, reach: 4, shield: false, mend: 0.1, scales: { intelligence: 0.75 } },
-};
+/** The captain's attributes at a new game. */
+export const START: Levels = { vigour: 5, endurance: 4, strength: 2, agility: 2, warmth: 3, luck: 3 };
 
 /**
  * The pace of a fight, after Dark Souls: a monster stands this long after striking, open to a punish, and no more
@@ -374,43 +359,10 @@ export function comboStep(last: number, secondsReady: number): number {
   return last >= 3 || secondsReady > HERO.combo ? 1 : last + 1;
 }
 
-/** A bow drawn and held: let go before `least` seconds it is a plain shot; after, the arrow's blow grows to `most`
- *  times a plain one at `full` seconds, which also flies `reach` tiles further, throws its mark back and pins it.
- *  Loosing costs `stamina`; drawn, the hero walks at `walk` of its pace. */
-export interface Draw {
-  least: number;
-  full: number;
-  most: number;
-  reach: number;
-  stamina: number;
-  walk: number;
-}
-
-/** An arrow loosed alight: a plain shot's blow where it lands, and the ground round it burning `burn` seconds, every
- *  `tick` seconds hurting a monster stood in it `share` of that blow. It costs `stamina`, then `wait` times the
- *  finisher's recovery before the next shot. */
-export interface FireArrow {
-  burn: number;
-  tick: number;
-  share: number;
-  stamina: number;
-  wait: number;
-}
-
-/** How far a bow held `held` seconds is drawn, 0 to 1; 0 below its least, a plain shot. */
-export function drawn(draw: Draw, held: number): number {
-  return held < draw.least ? 0 : Math.min(1, held / draw.full);
-}
-
-/** A drawn arrow's blow: a plain one's `attack` grown with the draw. */
-export function drawnBlow(draw: Draw, attack: number, held: number): number {
-  return Math.round(attack * (1 + (draw.most - 1) * drawn(draw, held)));
-}
-
 /** Seconds until the hero can swing again after swing `step`: quick between the first two, a longer recovery after the
  *  finisher; `swing` is the kit's share of that wait. */
-export function swingWait(step: number, cls: HeroClass = "warrior", swing = 1): number {
-  return (step >= 3 ? CLASSES[cls].every : CLASSES[cls].chain) * swing;
+export function swingWait(step: number, swing = 1): number {
+  return (step >= 3 ? HERO.every : HERO.chain) * swing;
 }
 
 /**
@@ -420,11 +372,6 @@ export function swingWait(step: number, cls: HeroClass = "warrior", swing = 1): 
  * and counts `stagger` blows toward a reel.
  */
 export const HEAVY = { blow: 2, hit: 0.5, stamina: 1.6, wait: 1.5, stagger: 2 } as const;
-
-/** Only a class with a blade in hand and a shield on the arm swings heavy; a bow draws and a prayer is cast instead. */
-export function canHeavy(cls: HeroClass): boolean {
-  return CLASSES[cls].shield;
-}
 
 /** Stamina a strong attack costs, from a swing's. */
 export function heavyCost(swing: number): number {
@@ -437,8 +384,8 @@ export function heavyBlow(attack: number): number {
 }
 
 /** Seconds until the hero can swing again after a heavy blow; `swing` is the kit's share of that wait. */
-export function heavyWait(cls: HeroClass, swing = 1): number {
-  return CLASSES[cls].every * HEAVY.wait * swing;
+export function heavyWait(swing = 1): number {
+  return HERO.every * HEAVY.wait * swing;
 }
 
 /** An ember spent: `heal` back, never past whole; none spent with none left or nothing to heal. */
@@ -477,14 +424,15 @@ export const WEIGHT = { roll: 1, regen: 0.5 } as const;
  *  one coat, one oil on the blade. */
 export type Slot = "charm" | "weapon" | "armour" | "oil";
 export const CHARM_SLOTS = 3;
-/** A weapon in place of the class's own: its blow before `scales`, its share of the class's swing wait, its reach. */
+/** A weapon: its blow before `scales`, the attributes its attack grows with, each level a share of `LEVEL_UP.attack`; its
+ *  share of a swing's wait, its reach. */
 export interface Arms {
   attack: number;
   swing: number;
   reach: number;
   scales: Partial<Record<Attribute, number>>;
 }
-/** What the captain wears, by name; no weapon is the class's own. */
+/** What the captain wears, by name; no weapon is the sword come ashore with. */
 export interface Worn {
   charms: readonly string[];
   weapon?: string;
@@ -499,24 +447,24 @@ export interface Bane {
 }
 export const NOTHING_WORN: Worn = { charms: [] };
 
-export const NO_LEVELS: Levels = { vigour: 0, endurance: 0, strength: 0, agility: 0, intelligence: 0, warmth: 0, luck: 0 };
+export const NO_LEVELS: Levels = { vigour: 0, endurance: 0, strength: 0, agility: 0, warmth: 0, luck: 0 };
 /**
- * What one level adds: Vigour health, Endurance stamina, the class's `scales` attack, Agility a quicker swing and a
+ * What one level adds: Vigour health, Endurance stamina, the weapon's `scales` attack, Agility a quicker swing and a
  * cheaper roll, Warmth healing per ember, Luck gold and trade goods. Past `SOFT_CAP` in an attribute, half as much.
  */
 export const LEVEL_UP = { hp: 10, stamina: 10, attack: 2, swing: 0.015, roll: 0.5, flask: 4, greed: 0.05, find: 0.05 } as const;
 export const SOFT_CAP = 20;
-/** The numbers at nothing in their attribute, so a Warrior's start is `HERO`'s. */
+/** The numbers at nothing in their attribute, so the captain's start is `HERO`'s. */
 const BASE = { hp: 50, stamina: 60, flask: 28, roll: 23 } as const;
 
-/** A class's attributes: its start and the levels bought on top. */
-export function attributes(cls: HeroClass, bought: Levels = NO_LEVELS): Levels {
-  return Object.fromEntries(ATTRIBUTES.map((a) => [a, CLASSES[cls].start[a] + bought[a]])) as Levels;
+/** The captain's attributes: the start and the levels bought on top. */
+export function attributes(bought: Levels = NO_LEVELS): Levels {
+  return Object.fromEntries(ATTRIBUTES.map((a) => [a, START[a] + bought[a]])) as Levels;
 }
 /** Agility's floor: a swing never under this share of its wait, a roll never under this much stamina. */
 const QUICKEST = { swing: 0.7, roll: 12 } as const;
 
-/** Levels as a save kept them: one from before the seven kept three, by what each raised. */
+/** Levels as a save kept them: one from before these kept three, by what each raised. */
 export function savedLevels(raw: Partial<Record<string, unknown>>): Levels {
   const was: Partial<Record<Attribute, string>> = { vigour: "hp", endurance: "stamina", strength: "attack" };
   const n = (v: unknown) => (typeof v === "number" && v > 0 ? Math.floor(v) : 0);
@@ -646,18 +594,18 @@ export function baneOf(worn: Worn, bought: ReadonlySet<string>): Bane | undefine
   return worn.oil && bought.has(worn.oil) ? (ITEMS[worn.oil as ItemName] as { bane?: Bane }).bane : undefined;
 }
 
-/** The weapon `cls` fights with: the one worn, if owned and the class holds a blade; else the class's own. */
-function armsOf(cls: HeroClass, worn: Worn, bought: ReadonlySet<string>): Arms {
-  const own = CLASSES[cls];
-  const w = worn.weapon && bought.has(worn.weapon) && own.shield ? (ITEMS[worn.weapon as ItemName] as { arms?: Arms }).arms : undefined;
-  return w ?? { attack: own.weapon, swing: 1, reach: own.reach, scales: own.scales };
+/** The sword the captain comes ashore with. */
+const SWORD: Arms = { attack: 6, swing: 1, reach: 1, scales: { strength: 1, agility: 0.5 } };
+
+/** The weapon worn, if owned; else the captain's own. */
+function armsOf(worn: Worn, bought: ReadonlySet<string>): Arms {
+  return (worn.weapon && bought.has(worn.weapon) && (ITEMS[worn.weapon as ItemName] as { arms?: Arms }).arms) || SWORD;
 }
 
 /** Stamina a swing costs, after the Souls games: a slower blade costs more, so no weapon wins on damage a bar of
- *  stamina. A bow's shot or a prayer costs a plain swing. */
-export function swingCost(cls: HeroClass, worn: Worn = NOTHING_WORN, bought: ReadonlySet<string> = new Set()): number {
-  const own = CLASSES[cls];
-  return own.shield ? Math.round(((STAMINA.swing * own.chain) / HERO.chain) * armsOf(cls, worn, bought).swing) : STAMINA.swing;
+ *  stamina. */
+export function swingCost(worn: Worn = NOTHING_WORN, bought: ReadonlySet<string> = new Set()): number {
+  return Math.round(STAMINA.swing * armsOf(worn, bought).swing);
 }
 
 /** Whether `item` is on: a kept good always, a charm among the first `CHARM_SLOTS` worn, a weapon or coat if it is the one. */
@@ -686,11 +634,11 @@ export function wearIfFree(worn: Worn, item: string): Worn {
   return toggleWorn(worn, item);
 }
 
-/** The player's numbers from their class's attributes, the levels bought on them, and the goods bought and worn. */
-export function kit(bought: ReadonlySet<string>, levels: Levels = NO_LEVELS, cls: HeroClass = "warrior", worn: Worn = NOTHING_WORN): Kit {
-  const at = attributes(cls, levels);
+/** The player's numbers from their attributes, the levels bought on them, and the goods bought and worn. */
+export function kit(bought: ReadonlySet<string>, levels: Levels = NO_LEVELS, worn: Worn = NOTHING_WORN): Kit {
+  const at = attributes(levels);
   const worth = (a: Attribute) => Math.min(at[a], SOFT_CAP) + Math.max(0, at[a] - SOFT_CAP) / 2;
-  const arms = armsOf(cls, worn, bought);
+  const arms = armsOf(worn, bought);
   const scaled = Object.entries(arms.scales).reduce((n, [a, share]) => n + share * worth(a as Attribute), 0);
   const k: Kit = {
     hp: BASE.hp + Math.round(worth("vigour") * LEVEL_UP.hp),
@@ -758,7 +706,7 @@ export function block(stamina: number, attack: number, rate: number = STAMINA.bl
  *  a reel. A press within `mash` s of the last opens no window; a miss is only a guard. */
 export const PARRY = { window: 0.2, mash: 0.5, open: 1.4, riposte: 2.5, stagger: 2 } as const;
 
-/** A roll pressed at the last moment, after Bayonetta and Breath of the Wild, for every class: within `window` s of the
+/** A roll pressed at the last moment, after Bayonetta and Breath of the Wild: within `window` s of the
  *  blow it slips, the roll's stamina comes back and the next blow within `open` s lands `blow` times over. */
 export const SLIP = { window: 0.2, open: 2, blow: 1.5 } as const;
 

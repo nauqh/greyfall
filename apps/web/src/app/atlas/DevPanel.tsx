@@ -4,7 +4,6 @@ import { AREAS, ATTRIBUTES, MAPPED_AREAS, areaMap, companionOf, mapCell, playMap
 import { useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 
 import type { AtlasApi, DevState } from "../../game/AtlasScene";
-import { CLASS_ROWS } from "./Creation";
 import "./dev.css";
 
 const MAP_NAMES: Partial<Record<AreaId, string>> = { saltreach: "Southern Lowlands", steps: "The Sky", landing: "The Underneath" };
@@ -209,24 +208,6 @@ function Hero({ s, set }: { s: DevState; set: AtlasApi["devSet"] }) {
         <dt>Embers</dt>
         <dd>
           <Num value={s.flasks} label="Embers" set={(flasks) => set({ flasks })} />
-        </dd>
-        <dt>Class</dt>
-        <dd>
-          <select
-            value={s.cls}
-            aria-label="Class"
-            onChange={(e) => {
-              // The hero's look is drawn once, so a new class shows on a reload.
-              localStorage.setItem("greyfall.class", JSON.stringify(e.target.value));
-              location.reload();
-            }}
-          >
-            {CLASS_ROWS.map((c) => (
-              <option key={c.cls} value={c.cls}>
-                {c.name}
-              </option>
-            ))}
-          </select>
         </dd>
       </dl>
       <Section title="Levels" count={ATTRIBUTES.reduce((n, a) => n + s.levels[a], 0)}>

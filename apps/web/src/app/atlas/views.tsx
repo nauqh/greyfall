@@ -10,7 +10,7 @@ import type { AtlasApi, AtlasHooks, BandView, BoardView, BossView, Departure, De
 import { Veil, useVeilExit } from "../../game/Veil";
 import { foldDone } from "../Fold";
 import { sackItem } from "../../game/goods";
-import { iconUrl, packUrl } from "../../game/art";
+import { packUrl } from "../../game/art";
 import { GameCanvas } from "../../game/GameCanvas";
 import { usePad } from "../../game/pad";
 import { Board } from "./Board";
@@ -19,7 +19,7 @@ import { LevelUp, STATS } from "./LevelUp";
 import { RestPanel } from "./RestPanel";
 import { KeyHints, SidePanel } from "./SidePanel";
 import "../settings/settings.css";
-import { CLASS_ROWS, ClassThumb, Creation } from "./Creation";
+import { Creation } from "./Creation";
 import { Prologue } from "./ProloguePlayer";
 import { Pack } from "./Pack";
 import { Shop } from "./Shop";
@@ -686,12 +686,6 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
               </span>
             </div>
           )}
-          {vitals?.fire !== undefined && (
-            // After a League ability slot: the fire arrow's wait sweeps off the icon, so the archer can step away and turn back to loose the moment it clears.
-            <div className={vitals.fire ? "fireSlot" : "fireSlot ready"} title="Fire arrow (hold O)" aria-label={vitals.fire ? "Fire arrow not ready" : "Fire arrow ready"} style={{ "--wait": `${vitals.fire * 360}deg` } as React.CSSProperties}>
-              <img src={iconUrl("arrow")} alt="" />
-            </div>
-          )}
           {boss && (
             // A major boss, after Dark Souls: its name over a long bar, low and centred.
             <div className="bossBar" role="status" aria-label={`${boss.name}, health ${boss.hp} of ${boss.max}`}>
@@ -803,7 +797,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
           {band?.members.map((m) => (
             <div key={m.kind} className="bandPanel">
               <span className="vitalBadge">
-                <ClassThumb row={CLASS_ROWS.find((row) => row.cls === m.kind)!} />
+                <BandFace kind={m.kind} />
               </span>
               <div className="bandMember">
                 <b>{m.name}</b>
@@ -870,8 +864,8 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
         <Creation
           // Straight from the tables, not the scene: under Journey's fold the scene boots only once the paper lands.
           gifts={() => GIFTS.map(sackItem)}
-          onBegin={(cls, gift, name) => {
-            api.current?.begin(cls, gift, name);
+          onBegin={(gift, name) => {
+            api.current?.begin(gift, name);
             // The prologue's cutscene is the Landing's own arrival; dev mode makes the hero wherever it stands.
             if (!devRoute) setPrologue(true);
           }}
@@ -885,6 +879,24 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
 }
 
 const idle = (): void => {};
+
+/** A companion's idle sheet, and the top left of an 88 px square round its head and shoulders in the first frame. */
+const BAND_FACE = {
+  lancer: { idle: "Units/Blue Units/Lancer/Lancer_Idle.png", frames: 12, frame: 320, face: [115, 121] },
+  archer: { idle: "Units/Blue Units/Archer/Archer_Idle.png", frames: 6, frame: 192, face: [50, 46] },
+  monk: { idle: "Units/Blue Units/Monk/Idle.png", frames: 6, frame: 192, face: [53, 63] },
+} as const;
+
+/** A companion's face, drawn at half. */
+function BandFace({ kind }: { kind: keyof typeof BAND_FACE }) {
+  const { idle: sheet, frames, frame, face } = BAND_FACE[kind];
+  const style = {
+    backgroundImage: `url("${packUrl(sheet)}")`,
+    backgroundSize: `${(frames * frame) / 2}px ${frame / 2}px`,
+    backgroundPosition: `${-face[0] / 2}px ${-face[1] / 2}px`,
+  };
+  return <span className="crThumb" aria-hidden="true" style={style} />;
+}
 
 /** A panel's value kept `ms` after it turns null, so the panel can play its way out: [shown, leaving]. */
 function useLinger<T>(now: T | null, ms: number): [T | null, boolean] {

@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import type { HeroClass } from "@greyfall/engine";
 
 import type { SackItem } from "../../game/AtlasScene";
 import { packUrl } from "../../game/art";
-import type { CLASS_ROWS } from "./Creation";
 import { ItemIcon } from "./ItemIcon";
 import "./creationScene.css";
 
@@ -13,33 +11,27 @@ function zoom(want: number): number {
   return Math.max(1, Math.floor(want * d + 0.04)) / d;
 }
 
-/** Each class's own moves, played in turn between spells of idling: the warrior's cut and guard, the lancer's thrust and brace. */
-const MOVES: Record<HeroClass, { sheet: string; frames: number }[]> = {
-  lancer: [
-    { sheet: "Units/Blue Units/Lancer/Lancer_Right_Attack.png", frames: 3 },
-    { sheet: "Units/Blue Units/Lancer/Lancer_Right_Defence.png", frames: 6 },
-  ],
-  warrior: [
-    { sheet: "Units/Blue Units/Warrior/Warrior_Attack1.png", frames: 4 },
-    { sheet: "Units/Blue Units/Warrior/Warrior_Guard.png", frames: 6 },
-  ],
-  monk: [{ sheet: "Units/Blue Units/Monk/Heal.png", frames: 11 }],
-  archer: [{ sheet: "Units/Blue Units/Archer/Archer_Shoot.png", frames: 8 }],
-};
+/** The captain's idle sheet: `frames` square frames of `frame` px, the feet `feet` px down. */
+export const CAPTAIN = { sheet: "Units/Blue Units/Warrior/Warrior_Idle.png", frames: 8, frame: 192, feet: 136 };
+/** The captain's moves, played in turn between spells of idling: the cut and the guard. */
+const MOVES = [
+  { sheet: "Units/Blue Units/Warrior/Warrior_Attack1.png", frames: 4 },
+  { sheet: "Units/Blue Units/Warrior/Warrior_Guard.png", frames: 6 },
+];
 
 const IDLE_MS = 2600;
 const TILE = 64;
 
 /** The islet in 64px tiles, `.` sea and `g` grass, with a ring of sea for its foam. */
 const MAP = ["......", ".gggg.", ".gggg.", ".gggg.", "......"];
-/** Where the class's feet are on the islet, in art px from its map's top left: midway across, toward the front. */
+/** Where the captain's feet are on the islet, in art px from its map's top left: midway across, toward the front. */
 const HERO = { x: 192, y: 214 };
-/** The art px box the window must show whole: the islet, its foam, the boat, and the lancer's lance over its head. */
+/** The art px box the window must show whole: the islet, its foam, and the boat. */
 const VIEW = { x: 192, y: 178, w: 312, h: 244 };
 
 /** What is on the islet and in the shallows: each one's sheet, its square frame and count, the row its foot is on, and
  *  where that foot stands in art px on the map, `half` drawn at half size. The boat it came in lies beached on the front
- *  corner, small beside the class. */
+ *  corner, small beside the captain. */
 const PROPS: { sheet: string; frame: number; frames: number; foot: number; x: number; y: number; half?: boolean }[] = [
   { sheet: "Terrain/Decorations/Bushes/Bushe3.png", frame: 128, frames: 8, foot: 84, x: 108, y: 108 },
   { sheet: "Terrain/Decorations/Bushes/Bushe1.png", frame: 128, frames: 8, foot: 79, x: 282, y: 100 },
@@ -74,10 +66,10 @@ function drawIsle(g: CanvasRenderingContext2D, tiles: HTMLImageElement, foam: HT
   }
 }
 
-/** The window on the creation sheet: a small islet in the sea, the boat beached on its corner, and the class on show in
+/** The window on the creation sheet: a small islet in the sea, the boat beached on its corner, and the captain on show in
  *  its middle, idling and now and then showing its moves, the gift at its feet. Everything at one whole scale, as large
  *  as the window lets the islet stand whole. */
-export function CreationScene({ row, gift }: { row: (typeof CLASS_ROWS)[number]; gift?: SackItem }) {
+export function CreationScene({ gift }: { gift?: SackItem }) {
   const view = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
   const k = zoom(Math.min(size.w / VIEW.w, size.h / VIEW.h));
@@ -112,13 +104,12 @@ export function CreationScene({ row, gift }: { row: (typeof CLASS_ROWS)[number];
 
   // Even beats idle; odd beats play the next move once.
   const [beat, setBeat] = useState(0);
-  useEffect(() => setBeat(0), [row.cls]);
   useEffect(() => {
     if (beat % 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const t = setTimeout(() => setBeat((b) => b + 1), IDLE_MS);
     return () => clearTimeout(t);
   }, [beat]);
-  const move = beat % 2 ? MOVES[row.cls][((beat - 1) / 2) % MOVES[row.cls].length]! : { sheet: row.idle, frames: row.frames };
+  const move = beat % 2 ? MOVES[((beat - 1) / 2) % MOVES.length]! : CAPTAIN;
 
   return (
     <div className="crScene" aria-hidden="true">
@@ -134,9 +125,9 @@ export function CreationScene({ row, gift }: { row: (typeof CLASS_ROWS)[number];
           ))}
           <div className="crStand" style={{ "--x": HERO.x, "--y": HERO.y, zIndex: HERO.y } as React.CSSProperties}>
             <span
-              key={`${row.cls}:${beat}`}
+              key={beat}
               className={`crFigure${beat % 2 ? " once" : ""}${beat === 0 ? " enter" : ""}`}
-              style={{ "--sheet": `url("${packUrl(move.sheet)}")`, "--frames": move.frames, "--frame": `${row.frame}px`, "--feet": `${row.feet}px` } as React.CSSProperties}
+              style={{ "--sheet": `url("${packUrl(move.sheet)}")`, "--frames": move.frames, "--frame": `${CAPTAIN.frame}px`, "--feet": `${CAPTAIN.feet}px` } as React.CSSProperties}
               onAnimationEnd={(e) => e.animationName === "crFrames" && beat % 2 && setBeat((b) => b + 1)}
             />
             {gift && (

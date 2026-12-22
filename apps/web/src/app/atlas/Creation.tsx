@@ -1,10 +1,9 @@
 "use client";
 
-import { CLASSES, type HeroClass, type ItemName } from "@greyfall/engine";
+import { attributes, type ItemName } from "@greyfall/engine";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import type { SackItem } from "../../game/AtlasScene";
-import { packUrl } from "../../game/art";
 import { closeFold, sheetUp, useFold } from "../Fold";
 import { CLICK, play, useTick } from "../sound";
 import { CreationScene } from "./CreationScene";
@@ -17,52 +16,7 @@ import "./prologue.css";
 import "./rest.css";
 import "./creation.css";
 
-/** Each class: its idle sheet (`frames` square frames of `frame` px, the feet `feet` px down, `face` the top left of an 88 px square round its head and shoulders), and its telling. */
-export const CLASS_ROWS: { cls: HeroClass; name: string; idle: string; frames: number; frame: number; feet: number; face: [number, number]; about: string }[] = [
-  {
-    cls: "warrior",
-    name: "Warrior",
-    idle: "Units/Blue Units/Warrior/Warrior_Idle.png",
-    frames: 8,
-    frame: 192,
-    feet: 136,
-    face: [58, 46],
-    about: "A man of the levy, called up to hold the coast when the Grey came. The muster took ship south, and the sea kept all but one.",
-  },
-  {
-    cls: "archer",
-    name: "Archer",
-    idle: "Units/Blue Units/Archer/Archer_Idle.png",
-    frames: 6,
-    frame: 192,
-    feet: 135,
-    face: [50, 46],
-    about: "A bow of Highward's watch, posted on the Cloudstair. The posts went dark one by one above it. It came down to the sea, and the sea took it.",
-  },
-  {
-    cls: "lancer",
-    name: "Lancer",
-    idle: "Units/Blue Units/Lancer/Lancer_Idle.png",
-    frames: 12,
-    frame: 320,
-    feet: 196,
-    face: [115, 121],
-    about: "A lancer of Highward's wards, who held each ward's gate as it fell. The last of the watch went down to the boats, and no boat came back to the quay.",
-  },
-  {
-    cls: "monk",
-    name: "Monk",
-    idle: "Units/Blue Units/Monk/Idle.png",
-    frames: 6,
-    frame: 192,
-    feet: 133,
-    face: [53, 63],
-    about: "A sister who tended Old Ferrow's fire. It sailed with a lit candle for a hold whose fire had gone out, and the sea put out the candle.",
-  },
-];
-
 const STEPS = [
-  { label: "Class", title: "Who came ashore?" },
   { label: "Gift", title: "What did the sea leave you?" },
   { label: "Name", title: "What were you called?" },
 ] as const;
@@ -71,24 +25,15 @@ const NAMELESS = "Nameless";
 
 
 /** A keycap; the word keys (Esc, Enter) are drawn wide. */
-/** A class's face for its row: its head and shoulders in its first idle frame, drawn at half. */
-export function ClassThumb({ row }: { row: (typeof CLASS_ROWS)[number] }) {
-  const style = {
-    backgroundImage: `url("${packUrl(row.idle)}")`,
-    backgroundSize: `${(row.frames * row.frame) / 2}px ${row.frame / 2}px`,
-    backgroundPosition: `${-row.face[0] / 2}px ${-row.face[1] / 2}px`,
-  };
-  return <span className="crThumb" aria-hidden="true" style={style} />;
-}
+const START = attributes();
 
 /**
- * Before the prologue: the class, a gift and a name, kept for the run. Laid out as Dark Souls 1's Create Character on one
+ * Before the prologue: a gift and a name, kept for the run. Laid out as Dark Souls 1's Create Character on one
  * sheet of the pack's paper across the screen: the steps and the numbers ruled down the left, the step's choices on a slip
- * laid over the middle with what the cursor is on at its foot, and the class on show in a window onto its shore at the right. Keyboard only, on the play keys, so it is practice.
+ * laid over the middle with what the cursor is on at its foot, and the captain on show in a window onto its shore at the right. Keyboard only, on the play keys, so it is practice.
  */
-export function Creation({ gifts: giftsNow, onBegin, onDone, onLeave }: { gifts: () => SackItem[]; onBegin: (cls: HeroClass, gift: ItemName, name: string) => void; onDone: () => void; onLeave: () => void }) {
+export function Creation({ gifts: giftsNow, onBegin, onDone, onLeave }: { gifts: () => SackItem[]; onBegin: (gift: ItemName, name: string) => void; onDone: () => void; onLeave: () => void }) {
   const [step, setStep] = useState(0);
-  const [cls, setCls] = useState<HeroClass | null>(null);
   const [gift, setGift] = useState<ItemName | null>(null);
   const [name, setName] = useState("");
   const [begun, setBegun] = useState(false);
@@ -105,11 +50,9 @@ export function Creation({ gifts: giftsNow, onBegin, onDone, onLeave }: { gifts:
   // Read at each render, so a scene still loading when this opened has its gifts by the time they are looked at.
   const gifts = giftsNow();
 
-  const showCls = (step === 0 && at !== null && CLASS_ROWS[at]?.cls) || cls || "warrior";
-  const showGift = (step === 1 && at !== null && gifts[at]?.label) || gift;
-  const row = CLASS_ROWS.find((c) => c.cls === showCls)!;
+  const showGift = (step === 0 && at !== null && gifts[at]?.label) || gift;
   const giftShown = gifts.find((g) => g.label === showGift);
-  const ready = step !== 1 || !!gift;
+  const ready = !!gift;
 
   // Each list opens with its chosen row (or its first) in focus, so the keys work at once.
   const list = useRef<HTMLElement>(null);
@@ -132,19 +75,15 @@ export function Creation({ gifts: giftsNow, onBegin, onDone, onLeave }: { gifts:
   };
   const next = (): void => {
     if (!ready || begun) return;
-    if (step < 2) return go(step + 1);
+    if (step < 1) return go(1);
     setBegun(true);
-    onBegin(cls!, gift!, name.trim() || NAMELESS);
+    onBegin(gift!, name.trim() || NAMELESS);
   };
 
   const choose = (): void => {
-    if (step === 0) {
-      setCls(showCls);
-      go(1);
-    } else if (showGift) {
-      setGift(showGift);
-      go(2);
-    }
+    if (!showGift) return;
+    setGift(showGift);
+    go(1);
   };
 
   // The play keys: W S walk the list, E chooses and goes on, Q backs, off the first step to the title. The game behind
@@ -182,10 +121,8 @@ export function Creation({ gifts: giftsNow, onBegin, onDone, onLeave }: { gifts:
 
   const told =
     step === 0
-      ? row.about
-      : step === 1
-        ? (giftShown?.about ?? "One thing came ashore with you. The sea kept the rest.")
-        : "No one in Aurum will know it. Say it anyway.";
+      ? (giftShown?.about ?? "One thing came ashore with you. The sea kept the rest.")
+      : "No one in Aurum will know it. Say it anyway.";
 
   return (
     <div
@@ -207,7 +144,7 @@ export function Creation({ gifts: giftsNow, onBegin, onDone, onLeave }: { gifts:
             {STEPS.map((s, i) => (
               <li key={s.label} className={i === step ? "on" : undefined} aria-current={i === step ? "step" : undefined}>
                 <span>{s.label}</span>
-                <b>{i === 0 ? (CLASS_ROWS.find((c) => c.cls === cls)?.name ?? "-") : i === 1 ? (gift ?? "-") : name.trim() || (step === 2 ? NAMELESS : "-")}</b>
+                <b>{i === 0 ? (gift ?? "-") : name.trim() || (step === 1 ? NAMELESS : "-")}</b>
               </li>
             ))}
           </ol>
@@ -218,7 +155,7 @@ export function Creation({ gifts: giftsNow, onBegin, onDone, onLeave }: { gifts:
                   <StatIcon stat={s.icon} size={22} mono />
                 </span>
                 <span>{s.name}</span>
-                <b>{CLASSES[showCls].start[s.stat]}</b>
+                <b>{START[s.stat]}</b>
               </li>
             ))}
           </ul>
@@ -226,18 +163,6 @@ export function Creation({ gifts: giftsNow, onBegin, onDone, onLeave }: { gifts:
 
         <section ref={list} className="crList" aria-label={STEPS[step]!.title}>
           {step === 0 && (
-            <div className="crOptions">
-              {CLASS_ROWS.map((c, i) => (
-                <button key={c.cls} type="button" className={`crOption${c.cls === cls ? " chosen" : ""}`} aria-pressed={c.cls === cls} onFocus={() => setAt(i)} {...pointer}>
-                  <ClassThumb row={c} />
-                  <span className="panelOptionText">
-                    <span className="panelOptionName">{c.name}</span>
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
-          {step === 1 && (
             <div className="crOptions">
               {gifts.map((g, i) => (
                 <button key={g.label} type="button" className={`crOption${g.label === gift ? " chosen" : ""}`} aria-pressed={g.label === gift} onFocus={() => setAt(i)} {...pointer}>
@@ -250,24 +175,24 @@ export function Creation({ gifts: giftsNow, onBegin, onDone, onLeave }: { gifts:
               ))}
             </div>
           )}
-          {step === 2 && (
+          {step === 1 && (
             <form className="crName" onSubmit={(e) => e.preventDefault()}>
               <input autoFocus aria-label="Name" value={name} maxLength={16} placeholder={NAMELESS} spellCheck={false} autoComplete="off" onChange={(e) => setName(e.target.value)} />
               <span className="panelOptionNote">Up to 16 letters. Left blank, you are {NAMELESS}.</span>
             </form>
           )}
-          <p key={`${step}:${showCls}:${showGift}`} className="crAbout">
+          <p key={`${step}:${showGift}`} className="crAbout">
             {told}
           </p>
         </section>
 
-        <CreationScene row={row} gift={giftShown} />
+        <CreationScene gift={giftShown} />
         <div className="crFoot">
           <span className="crKeys">
-            {step === 2 && <span>Type a name</span>}
+            {step === 1 && <span>Type a name</span>}
             <KeyHints
               className="crKeys"
-              keys={step < 2 ? `W/S move   E choose   Q ${step > 0 ? "back" : "title"}` : "Enter come ashore   Esc back"}
+              keys={step === 0 ? "W/S move   E choose   Q title" : "Enter come ashore   Esc back"}
             />
           </span>
         </div>

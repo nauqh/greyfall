@@ -11,7 +11,6 @@ export const STATS: { stat: Attribute; name: string; icon: Stat }[] = [
   { stat: "endurance", name: "Endurance", icon: "stamina" },
   { stat: "strength", name: "Strength", icon: "attack" },
   { stat: "agility", name: "Agility", icon: "agility" },
-  { stat: "intelligence", name: "Intelligence", icon: "intelligence" },
   { stat: "warmth", name: "Warmth", icon: "flasks" },
   { stat: "luck", name: "Luck", icon: "luck" },
 ];

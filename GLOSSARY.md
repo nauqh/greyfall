@@ -185,11 +185,7 @@ What folk call the hero to its face, for the tide that brought it: one more wash
 _Avoid_: the drowned, the chosen, the Unkindled
 
 **Nameless**:
-The hero's name when none was given. A save from before the class pick is named the Wanderer.
-
-**Class**:
-Who the hero came ashore as, picked at a new game's start: Warrior (with a shield), Lancer (who guards, and whose every thrust knocks back), Archer (who shoots from afar, pins with every third arrow, draws a heavier shot and looses fire arrows, with no guard and less health) or Monk (who casts from afar and mends itself with every third prayer). The band can hold the hero's own kind.
-_Avoid_: job, role, archetype
+The hero's name when none was given. A save from before the name was asked is named the Wanderer.
 
 **The band**:
 The hero's companion: one at a time, a person met in the world, never a hired hand.

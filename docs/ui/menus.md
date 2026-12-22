@@ -54,8 +54,8 @@ tabs, so A/D turn them. The settings show the keys in three panes, two at a time
 the volume and the way out, fixed: S steps down from the tabs onto a level, A/D set it, E runs the rest. The sack's
 columns run goods (kept, then trade goods with what they fetch, as KCD2 sorts
 its inventory, the picked good under them), then the captain in the middle as both games stand theirs between
-goods and numbers: name, class and level over the figure, weapon, armour and oil
-down its left, the charms down its right, and the seven attributes under it;
+goods and numbers: name and level over the figure, weapon, armour and oil
+down its left, the charms down its right, and the six attributes under it;
 then the status, its numbers alone. The
 quests run list, the picked quest's story and tasks, then where its task on hand
 leads: the place, its land, its blurb and the road there, as The Witcher 3's

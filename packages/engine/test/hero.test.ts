@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { AREA_WEIGHT, weighed, BOSS_KITS, bossAim, vary, CLASSES, FOES, GIFTS, HERO, LENT, ITEMS, LOOT, lootDrop, NPCS, LEVEL_UP, NO_LEVELS, SOFT_CAP, savedLevels, heroLevel, swingWait, HEAVY, canHeavy, heavyBlow, heavyCost, heavyWait, drawn, drawnBlow, type Levels, kit, levelXp, xpLevel, xpAt, killXp, onOffer, NOTHING_WORN, toggleWorn, wearIfFree, WEIGHT, STAMINA, swingCost, PARRY, parries, SLIP, slips, COUNTER, PACE, breaksWindup, block, canAct, recover, spend, clearLine, clearShot, comboStep, drink, findPath, canReach, foeIntent, routeToward, smoothPath, struck, throughGuard, useIsland } from "../src/index.ts";
+import { AREA_WEIGHT, weighed, BOSS_KITS, bossAim, vary, FOES, GIFTS, HERO, LENT, ITEMS, LOOT, lootDrop, NPCS, LEVEL_UP, NO_LEVELS, SOFT_CAP, savedLevels, heroLevel, swingWait, HEAVY, heavyBlow, heavyCost, heavyWait, type Levels, kit, levelXp, xpLevel, xpAt, killXp, onOffer, NOTHING_WORN, toggleWorn, wearIfFree, WEIGHT, STAMINA, swingCost, PARRY, parries, SLIP, slips, COUNTER, PACE, breaksWindup, block, canAct, recover, spend, clearLine, clearShot, comboStep, drink, findPath, canReach, foeIntent, routeToward, smoothPath, struck, throughGuard, useIsland } from "../src/index.ts";
 
 const goblin = FOES.torch!;
 const home = { col: 10, row: 10 };
@@ -98,17 +98,14 @@ describe("stamina", () => {
   });
 
   it("costs more for a slower blade, so no weapon wins on damage a bar", () => {
-    const perPoint = (cls: "warrior" | "lancer", weapon?: string) => {
+    const perPoint = (weapon?: string) => {
       const owned = new Set(weapon ? [weapon] : []);
       const worn = { charms: [], weapon };
-      return kit(owned, NO_LEVELS, cls, worn).attack / swingCost(cls, worn, owned);
+      return kit(owned, NO_LEVELS, worn).attack / swingCost(worn, owned);
     };
-    const plain = perPoint("warrior");
-    for (const weapon of [undefined, "Watch Hanger", "Bearded Axe", "Rampart Bill"]) expect(Math.abs(perPoint("warrior", weapon) / plain - 1)).toBeLessThan(0.1);
-    expect(Math.abs(perPoint("lancer") / plain - 1)).toBeLessThan(0.1);
-    expect(swingCost("warrior")).toBe(STAMINA.swing);
-    expect(swingCost("archer")).toBe(STAMINA.swing);
-    expect(swingCost("monk")).toBe(STAMINA.swing);
+    const plain = perPoint();
+    for (const weapon of [undefined, "Watch Hanger", "Bearded Axe", "Rampart Bill"]) expect(Math.abs(perPoint(weapon) / plain - 1)).toBeLessThan(0.1);
+    expect(swingCost()).toBe(STAMINA.swing);
   });
 
   it("is slipped only by a roll pressed as it lands", () => {
@@ -152,7 +149,7 @@ describe("the merchants' goods", () => {
   });
 
   it("add up: the edges on each other, both shards an ember each, an old save's Ember Shard by its name", () => {
-    const all = kit(new Set(Object.keys(ITEMS).filter((k) => ![...GIFTS, ...LENT].includes(k as keyof typeof ITEMS))), NO_LEVELS, "warrior", { charms: ["The Thrown Coin", "Stilled Bell", "Wheel Cog"] });
+    const all = kit(new Set(Object.keys(ITEMS).filter((k) => ![...GIFTS, ...LENT].includes(k as keyof typeof ITEMS))), NO_LEVELS, { charms: ["The Thrown Coin", "Stilled Bell", "Wheel Cog"] });
     expect(all).toMatchObject({ hp: 210, attack: 26, flasks: HERO.flasks + 4, flask: 85, stamina: STAMINA.max + 20 });
     expect(all.block).toBeCloseTo(0.6);
     expect(all.greed).toBeCloseTo(1.9);
@@ -168,16 +165,11 @@ describe("the merchants' goods", () => {
     expect(toggleWorn(worn, "Gull-Picked Purse")).toBe(worn);
     expect(toggleWorn(worn, "Tinder Tin").charms).toEqual(["Drowned Locket", "Notched Whetstone"]);
     expect(toggleWorn(worn, "Watch Hanger").weapon).toBe("Watch Hanger");
-    const k = kit(owned, NO_LEVELS, "warrior", worn);
+    const k = kit(owned, NO_LEVELS, worn);
     expect(k).toMatchObject({ hp: HERO.hp + 20 + 40, flasks: HERO.flasks + 1, reach: 2, weight: 0.3 });
     // The bill's 7, and strength's two and vigour's five at their shares, two a level.
     expect(k.attack).toBe(7 + Math.round((2 + 5 * 0.25) * LEVEL_UP.attack) + 2);
     expect(k.swing).toBeCloseTo(kit(new Set()).swing * 1.2);
-  });
-
-  it("leave a bow or a prayer as it is, whatever weapon is worn", () => {
-    const worn = { charms: [], weapon: "Bearded Axe" };
-    expect(kit(new Set(["Bearded Axe"]), NO_LEVELS, "archer", worn)).toEqual(kit(new Set(), NO_LEVELS, "archer"));
   });
 
   it("slow a heavy coat's breath", () => {
@@ -276,35 +268,30 @@ describe("levelling at a bonfire", () => {
     expect(killXp(FOES.torch!)).toBe(FOES.torch!.gold * 2);
   });
 
-  it("starts every class at level one on twenty attribute levels, each its own spread", () => {
-    const sums = Object.values(CLASSES).map((c) => Object.values(c.start).reduce((a, b) => a + b, 0));
-    expect(sums.every((n) => n === 20)).toBe(true);
+  it("starts at level one, and grows attack only with what the weapon scales with", () => {
     expect(heroLevel(NO_LEVELS)).toBe(1);
-    expect(kit(new Set(), NO_LEVELS, "lancer").hp).toBeGreaterThan(kit(new Set(), NO_LEVELS, "monk").hp);
+    expect(kit(new Set(), lv({ strength: 4 })).attack).toBe(HERO.attack + 8);
+    expect(kit(new Set(), lv({ warmth: 5 })).attack).toBe(HERO.attack);
   });
 
-  it("grows a class's attack only with the attributes it scales with", () => {
-    const start = (cls: keyof typeof CLASSES) => kit(new Set(), NO_LEVELS, cls).attack;
-    expect(kit(new Set(), lv({ intelligence: 5 }), "warrior").attack).toBe(start("warrior"));
-    expect(kit(new Set(), lv({ intelligence: 4 }), "monk").attack).toBe(start("monk") + 6);
-    expect(kit(new Set(), lv({ agility: 3 }), "archer").attack).toBe(start("archer") + 6);
+  it("gives back the points a save spent on an attribute since taken out", () => {
+    expect(heroLevel(savedLevels({ vigour: 2, intelligence: 5 }))).toBe(3);
   });
 
   it("quickens the swing and the roll with agility, never past the floor", () => {
     const quick = kit(new Set(), lv({ agility: 10 }));
     expect(quick.swing).toBeCloseTo(0.82);
     expect(quick.roll).toBe(17);
-    expect(swingWait(3, "warrior", quick.swing)).toBeCloseTo(HERO.every * 0.82);
+    expect(swingWait(3, quick.swing)).toBeCloseTo(HERO.every * 0.82);
     const quickest = kit(new Set(), lv({ agility: 99 }));
     expect([quickest.swing, quickest.roll]).toEqual([0.7, 12]);
   });
 
-  it("swings heavy only with blade and shield: twice the blow, dearer in stamina, slower", () => {
-    expect((Object.keys(CLASSES) as (keyof typeof CLASSES)[]).filter(canHeavy)).toEqual(["warrior", "lancer"]);
+  it("swings heavy at twice the blow, dearer in stamina, slower", () => {
     expect(heavyBlow(12)).toBe(24);
     expect(heavyCost(18)).toBeGreaterThan(18);
-    expect(heavyWait("warrior")).toBeGreaterThan(swingWait(3, "warrior"));
-    expect(heavyWait("warrior", 0.8)).toBeCloseTo(heavyWait("warrior") * 0.8);
+    expect(heavyWait()).toBeGreaterThan(swingWait(3));
+    expect(heavyWait(0.8)).toBeCloseTo(heavyWait() * 0.8);
   });
 
   it("gives half as much past the soft cap", () => {
@@ -434,21 +421,9 @@ describe("a boss's moves", () => {
   });
 });
 
-describe("the classes past the Warrior", () => {
-  it("leaves a guard only to the Warrior and the Lancer", () => {
-    expect(Object.entries(CLASSES).filter(([, c]) => c.shield).map(([k]) => k)).toEqual(["warrior", "lancer"]);
-  });
-
-  it("gives each one thing of its own", () => {
-    expect(CLASSES.lancer.knockAll).toBe(true);
-    expect(CLASSES.archer.pin).toBe(true);
-    expect(CLASSES.monk.mend).toBeGreaterThan(0);
-  });
-
-  it("lets only the bow and the prayer reach a flier", () => {
-    const bat = FOES.bat!;
-    expect(Object.entries(CLASSES).filter(([, c]) => canReach(c.reach, bat)).map(([k]) => k)).toEqual(["archer", "monk"]);
-  });
+it("keeps a flier out of a sword's reach, not a longer arm's", () => {
+  expect(canReach(kit(new Set()).reach, FOES.bat!)).toBe(false);
+  expect(canReach(2, FOES.bat!)).toBe(true);
 });
 
 describe("trade goods", () => {
@@ -466,27 +441,5 @@ describe("trade goods", () => {
     expect(lootDrop("spider", 0)).toBe("Spider Silk");
     expect(lootDrop("spider", LOOT["Spider Silk"].chance)).toBeUndefined();
     expect(lootDrop("minotaur", 0)).toBeUndefined();
-  });
-});
-
-describe("a drawn bow", () => {
-  const draw = CLASSES.archer.draw!;
-
-  it("is the archer's alone, with a fire arrow in place of a guard", () => {
-    expect(CLASSES.archer.shield).toBe(false);
-    expect(CLASSES.archer.fire).toBeDefined();
-    expect(kit(new Set(), NO_LEVELS, "archer").hp).toBeLessThan(kit(new Set(), NO_LEVELS, "warrior").hp);
-    expect(CLASSES.warrior.draw).toBeUndefined();
-  });
-
-  it("is a plain shot let go too soon", () => {
-    expect(drawn(draw, draw.least / 2)).toBe(0);
-    expect(drawnBlow(draw, 10, draw.least / 2)).toBe(10);
-  });
-
-  it("grows the blow with the draw, up to its most at full and no further", () => {
-    expect(drawnBlow(draw, 10, draw.full / 2)).toBeGreaterThan(10);
-    expect(drawnBlow(draw, 10, draw.full)).toBe(10 * draw.most);
-    expect(drawnBlow(draw, 10, draw.full * 3)).toBe(10 * draw.most);
   });
 });

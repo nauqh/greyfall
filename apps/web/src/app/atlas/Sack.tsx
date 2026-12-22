@@ -5,7 +5,7 @@ import type { SackView } from "../../game/AtlasScene";
 import { packUrl } from "../../game/art";
 import { ITEM_ICON } from "../../game/itemIcons";
 import { useTick } from "../sound";
-import { CLASS_ROWS } from "./Creation";
+import { CAPTAIN } from "./CreationScene";
 import { ItemIcon } from "./ItemIcon";
 import { STATS } from "./LevelUp";
 import { KeyHints } from "./SidePanel";
@@ -101,7 +101,6 @@ export function SackPage({ sack, area, onWear }: { sack: SackView; area: AreaId;
     </figure>
   );
   const name = sack.name ?? "The Wanderer";
-  const cls = CLASS_ROWS.find((c) => c.cls === sack.cls) ?? CLASS_ROWS[0]!;
   // Kept goods come first in the list, then the trade goods, each under its own head as Kingdom Come sorts its inventory.
   const kept = sack.items.filter((s) => s.count === undefined).length;
   const worth = sack.items.reduce((n, s) => n + (s.worth ?? 0) * (s.count ?? 0), 0);
@@ -170,7 +169,7 @@ export function SackPage({ sack, area, onWear }: { sack: SackView; area: AreaId;
           <header className="sackWho">
             {name}
             <small>
-              {cls.name}, level {sack.level}
+              Level {sack.level}
             </small>
             {hold && (
               <span className="sackHold" title={hold.off ? `${Math.round(hold.off * 100)}% off ${hold.name}'s prices` : `A stranger in ${hold.name}`}>
@@ -184,7 +183,7 @@ export function SackPage({ sack, area, onWear }: { sack: SackView; area: AreaId;
             <span
               className="sackFigure"
               aria-hidden="true"
-              style={{ backgroundImage: `url("${packUrl(cls.idle)}")`, backgroundSize: `${cls.frames * 192}px 192px`, "--frames": cls.frames } as CSSProperties}
+              style={{ backgroundImage: `url("${packUrl(CAPTAIN.sheet)}")`, backgroundSize: `${CAPTAIN.frames * 192}px 192px`, "--frames": CAPTAIN.frames } as CSSProperties}
             />
             {Array.from({ length: CHARM_SLOTS }, (_, i) => slot("charm", worn[i], `charm${i}`))}
           </div>
