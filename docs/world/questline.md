@@ -34,6 +34,7 @@ After Dark Souls, the wanderer never speaks. After The Witcher, a few talks end 
 | greyfallReached | arriving in Greyfall |
 | ladderDown | kicking the Ramparts Ladder down to the Burg |
 | hoistOpen | unbarring the Hoist from the Wheel Step |
+| oldQuayDown | dropping the Old Quay's plank from the Drowned Village |
 | bambooDead | Old Bamboo (kind `oldBamboo`) slain, raised on entering any area |
 | trollKey | the Ember Bull (kind `minotaur`) slain, raised on entering any area: the Ember Key |
 | hornedKey | the Barrow King (kind `barrowKing`) slain, raised on entering any area |
@@ -113,5 +114,6 @@ Side roads:
 | The Last Ledger | Greyfall | `wageOwed` | `tally.ledger`, `ledgerBurned` or `warlordDead` | the paymaster (`quill.first`); the season never paid (`quill.ledger`); Tally's account (`tally.ledger` or `ledgerBurned`) |
 | The Gallows Yard | Greyfall | `pennyFollows` | `penny.free` or `penny.mum` | where Penny went (`penny.penned`); the ropes on the yard (`warlordDead`); Penny once it is over (`penny.free` or `penny.mum`) |
 | The Northwood Bear (a contract) | Lanternport | taken at the Lane House (`northwoodBear.taken`) | `northwoodBear.paid` | its trail (`northwoodBear.trail`); the bear (`northwoodBear.fallen`); the gold at the Lane House (`northwoodBear.paid`) |
+| The Shallows Snake (a contract) | Stillmere | taken at the Lane House (`shallowsSnake.taken`) | `shallowsSnake.paid` | its trail (`shallowsSnake.trail`); the snake (`shallowsSnake.fallen`); the gold at the Lane House (`shallowsSnake.paid`) |
 
 Contracts sit in the same log as the folk's roads, after The Witcher 3: each taken one is a side road built from its notice (`contractQuest` in `quests.ts`), its facts the board's own (`noticeFacts` in `notices.ts`), one paragraph added for each clue read. Tracked, the compass points at the next clue, then the beast, then the Lane House door.

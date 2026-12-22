@@ -36,6 +36,7 @@ import {
   savedCell,
   districtOf,
   fireName,
+  FINDS,
   FOES,
   REST_CLEAR,
   BOSS_KITS,
@@ -1729,6 +1730,7 @@ export class AtlasScene extends Phaser.Scene {
       const lost = stored<Lost | null>(LOST, null);
       if (lost && this.onMap(lost.area)) this.dropGold(mapCell(lost.area, lost), lost.gold, { lost: true });
       for (const t of stored<Thrown[]>(THROWN, [])) if (this.onMap(t.area)) this.dropItem(mapCell(t.area, t), t.item);
+      for (const f of FINDS) if (this.onMap(f.area) && !remembered(BOUGHT).has(f.item)) this.layFind(mapCell(f.area, f.at), f.item);
       for (const { boss } of local.arenas ?? []) {
         const at = local.bosses.find((b) => local.dwellers.some((d) => d.kind === boss && Math.abs(d.col - b.col) + Math.abs(d.row - b.row) < 2)) ?? local.bosses[0];
         if (dropName(boss) && remembered(SLAIN).has(boss) && !remembered(KEYS).has(boss) && at) this.dropKey(at, boss);
@@ -2949,6 +2951,16 @@ export class AtlasScene extends Phaser.Scene {
     return s;
   }
 
+  /** A good lying where the land left it, as its own picture over a pale glow that shows from a way off. */
+  private layFind(at: Cell, item: ItemName): void {
+    const [x, y] = [(at.col + 0.5) * CELL, (at.row + 0.6) * CELL];
+    const s = this.add.image(x, y, "icons", (ITEM_ICON[item].y / 32) * 16 + ITEM_ICON[item].x / 32).setScale(1.3).setDepth(standing(y) - 1);
+    const glow = this.add.image(x, y - 4, "glow").setBlendMode(Phaser.BlendModes.ADD).setTint(0x7fb0ff).setAlpha(0.6).setScale(0.8).setDepth(DEPTH.clouds - 2);
+    this.tweens.add({ targets: glow, alpha: 0.95, duration: 900, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+    s.once(Phaser.GameObjects.Events.DESTROY, () => glow.destroy());
+    this.piles.push({ at: { ...at }, gold: 0, item, s });
+  }
+
   /** One of the folk throws a good to land on bare ground two tiles from the captain, away from them and off any fire. */
   private throwDown(f: Folk, item: ItemName): void {
     const hero = this.hero!;
@@ -3548,24 +3560,25 @@ export class AtlasScene extends Phaser.Scene {
   /** The taken contracts' trails in this area, each clue read so far and the next, and a beast whose trail is read at
    *  its den. Laid on arriving, on resting, and as each clue is read. */
   private placeContracts(): void {
-    const area = this.local?.area;
     const done = noticed();
     for (const n of NOTICES) {
       const c = n.contract;
-      if (!c || n.area !== area) continue;
+      if (!c || !this.onMap(n.area)) continue;
       const read = done[readKey(n)] as number | undefined;
       if (read === undefined) continue;
       const shown = clueShown(n, read) ?? (stateOf(n, done) === "taken" ? c.clues.length - 1 : -1);
       for (let i = 0; i <= shown; i++) {
         const clue = c.clues[i]!;
         if (this.clues.has(clue.text)) continue;
-        const note = { at: this.standNear(clue.at) ?? clue.at, text: clue.text };
+        const spot = mapCell(n.area, clue.at);
+        const note = { at: this.standNear(spot) ?? spot, text: clue.text };
         this.clues.set(clue.text, { notice: n, i, note });
         this.notes.push(note);
         this.addNote(note);
       }
       if (beastOut(n, read, done[n.id]) && !this.foes.some((f) => !f.dead && f.contract === n.id)) {
-        const at = this.standNear(c.beast.at) ?? c.beast.at;
+        const den = mapCell(n.area, c.beast.at);
+        const at = this.standNear(den) ?? den;
         this.addFoe({ kind: n.kind, col: at.col, row: at.row, scale: c.beast.scale }, false, c.beast.stats);
         this.foes.at(-1)!.contract = n.id;
       }
@@ -3586,8 +3599,8 @@ export class AtlasScene extends Phaser.Scene {
     const state = stateOf(n, done);
     if (state === "fallen") return this.local?.area === LANE_HOUSE.area ? LANE_HOUSE.at : null;
     const next = clueShown(n, read);
-    if (next !== null) return [...this.clues.values()].find((c) => c.notice === n && c.i === next)?.note.at ?? n.contract.clues[next]!.at;
-    return this.foes.find((f) => !f.dead && f.contract === n.id)?.at ?? n.contract.beast.at;
+    if (next !== null) return [...this.clues.values()].find((c) => c.notice === n && c.i === next)?.note.at ?? mapCell(n.area, n.contract.clues[next]!.at);
+    return this.foes.find((f) => !f.dead && f.contract === n.id)?.at ?? mapCell(n.area, n.contract.beast.at);
   }
 
   /** A contract's clue read: the next laid, or with the last, the beast at its den. */

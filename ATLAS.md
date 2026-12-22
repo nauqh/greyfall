@@ -259,6 +259,10 @@ the way. Bosses keep their own numbers (`AREA_WEIGHT` in
     lands 30% more of every blow (yours, not the band's) on one family.
     Pitch Oil (goblins) from Brenna, Hunter's Oil (beasts) from Mags, Grave
     Oil (the dead) from Jory, Salt Oil (the Grey's own) from Nim.
+- **Finds**, after the Souls games: one good lies in each land from
+  Emberwood on, watched by a foe and marked by a pale glow. E picks
+  it up, once; none is ever sold. The list is `FINDS` in
+  `packages/engine/src/finds.ts`.
 - **Standing** in a hold rises with what is done for it, after Kingdom
   Come: Stranger, Known, Trusted, Honoured. Lanternport weighs its keepers
   felled (the Rampart Boar, the Stone Warden, the Ember Bull, the

@@ -36,6 +36,24 @@ it.each(["saltreach", "crags", "greyfall"] as const)("walks the joined surface f
   }
 });
 
+it("opens the Old Quay from the Drowned Village only, and halves the walk to the Warren", () => {
+  const m = areaMap("fen");
+  useIsland(m.island);
+  const [quay] = m.locks!;
+  const steps = (shut: Set<number>) => {
+    const far = new Map([[cellKey(m.fires[0]!), 0]]);
+    const q: Cell[] = [m.fires[0]!];
+    for (const c of q) for (const n of stepsFrom(c)) if (!far.has(cellKey(n)) && !shut.has(cellKey(n))) far.set(cellKey(n), far.get(cellKey(c))! + 1), q.push(n);
+    return far;
+  };
+  const solid = blockedCells(m);
+  const shut = steps(new Set([...solid, ...quay!.cells.map(cellKey)]));
+  const open = steps(solid);
+  const warren = cellKey(m.fires[2]!);
+  expect(shut.get(cellKey(quay!.from!))).toBeGreaterThan(100);
+  expect(open.get(warren)! * 2).toBeLessThan(shut.get(warren)!);
+});
+
 it("requires the timber bridge to walk from Stiltwater to Stillmere", () => {
   const m = playMap("saltreach");
   useIsland(m.island);

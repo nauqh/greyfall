@@ -135,6 +135,30 @@ export const NOTICES: Notice[] = [
     kind: "gnoll",
     count: 3,
   },
+  {
+    id: "shallowsSnake",
+    title: "The Shallows Snake",
+    from: "The eel boats",
+    text: "Three eel boats went out on the Shallows in Stillmere and drifted back empty, their nets bitten through. The boats will not go out again until it is dead. The first of them lies on the shingle at the Causeway Landing.",
+    reward: 400,
+    area: "fen",
+    kind: "snake",
+    count: 1,
+    contract: {
+      quarry: "the snake",
+      clues: [
+        { at: { col: 32, row: 21 }, text: "An eel boat, its side stove in from under the water. Something was dragged off it over the shingle. The drag goes back into the reeds, east, toward the Shallows." },
+        { at: { col: 62, row: 17 }, text: "Eel baskets bitten open, and the eels still in them. It did not come here for eels. The reeds are pressed flat southwest, toward the old village." },
+        { at: { col: 34, row: 45 }, text: "A shed skin in the lane, longer than the house it lies against. The scales turn a light cut; put your whole weight behind it. The mud is still moving, east along the lane." },
+      ],
+      beast: {
+        at: { col: 44, row: 50 },
+        scale: 1.9,
+        stats: { hp: 520, attack: 30, every: 2, windup: 0.7, parry: 0.16, poise: true, aggro: 7, leash: 12, speed: 2.6, gold: 90, hide: 0.4 },
+      },
+      after: "The eel boats paid, and went out again the same week. There was no eel in the snake's belly, only net floats and a boot. The springs it was hatched in have been cold for years, and the snake was warm.",
+    },
+  },
 ];
 
 /** The board's notes sit two to a row. */

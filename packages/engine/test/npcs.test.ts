@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { footprint } from "../src/atlas.ts";
-import { GIFTS, ITEMS, areaMap, findPath, isWalkable, onOffer, useIsland } from "../src/index.ts";
+import { FINDS, GIFTS, ITEMS, areaMap, findPath, isWalkable, onOffer, useIsland } from "../src/index.ts";
 import { NPCS, chosenDeed, nextTalk, talkKey, whereabouts, type Npc, type WorldFlag } from "../src/npcs.ts";
 
 const ferrow = NPCS.find((n) => n.id === "ferrow")!;
@@ -36,11 +36,11 @@ describe("talking", () => {
 });
 
 describe("the merchants", () => {
-  it("sell or give every good but the gifts, each sold by one merchant only, and none on the Ramparts", () => {
+  it("sell or give every good but the gifts and the finds, each sold by one merchant only, and none on the Ramparts", () => {
     const sold = NPCS.flatMap((n) => (n.shop?.stock ?? []).map((s) => s.item));
     const given = NPCS.flatMap((n) => stations(n).flatMap((s) => (s.talks ?? []).flatMap((t) => [t.gives, t.throws].filter((i) => i !== undefined))));
     expect(new Set(sold).size).toBe(sold.length);
-    expect([...new Set([...sold, ...given, ...GIFTS])].sort()).toEqual(Object.keys(ITEMS).sort());
+    expect([...new Set([...sold, ...given, ...GIFTS, ...FINDS.map((f) => f.item)])].sort()).toEqual(Object.keys(ITEMS).sort());
   });
 });
 

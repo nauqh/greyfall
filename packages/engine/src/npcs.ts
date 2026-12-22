@@ -42,6 +42,8 @@ export type WorldFlag =
   // Unbarred from the Graves' crest: the stair off its south-west corner toward the fire square.
   | "coffinStairOpen"
   | "drawnPlankDown"
+  // Dropped from the Drowned Village: the plank from its quay to the Causeway Landing.
+  | "oldQuayDown"
   // Sounded from Warren Hill: the goblins roll the boulders off the Cinder Ford's bridge.
   | "rockpileDown"
   | "hoistOpen"

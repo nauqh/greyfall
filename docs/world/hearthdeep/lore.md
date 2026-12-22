@@ -31,7 +31,7 @@ Stillmere, the one way back up.
 | The North Shore | A beach under the stair. | The lake's turtles hauled out and walking it. |
 | The Stone Grove | Trees that grew in the warmth. | Stone, and lizards rooting among it. |
 | The West Shallows | Nobody's. | Snakes at the edge. |
-| Pilgrims' Rest | The Pilgrims came down to kneel by the warm water. | The Pilgrims, kneeling yet. |
+| Pilgrims' Rest | The Pilgrims came down to kneel by the warm water. | The Pilgrims, kneeling yet, under their shrine on its knoll. |
 | Sinkhole Landing | Where the fen's water fell in. | The dead that fell with it. |
 | The lake | The Hearth burns under it. | Fish and sharks in the still water. |
 | The Shell Isle | The Shell Below came down for the warmth. | The sleeper, and its young in the shallows. |

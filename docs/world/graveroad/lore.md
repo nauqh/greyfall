@@ -27,9 +27,9 @@ well. The Sinking Stair goes down past her, deeper still, toward the Hearth.
 | --- | --- | --- |
 | Cistern Mouth | Where the Dig broke through. | A fire at the tunnel's end. |
 | The Great Barrow | The old kings laid in rows. | The kings' dead, their guard standing. |
-| The Ossuary Galleries | The common dead laid down the gallery. | The dead in their rows, and their keeper. |
+| The Ossuary Galleries | The common dead laid down the gallery. | The dead in their rows, and their keeper on the gallery over them. |
 | The Drowned Graves | Graves, before Stillmere's water seeped down. | A shrine on the shore, snakes at the edge, fish over the graves. |
-| Robbers' Camp | Tobin's brother set it up to dig the kings' gold. | The robbers round their fire with their haul. |
+| Robbers' Camp | Tobin's brother set it up to dig the kings' gold. | The robbers round their fire with their haul, and the cut they dug through to the kings' lower road. |
 | The Collapsed Hall | A hall, until the roof came down. | Gnolls nesting in the rubble. |
 | The Weaver's Web | The deepest cave. | The Weaver and her brood. |
 

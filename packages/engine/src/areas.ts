@@ -4451,6 +4451,11 @@ function deeps(): AreaMap {
   ] as const) passage(t, rng, "deeps", way);
   tunnel(t, [[38, 86], [38, 94]]);
 
+  // The robbers' own cut, dug from their camp through to the kings' lower road.
+  burrow(t, "deeps", [[12, 66], [19, 69], [25, 66], [31, 66]], 1.6);
+
+  // The Ossuary's keeper stands on a gallery over the rows.
+  t.shape(2, 66, 37, 4, 2.6, 0.3, "Ossuary Galleries");
   // The Great Barrow: a tomb in two steps, the lift on its crown, a stair at each front corner of each.
   t.shape(2, 44, 16, 12, 6, 0.5, "The Great Barrow");
   t.shape(3, 46, 13, 6, 3, 0.4, "The Great Barrow");
@@ -4483,7 +4488,7 @@ function deeps(): AreaMap {
   for (const [c, r] of [[63, 34], [69, 34], [63, 44], [69, 44]] as const) prop("skullSpike", c, r);
   for (const r of [36, 39, 42]) for (const c of [62, 65, 68, 71]) prop("bones", c, r);
   crowd(t, rng, "skull", { col: 66, row: 41 }, 3, 3);
-  who("skullGuard", 66, 46);
+  who("skullGuard", 66, 37);
 
   // The Drowned Graves: the shrine on the shore, its graves running down into the water, snakes at the water's edge.
   prop("tower", 20, 44, purple);
@@ -4500,6 +4505,9 @@ function deeps(): AreaMap {
   for (const [c, r] of [[5, 63], [11, 66]] as const) prop("goldStone", c, r);
   prop("meat", 10, 62);
   crowd(t, rng, "thief", { col: 8, row: 64 }, 2, 2);
+  prop("tools", 17, 67);
+  prop("goldStone", 21, 70);
+  prop("woodPile", 26, 67);
 
   // The Collapsed Hall: the roof come down, and what nests in the rubble.
   prop("cave", 62, 61);
@@ -4592,7 +4600,8 @@ function hollow(): AreaMap {
   for (const [c, r] of [[18, 28], [21, 29], [20, 33]] as const) who("spider", c, r, { to: { col: c + 1, row: r + 1 } });
   for (const [c, r] of [[62, 18], [74, 17]] as const) who("bat", c, r, { to: { col: c + 4, row: r + 1 } });
 
-  // Pilgrims' Rest: those come down to pray to what sleeps here, their shrine on the east shore.
+  // Pilgrims' Rest: those come down to pray to what sleeps here, their shrine on a knoll over the east shore.
+  t.shape(2, 95, 39, 4.5, 3, 0.3, "Pilgrims' Rest");
   prop("monastery", 95, 40, purple);
   t.fires.push({ col: 90, row: 46 });
   crowd(t, rng, "monk", { col: 92, row: 44 }, 2, 3, purple);
@@ -4977,8 +4986,12 @@ function fen(): AreaMap {
     { k: 3, a: 3.5 * Math.PI, east: true },
   ];
   const heart = (c: number, r: number) => Math.hypot(c - cx, (r - cy) * 1.3) < 9;
+  /** Ground drawn by hand over the coil: its tier, and the district it belongs to. */
+  const drawn = new Map<string, { tier: number; quarter: number }>();
   /** The tier a tile of the coil belongs to, 0 to 3; the mound on the heart is the fifth height. */
   const tierAt = (c: number, r: number): number => {
+    const own = drawn.get(`${c},${r}`);
+    if (own) return own.tier;
     if (heart(c, r)) return 3;
     for (const st of steps) {
       const p = coil.find((q) => q.a >= st.a)!;
@@ -5011,6 +5024,53 @@ function fen(): AreaMap {
     t.grid.forEach((line, r) => line.forEach((ch, c) => ch === "~" && (c < 11 || r < 7) && shoal(c, r) > grow && beside(c, r, ".") && bank.push([c, r])));
     for (const [c, r] of bank) t.put(c, r, ".");
   }
+  /** Rows of "." "#" "^" ground and "~" water from `x0`, `y0`; a space leaves what is there. */
+  const draw = (x0: number, y0: number, quarter: number, rows: readonly string[]) => rows.forEach((line, dr) => [...line].forEach((ch, dc) => {
+    const [c, r] = [x0 + dc, y0 + dr];
+    if (ch === "~") return t.pond(c, r, 1, 1);
+    if (ch === " ") return;
+    t.ground("fen", c, r, 1, 1);
+    drawn.set(`${c},${r}`, { tier: ".#^".indexOf(ch), quarter });
+  }));
+  // The Old Quay: the drowned street's landing, two steps down to the water across from the militia's fire. Its plank
+  // drops from this side only, and then the way in is a short one.
+  draw(21, 29, 2, [
+    "~~~####^",
+    "...####^",
+    "...####^",
+    "...####^",
+    "~..####^",
+    "~....##^",
+    "~~...##^",
+    "~~~....^",
+  ]);
+  // The Cold Springs, off the Shallows by duckboards: the pools the fenfolk laid in while the water came up warm.
+  draw(55, 46, 1, [
+    "  #......",
+    " ##.....~",
+    "###....~~",
+    "~~....~~~",
+  ]);
+  draw(46, 52, 5, [
+    "~~~~~~~~~~~~....~~~~~~",
+    "~~~####~~.........~~~~",
+    "~########...~~.....~~~",
+    "~########..~~~......~~",
+    "~~#######..~~........~",
+    "~~~######........~~..~",
+    "~~~~............~~~..~",
+    "~~~~~~~..........~~~~~",
+  ]);
+  draw(19, 30, 0, ["..", ".."]);
+  draw(59, 50, 1, ["..", ".."]);
+  t.bridge({ col: 21, row: 31 }, { col: 18, row: 31 });
+  t.bridge({ col: 60, row: 49 }, { col: 60, row: 52 });
+  const decks: AreaMap["decks"] = [
+    ...[19, 20].flatMap((col) => [30, 31].map((row) => ({ col, row, planks: "east" as const }))),
+    ...[50, 51].flatMap((row) => [59, 60].map((col) => ({ col, row, planks: "north" as const }))),
+  ];
+  // A height with one stair drawn finds none of its own, so the way up to the Shallows is drawn with them.
+  for (const [level, col, row, side] of [[2, 46, 11, "L"], [2, 58, 47, "R"], [2, 55, 57, "R"], [3, 27, 31, "L"]] as const) t.stair(level, col, row, side);
   const tierNames = ["Causeway Landing", "Eel Shallows", "The Drowned Village", "Lizard Warren"];
   for (let k = 1; k <= 3; k++) {
     const keys = new Set<string>();
@@ -5085,12 +5145,23 @@ function fen(): AreaMap {
 
   // The Drowned Village: the fen's old village, left as the water rose. Its houses still line both sides of the old
   // street, no fire lit, the drowned walking the lane; at its far end the reed has closed over it, snakes in the reed.
-  for (const [turns, out, art] of [[0.82, 2, "house1"], [0.86, -2, "house2"], [0.9, 2, "house3"], [0.94, -2, "house1"], [0.98, 2, "house2"]] as const) prop(art, ...spot(turns, 0, out), purple);
+  for (const [turns, out, art] of [[0.82, 2, "house1"], [0.86, -2, "house2"], [1.03, -2, "house3"], [0.94, -2, "house1"], [0.98, 2, "house2"]] as const) prop(art, ...spot(turns, 0, out), purple);
   for (const turns of [0.84, 0.96]) prop("deadTree", ...spot(turns, 0, -3.5), { scale: 0.6 });
   prop("bones", ...spot(0.92, 0, 0));
   who("skull", ...spot(0.83, 0, 0), { to: to(spot(0.95, 0, 0)) });
   who("skull", ...spot(0.9, 2, 0));
   for (const turns of [1.08, 1.16]) who("snake", ...spot(turns, 0, -1));
+
+  prop("boat", 20, 34, {});
+  prop("woodPile", 23, 30);
+
+  // The Cold Springs: no eggs in the pools now. The fenfolk sit by them yet, and one keeps the rock over them.
+  for (const [c, r] of [[57, 53], [63, 55], [60, 58], [66, 58]] as const) prop("bush", c, r);
+  for (const [c, r] of [[48, 54], [65, 56]] as const) prop("deadTree", c, r, { scale: 0.6 });
+  prop("bones", 53, 55);
+  who("lizard", 60, 56);
+  who("lizard", 56, 54);
+  who("lizard", 53, 56, { to: { col: 50, row: 56 } });
 
   // Lizard Warren: the lizard-folk guard the last turn for the chapel. A line of stakes at the top of the stair
   // warns the way off; past it their huts ring a fire, the kills and the bones round it, the shaman at its side.
@@ -5141,13 +5212,15 @@ function fen(): AreaMap {
     { name: "The Drowned Village", at: on(1.0), palette: [3], dress: "fen", decor: 2.5 },
     { name: "Lizard Warren", at: on(1.45), palette: [2], dress: "fen", decor: 2.5 },
     { name: "The Chapel Mound", at: { col: cx, row: cy + 6 }, palette: [2], dress: "fen", decor: 1.5 },
+    { name: "The Cold Springs", at: { col: 60, row: 57 }, palette: [4], dress: "fen", decor: 2.5 },
   ];
+  const locks = [{ name: "The Old Quay", cells: [30, 31].map((row) => ({ col: 20, row })), flag: "oldQuayDown", from: { col: 22, row: 33 } }];
   const tier = t.finish({}, [{ col: 6, row: cy }]);
   // Colour follows the tiers: each district one height of the climb.
   const districtAt = tier.areaAt.map((line, r) =>
-    [...line].map((ch, c) => (ch === "-" ? "-" : "5()".includes(tier.island.rows[r]![c]!) || (heart(c, r) && Math.hypot(c - cx, (r - cy + 1) * 1.6) < 6) ? "4" : String(tierAt(c, r)))).join(""),
+    [...line].map((ch, c) => (ch === "-" ? "-" : "5()".includes(tier.island.rows[r]![c]!) || (heart(c, r) && Math.hypot(c - cx, (r - cy + 1) * 1.6) < 6) ? "4" : String(drawn.get(`${c},${r}`)?.quarter ?? tierAt(c, r)))).join(""),
   );
-  return { ...tier, area: "fen", entry: { col: 6, row: cy }, exits, districts, districtAt, decks: [], notes: [{ at: { col: cx, row: cy + 6 }, text: "Keep the eggs dry. Keep the water going down. Soon everything rests." }] };
+  return { ...tier, area: "fen", entry: { col: 6, row: cy }, exits, districts, districtAt, decks, locks, notes: [{ at: { col: cx, row: cy + 6 }, text: "Keep the eggs dry. Keep the water going down. Soon everything rests." }] };
 }
 
 function saltreach(): AreaMap {

@@ -32,6 +32,8 @@ The Shell Stair goes down from the fen to Hearthdeep, shut from above.
 | The Barrow Rise | The fen buried the moor's dead beside the Barrow Path. | The dead, up and walking the rows. |
 | Eel Shallows | The fishers' stilt village. | Gutters at their huts, a hull mended, the catch walked out to the militia's landing. |
 | The Drowned Village | The fen's old village on the causeway. | The drowned in the lane, snakes in the reed. |
+| The Old Quay | The village's landing, two steps down off the street. | A boat nobody came back for, and the plank drawn up on the village side (`oldQuayDown`): dropped, it is the short way in from the Causeway Landing. |
+| The Cold Springs | The fenfolk laid in the pools while the water came up warm. | Fenfolk sitting by pools with no eggs in them, one keeping the rock above, a fisher's eel-skin coat behind it. |
 | Lizard Warren | The fenfolk's warren. | The fenfolk round their fire, on guard for the chapel. |
 | The Chapel Mound | The Stilled built their chapel over the sinkhole. | Sisters and fenfolk carrying water from the edge down to the sinkhole. |
 

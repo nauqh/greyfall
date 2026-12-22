@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { areaMap, findPath, isWalkable, mapCell, playMap, tileDistance, useIsland } from "../src/index.ts";
 import { beastOut, clueShown, NOTICES, noticeFacts, noticeState, stepNotice } from "../src/notices.ts";
 
 // Four notes, two to a row.
@@ -54,6 +55,20 @@ describe("a contract", () => {
 
   it("takes a hide a plain swing barely bites", () => {
     expect(bear.contract!.beast.stats.hide).toBeLessThan(1);
+  });
+
+  it.each(NOTICES.filter((n) => n.contract).map((n) => [n.id, n] as const))("lays the trail of %s, and its den, by ground the captain can walk to", (_, n) => {
+    const spots = [...n.contract!.clues.map((c) => c.at), n.contract!.beast.at];
+    const own = areaMap(n.area);
+    const world = playMap(n.area);
+    for (const [m, place] of [[own, (c) => c], [world, (c) => mapCell(n.area, c)]] as [typeof own, (c: { col: number; row: number }) => { col: number; row: number }][]) {
+      useIsland(m.island);
+      for (const at of spots.map(place)) {
+        const ground = [-1, 0, 1].flatMap((dr) => [-1, 0, 1].map((dc) => ({ col: at.col + dc, row: at.row + dr }))).filter((c) => isWalkable(c.col, c.row));
+        expect(ground.some((c) => findPath(m.entry, c)), `${at.col},${at.row}`).toBe(true);
+        expect(m.fires.every((f) => tileDistance(f, at) > 1)).toBe(true);
+      }
+    }
   });
 });
 
