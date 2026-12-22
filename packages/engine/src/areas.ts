@@ -1099,9 +1099,10 @@ function keepArea(): AreaMap {
   for (const [c, r] of [[51, 28], [51, 31], [41, 27], [41, 30], [27, 25], [31, 25]] as const) prop("sconce", c, r);
   // The Stable Yard sunk by the gate, empty since the horses rode for Kingsrest: the stalls in a row, the pen, a boy
   // hauling hay from stall to stall for no horse.
-  [47, 50].forEach((c) => prop("house1", c, 34, wall));
-  t.fences.push({ col: 51, row: 32, w: 2, h: 2 });
-  who("pawn", 47, 32, { ...blue, act: "wood", to: { col: 52, row: 34 } });
+  prop("house1", 47, 34, wall);
+  t.fences.push({ col: 50, row: 33, w: 4, h: 4, gate: 1 });
+  prop("feedTrough", 52, 34, pinned);
+  who("pawn", 48, 36, { ...blue, act: "wood", to: { col: 51, row: 35 } });
   // The Smithy and the Armoury along the bailey's east side: the smith at his anvil, the arms carried round to the
   // barracks an armful at a time.
   prop("house1", 51, 20, wall);
@@ -1114,8 +1115,9 @@ function keepArea(): AreaMap {
   // The servants' houses in rows along the bailey's rims, wherever the castle's work left room for a door.
   for (const [c, r, art] of [[21, 28, "house3"], [24, 28, "house1"], [41, 29, "house2"], [44, 28, "house3"], [50, 12, "house1"], [56, 22, "house2"], [9, 7, "house3"], [10, 5, "house1"]] as const) prop(art, c, r, wall);
   // The steward's pen on the bailey's west side, a few sheep kept against the siege.
-  t.fences.push({ col: 6, row: 19, w: 4, h: 2 });
-  for (const [c, r] of [[7, 19], [8, 20]] as const) who("sheep", c, r);
+  t.fences.push({ col: 6, row: 18, w: 5, h: 4, gate: 2, gateW: 1 });
+  prop("feedTrough", 8, 19, pinned);
+  for (const [c, r] of [[7, 19], [9, 20]] as const) who("sheep", c, r);
   // The Chapel Close on its knoll: the Keep's chapel, its brother at the door, the steward's order nailed at the foot
   // of its stair where the household would read it.
   prop("monastery", 8, 14, wall);
@@ -1623,9 +1625,9 @@ function burg(): AreaMap {
     "TTT.....www^^4444444444444^^www####..............................^4444^^^wwwww^^44444444.TTT",
     "TTT.....^^^^{4444444444444}^^^^####..............................^4444}^^^^^^^^{44444444.TTT",
     "TTT...##^^^^^^^^^^^^^^^^^^^^^^^####..............................^^^^^^^^^^^^^^^^^^^^###.TTT",
-    "TTT...##^^^^^^^^^^^^^^^^^^^^^^^####..####....................####^^^^^^^^^^^^^^^^^^^^###.TTT",
-    "TTT...##^^^^^^^^^^^^^^^^^^^^^^^####.#######..........###.....####^^^^^^^^^^^^^^^^^^^^###.TTT",
-    "TTT...#[^^^^^^^^^^^^^^^^^^^^^^^]###.########......#######....###[^^^^^^^^^^^^^^^^^^^^]##.TTT",
+    "TTT...##^^^^^^^^^^^^^^^^^^^^^^^]###..####....................####^^^^^^^^^^^^^^^^^^^^###.TTT",
+    "TTT...##^^^^^^^^^^^^^^^^^^^########.#######..........###.....####^^^^^^^^^^^^^^^^^^^^###.TTT",
+    "TTT...#[^^^^^^^^^^^^^^^^^^^########.########......#######....###[^^^^^^^^^^^^^^^^^^^^]##.TTT",
     "TTT...###^^^^^#########^^^^#######..########.....#####################^^^^^^############.TTT",
     "TTT...###^^^^^]########^^^^#######.<########.....#####################^^^^^^############.TTT",
     "TTT...###.....#########....#######..########>...<########.############......############.TTT",
@@ -1700,10 +1702,11 @@ function burg(): AreaMap {
   // knoll, the watch on its crest over the creek. The Rookery: shanties packed onto ledges stacked up its mound, the
   // thieves in the hollow between them, the lookout on its crest.
   for (const [i, [c, r]] of ([[11, 52], [15, 52], [19, 52], [23, 52], [27, 52], [18, 56], [22, 56], [34, 49], [68, 52], [72, 52], [76, 52], [80, 52], [84, 52], [60, 56], [64, 56], [68, 56], [79, 56], [83, 56], [87, 56]] as const).entries()) prop(`house${(i % 3) + 1}`, c, r, home);
-  t.fences.push({ col: 29, row: 55, w: 5, h: 2, gate: 1 });
-  for (const [c, r] of [[30, 55], [32, 56]] as const) who("sheep", c, r);
+  t.fences.push({ col: 30, row: 53, w: 5, h: 4, gate: 1 });
+  prop("feedTrough", 32, 54, pinned);
+  for (const [c, r] of [[31, 55], [33, 55]] as const) who("sheep", c, r);
   grey(28, 56, { act: "knife" });
-  grey(30, 52, { act: "meat", returnAct: "gold", to: { col: 46, row: 49 } });
+  grey(28, 51, { act: "meat", returnAct: "gold", to: { col: 46, row: 49 } });
   prop("deadTree", 13, 54.4, { scale: 1.2, fixed: true });
   prop("tower", 16, 48, home);
   who("archer", 16, 48.25, { ...black, perch: 1.85 });
@@ -1995,8 +1998,26 @@ function harbour(): AreaMap {
   stamp(t, graves, 86, 39);
   // The hill names its district, so the Graves' colour runs to its edges rather than meeting Mine Hills' by distance.
   t.shapes.push({ level: 2, keys: new Set(graves.flatMap((l, r) => [...l].flatMap((ch, c) => (".~".includes(ch) ? [] : [`${86 + c},${39 + r}`])))), owner: "The Graves" });
-  // The knoll in West Fields.
-  t.shape(2, 16, 56, 6, 3.5, 0.45, "West Fields");
+  // West Fields steps down to the bay: the farmhouse on its knoll, the wheat on the terrace under it, the pastures at
+  // the foot, a way down at either end.
+  for (const [level, x0, y0, rows] of [[2, 4, 53, [
+    ".........#######.......",
+    "........##########.....",
+    ".......###########.....",
+    ".......############....",
+    "......#############....",
+    "....###############....",
+    "..###################..",
+    ".######################",
+    ".######################",
+    "#######################",
+    "#######################",
+    ".######################",
+    ".######################",
+    "..........#############",
+    "............###########",
+  ]], [3, 13, 54, ["..#####.", ".#######", "########", ".######."]]] as const) t.shapes.push({ level, keys: new Set(rows.flatMap((l, r) => [...l].flatMap((ch, c) => (ch === "#" ? [`${x0 + c},${y0 + r}`] : [])))), owner: "West Fields" });
+  for (const [c, r, side] of [[23, 57, "R"], [27, 67, "R"], [4, 65, "L"]] as const) t.stair(2, c, r, side);
   // The Lower Town is the title screen's island, its beach on the bay: the first thing seen from the fire.
   // Widened from the title's island to span the bowl from the fields to the bend where the coast turns south.
   const [X0, W] = [30, 39];
@@ -2327,12 +2348,15 @@ function harbour(): AreaMap {
   for (const [c, r] of [[9, 47], [11, 48], [10, 48]] as const) who("sheep", c, r);
   for (const [c, r] of [[16, 48], [17, 49]] as const) who("pig", c, r);
   // The pastures, fenced to the fields' own edges, the flocks grazing in them. Every pen on the farm is gated at its foot.
-  t.fences.push({ col: 4, row: 68, w: 10, h: 6, gate: 4 }, { col: 16, row: 68, w: 8, h: 5, gate: 3 });
-  t.fences.push({ col: 4, row: 61, w: 10, h: 5, gate: 4 }, { col: 16, row: 61, w: 10, h: 5, gate: 4 }, { col: 28, row: 61, w: 9, h: 5, gate: 3 });
+  t.fences.push({ col: 4, row: 68, w: 10, h: 6, gate: 4 }, { col: 15, row: 69, w: 8, h: 5, gate: 3 });
+  t.fences.push({ col: 6, row: 60, w: 8, h: 5, gate: 3 }, { col: 16, row: 61, w: 10, h: 5, gate: 4 }, { col: 28, row: 61, w: 9, h: 5, gate: 3 });
   for (const [c, r] of [[8, 71], [10, 70], [7, 72]] as const) who("sheep", c, r);
   butcher(t, 5, 70);
   butcher(t, 12, 72, true);
-  for (const [c, r] of [[18, 70], [20, 71], [21, 70]] as const) who("pig", c, r);
+  for (const [c, r] of [[18, 71], [20, 72], [21, 71]] as const) who("pig", c, r);
+  // Feed put out for the stock, and a hand hoeing each field.
+  for (const [c, r] of [[9, 69], [19, 70], [12, 47], [18, 48]] as const) prop("feedTrough", c, r, { fixed: true });
+  for (const [c, r] of [[8, 62], [22, 64], [31, 63]] as const) who("pawn", c, r, { ...blue, act: "pickaxe" });
   who("pawn", 26, 66, { ...blue, act: "meat", to: { col: 26, row: 60 } });
 
   // The Graves, after Firelink's graveyard on the slope behind the shrine: the path up from the point crosses the town's
@@ -2489,7 +2513,6 @@ function harbour(): AreaMap {
 
   // The fire square at the island's east foot, the hub: a lancer,
   // the shore street leaving it south.
-  t.fences.push({ col: 79, row: 47, w: 4, h: 3 });
   t.grove(80.5, 48, 0.8, 0.6, 1);
   who("lancer", 69, 45, blue);
 
@@ -2544,7 +2567,7 @@ function harbour(): AreaMap {
     { name: "West Fields", at: { col: 16, row: 60 }, palette: ramp, dress: "harbour", decor: 1 },
     // The fields and pastures, on the farm's own green (painted patches read as flat colour): the fields drawn in crop
     // rows, each fenced, a track between; unnamed, so no label sits on them.
-    ...([[4, 61, 10, 5, true], [16, 61, 10, 5, true], [28, 61, 9, 5, true], [4, 68, 10, 6, false], [16, 68, 8, 5, false]] as const).map(([x, y, w, h, crops]): District => ({ name: "", at: { col: x + (w >> 1), row: y + (h >> 1) }, palette: [3], dress: "harbour", decor: 0.4, crops, box: { x, y, w, h } })),
+    ...([[6, 60, 8, 5, true], [16, 61, 10, 5, true], [28, 61, 9, 5, true], [4, 68, 10, 6, false], [15, 69, 8, 5, false]] as const).map(([x, y, w, h, crops]): District => ({ name: "", at: { col: x + (w >> 1), row: y + (h >> 1) }, palette: [3], dress: "harbour", decor: 0.4, crops, box: { x, y, w, h } })),
     { name: "The Northwood", at: { col: 18, row: 30 }, levels: [1, 2, 3], palette: ramp, dress: "emberwood", decor: 1.5, groves: true },
     { name: "Mine Hills", at: { col: 95, row: 26 }, levels: [1, 2, 3, 4], palette: ramp, dress: "crags", decor: 2.5, trees: 0.06 },
     { name: "Lantern Point", at: { col: 97, row: 71 }, levels: [1, 2], palette: ramp, dress: "saltreach", decor: 1.5 },
@@ -2941,13 +2964,11 @@ function emberwood(): AreaMap {
   // The north grove's trees, laid early, would stand on the cutting and wall it into pockets: the stand replants them.
   for (let r = 0; r <= 27; r++) for (let c = 20; c <= 72; c++) if (stand(c, r) && t.at(c, r) === "T") t.put(c, r, ".");
   const floor = maze(t, makeRng("area:emberwood:maze"), rooms);
-  // The Postern stands in a clearing of its own, just past the crown's north lip.
-  const postern = (c: number, r: number): boolean => Math.hypot(c - 113, r - 52.5) <= 1.6;
   // The maze lays its lanes ruled; read through a warp, they bend.
   const [bendX, bendY] = [wavy("emberwood:bendx", 4), wavy("emberwood:bendy", 4)];
   const lane = (c: number, r: number): boolean => {
     const [x, y] = [Math.round(c + bendX(c, r) * 2.5), Math.round(r + bendY(c, r) * 2.5)];
-    return stand(x, y) ? ways.has(r * 128 + c) : floor(x, y) || postern(c, r);
+    return stand(x, y) ? ways.has(r * 128 + c) : floor(x, y);
   };
   // finish() clears a square round every prop, folk and road tile, and the maze cuts its lanes ruled: the trees stand
   // back from both by a wandering reach, so no clearing's edge runs straight.
@@ -3028,7 +3049,7 @@ function emberwood(): AreaMap {
   const tier = t.finish({}, [{ col: 40, row: 64 }], clearing);
   const exits: AreaExit[] = [
     { to: "harbour", name: "Ember Gate", kind: "gate", at: { col: 40, row: 70 }, opens: "emberGateOpen" },
-    { to: "burg", name: "The Postern", kind: "open", at: { col: 113, row: 53 }, arrive: { col: 113, row: 54 } },
+    { to: "burg", name: "The Postern", kind: "open", at: { col: 110, row: 55 } },
   ];
   const wood: AreaMap = { ...tier, area: "emberwood", entry: { col: 40, row: 64 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [...treetop, ...ashWalk], notes, locks };
   // The Ash Road runs on off the wood's north shore into the hollow, the fog where it comes out of the pines.
@@ -3400,9 +3421,10 @@ function crags(): AreaMap {
   lake(t, 14, 60, 3, 2);
   // The Terraces stand a step up off the spur, so their gold follows a cliff: as flat ground the colour met its neighbours in straight lines.
   for (const [x, y, rx, ry] of [[55, 74, 7, 3], [61, 76, 6, 3]] as const) t.shape(2, x, y, rx, ry, 0.7, "The Terraces");
-  t.fences.push({ col: 50, row: 73, w: 5, h: 3, gate: 2, gateW: 1 }, { col: 57, row: 73, w: 5, h: 3, gate: 2, gateW: 1 });
-  for (const [c, r] of [[51, 74], [53, 74]] as const) who("sheep", c, r);
-  for (const [c, r] of [[58, 74], [60, 74]] as const) who("pig", c, r);
+  t.fences.push({ col: 50, row: 72, w: 5, h: 4, gate: 2, gateW: 1 }, { col: 57, row: 72, w: 5, h: 4, gate: 2, gateW: 1 });
+  for (const c of [52, 59]) prop("feedTrough", c, 73, { fixed: true });
+  for (const [c, r] of [[51, 74], [53, 73]] as const) who("sheep", c, r);
+  for (const [c, r] of [[58, 73], [60, 74]] as const) who("pig", c, r);
   crowd(t, rng, "gnome", { col: 56, row: 77 }, 3, 2);
   // A mountain's foot, not a maze: rocky knolls with passes between, a bamboo thicket, scrub on the spur.
   const knolls = [[14, 34], [19, 57], [86, 70], [70, 76]] as const;
@@ -3930,6 +3952,14 @@ function gilded(): AreaMap {
   }
   t.road([26, 58], [31, 58], [42, 59], [48, 59], [58, 61], [60, 59], [68, 59], [71, 60], [80, 58]);
   t.road([88, 59], [95, 63]);
+  // The Fallen Quarter's broken span, up to the Sun Steps' foot: its planks drop from the ward's end only. The ward
+  // tipped as it fell, so the watch's shelf stands over one half and the observatory's mount over the other.
+  t.bridge({ col: 79, row: 47 }, { col: 79, row: 55 }, 2);
+  t.ground("gilded", 101, 61, 4, 4);
+  t.ground("gilded", 103, 62, 3, 2);
+  for (const [x0, y0, rows] of [[82, 54, [".####.", "######", "######", ".#####"]], [95, 59, [".####.", "######", "#######", ".######", "..####"]]] as const)
+    t.shapes.push({ level: 2, keys: new Set(rows.flatMap((l, r) => [...l].flatMap((ch, c) => (ch === "#" ? [`${x0 + c},${y0 + r}`] : [])))), owner: "The Fallen Quarter" });
+  for (const [c, r, side] of [[81, 56, "L"], [88, 57, "R"], [94, 61, "L"], [102, 62, "R"]] as const) t.stair(2, c, r, side);
 
   SUN_STEPS.forEach((line, i) => {
     const start = line.indexOf("#");
@@ -3970,8 +4000,9 @@ function gilded(): AreaMap {
   for (const [c, r] of [[29, 34], [34, 36], [39, 33], [27, 36]] as const) prop("goldStone", c, r);
   for (const [c, r] of [[32, 31], [24, 34]] as const) prop("meat", c, r);
   // The livestock pen at the market's edge: the city eats what it can keep on an isle.
-  t.fences.push({ col: 23, row: 39, w: 5, h: 3, gate: 2, gateW: 1 });
-  for (const c of [24, 26]) who("sheep", c, 40);
+  t.fences.push({ col: 23, row: 38, w: 5, h: 4, gate: 2, gateW: 1 });
+  prop("feedTrough", 25, 39, { fixed: true });
+  for (const [c, r] of [[24, 40], [26, 39]] as const) who("sheep", c, r);
   who("pawn", 29, 41, { ...gold, act: "knife" });
   t.fires.push({ col: 33, row: 33 });
   crowd(t, rng, "gnome", { col: 32, row: 34 }, 5, 6);
@@ -4017,16 +4048,19 @@ function gilded(): AreaMap {
   }
   for (const c of [43, 46]) prop("goldStone", c, 58);
   // The broken ward has no way across to the throne.
-  prop("tower", 84, 55, black);
+  prop("tower", 85, 55, black);
   prop("house3", 81, 58, black);
   prop("house2", 86, 61, black);
   prop("deadTree", 97, 61);
   prop("bones", 94, 63);
   prop("bones", 84, 57);
-  prop("stump", 86, 56);
+  prop("stump", 79, 58);
+  prop("goldStone", 87, 56);
+  who("skullGuard", 84, 56);
+  who("skull", 80, 57, { to: { col: 80, row: 61 } });
   prop("tools", 82, 60);
   prop("bones", 88, 60);
-  prop("goldStone", 99, 64);
+  prop("goldStone", 99, 66);
   who("imp", 84, 59, { to: { col: 87, row: 58 } });
   who("imp", 96, 64);
   who("skullGuard", 98, 63);
@@ -4127,7 +4161,11 @@ function gilded(): AreaMap {
   for (const [col, row] of [[37, 13], [41, 14], [38, 14], [40, 14], [61, 36], [69, 36]] as const)
     tier.props.push({ art: "skyFlowers", col, row });
   // The Gilded Span barred at the city's end until the Sentinel's Sun Key is carried: the Throne Isle is the far side of its hall.
-  const locks = [{ key: "sunSentinel", name: "The Gilded Span", cells: [{ col: 81, row: 33 }, { col: 81, row: 34 }] }];
+  const locks = [
+    { key: "sunSentinel", name: "The Gilded Span", cells: [{ col: 81, row: 33 }, { col: 81, row: 34 }] },
+    { name: "The Broken Span", cells: [{ col: 78, row: 51 }, { col: 79, row: 51 }], flag: "brokenSpanDown", from: { col: 79, row: 54 } },
+  ];
+  decks.push(...[49, 50, 51, 52, 53].flatMap((row) => [78, 79].map((col) => ({ col, row, planks: "north" as const }))));
   return seated({ ...tier, area: "gilded", entry: { col: 6, row: 36 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks, locks, notes: [{ at: { col: 32, row: 34 }, text: "The isles ride lower. Heap the gold in the Hall, and spend none." }] });
 }
 
@@ -5314,8 +5352,8 @@ function saltreach(): AreaMap {
 
   // The Saltworks: two fenced salt pans, each a shallow pond of seawater left to dry, fuel stacked for boiling,
   // the salt carried to the landing.
-  t.fences.push({ col: 63, row: 24, w: 4, h: 3 }, { col: 69, row: 24, w: 4, h: 3 });
-  for (const c of [64, 70]) t.pond(c, 25, 2, 1);
+  t.fences.push({ col: 63, row: 24, w: 5, h: 4 }, { col: 69, row: 24, w: 5, h: 4 });
+  for (const c of [64, 70]) t.pond(c, 25, 3, 2);
   for (const [c, r] of [[64, 28], [72, 28]] as const) prop("woodPile", c, r);
   // The draws of the axemen who stood here once, so the woods grown after keep their places.
   for (let i = 0; i < 10; i++) rng.next();
@@ -5686,6 +5724,7 @@ function belfry(): AreaMap {
   const raised = nearRaised(t);
   fray(t, "belfry:rim", 0.2, -0.3, (c, r) => raised.has(`${c},${r}`) || t.roadSet.has(`${c},${r}`));
   t.fences.push({ col: 12, row: 7, w: 5, h: 3 });
+  for (const [c, r, scale] of [[13, 8, 1], [14.3, 8.2, 1.4], [15, 7.9, 0.9]] as const) prop("rock", c, r, { fixed: true, scale });
   for (const c of [8, 22]) prop("tower", c, 5, { ...blue, fixed: true });
   // What the roof dropped: its stones and the frame's spare timbers, heaped at the rim.
   for (const [c, r] of [[8, 14], [21, 14], [11, 16], [19, 16]] as const) prop("rock", c, r);

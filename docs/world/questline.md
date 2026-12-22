@@ -35,6 +35,7 @@ After Dark Souls, the wanderer never speaks. After The Witcher, a few talks end 
 | ladderDown | kicking the Ramparts Ladder down to the Burg |
 | hoistOpen | unbarring the Hoist from the Wheel Step |
 | oldQuayDown | dropping the Old Quay's plank from the Drowned Village |
+| brokenSpanDown | dropping the Broken Span's planks from the Fallen Quarter |
 | bambooDead | Old Bamboo (kind `oldBamboo`) slain, raised on entering any area |
 | trollKey | the Ember Bull (kind `minotaur`) slain, raised on entering any area: the Ember Key |
 | hornedKey | the Barrow King (kind `barrowKing`) slain, raised on entering any area |

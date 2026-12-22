@@ -14,6 +14,6 @@ export const FINDS: readonly { item: ItemName; area: AreaId; at: Cell }[] = [
   { item: "King's Arm-Ring", area: "deeps", at: { col: 52, row: 12 } },
   { item: "Stone Root", area: "hollow", at: { col: 89, row: 27 } },
   { item: "Bell Clapper", area: "steps", at: { col: 85, row: 24 } },
-  { item: "Gilder's Wax", area: "gilded", at: { col: 105, row: 63 } },
+  { item: "Gilder's Wax", area: "gilded", at: { col: 102, row: 63 } },
   { item: "Horned Maul", area: "greyfall", at: { col: 77, row: 38 } },
 ];

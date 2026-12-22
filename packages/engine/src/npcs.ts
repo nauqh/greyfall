@@ -44,6 +44,8 @@ export type WorldFlag =
   | "drawnPlankDown"
   // Dropped from the Drowned Village: the plank from its quay to the Causeway Landing.
   | "oldQuayDown"
+  // Dropped from the Fallen Quarter: the planks up to the foot of the Sun Steps.
+  | "brokenSpanDown"
   // Sounded from Warren Hill: the goblins roll the boulders off the Cinder Ford's bridge.
   | "rockpileDown"
   | "hoistOpen"

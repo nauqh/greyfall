@@ -86,7 +86,7 @@ row here is cut from the map.
 | The Rookery's mound and ledges, raised and high | Up off the market at its west foot; the shanties, and the lookout's tower over the creek on its crest. |
 | The thieves' hollow, low | Off the lane under the hill: four thieves to clear. |
 | The Creek, water | Bars the way north. Two crossings between the stalls and the workshops. |
-| The Shambles' mound and ledges, raised and high | Up off the market at its east foot; the butchers at the pen, the gallows knoll, the watch on the crest. |
+| The Shambles' mound and ledges, raised and high | Up off the market at its east foot; the butchers' pen in the yard cut into their ledge, the gallows knoll, the watch on the crest. |
 | The lane under the hills, low | Three skulls below the smokehouse, west of the gate road. |
 | The Tanneries, low | Mags in her nook at the well lane's foot, the Burg's one merchant. |
 | The Mill, low | The sawyers at work. The Ladder comes down here off the Bull's Wall once the boar falls. |
@@ -271,7 +271,7 @@ count up from the sunk yards'.
 | --- | --- | --- |
 | The Keep Gate | the bailey, one up | The way in from the Burg's west alley, and the way back out, a boy keeping it. |
 | The outer bailey | one up | The road from the gate to the square and the inner gate; the Smithy, the Armoury, the Granary, the steward's household. |
-| The Stable Yard | sunk | The empty stalls and the boy at the hay, down the stair off the bailey. |
+| The Stable Yard | sunk | The empty pen, its trough still filled, and the boy at the hay, down the stair off the bailey. |
 | The garrison | its ledge, two up | The barracks, the butts and the drill seen from above, up the stair off the bailey. |
 | The Drill Yard | sunk | The boys at drill, down the stair off the bailey; the terraces on to the woodlot. |
 | The Kitchen Yard | sunk | The cooks and the butcher, down the stair off the square. |

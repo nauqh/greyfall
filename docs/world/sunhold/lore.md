@@ -39,6 +39,7 @@ answer.
 | The Gilded Gate | The guard's garrison isle. | The yellow guard at drill. |
 | The Sun Steps | The city climbing to the Sun Hall. | The guard on its terraces. |
 | The Sun Chapel | A shrine fire under open sky. | Monks at the fire. |
+| The Fallen Quarter | A ward that tipped when its isle split, its watch's shelf over one half, the kings' observatory over the other. | The dead at their posts, and the planks of the Broken Span (`brokenSpanDown`): dropped from the ward, they are the short way back up to the Sun Steps. |
 | The span's head | The one way in from the Throne Isle. | The guard holding it. |
 | The Throne Isle | The Citadel's lords held court. | Imps round an empty seat. |
 

@@ -495,6 +495,7 @@ const FOOT: Record<string, { w: number; d: number; clear: boolean }> = {
   goldMine: { w: 3, d: 1, clear: true },
   trollDead: { w: 3, d: 1, clear: false },
   deadTree: { w: 2, d: 1, clear: false },
+  dryingRack: { w: 2, d: 1, clear: false },
   // A bonfire wants its own level ground round it too: never on a cliff's lip.
   fire: { w: 1, d: 1, clear: true },
   boat: { w: 3, d: 1, clear: true },

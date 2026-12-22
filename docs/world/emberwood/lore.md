@@ -104,7 +104,7 @@ pines on the cold edge are left as they were.
 
 | Place, level | Why a player goes there |
 | --- | --- |
-| Postern Crag's crown, high | The way in from the Belfry, the wood's first fire, the steward's first note, and the Burn's smoke in view below. |
+| Postern Crag's crown, high | The way in from the Belfry by the watchtower's door, the wood's first fire, the steward's first note, and the Burn's smoke in view below. |
 | Postern Crag's second ledge, raised | The steward's escort where they fell, and the gold they carried for the road. |
 | Postern Crag's first step, raised | A goblin spear post to clear, and the Ash Walk west off it over the Burn; its two south buttresses carry the stairs down to the shore and the Burn's road. |
 | The Ash Walk, raised deck | The Boughs' way from the crag straight onto the Chief's Mound, over the war camp's floor. |

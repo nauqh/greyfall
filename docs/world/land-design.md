@@ -36,6 +36,8 @@ Edges and purpose are the structure, and density passing does not make up for th
 
 - An alley two wide: houses at its west column minus 3 and its east column plus 2, three rows apart, pinned.
 - A garrison in one line along a rim: barracks, stores, butts, guns, the drill on the ground in front.
+- A gate or an arch stands only where there is rock or a building to go into. A road that walks on into the next land gets a torch post either side, and a rail across it while it is barred (`exitMark` in `AtlasScene.ts`).
+- A pen holds something, and has two clear rows inside if beasts live in it. `areas.test.ts` checks both.
 - A gate bastion jutting off a face: a tower either side of the road, a stair up each outer corner, a lantern at each stair's foot.
 - Lanterns (`sconce`) in pairs up an avenue.
 - An archer perched on each tower: `who("archer", c, r + 0.25, { perch: 1.85 })`.

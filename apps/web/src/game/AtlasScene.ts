@@ -538,6 +538,8 @@ const PROP: Record<string, Sheet> = {
   woodPile: { file: "Terrain/Resources/Wood/Wood Resource/Wood Resource.png", frame: 64, anchor: 46 / 64, scale: 1.2 },
   tools: { file: "Terrain/Resources/Tools/Tool_01.png", frame: 64, anchor: 45 / 64 },
   meat: { file: "Terrain/Resources/Meat/Meat Resource/Meat Resource.png", frame: 64, anchor: 52 / 64 },
+  feedTrough: { file: "/art/props/feed-trough.png", frame: 128, frameH: 64, anchor: 52 / 64 },
+  dryingRack: { file: "/art/props/drying-rack.png", frame: 128, frameH: 96, anchor: 84 / 96 },
   stump: { file: "Terrain/Resources/Wood/Trees/Stump 2.png", frame: 192, frameH: 256, anchor: 244 / 256, scale: 0.6 },
   boat: { file: "Enemy Pack/Extra/Boat/Boat_Idle.png", frame: 256, anchor: 0.7, scale: 0.7 },
 };
@@ -582,6 +584,8 @@ const BASE: Record<string, { w: number; dx: number }> = {
   logPile: { w: 80, dx: 0 },
   logStack: { w: 200, dx: 0 },
   tools: { w: 28, dx: 2 },
+  feedTrough: { w: 58, dx: 0 },
+  dryingRack: { w: 96, dx: 0 },
   meat: { w: 46, dx: 0 },
   rock1: { w: 32, dx: -1 },
   rock2: { w: 50, dx: 0 },
@@ -958,12 +962,13 @@ function companionName(kind: CompanionKind): string {
 /** The goods bought, by name. */
 const BOUGHT = "greyfall.bought";
 const SWORDS = packUrl("UI Elements/UI Elements/Swords/Swords.png");
-/** The Atlas's own sheets, not the pack's: lifts and travel gates, drawn in the pack's palette. */
+/** The Atlas's own sheets, not the pack's: lifts, travel gates and the fields' wheat, drawn in the pack's palette. */
 const ATLAS_ART = {
   lift: "/art/lifts/lift.png",
   gateClosed: "/art/gates/gate-closed.png",
   gateOpen: "/art/gates/gate-open.png",
   exitSteps: "/art/gates/steps.png",
+  wheat: "/art/props/wheat.png",
 } as const;
 /** Each of the captain's numbers, named and in words, as the sack and a good's card show it. */
 const STATS: Record<keyof Kit, { label: string; words: (n: number) => string }> = {
@@ -1301,6 +1306,7 @@ export class AtlasScene extends Phaser.Scene {
   private locked = new Set<string>();
   /** The posts barring each locked way, taken down when a shortcut is unbarred. */
   private lockPosts: { lock: Lock; s: Phaser.GameObjects.Image }[] = [];
+  private exitBars: { exit: Exit; rail: Phaser.GameObjects.Image[] }[] = [];
   /** Emberwood torchlight follows the goblin. */
   private torchGlows: { s: Phaser.GameObjects.Sprite; glow: Phaser.GameObjects.Image }[] = [];
   /** What no one walks through: buildings, heaps, fence posts, and the rocks and stumps standing in open ground. */
@@ -1432,6 +1438,7 @@ export class AtlasScene extends Phaser.Scene {
     this.rubble = [];
     this.locked = new Set();
     this.lockPosts = [];
+    this.exitBars = [];
     this.torchGlows = [];
     this.solid = new Set();
     this.chart = undefined;
@@ -1540,7 +1547,7 @@ export class AtlasScene extends Phaser.Scene {
     if (!this.textures.exists("swords")) this.load.spritesheet("swords", SWORDS, { frameWidth: 448, frameHeight: 128 });
     const sheet = (key: string, s: Sheet): void => {
       if (this.textures.exists(key)) return;
-      this.load.spritesheet(key, packUrl(s.file), { frameWidth: s.frame, frameHeight: s.frameH ?? s.frame });
+      this.load.spritesheet(key, s.file.startsWith("/") ? s.file : packUrl(s.file), { frameWidth: s.frame, frameHeight: s.frameH ?? s.frame });
     };
     for (const tier of new Set(Object.values(this.map.tiers))) {
       for (const p of tier.props) {
@@ -1889,14 +1896,14 @@ export class AtlasScene extends Phaser.Scene {
     // A lift not yet sent down from its far end can be stood on, but it goes nowhere.
     if (barred(e, this.local?.area) && e.name.includes("Lift")) return this.read({ at: e.at, text: "That contraption doesn't move." }, true);
     if (barred(e, this.local?.area)) return;
-    const { kind, dir } = this.crossing(e);
+    const { kind } = this.crossing(e);
     if (kind !== "walk" && kind !== "stair") return this.depart(e);
     const hero = this.hero!;
     this.gone = true;
     hero.way = [];
     // On out past the gate the way it leads, wherever the captain stood: never back onto its tile from beyond it. A door
     // or an arch in the map's middle is gone into, up from its step.
-    const [dc, dr] = this.inward(e) ? [0, -0.6] : ({ left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] } as const)[dir];
+    const [dc, dr] = this.inward(e) ? [0, -0.6] : this.outward(e);
     const [x, y] = [(e.at.col + 0.5 + 2 * dc) * CELL, (e.at.row + 0.75 + 2 * dr) * CELL];
     if (Math.abs(x - hero.s.x) > 2) hero.s.setFlipX(x < hero.s.x);
     play(ONWARD);
@@ -4844,6 +4851,7 @@ export class AtlasScene extends Phaser.Scene {
   private felled(boss: Foe): void {
     const kind = boss.kind;
     remember(SLAIN, remembered(SLAIN).add(kind));
+    this.openRoads();
     for (const l of this.local?.locks ?? []) {
       if (l.guard === kind && l.cells.some((c) => this.locked.has(`${c.col},${c.row}`))) this.unbar(l);
     }
@@ -5283,8 +5291,8 @@ export class AtlasScene extends Phaser.Scene {
           continue;
         }
         if (this.local && districtOf(this.local, c, r)?.crops) {
-          // A planted field: a small bush on every tile of every row, so it reads as crop rows.
-          decor("bush", (c + 0.5) * CELL, (r + 0.8) * CELL, 0.5);
+          // A planted field: wheat on every tile of every row, two tufts a tile.
+          for (const [dx, dy] of [[0.26, 0.6], [0.74, 0.95]] as const) this.track(this.add.image((c + dx) * CELL, (r + dy) * CELL, "wheat").setOrigin(0.5, 52 / 64).setDepth(standing((r + dy) * CELL)));
           continue;
         }
         let edgy = false;
@@ -5596,14 +5604,15 @@ export class AtlasScene extends Phaser.Scene {
       if (!tower) this.fence(e.at.col, e.at.row - 2, 1, 3);
     } else if (this.inward(e) === "door") {
       return;
-    } else if (this.hasGate(e)) {
-      this.exitGate(e);
-    } else if (this.inward(e) === "arch") {
-      this.archway(e);
-    } else if (!this.inward(e)) {
-      // A road off the map's edge: a lit post either side of its last tile, or just outside a way too narrow for them.
+    } else if (this.inward(e)) {
+      if (this.hasGate(e)) this.exitGate(e);
+      else this.archway(e);
+    } else {
+      // A road on into the next land has no door: a lit post either side of its last tile, or just outside a way too
+      // narrow for them, and a rail across it while it is barred.
       const way = this.doorway(e);
       const [a, b] = [way[0]!, way[way.length - 1]!];
+      if (barred(e, this.local!.area)) this.exitBars.push({ exit: e, rail: this.fence(a.col, a.row, b.col - a.col + 1, b.row - a.row + 1) });
       const [dc, dr] = [Math.sign(b.col - a.col), Math.sign(b.row - a.row)];
       const ends = way.length >= 3 ? [a, b] : [{ col: a.col - dc, row: a.row - dr }, { col: b.col + dc, row: b.row + dr }];
       for (const c of ends) this.torchPost(c);
@@ -5632,13 +5641,32 @@ export class AtlasScene extends Phaser.Scene {
     this.track(this.add.image(x, y, key).setOrigin(0.5, 0.92).setScale(shore ? 0.7 : 0.75).setDepth(standing(y - CELL / 8)));
   }
 
-  /** How a way out in the map's middle is gone through: a building's door, or an arch cut in the rock; none at an edge. */
+  /** What a way out goes into: a building's door, or an arch cut in the rock over it; none where a road walks on. */
   private inward(e: Exit): "door" | "arch" | undefined {
-    const { rows } = this.local!.island;
-    const edge = e.at.col <= 2 || e.at.row <= 2 || e.at.col >= rows[0]!.length - 3 || e.at.row >= rows.length - 3;
-    if (edge) return undefined;
-    const door = this.local!.props.some((p) => ["castle", "tower", "monastery"].includes(p.art) && footprint(p).some((c) => c.col === e.at.col && c.row === e.at.row - 1));
-    return door ? "door" : "arch";
+    const { col, row } = e.at;
+    const door = this.local!.props.some((p) => ["castle", "tower", "monastery"].includes(p.art) && footprint(p).some((c) => c.col === col && c.row === row - 1));
+    if (door) return "door";
+    const rock = this.local!.base === "rock" || Math.max(level(col, row - 2), level(col, row + 1)) > level(col, row);
+    return rock ? "arch" : undefined;
+  }
+
+  /** The way a road out leads: along it, to the side its ground ends first. */
+  private outward(e: Exit): readonly [number, number] {
+    const way = this.doorway(e);
+    const sides = way[0]!.col === way[way.length - 1]!.col ? ([[-1, 0], [1, 0]] as const) : ([[0, -1], [0, 1]] as const);
+    const ends = ([dc, dr]: readonly [number, number]): number => {
+      let n = 1;
+      while (n < 12 && isWalkable(e.at.col + dc * n, e.at.row + dr * n)) n++;
+      return n;
+    };
+    return ends(sides[0]) <= ends(sides[1]) ? sides[0] : sides[1];
+  }
+
+  /** The rails come off every road a kill or a flag has just opened. */
+  private openRoads(): void {
+    const open = this.exitBars.filter((b) => !barred(b.exit, this.local?.area));
+    this.exitBars = this.exitBars.filter((b) => !open.includes(b));
+    for (const s of open.flatMap((b) => b.rail)) this.tweens.add({ targets: s, alpha: 0, y: s.y + 8, duration: 500, ease: "Sine.easeIn", onComplete: () => s.destroy() });
   }
 
   /** A gatepost from the pack's fence with a torch burning on it. */
@@ -6137,6 +6165,7 @@ export class AtlasScene extends Phaser.Scene {
     this.flags.add(f);
     remember(FLAGS, this.flags);
     this.heedStanding();
+    this.openRoads();
     if (!this.hero) return;
     // Freed, the sister walks with the captain in place of whoever did; a questline moving on takes its companion off.
     if (f === "monkFreed") this.walkWith("monk");

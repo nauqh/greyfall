@@ -54,6 +54,18 @@ it("opens the Old Quay from the Drowned Village only, and halves the walk to the
   expect(open.get(warren)! * 2).toBeLessThan(shut.get(warren)!);
 });
 
+it.each(MAPPED_AREAS)("keeps something in every pen in %s, and room for its beasts", (id) => {
+  const m = areaMap(id);
+  for (const f of m.fences) {
+    const inside = (c: Cell) => c.col > f.col && c.col < f.col + f.w - 1 && c.row > f.row && c.row < f.row + f.h - 1;
+    const at = (c: Cell) => ({ col: Math.round(c.col), row: Math.round(c.row) });
+    const water = m.island.rows.some((l, row) => [...l].some((ch, col) => ch === "~" && inside({ col, row })));
+    const held = m.dwellers.some((d) => inside(at(d))) || m.props.some((p) => inside(at(p)));
+    expect(held || water, `${f.col},${f.row}`).toBe(true);
+    if (m.dwellers.some((d) => (d.kind === "sheep" || d.kind === "pig") && inside(at(d)))) expect(Math.min(f.w, f.h), `${f.col},${f.row}`).toBeGreaterThanOrEqual(4);
+  }
+});
+
 it("requires the timber bridge to walk from Stiltwater to Stillmere", () => {
   const m = playMap("saltreach");
   useIsland(m.island);

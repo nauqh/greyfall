@@ -23,7 +23,7 @@ Measured on the maps as walked (joined), by how the named places connect. A loop
 | The Underneath | 32 | 11 | The boss rooms, Tidewake, Smugglers' Nook, Cistern Mouth |
 | Greyfall | 14 | 9 | The Grey Keep |
 | Emberwood | 11 | 7 | Postern Crag, the Ember Hollow, the Crag Stair |
-| Cloudstair, Sunhold | 21 | 7 | Cloud Pier, Watch Isle, Cloud Landing, the Fallen Quarter |
+| Cloudstair, Sunhold | 21 | 8, was 7 | Cloud Pier, Watch Isle, Cloud Landing |
 | Lanternport | 12 | 6 | The Graves, the Charnel, the Burg Gate |
 | Brasscrag | 15 | 6 | The Fallen Cage, the Workshop, the Bridgehead, the Peak |
 
@@ -32,6 +32,8 @@ Stillmere was the outlier: one spiral, a single way in and out. Built since:
 - **The Old Quay**: two terraces off the drowned street, its plank dropped from that side only. From the Landing fire the Warren goes from 132 steps to 51 and the chapel from 141 to 60.
 - **The Cold Springs**: an islet off the Shallows, the fenfolk's old laying pools, with a guarded rock over the coat.
 - **The robbers' cut**: Robbers' Camp in Graveroad was a dead end; it now runs through to the lower road.
+- **The Broken Span**: Sunhold's Fallen Quarter was a dead end; its planks now drop up to the Sun Steps, and both its isles have a height.
+- **West Fields**: the farm steps down in three heights, house, wheat, pastures.
 - **Raised ground**: a gallery for the Ossuary's keeper, a knoll under the Pilgrims' shrine in Hearthdeep.
 
 ## Every area
@@ -57,7 +59,7 @@ Foes are rank and file; "fly" are those no blade reaches.
 | Hearthdeep | Ash Lake | 10, 2 fly | 13 stones; **Stone Root** in the Stone Grove | No notes, in the land with most to tell |
 | The Shell Isle | Ash Lake's dragon | the Shell | The Shell Stair | An optional boss should pay more than its gold |
 | Cloudstair | Farum Azula | 14, 6 fly | 11 stones; **Bell Clapper** on the Broken Stair | Leave it |
-| Sunhold | Anor Londo | 13, 11 fly | 18 stones; **Gilder's Wax** in the Fallen Quarter | A Warrior or Lancer alone can fight two of thirteen |
+| Sunhold | Anor Londo | 15, 11 fly | 18 stones; **Gilder's Wax** in the Fallen Quarter | A Warrior or Lancer alone can fight four of fifteen |
 | The Sun Hall | Ornstein and Smough | the Sentinel | The Sun Key | Boss reward, below |
 | Greyfall | Leyndell in ash | 31, 2 fly | 8 stones; **Horned Maul** in the High City | Leave it |
 | The Grey Keep | Gwyn's kiln | the Warlord | The end | Leave it |
