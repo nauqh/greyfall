@@ -891,7 +891,7 @@ function settleAll(t: Builder): void {
       return f;
     }
     const q = site(p);
-    return { col: q.col, row: q.row };
+    return { ...f, col: q.col, row: q.row };
   };
   t.fires = t.fires.map(seat);
   // Fences after the fires: every post on open ground of one height, a tile clear of any building or fire and of

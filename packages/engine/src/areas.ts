@@ -1963,10 +1963,10 @@ function harbour(): AreaMap {
   // south-west corner and the crest above it; then down off the crest's north wall onto the Charnel's ledge and down
   // again to its floor, the Moor Gate at its seaward end. Cliffs face south, so the way down runs south.
   const graves = [
-    ".......#######.......~~~",
-    ".....###############....",
-    ".....###^^^^^^^########.",
-    ".....###^^^^^^^########.",
+    ".......###########...~~~",
+    ".....#######^^^^####....",
+    ".....###^^^^^^^^#######.",
+    ".....###^^^^^^^^#######.",
     "....####^^^444444444####",
     "...#####^^444444444444##",
     "..#####^^444444444^^4444",
@@ -2148,7 +2148,7 @@ function harbour(): AreaMap {
   // for the clear ground a house keeps; the pen keeps a row off it, as that ground may not take a post.
   t.fences.push({ col: 41, row: 7, w: 5, h: 3, gate: 2, gateW: 1 });
   prop("logStack", 43, 8.3);
-  prop("house1", 46, 5, { ...blue, fixed: true });
+  prop("house1", 44, 5, { ...blue, fixed: true });
   who("pawn", 46, 6, { ...blue, act: "carry" });
   for (const [c, r] of [[44, 14], [59, 18], [61, 15]] as const) who("lancer", c, r, blue);
   who("lancer", 63, 14, { ...blue, to: { col: 66, row: 14 } });
@@ -2176,21 +2176,23 @@ function harbour(): AreaMap {
   // The terrace's head house is a hall under the east lane's tower: the Lane House, where the east lane's last folk
   // sleep. Pinned, as the strip between the rock and the road is its own width and no wider.
   // The east row is pinned a tile off the road, along the ring's lip.
-  for (const c of [70, 76])
-    for (const r of [12, 15, 18, 23, 26, 29])
-      if (c === 70 && r === 12) prop("barracks", c, r, { ...blue, fixed: true });
-      else prop(["house1", "house2", "house3"][(r + c) % 3]!, c, r, c === 76 ? { ...blue, fixed: true } : blue);
+  for (const [r, west, east] of [[12, "barracks", "house1"], [15, "house3", "house2"], [18, "house1", "house3"], [23, "house2", "house1"], [26, "house1", "house3"], [29, "house3", "house2"]] as const) {
+    prop(west, 70, r, r === 12 ? { ...blue, fixed: true } : blue);
+    prop(east, 76, r, { ...blue, fixed: true });
+  }
   prop("goldStone", 76, 21);
+  who("pawn", 75, 21, { color: "yellow", act: "meat", flip: true });
+  who("pawn", 81, 20, { ...blue, act: "carry", to: { col: 82, row: 30 } });
   // The ring's east lip pushed out under the right-hand row, stepping as it goes.
-  for (const [r, c] of [[14, 78], [15, 77], [17, 78]] as const) t.block(2, c, r, 1, 1);
+  for (const [r, c] of [[14, 78], [15, 77], [15, 78], [16, 78], [17, 78], [28, 78], [29, 78], [30, 78]] as const) t.block(2, c, r, 1, 1);
   // Off the market a cross street down a stair off the ring to a back street along the lowland under it, a row of houses
   // down each side, the west row broken where the stair comes down.
   for (const [c, r, art] of [[80, 14, "house1"], [80, 17, "house3"], [80, 23, "house2"], [80, 26, "house1"], [80, 29, "house3"]] as const) prop(art, c, r, blue);
   // The east row stands only where the Mine Hills' foot leaves it room: the lower two pinned against it, clear of the
   // street, and last the Weighhouse, where the hill's loads are weighed before the castle road, clear of the landing
   // under the bench stair.
-  prop("house2", 84, 15, blue);
-  for (const [r, art] of [[18, "house3"], [21, "house1"]] as const) prop(art, 84, r, { ...blue, fixed: true });
+  t.ground("harbour", 85, 13, 1, 1);
+  for (const [r, art] of [[14, "house2"], [17, "house1"], [20, "house3"]] as const) prop(art, 83, r, { ...blue, fixed: true });
   prop("barracks", 84, 30, { ...blue, fixed: true });
   t.block(1, 79, 20, 1, 1);
   t.stair(2, 79, 20, "R");
@@ -2369,7 +2371,7 @@ function harbour(): AreaMap {
   // The back shelf, under the crest's west wall: the hill's oldest dead along it, bones the walking dead dropped, and at
   // its dead end the crypt of the house that kept the Watch, its plot before it, one grave robbed and its gold left lying,
   // and one of the Watch's dead still crouched behind his shield over it.
-  prop("house1", 99, 42, { color: "black", fixed: true });
+  prop("house1", 99, 41, { color: "black", fixed: true });
   for (const [c, r] of [[92, 49], [92, 50], [93, 52], [95, 41], [97, 41]] as const) prop("skullSpike", c, r, { fixed: true });
   for (const [c, r] of [[95, 43], [93, 46], [94, 51]] as const) prop("bones", c, r);
   who("skullGuard", 94, 41);
@@ -2442,8 +2444,8 @@ function harbour(): AreaMap {
   prop("monastery", sx(20), 47.85, { ...blue, ...pinned });
   prop("barracks", sx(10.4), 43.85, { ...blue, ...pinned });
   prop("archery", sx(15.7), 44.85, { ...blue, ...pinned });
-  prop("house1", sx(21.8), 52.85, { ...blue, ...pinned });
-  prop("house2", sx(19.1), 55.65, { ...blue, ...pinned });
+  prop("house1", sx(20.6), 52.85, { ...blue, ...pinned });
+  prop("house2", sx(19.1), 55.25, { ...blue, ...pinned });
   prop("boat", sx(13.5), 55.6, pinned);
   // The mine on the west shelf, under the cliff the title sets it against, diggers in and out of it.
   prop("goldMine", 36, 48.35, { ...pinned, scale: 0.89 });
@@ -2455,7 +2457,7 @@ function harbour(): AreaMap {
   // The title's trees and stones, less those that land on a stair here, shut a nook off or stand on the causeway; the
   // stones a row down off the cliff faces they would land on here.
   for (const [c, r] of [[18.6, 3.5], [5.2, 6.6], [19.9, 4.8], [22.4, 6.2], [12.4, 10.8]] as const) prop("tree", sx(c), 41 + r, pinned);
-  for (const [c, r] of [[9.4, 10.6], [18.6, 12.5], [3.3, 12.6], [21.4, 10.6]] as const) prop("bush", sx(c), 41 + r, pinned);
+  for (const [c, r] of [[9.4, 10.6], [18.6, 12.5], [3.3, 12.6], [22.6, 10.6]] as const) prop("bush", sx(c), 41 + r, pinned);
   for (const [c, r] of [[23, 13.6], [14.6, 10.3]] as const) prop("rock", sx(c), 41 + r, pinned);
   for (const [c, r] of [[12.2, 16.8], [16.4, 16.4], [8.6, 17.4], [24.6, 17]] as const) prop("waterRock", sx(c), 41 + r, pinned);
   // Each at its post, as the title has them, set off their buildings here by the title's own offsets (the town is wider,
@@ -2732,9 +2734,10 @@ function emberwood(): AreaMap {
 
   // The Palisade: the Harbour's lumber camp at the gate, overrun. Goblins camp in it in threes until the gate opens
   // (Dunn is in npcs.ts).
-  t.fences.push({ col: 45, row: 60, w: 6, h: 2 });
+  t.fences.push({ col: 43, row: 58, w: 6, h: 4, gate: 2 });
+  prop("logPile", 46, 59, pinned);
   prop("tower", 36, 64, blue);
-  prop("house1", 47, 64, { ...blue, ...pinned });
+  prop("house1", 47, 63, { ...blue, ...pinned });
   for (const [c, r] of [[34, 56], [37, 53], [48, 57], [51, 62]] as const) prop("stump", c, r);
   // Pikes across the gate road where it comes in from the north, a third walking the fence; torches round the fire.
   for (const [c, r, flip] of [[38, 55, true], [42, 55, false]] as const) who("spear", c, r, { flip, unless: "emberGateOpen" });
@@ -2753,7 +2756,7 @@ function emberwood(): AreaMap {
   // The gate stands between two towers. Once it is open the yard works again: the stack by the lumber house, carriers
   // bringing the felled logs in, haulers taking them down the gate road, menders at the broken fence.
   prop("tower", 44, 64, { ...blue, ...pinned });
-  prop("house2", 54, 55, { ...blue, ...pinned });
+  prop("house2", 55, 57, { ...blue, ...pinned });
   prop("logStack", 52, 57.3, pinned);
   fell(t, { col: 31, row: 62 }, { col: 28, row: 61 }, { left: true, when: "emberGateOpen" });
   fell(t, { col: 36, row: 55 }, { col: 34, row: 53 }, { left: true, when: "emberGateOpen" });
@@ -2763,7 +2766,8 @@ function emberwood(): AreaMap {
   for (const [c, r] of [[45, 59], [51, 61]] as const) who("pawn", c, r, { ...blue, act: "hammer", when: "emberGateOpen" });
 
   // Old Pines: the one stand the goblins have not burnt. The hermit's hut by the pool, beasts, gold behind the bears.
-  prop("house3", 18, 60, { color: "purple" });
+  for (const c of [20, 21, 22]) t.put(c, 61, ".");
+  prop("house3", 22, 60, { color: "purple", ...pinned });
   who("bear", 10, 48, { to: { col: 13, row: 47 } });
   who("bear", 8, 54);
   who("turtle", 13, 61, { to: { col: 16, row: 60 } });
@@ -2888,7 +2892,7 @@ function emberwood(): AreaMap {
   t.track(...cutting);
   for (const [c, r] of [[36, 9], [38, 7]] as const) prop("goldStone", c, r);
   prop("logPile", 34, 8);
-  prop("house1", 31, 8, { ...blue, ...pinned });
+  prop("house1", 31, 9, { ...blue, ...pinned });
   prop("bones", 41, 10);
   prop("deadTree", 46, 8, { scale: 0.7 });
   const notes: Note[] = [
@@ -3629,7 +3633,7 @@ function greyfall(): AreaMap {
     grey(c + 5, r + 3, { act: "pickaxe", flip: true });
   }
   grey(26, 26, { act: "wood", to: { col: 26, row: 38 } });
-  for (const [c, r, art] of [[27, 27, "house1"], [44, 24, "house2"], [44, 37, "house3"], [24, 37, "house1"]] as const) prop(art, c, r, black);
+  for (const [c, r, art] of [[27, 24, "house1"], [43, 24, "house2"], [44, 37, "house3"], [24, 37, "house1"]] as const) prop(art, c, r, black);
   for (const [c, r] of [[45, 30], [26, 42], [44, 20], [16, 27], [40, 40]] as const) prop("deadTree", c, r, { scale: 0.7 });
   for (const [c, r] of [[38, 42], [27, 46], [35, 38], [22, 28]] as const) prop("bones", c, r);
   crowd(t, rng, "skull", { col: 38, row: 39 }, 3, 3);
@@ -3669,7 +3673,7 @@ function greyfall(): AreaMap {
   // never take it. Under the bastion the gate square; down the street's south side the diggers' houses; east, the
   // goblins' quarter, a row of huts each side of its alley, empty since the night they ran.
   for (const c of [54, 60, 66, 72]) {
-    prop("house1", c, 42, dark);
+    prop("house1", c, c === 60 ? 44 : 42, dark);
     grey(c - 1, 45, { act: "hammer" });
   }
   for (const c of [57, 69]) prop("woodPile", c, 43);
@@ -3713,8 +3717,8 @@ function greyfall(): AreaMap {
   prop("house3", 60, 15, dark);
   for (const c of [58, 63]) prop("sconce", c, 16);
   grey(59, 17);
-  for (const r of [20, 23, 32, 35]) prop(["house1", "house2", "house3"][r % 3]!, 58, r, dark);
-  for (const r of [21, 32, 35, 38]) prop(["house2", "house1", "house3"][r % 3]!, 65, r, dark);
+  for (const [r, art] of [[20, "house1"], [23, "house3"], [32, "house2"], [35, "house1"]] as const) prop(art, 58, r, dark);
+  for (const [r, art] of [[23, "house2"], [32, "house1"], [35, "house3"], [38, "house2"]] as const) prop(art, 64, r, dark);
   prop("deadTree", 59.5, 27.4, { scale: 1.6, fixed: true });
   for (const [c, r] of [[57, 26], [57, 29]] as const) prop("sconce", c, r);
   for (const [c, r] of [[60, 29], [63, 28], [63, 26]] as const) grey(c, r, { flip: c > 61 });
@@ -3765,16 +3769,16 @@ function greyfall(): AreaMap {
   for (const c of [78, 81]) prop("sconce", c, 16, pinned);
   for (const c of [78, 81]) who("skullGuard", c, 20);
   prop("monastery", 68, 12, dark);
-  prop("house3", 90, 12, dark);
+  prop("house3", 89, 12, dark);
   for (const [c, r] of [[68, 4], [90, 4]] as const) {
     prop("tower", c, r, dark);
     who("archer", c, r + 0.25, { ...black, perch: 1.85 });
   }
   crowd(t, rng, "monk", { col: 69, row: 17 }, 2, 2, { color: "purple" });
 
-  // The Grey Keep on its crag: the black castle, its guard at the door, a lantern either end of the ledge.
+  // The guard holds the bridge so the fire beyond stays clear on a return to the Warlord.
   prop("castle", 78, 7, dark);
-  for (const c of [76, 80]) who("skullGuard", c, 9);
+  for (const c of [78, 79]) who("skullGuard", c, 15);
   for (const c of [76, 83]) prop("sconce", c, 12, pinned);
 
   // The Gallows Yard under the crag's south face: an avenue of gibbets, the pens on its south side, the Lanternport
@@ -3837,6 +3841,8 @@ function greyfall(): AreaMap {
   // Dead wood in the fields' margins and before the gate; behind the crag only woods.
   for (const [x, y, rx, ry, d] of [[29, 30, 3, 5, 0.4], [10, 52, 6, 6, 0.3], [47, 22, 2, 3, 0.4], [104, 58, 4, 4, 0.4], [14, 26, 4, 4, 0.5], [50, 34, 3, 4, 0.5], [10, 18, 5, 4, 0.4], [22, 12, 4, 3, 0.4], [108, 40, 3, 6, 0.5], [108, 18, 3, 5, 0.5], [46, 64, 3, 3, 0.5]] as const) t.grove(x, y, rx, ry, d);
   const tier = t.finish({}, [{ col: 6, row: 44 }]);
+  // The fitter would move it south into the bridge guards' resting radius.
+  tier.fires.push({ col: 81, row: 6, name: "The Grey Keep" });
   const notes: Note[] = [
     { at: { col: 30, row: 60 }, text: "The lamps in the Cut went out from the bottom up. Then the cold came up the ladders after us." },
     { at: { col: 62, row: 16 }, text: "Paid the diggers in coal and fire for the Deep Cut. Deeper next year. By his order." },
@@ -4699,18 +4705,18 @@ function barrowmoor(): AreaMap {
     "~~~~~~TTT~~TTT~~T~~TTTTTTTTT...............TTTTTTTTTT....TTTTTTTTTTTTTTT###TTT###T......TTTTTTT",
     "~~~~~~TTT~~T~~~~~~~T~~TTTTTT....^^^^##.....TTTTTTTTTT...TTTTTTTTTTTTTTT#####T#####.....TTTTTTTT",
     "~~~~~~T~~T~~~~~~~~~~~~~~TTTTTT.^^^^^####...TTTTTTTTTT...TTTTTTTTTTTTTT#############.....TTTTTT",
-    "~~~~~~~~~~~~~~~~~~~~~~~~TTTTTT.^^^^^]###....TTTTTTTTT.....TTTTTTTTTTT##########...#>...TTTTTTT",
-    "~~~~~~~~~~~~~~~~~~~~~~~~~TTTTT.########.....TTT#TTTT........TTTTTTTTT..####.............TTTTT~~~~~~~TT",
-    "~~~~~~~~~~~~~~~~~~~~~~~~~TTTTTT....####>....T####TTT.......####TTTTTTTT.................TTTTT",
-    "~~~~~~~~~~~~~~~~~~~~~~~TTTTTTTT......#.....TT.####>.......######TTTT............wwww....TTTT",
-    "~~~~~~~~~~~~~~~~~~~~~~~TTTTTTT.............TTT...........<#####.TTT.........T..wwwwwwwwwTTTTT",
-    "~~~~~~~~~~~~~~~~~~~~~~~TTTTTTTTT............T..............###.TTT............wwwwwwwwwwTTTTTTT",
+    "~~~~~~~~~~~~~~~~~~~~~~~~TTTTTT.^^^^^]###....TTT##TTTT.....TTTTTTTTTTT##########...#>...TTTTTTT",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~TTTTT.########.....TT####TT........TTTTTTTTT..####.............TTTTT~~~~~~~TT",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~TTTTTT....####>....T#####TT.......########TTTT.................TTTTT",
+    "~~~~~~~~~~~~~~~~~~~~~~~TTTTTTTT......#.....TT.####>.......##########............wwww....TTTT",
+    "~~~~~~~~~~~~~~~~~~~~~~~TTTTTTT.............TTT...........<#########.........T..wwwwwwwwwTTTTT",
+    "~~~~~~~~~~~~~~~~~~~~~~~TTTTTTTTT...........................###.TT.............wwwwwwwwwwTTTTTTT",
     "~~~~~~~~~~~~~~~~~~~~~~~~TTTTTTTTTT.............................TT.............wwwwwwwwwwwTTTTTTT",
     "~~~~~~~~~~~~~~~~~~~~~~~~TTTTTTTTTTT..TTTT...............................TT....wwwwwwwwwTTTTTTTTT",
-    "~~~~~~~~~~~~~~~~~~~~~~~~~TTTTTTTTTTTTTTTTT.....###..................TT.TTTT...wwwwwTTTTTTTTTTTTTTT",
-    "~~~~~~~~~~~~~~~~~~~~~~~~~~TTTTTTTTTTTTTTTTTTTT#####>................TTTTTTTT.TTTTTTTTTTTTTTTTTT",
-    "~~~~~~~~~~~~~~~~~~~~~~~~~~TTTTTTTTTTTTTTTTTTTT..##................TTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-    "~~~~~~~~~~~~~~~~~~~~~~~~~~TTTTTTTTTTTTTTTTTTTTTT..T..........TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~TTTTTTTTTTTTTTTTT..#######.................TT.TTTT...wwwwwTTTTTTTTTTTTTTT",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~TTTTTTTTTTTTTTTTTT#######>................TTTTTTTT.TTTTTTTTTTTTTTTTTT",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~TTTTTTTTTTTTTTTTTT#######...............TTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+    "~~~~~~~~~~~~~~~~~~~~~~~~~~TTTTTTTTTTTTTTTTTTTT###.T..........TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
     "~~~~~~~~~~~~~~~~~~~~~~~~~~~~TTTTT~~TTTTT~TTTTTTTTTTTT............TTTTTTTTTTTTTTTTTTTTTTTTTTT",
     "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~TTT~~~~~TT~~~TTTTTTTTTTTTTT..........TTTTTTTTTTTTTTTTTTTTTTTTT",
     "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~TTTTTTTTTTTTT..........TTTTTTTTTTTTTTTTTTTTTTTT",
@@ -4761,9 +4767,9 @@ function barrowmoor(): AreaMap {
   for (const r of [38, 42]) prop("sconce", 7, r);
   prop("barracks", 13, 38, { ...blue, ...pinned });
   prop("house1", 17, 39, { ...blue, ...pinned });
-  prop("house2", 21, 40, { ...blue, ...pinned });
+  prop("house2", 21, 41, { ...blue, ...pinned });
   prop("archery", 18, 43, { ...blue, ...pinned });
-  prop("house3", 14, 46, { ...blue, ...pinned });
+  prop("house3", 14, 45, { ...blue, ...pinned });
   prop("woodPile", 16, 45);
   prop("goldStone", 4, 36);
   who("lancer", 13, 44, { ...blue, to: { col: 18, row: 44 } });
@@ -4808,12 +4814,13 @@ function barrowmoor(): AreaMap {
 
   // The Burned Hamlet: the moor's last village, black with old fire, its houses on their garths and along the lanes,
   // the burned ones left as their timbers; the dead at its doors.
-  for (const [c, r, art] of [[47, 57, "house2"], [60, 58, "house1"], [63, 58, "house3"], [48, 64, "house2"], [53, 58, "house3"], [44, 61, "house1"], [57, 65, "house1"]] as const)
+  for (const [c, r, art] of [[47, 57, "house2"], [60, 58, "house1"], [64, 58, "house3"], [48, 64, "house2"], [53, 58, "house3"], [44, 61, "house1"], [57, 65, "house1"]] as const)
     prop(art, c, r, { ...black, ...pinned });
-  for (const [c, r] of [[51, 64], [62, 64], [50, 61]] as const) prop("woodPile", c, r);
+  prop("deadTree", 49, 61, { scale: 1.3, ...pinned });
+  for (const [c, r] of [[48, 60], [47, 61], [62, 64]] as const) prop("woodPile", c, r, pinned);
   for (const [c, r] of [[59, 64], [45, 58]] as const) prop("stump", c, r);
   prop("goldStone", 65, 61);
-  for (const [c, r, art] of [[56, 57, "house1"], [66, 61, "house2"], [46, 64, "house3"], [61, 62, "house3"], [54, 66, "house2"]] as const) prop(art, c, r, { ...black, ...pinned });
+  for (const [c, r, art] of [[55, 56, "house1"], [65, 63, "house2"], [45, 64, "house3"], [61, 63, "house3"], [54, 66, "house2"]] as const) prop(art, c, r, { ...black, ...pinned });
   for (const [c, r] of [[56, 60], [51, 62]] as const) who("skull", c, r, { to: { col: c + 3, row: r } });
   // The taken who walked here first, still at their chores; the Warlord dead, they stop where they stand.
   taken("pawn", 55, 63, { act: "hammer" });
@@ -4844,8 +4851,8 @@ function barrowmoor(): AreaMap {
   t.fires.push({ col: 92, row: 19 });
   for (const [c, r] of [[107, 24], [86, 27]] as const) prop("cave", c, r, pinned);
   heap(t, 93, 24);
-  prop("house3", 99, 25, { ...paid, ...pinned });
-  prop("house1", 85, 20, { ...paid, ...pinned });
+  prop("house3", 100, 24, { ...paid, ...pinned });
+  prop("house1", 84, 19, { ...paid, ...pinned });
   for (const [c, r, art] of [[102, 15, "house2"], [84, 15, "house1"], [100, 16, "house3"], [81, 19, "house2"]] as const) prop(art, c, r, { ...paid, ...pinned });
   prop("tower", 102, 19, { ...paid, ...pinned });
   for (const [c, r] of [[91, 23], [99, 21]] as const) prop("goldStone", c, r);
@@ -4869,7 +4876,7 @@ function barrowmoor(): AreaMap {
   // The Dead Mere: the turf bank over the sunk water, the drowned watch on its shore, things in the reeds. Once the
   // Moor Gate is open Lanternport sends its turf-cutters out again: they cut on the bank and stack by their hut.
   prop("watchtower", 86, 57, pinned);
-  for (const [c, r, art] of [[72, 58, "house1"], [78, 59, "house3"], [70, 60, "house2"]] as const) prop(art, c, r, { ...blue, ...pinned });
+  for (const [c, r, art] of [[72, 59, "house1"], [75, 61, "house3"], [69, 60, "house2"]] as const) prop(art, c, r, { ...blue, ...pinned });
   for (const [c, r] of [[75, 59], [69, 58]] as const) prop("woodPile", c, r);
   for (const [c, r, flip] of [[73, 54, false], [77, 53, true], [81, 54, false]] as const) who("pawn", c, r, { ...blue, act: "pickaxe", flip, when: "moorGateOpen" });
   for (const [c, r] of [[76, 56], [79, 57]] as const) who("pawn", c, r, { ...blue, act: "wood", to: { col: 74, row: 59 }, when: "moorGateOpen" });
@@ -4885,7 +4892,7 @@ function barrowmoor(): AreaMap {
     who("archer", c, r + 0.25, { ...black, perch: 1.85 });
   }
   prop("barracks", 111, 32, { ...black, ...pinned });
-  for (const [c, r, art] of [[114, 40, "house1"], [110, 42, "house2"], [109, 31, "archery"]] as const) prop(art, c, r, { ...black, ...pinned });
+  for (const [c, r, art] of [[111, 37, "house1"], [111, 42, "house2"], [109, 31, "archery"]] as const) prop(art, c, r, { ...black, ...pinned });
   for (const [c, r, flip] of [[107, 37, false], [101, 36, true]] as const) taken("pawn", c, r, { act: "hammer", flip });
   for (const [c, r] of [[112, 35], [109, 40]] as const) taken("pawn", c, r, { act: "wood", to: { col: 104, row: 37 }, flip: true });
   for (const c of [100, 108, 114]) for (const r of [34, 39]) prop("skullSpike", c, r);
@@ -4915,7 +4922,7 @@ function barrowmoor(): AreaMap {
     { name: "The Wayshrine", at: { col: 30, row: 44 }, levels: [1, 2], palette: [4], dress: "barrowmoor", decor: 2 },
     { name: "Barrow Field", at: { col: 26, row: 19 }, levels: [1, 2], palette: [4], dress: "barrowmoor", decor: 2 },
     { name: "Gibbet Hill", at: { col: 35, row: 56 }, levels: [1, 2, 3], palette: [4], dress: "greyfall", decor: 2 },
-    { name: "The Burned Hamlet", at: { col: 55, row: 61 }, levels: [1], palette: [3], dress: "greyfall", decor: 1.5 },
+    { name: "The Burned Hamlet", at: { col: 55, row: 61 }, box: { x: 43, y: 55, w: 25, h: 13 }, palette: [3], dress: "greyfall", decor: 1.5 },
     { name: "The Mourners' Way", at: { col: 59, row: 40 }, levels: [1, 2], palette: [4], dress: "barrowmoor", decor: 2.5 },
     { name: "The King's Barrow", at: { col: 62, row: 12 }, levels: [1, 2, 3], palette: [3], dress: "barrowmoor", decor: 1.5 },
     { name: "The Diggings", at: { col: 92, row: 14 }, levels: [1, 2], palette: [3], dress: "harbour", decor: 2 },
@@ -5107,7 +5114,7 @@ function fen(): AreaMap {
   // The Chapel Mound: the purple chapel on its crown prays to the Grey over the sinkhole at its foot. A ring of stakes
   // round the sinkhole, offerings of bones at its rim, the cult's houses facing it, monks between, a guard on the stair.
   prop("monastery", cx, cy - 2, purple);
-  t.fires.push({ col: cx - 4, row: cy + 3 });
+  t.fires.push({ col: cx - 4, row: cy + 3, name: "The Chapel Mound" });
   for (const [dc, dr] of [[-3, 3], [3, 3], [-3, 6], [3, 6]] as const) prop("skullSpike", cx + dc, cy + dr);
   for (const dc of [-1, 1]) prop("bones", cx + dc, cy + 6);
   for (const [dc, dr, art] of [[-7, 3, "house2"], [7, 3, "house3"]] as const) prop(art, cx + dc, cy + dr, purple);

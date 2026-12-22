@@ -602,11 +602,8 @@ describe.each(MAPPED_AREAS.flatMap((id) => (areaMap(id).arenas ?? []).map((a) =>
  * of the first three and to Lanternport's edges. Lower a number when a rework clears it; never raise one.
  */
 const CEILING: Partial<Record<AreaId, Partial<{ houses: number; stairs: number; woods: number; run: number; flat: number }>>> = {
-  harbour: { houses: 8 },
-  emberwood: { houses: 3 },
   crags: { run: 24, flat: 25 },
-  greyfall: { houses: 7, run: 36, flat: 36 },
-  barrowmoor: { houses: 16 },
+  greyfall: { run: 36, flat: 36 },
 };
 
 describe.each(MAPPED_AREAS)("the survey of %s", (id) => {
