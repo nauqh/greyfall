@@ -25,6 +25,28 @@ describe("talking", () => {
     expect(nextTalk(ferrow, heardAll(["first", "died"]), died).id).toBe("shore");
   });
 
+  it("lets Tare ask before hearing the answer, even if the Sentinel fell first", () => {
+    const tare = npc("tare");
+    const heard = new Set(["tare.first", "tare.cold"]);
+    const won = flags("sentinelDead");
+    expect(nextTalk(tare, heard, won).id).toBe("ask");
+    heard.add("tare.ask");
+    expect(nextTalk(tare, heard, flags()).id).toBe("pay");
+    expect(nextTalk(tare, heard, won).id).toBe("gold");
+    heard.add("tare.gold");
+    expect(nextTalk(tare, heard, won).id).toBe("pay");
+  });
+
+  it("gives Moss one memory of the ward after the Broken Span is down", () => {
+    const moss = npc("moss");
+    const heard = new Set(["moss.coat", "moss.cog"]);
+    const span = flags("bambooDead", "brokenSpanDown");
+    expect(nextTalk(moss, heard, flags("bambooDead")).id).toBe("up");
+    expect(nextTalk(moss, heard, span).id).toBe("span");
+    heard.add("moss.span");
+    expect(nextTalk(moss, heard, span).id).toBe("up");
+  });
+
   it("has Tobin warn of the flyers down the well, and point to Wren's bows, until the wanderer listens", () => {
     const tobin = NPCS.find((n) => n.id === "tobin")!;
     const heard = new Set(["tobin.first", "tobin.rule"]);

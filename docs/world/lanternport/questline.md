@@ -292,8 +292,8 @@ Greets you: *"Shh!"* Walked away from: *"Don't tell them I'm here!"*
   1. Mum came home! On her own feet!
   2. Mum says the grey men went all still and she walked right between them. She's told me twice already.
 - **bread** (heard to the end the first time, gives *Mum's Bread*)
-  1. Mum made bread. It's mostly ash.
-  2. Here. Mum says you can have this.
+  1. Mum's made bread. I had the heel. That's the bit you get to eat while it's hot.
+  2. This bit's yours. I did the scraping.
 
 ### At Greyfall, Gallows Yard (73, 67), once **pennyFollows** and **warlordDead**
 
@@ -301,5 +301,5 @@ Greets you: *"Shh!"* Walked away from: *"Don't tell them I'm here!"*
   1. They stopped! One was halfway through tying a knot and he just stopped!
   2. Mum says thank you. I said I'd told you but she made me come back.
 - **home** (heard to the end the first time, gives *Mum's Bread*)
-  1. We're walking home. Mum says slowly.
-  2. She wants to stop whenever she likes now. Even if there's nothing to look at.
+  1. Mum baked this in the ashes for the walk home. She says you're to have half.
+  2. We're going slowly. Mum wants to stop whenever she likes now. Even if there's nothing to look at.

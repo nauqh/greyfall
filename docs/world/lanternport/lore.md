@@ -6,14 +6,22 @@ The canon for this land. Where it and anything else disagree, this wins; the rul
 
 Below Highward, Lanternport, the town, alone held. It held because it is on
 the salt, which the Grey has never crossed; because Highward stood between it
-and the east for as long as Highward stood; and because Old Ferrow never let
-its fire go out. It lost its east lane in the first nights; the taken carried
+and the east for as long as Highward stood; and because Old Ferrow kept
+the fire through the Cold Year. It lost its east lane in the first nights; the taken carried
 its people off to Greyfall's Gallows Yard, walking them toward the warmest
 place in the east. Then its people barred the gates, kept the harbour, and
 kept the fire. No ship has put in for three winters.
 
 The town was named for the lantern on its harbour wall, lit every night for
-ships. It is still lit. Nobody says why.
+ships. It is still lit. The lamp on the wall and the fire in the square
+have separate watches. On the morning the wanderer wakes, Ferrow falls
+asleep and the fire goes out for the first time.
+
+At dusk Highward's bell used to call the town watch to the square. At
+each name the incoming hand answered, then took the key from the one
+going home. Children gathered to call out for their parents. The keys
+only changed hands when the watch heard the grown voice. The town
+brings the roll back the night the first ship puts in.
 
 - **Lanternport.** The hub: a town in a bowl round the one bonfire, with
   the Old Well in the hill's cave west of it, the docks below and Highward

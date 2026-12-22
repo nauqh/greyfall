@@ -12,6 +12,12 @@ into the Hearth. The Crater on the Rotfield is its mouth. The cold came up it
 into the Citadel first, and from the Citadel out over the land. Here it still
 falls like ash, which is how the land got its name.
 
+The winding crew waited for the full weight even after the alarm from
+below. Some diggers came up in the last cage with the gold. Their wet
+clothes hung in the lord's hall the first nights of the Cold Year. When
+he took the gold for his crown, the men followed it up to the Keep.
+The order about the weight still stands outside the hall.
+
 The Citadel went grey from the bottom up: the Lower City, the High City, then
 the Warlord's Hall. Its garrison is on the walls still, taken at their posts,
 the horned among them. The Ruined Chapel is the Stilled's. In the Gallows

@@ -19,13 +19,13 @@ Greets you: *"Mind the scale."* Walked away from: *"Weigh twice, then."*
   2. Cold as a fish, eh? I've taken Sunhold coin for thirty years. Comes down a little colder each year.
   3. It weighs right. I've tried it against every weight I've got.
 - **ask**
-  1. If you get up to Sunhold, would you do something for me?
-  2. Put your hand on their gold before it ever comes down here. Tell me if it's warm.
+  1. You know what I'd like to find out about Sunhold?
+  2. Whether the coin's warm when it goes into the pay chest. You'd have to put your hand in it up there in the Sun Hall.
   3. I've often wondered if it's the journey down that does it.
-- **gold** (once, after meeting, when **sentinelDead**)
-  1. You've been up there. Here, warm your hands a bit.
-  2. Cold even up there, eh? All that gold piled up together.
-  3. Hm. I'd have sworn it was the journey.
+- **gold** (once, after **ask**, when **sentinelDead**)
+  1. You've been up to the Hall. Here, hold my cup a moment. You'll want the heat.
+  2. Cold in the chest, was it? Hm. I'd have sworn it was the journey.
+  3. I could send the chest back. Come Friday, though, I've got a whole fort to pay.
 - **pay**
   1. Lanternport still grumbles about us selling our piece of the crown to Sunhold. We got a fair weight for it.
-  2. Their yellow coats keep the wreckers off the sea road. I count that in the bargain.
+  2. Last time the wreckers took an eel boat my lad was on it. Those yellow coats got him back. I count that in the bargain.

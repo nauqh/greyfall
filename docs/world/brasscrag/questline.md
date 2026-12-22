@@ -33,7 +33,7 @@ Greets you: *"Wick?"* Walked away from: *"If you see him..."*
   3. I'd like Wick to have a way home.
 - **wait**
   1. I'll wait here. I can hear the basket start down from this spot.
-  2. Wick checks every rope twice before he gets in. If he meant to stay up there he'd have sent a note down in the basket.
+  2. Wick used to send the basket down for his dinner. Winters I'd get in with the pot and we'd eat up top.
 - **hoisted** (once, after meeting, when **hoistOpen**)
   1. I heard you lift the bar. Funny how far that sound carries.
   2. I was on my feet before I saw who was in the basket.
@@ -44,8 +44,12 @@ Greets you: *"Wick?"* Walked away from: *"If you see him..."*
   1. I found Wick's coat on the wheel. Every button still done up. He'd never have left Old Bamboo to walk alone.
   2. I know which rope needs greasing by the sound of it. I'll keep the lift till Wick comes back for his coat.
 - **cog** (heard to the end the first time, gives *Wheel Cog*)
-  1. There was a cog in his pocket. See where Old Bamboo wore it bright?
+  1. See where Old Bamboo wore this cog bright? Wick had it in his pocket, wrapped in his good handkerchief.
   2. Wick kept a spare and I've fitted it now. You can have this one.
 - **up**
   1. Step in, if you're going up.
   2. Twenty winters he kept that lift for the kings. I never heard one of them thank him.
+- **span** (once, after meeting, when **brokenSpanDown**)
+  1. You put the planks down up there? Wick and I watched them try to bring that ward down onto the rock.
+  2. He was to signal how far the watch end dropped. Six feet. I had the observatory end. Mine never moved an inch.
+  3. We had such a row over it. Ate our dinner at opposite ends of the bench.

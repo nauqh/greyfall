@@ -78,6 +78,8 @@ export interface Talk {
   id: string;
   /** Said once, after the first talk, when this has happened. */
   when?: WorldFlag;
+  /** A remark that answers an earlier talk must wait for its talk key. */
+  afterTalk?: string;
   /** Heard to the end, this happens: how a questline moves on. */
   sets?: WorldFlag;
   /** Heard to the end the first time, the wanderer is given this. */
@@ -297,9 +299,9 @@ export const NPCS: readonly Npc[] = [
       {
         id: "first",
         lines: [
-          "Other side of the anvil, love. I need room to swing.",
-          "I'm Brenna, smith to the Ward. See that lot on the rack? All paid for. Nobody came to fetch them.",
-          "If you're going out in the Grey, let me see to that edge. It'll cost you a bit of gold.",
+          "Other side of the anvil, love. I'm Brenna, smith to the Ward. Let's have a look at that edge.",
+          "My brother's still got the first sword I ever made. Twenty years he's had it.",
+          "Takes it out from under the kitchen door every time I go round. Thinks I don't know.",
         ],
       },
     ],
@@ -887,7 +889,7 @@ export const NPCS: readonly Npc[] = [
         at: { col: 68, row: 71 },
         talks: [
           { id: "mum", lines: ["Mum came home! On her own feet!", "Mum says the grey men went all still and she walked right between them. She's told me twice already."] },
-          { id: "bread", gives: "Mum's Bread", lines: ["Mum made bread. It's mostly ash.", "Here. Mum says you can have this."] },
+          { id: "bread", gives: "Mum's Bread", lines: ["Mum's made bread. I had the heel. That's the bit you get to eat while it's hot.", "This bit's yours. I did the scraping."] },
         ],
       },
       {
@@ -899,7 +901,7 @@ export const NPCS: readonly Npc[] = [
             id: "free",
             lines: ["They stopped! One was halfway through tying a knot and he just stopped!", "Mum says thank you. I said I'd told you but she made me come back."],
           },
-          { id: "home", gives: "Mum's Bread", lines: ["We're walking home. Mum says slowly.", "She wants to stop whenever she likes now. Even if there's nothing to look at."] },
+          { id: "home", gives: "Mum's Bread", lines: ["Mum baked this in the ashes for the walk home. She says you're to have half.", "We're going slowly. Mum wants to stop whenever she likes now. Even if there's nothing to look at."] },
         ],
       },
     ],
@@ -929,7 +931,7 @@ export const NPCS: readonly Npc[] = [
         lines: [
           "Three hundred and twelve loads I hauled. That's three hundred and twelve scuttles of coal. Plus fire on the long shifts.",
           "Paymaster put a stroke by my mark for every load. His books are up in the Counting House.",
-          "Fetch me that page. If the strokes come to what I say, I'll go home.",
+          "Get him to sign the book. Pit store checks the stitching, mind. Won't pay out on a loose page.",
         ],
       },
       {
@@ -950,7 +952,7 @@ export const NPCS: readonly Npc[] = [
         talks: [
           {
             id: "smoke",
-            lines: ["That's smoke off the Counting House. You can smell the paper in it.", "Not one step down. He'll have to come out and count them with me now."],
+            lines: ["That's smoke off the Counting House. You can smell the paper in it.", "I'll start again. First load was the day the cage stuck. I remember that one."],
           },
         ],
       },
@@ -965,11 +967,11 @@ export const NPCS: readonly Npc[] = [
             gives: "Digger's Torch",
             lines: [
               "That's my mark! Three hundred and ten, eleven, twelve. I had it right!",
-              "See that figure in the margin? That's how far down we went.",
-              "Take my torch. I'm paid up. I'll be going home while there's light.",
+              "Ha! He put the depth in the margin. They told us he'd stopped counting at a grave.",
+              "And there's his name, right across the bottom. Here, take my torch. I'll need both hands for the barrow.",
             ],
           },
-          { id: "paid", lines: ["Paid in full. Took him long enough."] },
+          { id: "paid", lines: ["Three hundred and twelve. Going to have to borrow a bigger barrow."] },
         ],
       },
     ],
@@ -991,14 +993,14 @@ export const NPCS: readonly Npc[] = [
         lines: [
           "Thank you. A draught like that takes a loose sheet straight up the chimney.",
           "Oh, forgive me. I am Quill, Paymaster to the Citadel. I used to receive callers at the window.",
-          "I kept the accounts, and now the accounts keep me. The goblins drew their wages in coal and fire. I draw mine in paper.",
+          "I used to have a boy in here just to turn the pages. My hands were always black with coal.",
         ],
       },
       {
         id: "stove",
         lines: [
           "Forty years of ledgers ought to have seen me through a good many winters. I reckoned without the draught.",
-          "I began with the oldest year. January first, of course.",
+          "I started with the oldest year. By the time I got to my first pay rise I could feel my toes again.",
         ],
       },
       {
@@ -1012,12 +1014,12 @@ export const NPCS: readonly Npc[] = [
         id: "ledger",
         when: "wageOwed",
         lines: [
-          "A goblin with wages outstanding? That would be the last season. I put it aside.",
-          "The Deep Cut. I've had that book on my knee a dozen times and never got past the date.",
-          "Here is his page. His claim is good. The paper would also keep my stove going for three nights.",
+          "Tally. Yes, I know his mark. He dipped his thumb in the ink and drew a little ear on each side.",
+          "Here he is, in the last book. Three hundred and twelve. That takes us to the very morning the water came in.",
+          "There. Signed. The pit store will honour it now. Or I can get three more nights out of that book if I burn it.",
         ],
         deeds: [
-          { id: "carry", label: "Carry it to Tally", sets: "ledgerSaved", lines: ["He was owed every scuttle. They all were."] },
+          { id: "carry", label: "Carry it to Tally", sets: "ledgerSaved", lines: ["Mind the stitching. They'll check it at the store."] },
           {
             id: "stove",
             label: "Feed it to the stove",
@@ -1035,7 +1037,7 @@ export const NPCS: readonly Npc[] = [
         talks: [
           {
             id: "warm",
-            lines: ["I got three nights out of it. Slept through most of the second.", "The goblin came to my window last night. He stood there in the smoke till the stove went out."],
+            lines: ["I got three nights out of it. Slept through most of the second.", "He came to the window last night. I had to ask him how many loads it was."],
           },
         ],
       },
@@ -1049,7 +1051,7 @@ export const NPCS: readonly Npc[] = [
             lines: [
               "Oh, come and see this. The stove is out and I can still dip a pen in the ink.",
               "I burnt the last ledger on the coldest night. I wish now I'd kept it another day.",
-              "If anyone asks me how deep the Cut went, I shall have to send them to the goblins who dug it.",
+              "A woman came to ask if her husband was on the last shift. I could see the column in my mind. I couldn't read a name.",
             ],
           },
           {
@@ -1072,8 +1074,8 @@ export const NPCS: readonly Npc[] = [
             id: "thawed",
             lines: [
               "Oh, come and see this. The stove is out and I can still dip a pen in the ink.",
-              "So the goblin laughed when he read his page. I should like to know which entry amused him.",
-              "That page is the only written account of the Cut still in existence. I hope he keeps it dry.",
+              "Have you still got the book, or has Tally got it? I should like to copy out the last column.",
+              "It's the names of the men sent down on the last shift. There's a woman comes every day to ask me about one of them.",
             ],
           },
           {
@@ -1107,16 +1109,16 @@ export const NPCS: readonly Npc[] = [
           "I'm Ansel. They call me Ansel of the Wall now. My old name's still on the sword under my bed.",
         ],
       },
-      { id: "gates", lines: ["When the Grey came I stood here looking for their colours on the road. They never sent a soul."] },
+      { id: "gates", lines: ["We called up to Sunhold for spears seven nights running. I kept a pot on for them the first two."] },
       {
         id: "lift",
         lines: ["The Watch Lift only comes down. If you want to go up, someone in Sunhold has to let you.", "I've watched it nine winters. I've yet to see them let anybody up."],
       },
       {
         id: "blue",
-        lines: ["I wore that blue once. Had a company of my own. The fire knew my name then.", "I missed muster one morning. By the third morning they'd stopped calling for me. I put the banner away with the sword."],
+        lines: ["I wore that blue once. Had a company of my own. I knew which of them would need fetching out of bed.", "I missed muster one morning. By the third morning they'd stopped calling for me. I put the banner away with the sword."],
       },
-      { id: "watch", lines: ["I'll watch the road a while longer.", "I'll stay here a little longer."] },
+      { id: "watch", lines: ["You can just make out Ferrow down there if you know where to look.", "He gives me a wave most mornings. I don't think he can see me wave back."] },
       {
         id: "lifted",
         when: "watchLiftOpen",
@@ -1417,7 +1419,7 @@ export const NPCS: readonly Npc[] = [
         id: "wait",
         lines: [
           "I'll wait here. I can hear the basket start down from this spot.",
-          "Wick checks every rope twice before he gets in. If he meant to stay up there he'd have sent a note down in the basket.",
+          "Wick used to send the basket down for his dinner. Winters I'd get in with the pot and we'd eat up top.",
         ],
       },
       {
@@ -1443,11 +1445,20 @@ export const NPCS: readonly Npc[] = [
             id: "cog",
             gives: "Wheel Cog",
             lines: [
-              "There was a cog in his pocket. See where Old Bamboo wore it bright?",
+              "See where Old Bamboo wore this cog bright? Wick had it in his pocket, wrapped in his good handkerchief.",
               "Wick kept a spare and I've fitted it now. You can have this one.",
             ],
           },
           { id: "up", lines: ["Step in, if you're going up.", "Twenty winters he kept that lift for the kings. I never heard one of them thank him."] },
+          {
+            id: "span",
+            when: "brokenSpanDown",
+            lines: [
+              "You put the planks down up there? Wick and I watched them try to bring that ward down onto the rock.",
+              "He was to signal how far the watch end dropped. Six feet. I had the observatory end. Mine never moved an inch.",
+              "We had such a row over it. Ate our dinner at opposite ends of the bench.",
+            ],
+          },
         ],
       },
     ],
@@ -1484,23 +1495,24 @@ export const NPCS: readonly Npc[] = [
       {
         id: "ask",
         lines: [
-          "If you get up to Sunhold, would you do something for me?",
-          "Put your hand on their gold before it ever comes down here. Tell me if it's warm.",
+          "You know what I'd like to find out about Sunhold?",
+          "Whether the coin's warm when it goes into the pay chest. You'd have to put your hand in it up there in the Sun Hall.",
           "I've often wondered if it's the journey down that does it.",
         ],
       },
       {
         id: "gold",
         when: "sentinelDead",
+        afterTalk: "tare.ask",
         lines: [
-          "You've been up there. Here, warm your hands a bit.",
-          "Cold even up there, eh? All that gold piled up together.",
-          "Hm. I'd have sworn it was the journey.",
+          "You've been up to the Hall. Here, hold my cup a moment. You'll want the heat.",
+          "Cold in the chest, was it? Hm. I'd have sworn it was the journey.",
+          "I could send the chest back. Come Friday, though, I've got a whole fort to pay.",
         ],
       },
       {
         id: "pay",
-        lines: ["Lanternport still grumbles about us selling our piece of the crown to Sunhold. We got a fair weight for it.", "Their yellow coats keep the wreckers off the sea road. I count that in the bargain."],
+        lines: ["Lanternport still grumbles about us selling our piece of the crown to Sunhold. We got a fair weight for it.", "Last time the wreckers took an eel boat my lad was on it. Those yellow coats got him back. I count that in the bargain."],
       },
     ],
   },
@@ -1517,7 +1529,7 @@ export function nextTalk(npc: Npc, heard: ReadonlySet<string>, flags: ReadonlySe
   const plain = talks.filter((t) => !t.when);
   const unheard = (t: Talk): boolean => !heard.has(talkKey(npc, t));
   if (!unheard(plain[0]!)) {
-    const news = talks.find((t) => t.when && flags.has(t.when) && unheard(t));
+    const news = talks.find((t) => t.when && flags.has(t.when) && unheard(t) && (!t.afterTalk || heard.has(t.afterTalk)));
     if (news) return news;
   }
   return plain.find(unheard) ?? plain.at(-1)!;

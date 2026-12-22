@@ -16,7 +16,12 @@ Village.
 On the Chapel Mound over the sinkhole the Stilled built their chapel. They
 are the Order's third way: warmth, they say, was the world's fever, the cold
 is it breaking, and the kindest thing is to let the Hearth go out and
-everything rest. They pour water into the sinkhole by the bucket. They took
+everything rest. The first of the Stilled were sisters who sat the night
+watch beside the taken. Feed the fire and the feet outside began their
+rounds again. Let it go out and for a little while the feet were still.
+Brother Fenn kept one such watch before he left the Order.
+
+They pour water into the sinkhole by the bucket. They took
 the fenfolk's eggs into the chapel "to keep them", and the fenfolk guard the
 chapel stair now, and carry water with the sisters.
 

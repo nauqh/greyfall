@@ -10,7 +10,7 @@ The Grey is the cold that came up the Citadel's Deep Cut when the Hearth under A
 
 After Dark Souls, the wanderer never speaks. After The Witcher, a few talks end on a choice all the same: not words, but deeds (below). The one help is the quest log (below). It names no goal until Bede, in Highward's Keep, names the crown's pieces ([purpose.md](purpose.md)); from then on it shows the road to the Grey Warlord.
 
-- **Talks.** Each talk to someone plays their next conversation, a few short pages; once all are heard the last one repeats. A remark marked "once ... when" plays once, after the first talk there, when its flag has happened.
+- **Talks.** Each talk to someone plays their next conversation, a few short pages; once all are heard the last one repeats. A remark marked "once ... when" plays once, after the first talk there, when its flag has happened. A named earlier talk (`afterTalk`) must also have been heard.
 - **Moving on.** Where someone stands depends on world flags. Each NPC has a home and a list of later stations; the last station whose flags have all happened wins. A station with no place means they are gone for good; a dead one lies there and says nothing.
 - **Flags from talks.** Some talks set a flag when heard to the end: that is what moves a questline on.
 - **Deeds.** Three talks end, on their last page, on two acts the wanderer can do (W/S to pick, E to do it): never a line to say, always a thing done, such as *Step aside* or *Feed it to the stove*. The deed done is the talk heard: its flag happens, any gift comes as from any talk, and they answer it. Esc (B on a pad) leaves the choice undecided, as walking off does: nothing is done, and the whole talk waits for the next time. A talk already decided is never offered again; talked to after, they give their answer once more. Under the deeds, W/S only pick; A/D still walk.
@@ -72,7 +72,7 @@ After Dark Souls, the wanderer never speaks. After The Witcher, a few talks end 
 | Bede the Sexton | | | Stays by the Keep's fire; names the crown's pieces, and remarks on each one taken |
 | Brenna, Mags, Jory, Nim | | | Merchants: one talk each, never move; their stock is what the questlines turn up |
 | Hale | | | Stays at his post in the Burg |
-| Moss | Old Bamboo dead | Brasscrag, Tinker Peak, at the Gnome Lift's head | Keeps the lift in Wick's place; gives the Wheel Cog |
+| Moss | Old Bamboo dead | Brasscrag, Tinker Peak, at the Gnome Lift's head | Keeps the lift in Wick's place; gives the Wheel Cog. Remembers the failed landing once the Broken Span is down |
 
 ## Forks
 
@@ -82,7 +82,7 @@ Each turns on one thing the wanderer does. Three are deeds, chosen at a talk's e
 | --- | --- | --- |
 | The Fortieth Spear | hear the Watchman out after opening the Moor Gate, or don't | forty and the Forty's Banner, or thirty-nine and nothing |
 | Ansel | at his `ahead` talk in Greyfall, *Step aside* or *Stand in his road*; or kill the Warlord first | dead and Ansel's Edge from Brenna for gold, or alive on his wall and the Edge free |
-| The Last Ledger | at Quill's `ledger` talk, *Carry it to Tally* or *Feed it to the stove* | Tally paid, laughing, and his torch free; or Quill warm three nights, Tally unpaid, and the torch from Brenna for gold |
+| The Last Ledger | at Quill's `ledger` talk, *Carry it to Tally* or *Feed it to the stove* | Tally can draw coal on the signed book and gives his torch; or Quill gets three nights of heat, Tally goes unpaid and Brenna sells the torch |
 | Tobin's Brother | at Tobin's `stay` talk, *Leave him to his counting* or *Walk him back up* | Tobin below with his brother; or home at the Old Well, past its rule, and Lanternport's standing the higher. The Thrown Coin either way |
 | The Clear Water | kill the Shell Below, or leave it | Ysolde home and the Sister's Candle free; or Ysolde kneeling, her Hollow Water, and the Candle from Jory for gold. Hear her kneel, then kill it, and both are had |
 | The Loud Walker | talk Penny through her crows, or don't | penned in the Gallows Yard then freed, or safe at home; Mum's Bread either way |

@@ -225,7 +225,7 @@ export interface BossSight {
  *  harm for a moment, then opens its second phase with `rage.opener`, winding up in `rage.haste` of the time after;
  *  `rage.look` is the dweller kind it is drawn as from then; `rage.bare`, its shield cast aside.
  *  `stone`: the share of a blow it takes except while it stands open after a move. `wards`: a dweller kind that keeps
- *  it from all harm while any of them stands in its arena. `shield`: a blow from the side it faces is parried, so it is hurt only from behind. */
+ *  it from all harm while any of them stands in its arena. `shield`: resolves a direct hit while the boss still carries its shield. */
 export interface BossKit {
   moves: Record<string, BossMove>;
   recover: number;
@@ -505,30 +505,30 @@ export function killXp(stats: FoeStats): number {
  * name, which is what a save keeps; each adds to the player's numbers, an edge only on top of the one before.
  */
 export const ITEMS = {
-  "Smoked Haunch": { cost: 250, adds: { hp: 25 }, about: "Salt meat, hung a winter over the harbour fire at Lanternport. Raises the bearer's health. No ship has put in for three winters, and nobody asks what the meat was." },
-  "Ember Shard": { cost: 300, adds: { flasks: 1 }, about: "A splinter of Lanternport's fire, which Old Ferrow has never let go out. One more ember to carry. The fire was old before the Grey came, and nobody remembers who lit it." },
-  "Brenna's Edge": { cost: 400, adds: { attack: 3 }, about: "An edge ground onto the blade by Brenna the Smith. Every blow bites deeper. She will not say what she ground it on." },
-  "Keener Edge": { cost: 800, adds: { attack: 3 }, needs: "Brenna's Edge", about: "Brenna's edge, honed again once the Stone Warden fell silent on the bell roof. Bites deeper than the first. She says the stone taught it something." },
-  "Grey-Iron Edge": { cost: 1200, adds: { attack: 4 }, needs: "Keener Edge", about: "Brenna's edge, laid in iron from a chapel bell and quenched cold. Bites deeper still. What it cuts does not quite mend." },
+  "Smoked Haunch": { cost: 250, adds: { hp: 25 }, about: "Salt meat smoked over Lanternport's fire. Raises the bearer's health. The fishers cut it thin enough to see the knife through it." },
+  "Ember Shard": { cost: 300, adds: { flasks: 1 }, about: "A splinter of the fire Old Ferrow tends in Lanternport. Lets you carry one more ember. Whenever the rain sets in, Ferrow sleeps sitting up." },
+  "Brenna's Edge": { cost: 400, adds: { attack: 3 }, about: "Brenna has ground a fresh edge on the blade. Every blow bites deeper. She tests it on the hairs of her forearm." },
+  "Keener Edge": { cost: 800, adds: { attack: 3 }, needs: "Brenna's Edge", about: "Honed by Brenna after the Stone Warden fell. Every blow bites deeper. She's testing the edge on her other arm now." },
+  "Grey-Iron Edge": { cost: 1200, adds: { attack: 4 }, needs: "Keener Edge", about: "Brenna has worked iron from a chapel bell into the edge. Every blow bites deeper. A nick in the blade shows the two metals side by side." },
   "Pine Resin": { cost: 450, adds: { flask: 15 }, about: "Pine sap from the Emberwood, boiled thick and rubbed into the embers. Each ember heals more. The pines stand only on the wood's west edge now; the rest went to jungle." },
-  "Banded Shield": { cost: 600, adds: { block: -0.36 }, about: "Oak bound in iron bands, the shield of Highward's watch. A blow taken on it costs less stamina. The watch held the wards behind these, until the wards fell one by one." },
-  "Kindled Shard": { cost: 900, adds: { flasks: 1 }, about: "A shard of the fire the Ember Bull lay on, burning again now it is gone. One more ember to carry. The horned have no need of fire, and yet the bull lay on one." },
-  "Prospector's Purse": { cost: 500, adds: { greed: 0.25 }, about: "The purse of a prospector who went into the hills and did not come back. More gold from the fallen. It is never quite full, and coin finds its way in." },
+  "Banded Shield": { cost: 600, adds: { block: -0.36 }, about: "An oak shield bound in iron. Blocking costs less stamina. On the back, a watchman has scratched a plan of Highward's lanes." },
+  "Kindled Shard": { cost: 900, adds: { flasks: 1 }, about: "A coal from the Ember Bull's bed. Lets you carry one more ember. The goblins took turns feeding that fire. The night shift slept up against his back." },
+  "Prospector's Purse": { cost: 500, adds: { greed: 0.25 }, about: "Brings in more gold from the fallen. Each pocket is marked for a different hill above Lanternport. The seams are full of grit." },
   "Gnome Powder": { cost: 500, adds: { attack: 2 }, about: "Nim's blasting powder, rubbed into the edge. Every blow bites deeper, with a crack. The gnomes below made it for Sunhold's works, and were paid in the leavings." },
   "Tinker's Buckler": { cost: 700, adds: { block: -0.24 }, about: "Brass plates riveted on springs by Nim the Tinker. A blow taken on it costs little stamina. It rings when struck, and the arm hardly knows." },
   // Given by the folk, or sold once their questline goes the hard way; a cost of nothing is never sold.
-  "The Forty's Banner": { cost: 0, adds: { hp: 40 }, about: "The banner of Sergeant Corwin's forty, kept dry under the one who ran. Raises the bearer's health. Corwin has found thirty-nine of them. He is still looking for the fortieth." },
+  "The Forty's Banner": { cost: 0, adds: { hp: 40 }, about: "The banner of Sergeant Corwin's forty. Raises the bearer's health. The man who ran took it with him. When Corwin unrolled it, the cloth inside was dry." },
   "Ansel's Edge": { cost: 700, adds: { attack: 2 }, about: "The second of two edges Ansel of the Wall paid Brenna for. Every blow bites deeper. He came back for the first one, at last." },
-  "The Thrown Coin": { cost: 0, slot: "charm", adds: { greed: 0.25 }, about: "A coin thrown down the Old Well, to see who would come after. More gold from the fallen. Nobody climbs back up the well. That is its rule." },
+  "The Thrown Coin": { cost: 0, slot: "charm", adds: { greed: 0.25 }, about: "A coin thrown down the Old Well. More gold from the fallen. One edge is flattened where it struck the stones on the way down." },
   "Smuggler's Coat": { cost: 400, adds: { hp: 25 }, about: "A smuggler's coat, sold by Jory. Raises the bearer's health. Its last wearer swore he swapped for it deeper in. Nobody deeper in ever swapped a thing." },
-  "Sister's Candle": { cost: 600, adds: { flask: 15 }, about: "A candle of the Order, burned down a winter of nights at Mother Ysolde's fire. Each ember heals more. She lit one each night long after the praying stopped." },
+  "Sister's Candle": { cost: 600, adds: { flask: 15 }, about: "A candle from Mother Ysolde's fire. Each ember heals more. Every night she sets out a candle for each sister who went down to the chapel." },
   "Hollow Water": { cost: 0, adds: { flasks: 1 }, about: "Water from the lake at the bottom of the world, warm as a hand. One more ember to carry, and it will not go out. The Pilgrims drink nothing else. Old Ferrow would not." },
-  "Digger's Torch": { cost: 500, adds: { greed: 0.25 }, about: "A goblin's pit torch, lit forty seasons and never let out. More gold from the fallen. The digging was paid for at last, and gold still follows the light." },
+  "Digger's Torch": { cost: 500, adds: { greed: 0.25 }, about: "Tally's pit torch. More gold from the fallen. A thumbprint in the pitch, with a little ear drawn on either side." },
   "Stilled Bell": { cost: 0, slot: "charm", adds: { flask: 15 }, about: "A handbell of the Stilled, rung to quiet the warm ones. Each ember heals more. Rung over an ember, it quiets a wound instead." },
-  "Mum's Bread": { cost: 0, adds: { hp: 20 }, about: "Bread from Penny's mum, baked in an east lane oven that sat cold a long while. Raises the bearer's health. Mostly ash. Eaten anyway." },
-  "Salt-Glass Lantern": { cost: 600, adds: { flasks: 1 }, about: "A lantern blown on the salt coast, the glass thick as a thumb. One more ember to carry. It came in on the first ship to put in for three winters." },
-  "Hollis's Gaff": { cost: 0, adds: { attack: 3 }, about: "Hollis the Castaway's fishing gaff, its hook filed to an edge. Every blow bites deeper. Lent, not given: the sea wants it back past the Ring." },
-  "Wheel Cog": { cost: 0, slot: "charm", adds: { stamina: 20 }, about: "A cog off the lift wheel, worn bright by Old Bamboo's feet. Raises the bearer's stamina. Carried, it seems to keep turning." },
+  "Mum's Bread": { cost: 0, adds: { hp: 20 }, about: "Bread from Penny's mum. Raises the bearer's health. The bottom is burnt black. Someone has scraped the worst of it off your share." },
+  "Salt-Glass Lantern": { cost: 600, adds: { flasks: 1 }, about: "Thick salt glass, blown on the coast. Lets you carry one more ember. A sailor brought it ashore from the first ship to put in at Lanternport in four winters." },
+  "Hollis's Gaff": { cost: 0, adds: { attack: 3 }, about: "A fishing gaff lent by Hollis the Castaway. Every blow bites deeper. Past the Bull's Ring the sea takes it back." },
+  "Wheel Cog": { cost: 0, slot: "charm", adds: { stamina: 20 }, about: "A worn cog from the lift on Tinker Peak. Raises stamina. Wrapped in a handkerchief with a black ring of grease washed almost white." },
   // Worn, not kept: a weapon in the hand, a coat on the back. Brenna's forge yard.
   "Watch Hanger": { cost: 350, slot: "weapon", adds: {}, arms: { attack: 5, swing: 0.85, reach: 1, scales: { agility: 1, strength: 0.25 } }, about: "A short sword of the Ward's watch, light in the hand. Quick to swing, and it grows with agility. Brenna found a rack of them in the Garrison, and no hands to go with them." },
   "Bearded Axe": { title: "Garrison Broadsword", cost: 600, slot: "weapon", adds: {}, arms: { attack: 9, swing: 1.25, reach: 1, scales: { strength: 1.25 } }, about: "A broad, heavy sword out of the Garrison. Slow to swing, every blow deep, and it grows with strength. It hung over the door there so long that the wall behind it is a different colour." },
@@ -537,21 +537,21 @@ export const ITEMS = {
   "Keeper's Mail": { cost: 900, slot: "armour", adds: { hp: 40, weight: 0.3 }, about: "Iron rings riveted shut at Brenna's anvil, one at a time. Raises health a good deal; rolls come slower, and the breath after them. She made it for a Keeper who never came to fetch it." },
   // Found lying in the lands (finds.ts), never sold: each a trade against what a slot already holds.
   "Stolen Boots": { cost: 0, slot: "charm", adds: { roll: -4 }, about: "Good boots, soled twice, taken off a man in the Emberwood who was let go without them. Rolling costs the bearer less stamina. The thieves had them by all winter and never put them on." },
-  "False Weight": { cost: 0, slot: "charm", adds: { find: 0.3 }, about: "A salt-weight, bored out and plugged with cork. The fallen leave more worth selling. It sat on a Stiltwater scale for years, and nobody there will say whose." },
+  "False Weight": { cost: 0, slot: "charm", adds: { find: 0.3 }, about: "A salt-weight bored out and plugged with cork. The fallen leave more worth selling. With this in the other pan, a light sack passes for a full one." },
   "Cagewright's Harness": { cost: 0, slot: "armour", adds: { hp: 10, stamina: 20 }, about: "The straps a gnome hung in to build the lift's cages, let out for a longer back. Raises health a little and stamina more, and weighs nothing. The last cage on Brasscrag stands half built, with the tools laid by it." },
   "Barrow Blade": { cost: 0, slot: "weapon", adds: {}, arms: { attack: 8, swing: 1, reach: 1, scales: { strength: 0.75, warmth: 0.5 } }, about: "A short, broad sword from the kings' mounds, the edge still on it. It grows with strength and with warmth. Men dig Kingsrest for gold because the gold is warm. This is iron, and it is warm too." },
   "Eel-Skin Coat": { cost: 0, slot: "armour", adds: { hp: 20, roll: -2 }, about: "Eel skins sewn double, the coat the fishers wear in the Eel Shallows. Raises health, and rolling costs less stamina. This one got as far as the Cold Springs, and its wearer got no further." },
   "Silk Wraps": { cost: 0, slot: "charm", adds: { swing: -0.06 }, about: "Web from under the Old Well, spun to thread and wound for the wrists. Swings come quicker. Somebody sat down there long enough to spin it, and never came up to sell it." },
   "King's Arm-Ring": { cost: 0, slot: "charm", adds: { hp: 30 }, about: "A gold ring for the upper arm, from the Great Barrow. Raises the bearer's health. The kings' guard still stand their rows down there, and one of them has a bare arm." },
   "Stone Root": { cost: 0, slot: "charm", adds: { stamina: 10, block: -0.24 }, about: "A root off the Stone Grove, heavy as a fist. Raises stamina a little, and a blow taken on the shield costs less of it. The trees there went to stone standing. The cold came to them first." },
-  "Bell Clapper": { cost: 0, slot: "charm", adds: { attack: 3 }, about: "The tongue of a watch bell, worn flat on one side. Every blow lands harder. The bell on Cloudstair called the watch until the watch stopped coming. Nobody says who took the tongue out of it." },
-  "Gilder's Wax": { cost: 0, slot: "charm", adds: { flask: 20 }, about: "The wax Sunhold's gilders laid their gold leaf on. Each ember heals more. They left it in the Fallen Quarter with the pot still open, and none of them came back up the steps for it." },
+  "Bell Clapper": { cost: 0, slot: "charm", adds: { attack: 3 }, about: "The tongue of a watch bell from Cloudstair. Every blow lands harder. When one side wore flat, the watch turned it round. The other side is nearly flat now." },
+  "Gilder's Wax": { cost: 0, slot: "charm", adds: { flask: 20 }, about: "Gold leaf clings to the wax. Each ember heals more. The wax set at a slant in the pot. Set it on the floor of the Fallen Quarter and it lies level." },
   "Horned Maul": { title: "Horned Greatsword", cost: 0, slot: "weapon", adds: {}, arms: { attack: 13, swing: 1.5, reach: 1, scales: { strength: 1.5 } }, about: "A greatsword from the Citadel, its grip cut for the hands of the horned. Slow to swing, every blow a heavy one, and it grows with strength. The horned stood over the diggers with these. They are standing there yet." },
   // The gifts: one picked at a new game's start, come ashore with the captain; never sold.
-  "Drowned Locket": { cost: 0, slot: "charm", adds: { hp: 20 }, about: "A locket come ashore, salt in the hinge. Raises the bearer's health. Whose face was in it, the sea kept. It still sits warm against the chest." },
-  "Notched Whetstone": { cost: 0, slot: "charm", adds: { attack: 2 }, about: "A whetstone worn hollow by a hand that is not the bearer's. Every blow bites deeper. Whose hand, the sea kept." },
-  "Tinder Tin": { cost: 0, slot: "charm", adds: { flasks: 1 }, about: "A tin shut tight before the ship went down, the coal in it kept dry. One more ember to carry. It smells of the sea." },
-  "Gull-Picked Purse": { cost: 0, slot: "charm", adds: { greed: 0.25 }, about: "A purse come ashore empty; the gulls had the coins. More gold from the fallen. It has a knack for filling again." },
+  "Drowned Locket": { cost: 0, slot: "charm", adds: { hp: 20 }, about: "A locket washed ashore, salt in the hinge. Raises the bearer's health. The face inside has washed away. A curl of hair is still caught under the rim." },
+  "Notched Whetstone": { cost: 0, slot: "charm", adds: { attack: 2 }, about: "A ship's whetstone. Every blow bites deeper. One face is hollow from years of sharpening knives. On the other, a narrow groove just fits a fishhook." },
+  "Tinder Tin": { cost: 0, slot: "charm", adds: { flasks: 1 }, about: "A sailor's tin of dry tinder. Lets you carry one more ember. The strip of waxed linen round the lid held all the way to the bottom and back." },
+  "Gull-Picked Purse": { cost: 0, slot: "charm", adds: { greed: 0.25 }, about: "A purse pecked open by gulls. More gold from the fallen. The little pocket sewn into the lining escaped their notice." },
   "Pitch Oil": { cost: 250, slot: "oil", adds: {}, bane: { family: "goblin", share: 0.3 }, about: "Pitch boiled thin and worked into the edge. Bites deeper into goblins. They grease their hides against the cold, and pitch cuts grease." },
   "Hunter's Oil": { cost: 300, slot: "oil", adds: {}, bane: { family: "beast", share: 0.3 }, about: "Bear fat and pine smoke, a trapper's oil. Bites deeper into beasts. The trappers stopped coming down for it three winters ago." },
   "Grave Oil": { cost: 350, slot: "oil", adds: {}, bane: { family: "dead", share: 0.3 }, about: "The oil the barrow-diggers rubbed into their spades. Bites deeper into the dead. Jory says the diggers never needed it twice." },
@@ -574,10 +574,10 @@ export const LENT: readonly ItemName[] = ["Hollis's Gaff"];
  */
 export const LOOT = {
   "Scrap Iron": { worth: 10, buyer: "brenna", from: ["torch", "spear", "taken", "minotaurGuard"], chance: 0.35, about: "Iron off a digger or one of the taken, pitted and bent out of true. Brenna buys it by weight, for the forge. Some of it was a soldier's, once." },
-  "Spider Silk": { worth: 8, buyer: "mags", from: ["spider"], chance: 0.4, about: "A hank of web, tougher than net twine. Mags buys it, and the fishers buy it off her. Nobody in Lanternport asks how big the spider was." },
+  "Spider Silk": { worth: 8, buyer: "mags", from: ["spider"], chance: 0.4, about: "A hank of web, tougher than net twine. Mags buys it and sells it on to the fishers. A little goes a long way towards mending a net." },
   "Scaled Hide": { worth: 9, buyer: "mags", from: ["lizard", "snake"], chance: 0.35, about: "A hide in scales, off the fen, stiff with salt. Mags buys it for boot soles. She calls it snakeskin, whatever it came off." },
-  "Stolen Ring": { worth: 20, buyer: "jory", from: ["thief"], chance: 0.3, about: "A ring a thief took off someone else's hand. Jory buys it and never asks whose. Most of the hands are cold now." },
-  "Grave Beads": { worth: 12, buyer: "jory", from: ["skull", "skullGuard"], chance: 0.3, about: "Beads strung on gut, off the dead that walk the barrows. Jory buys them. He will not say who for." },
+  "Stolen Ring": { worth: 20, buyer: "jory", from: ["thief"], chance: 0.3, about: "A stolen ring. Jory buys it by weight. He files the letters off the inside before he puts it out for sale." },
+  "Grave Beads": { worth: 12, buyer: "jory", from: ["skull", "skullGuard"], chance: 0.3, about: "Barrow beads strung on gut. Jory buys them by the strand. He counts them twice if he thinks you dug them up yourself." },
   "Tooth Charm": { worth: 16, buyer: "jory", from: ["shaman"], chance: 0.4, about: "A mask's charm, teeth on a cord, worn for the Old Law. Jory buys it, though no one in Lanternport would wear one. Whose teeth, the masks do not say." },
   "Gnoll Tusk": { worth: 14, buyer: "nim", from: ["gnoll"], chance: 0.4, about: "A tusk off one of the Grey's dogs, yellow at the root. Nim the Tinker grinds it into his powder. What it adds, he calls a trade secret." },
 } as const satisfies Record<string, { worth: number; buyer: string; from: readonly string[]; chance: number; about: string }>;

@@ -36,9 +36,9 @@ land, why its springs run warm, and, the Order says, why anything here lives
 at all.
 
 Where the Hearth's warmth comes near the surface it sets in the rock as gold.
-Gold here is warm in the hand, and stays warm: that is the whole of its
-worth, and it is why a man who dies drops his purse and not his sword. A
-little warmth goes with it.
+Before the Cut a coin stayed warm however many hands it passed through.
+That is why a man who dies drops his purse and not his sword. Since the Cut
+some gold has gone cold. On a scale the two kinds weigh exactly alike.
 
 ### The Old Law
 
@@ -102,11 +102,21 @@ and said the Old Law aloud on feast days. Nobody stopped digging.
 
 ### The Cut and the Cold Year
 
-The richest gold lies nearest the Hearth, so the Citadel's shafts went down
-year on year. Goblins dug them, small enough for the narrowest seams and paid
-in coal and fire. The last of them, the Deep Cut, ran under the marsh and broke
+The richest gold lies nearest the Hearth. The Citadel paid its goblins in
+coal by the load. The lord of the Citadel set the weight of a load and
+ordered that no cage come up light. On a good seam the men could fill a
+cage and ride up with the ore. On a poor one they waited below.
+
+The shafts went deeper every year. The last of them, the Deep Cut, ran under the marsh and broke
 into the Hearth itself: a hollow in the bottom of the world, warm and gold
 and dry.
+
+When the water came through, the men at the bottom rang to be hauled up.
+The cage was light. The winding crew had once lost a week's coal for
+bringing up a light cage. They waited for the rest of the load. By the
+time it came up there was gold on the floor of the cage and water up
+to the men's waists. It was the last cage out. The names on Quill's
+last shift include both those men and the ones still below.
 
 Stillmere above it drained into the hole. Water poured down onto the Hearth
 for a season, and half of it went out. What came up the Cut after was cold:
@@ -146,12 +156,16 @@ back, a little and for a while, the way a coal in the pocket would.
 
 ### The Grey Warlord
 
-The last lord of the Citadel ordered the Deep Cut. When the cold came up it,
-he did what lords do: he held on. He took the greatest piece of gold the Cut
-ever raised, the warm stone the miners lifted out of the Hearth itself, had
-it set as a crown, and put it on.
+The last lord of the Citadel ordered the Deep Cut. The largest lump of
+gold in the last cage went straight to his hall. For a few nights the men
+who had come up wet slept there, their clothes hung on the backs of the
+benches to dry.
 
-It kept him. Nothing else in the Citadel was kept. The crown drinks warmth
+As the Grey climbed the crag the lord had the gold beaten into a crown.
+The men were turned out while the smiths worked. He wore it into the
+Grey Keep, and the men came up the steps after him.
+
+The crown drinks warmth
 from everything near it to keep one man warm, and so the Grey lies thickest
 where he stands and thins the further it reaches from him. The taken climb
 his crag because his is the warmest place left in the east. He has forgotten
@@ -192,14 +206,15 @@ the folk will thank the wanderer for it.
 Sunhold asked the Citadel for gold for a hundred years and never asked
 where it came from. When the Cold Year came the lords below sent up for
 spears, and Sunhold shut its gates, barred the Gilded Span against the
-Throne Isle, and sent none. Folk say it was cowardice. It was arithmetic: the
-City floats on warm gold, no gold has come up the Throne Stair since the Cut,
-and it will not spend what keeps it in the air.
+Throne Isle, and sent none. That first night the guard was carrying
+families out of the Fallen Quarter. The next six nights it held the gates.
+The attempt to bring the ward down is in [Sunhold](sunhold/lore.md).
 
 It is cooling. Its last gold barge went down on Cloudstair. It pays
 Stiltwater in gold for salt and for soldiers to keep the sea road, and
 packs its foundations with the salt. The Sun Sentinel keeps the Sun Hall,
-where Sunhold's hoard is heaped to keep the isles up. The gnome-kings
+where the warm bars keep the isles up. Cold gold goes into the pay chests.
+The gnome-kings
 themselves are not seen. Whether anyone rules up there is a question no one
 below can answer.
 
@@ -345,8 +360,8 @@ Every term, with what to avoid, is in [GLOSSARY.md](../../GLOSSARY.md).
    on the warmth; the Pilgrims think it the Hearth's keeper. Whether it ever
    wakes for them is still open.
 3. **The prologue.** Settled 2026-11-24, rewritten 2026-11-25: five screens
-   after Dark Souls 1's opening (an age before, the broken crown and the
-   disparity, the Grey, the fall, "even now, there are only embers"), in
+   from the old kings to the harbour lantern. The first ship in four
+   winters answers that light in the epilogue. Both are told in
    Lanternport's voice and kept to its column of Who knows what. The text
    lives only in `packages/engine/src/prologue.ts`; the subtitle
    "Ashen Crown" shows on the prologue, title screen and settings.
@@ -446,8 +461,9 @@ Taken from Dark Souls (1) and Skyrim.
    building where its people would have put it, and let a line elsewhere pay
    it off.
    [Environmental Storytelling, Rempton Games](https://remptongames.com/2018/11/24/what-you-give-is-what-you-get-environmental-storytelling-in-games/)
-6. **Every text leaves one question open.** Never answer the question a text
-   raises in the same text. Withhold the *cause*, never the *referent*: each
+6. **Give the player room to notice.** If the eels are still in the torn
+   baskets, cut "It did not come here for eels." A plain notice can stop
+   once the work is clear. Withhold the *cause*, never the *referent*: each
    sentence says plainly who did what ("dig no deeper than a grave", not "no
    deeper than a grave"); only the why stays open.
 7. **The wanderer never speaks and is never named.** Folk talk at them, judge
@@ -464,7 +480,7 @@ Taken from Dark Souls (1) and Skyrim.
     candle, a cold hearth. Never destiny, fate or prophecy. Folk and the
     prologue speak in whole sentences, each carrying one concrete picture (a
     leg set wrong, a gaff left in the cave), with dry humour under the
-    weight; the prologue rolls its names out as Dark Souls 1's opening does.
+    weight. Lanternport tells the prologue as a town that still expects ships.
     Notes on the ground stay terse. The old speech of the faithful is under
     Voices.
 12. **No outside words in player text.** No "feudal", "tutorial", "boss",
@@ -483,9 +499,9 @@ Taken from Dark Souls (1) and Skyrim.
 
 ### Voices
 
-Folk talk after Dark Souls 3, each with a counterpart there, read in its
-NPC script before writing a line; the prologue is shaped on Dark Souls 1's
-opening ([Dark Souls transcript](https://game-scripts-wiki.blogspot.com/2021/10/dark-souls-transcript.html)).
+Use the counterparts below for the length and rhythm of a talk. For the
+words, start with what the speaker has been doing since the last visit.
+Tare has tried the coin against every weight she owns.
 The scripts are not kept in git; on the writer's machine they are
 `docs/research/dark-souls-openings.txt` (the three openings, and Oscar for
 Hollis) and `docs/research/dark-souls-3-npc-dialogue.txt` (the Dark Souls 3
@@ -504,7 +520,7 @@ folk).
   tag closes ("isn't it?", "is it not?", "eh?"). ", then." is for sign-offs.
 - **Ticks to keep out.** Folk don't read the wanderer's face or tell them
   not to speak ("Don't look at me like that", "Don't say anything"). No
-  mirrored aphorisms ("the accounts keep me") except Quill's one. No
+  mirrored aphorisms ("the accounts keep me"). No
   one-word deflation after a line ("Mostly.", "...Much."). No moral spelled
   out in abstract nouns.
 - **A sign-off each.** The `part` line is the speaker's blessing or habit,

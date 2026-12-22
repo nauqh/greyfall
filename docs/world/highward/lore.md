@@ -9,8 +9,9 @@ kings' crown between them. It stood between the town and the east, and fell
 ward by ward, from the outside in, the way the Grey takes anything.
 
 The bell went first. The Keepers rang it at dusk to call the Burg in to the
-fires, and its roof is the highest, coldest edge Highward has, open to the
-east wind. One dusk it did not ring. A warden of stone squats on the bell
+fires. At the sound the watch in both holds called the new hands by
+name. Each old hand waited for an answer before giving up the key.
+The bell roof is Highward's highest, coldest edge, open to the east wind. One dusk it did not ring. A warden of stone squats on the bell
 roof now. With the bell silent the Lower Burg went next, its watch one man
 at a time and its folk to thieving. Then the Ramparts: the garrison's
 iron-shod war boar forgot who fed it, and goblins running west for

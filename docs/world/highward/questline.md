@@ -13,9 +13,9 @@ Sells, cheaper by Lanternport's standing: Brenna's Edge; Keener Edge (once the S
 ### Home: The Chapel Ward, the Forge Yard (73, 29)
 
 - **first**
-  1. Other side of the anvil, love. I need room to swing.
-  2. I'm Brenna, smith to the Ward. See that lot on the rack? All paid for. Nobody came to fetch them.
-  3. If you're going out in the Grey, let me see to that edge. It'll cost you a bit of gold.
+  1. Other side of the anvil, love. I'm Brenna, smith to the Ward. Let's have a look at that edge.
+  2. My brother's still got the first sword I ever made. Twenty years he's had it.
+  3. Takes it out from under the kitchen door every time I go round. Thinks I don't know.
 
 ## Bede the Sexton
 
@@ -121,16 +121,16 @@ Greets you: *"Look up."* Walked away from: *"I'll stay here a little longer."*
   2. That's Sunhold. They put gold on the roofs as well as the walls. You can see it from here on a clear day.
   3. I'm Ansel. They call me Ansel of the Wall now. My old name's still on the sword under my bed.
 - **gates**
-  1. When the Grey came I stood here looking for their colours on the road. They never sent a soul.
+  1. We called up to Sunhold for spears seven nights running. I kept a pot on for them the first two.
 - **lift**
   1. The Watch Lift only comes down. If you want to go up, someone in Sunhold has to let you.
   2. I've watched it nine winters. I've yet to see them let anybody up.
 - **blue**
-  1. I wore that blue once. Had a company of my own. The fire knew my name then.
+  1. I wore that blue once. Had a company of my own. I knew which of them would need fetching out of bed.
   2. I missed muster one morning. By the third morning they'd stopped calling for me. I put the banner away with the sword.
 - **watch**
-  1. I'll watch the road a while longer.
-  2. I'll stay here a little longer.
+  1. You can just make out Ferrow down there if you know where to look.
+  2. He gives me a wave most mornings. I don't think he can see me wave back.
 - **lifted** (once, after meeting, when **watchLiftOpen**)
   1. You got up there after all. Did anyone come out to meet you?
   2. I've had nine years to think what I'd say to them. Can't remember a word of it now.

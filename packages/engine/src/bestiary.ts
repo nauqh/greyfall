@@ -89,7 +89,7 @@ export const LORE: Record<string, string[]> = {
     "His curse falls twice. The second burst follows whoever fled the first. All the while his dead are busy setting the stones of his ward upright again.",
   ],
   taken: [
-    "At a distance it was easy to recognise a husband or a son. He stood as he always had, leaning a little to one side perhaps. Only when he came close did you see the colour had gone out of him.",
+    "For a time the watch let anyone in who knew the knock. A cooper from the east lane gave it every night for a week. His wife recognised the knock on the first night and saw his face by daylight on the last.",
     "The taken gather round a lamp as readily as a fire. A living body gives off quite enough warmth to draw them.",
   ],
   gnoll: [
@@ -101,7 +101,7 @@ export const LORE: Record<string, string[]> = {
     "They stay aloft even when they come close. A whole flight can gather overhead while the ground ahead looks clear.",
   ],
   spider: [
-    "The first strand across a passage is easily missed. By the time a man feels it across his cheek he generally has a second round his ankles. The thickest webs lie in the warmer passages below town.",
+    "Web gatherers take a forked stick down the Old Well. Turn it slowly and a morning's work will wind a ball of silk fit to mend a dozen nets. A strand drawn too tight brings the spider down.",
     "A spider moves freely across its own web. Anything caught in it has little time to get clear before the spider arrives.",
   ],
   snake: [
@@ -173,15 +173,15 @@ export const LORE: Record<string, string[]> = {
     "She feels a footfall anywhere on the web. For all her size she can cross it in a single leap. On landing she needs a moment to gather her legs beneath her.",
   ],
   shellBelow: [
-    "From the shore, the curve of the sleeping turtle's back might pass for another little island. No one knows how long it has lain there. The Pilgrims had time enough to learn the rise and fall of its breathing.",
+    "The Pilgrims used to time their prayers by the rise and fall of the great shell. The oldest among them remember having to hurry through the last few words.",
     "Once awake it can spin across the shallows at a remarkable pace. A stone at the water's edge is sometimes enough to tip the whole great weight onto its back.",
   ],
   sunSentinel: [
-    "From Highward the watch spent the Cold Year looking up for some sign that help was on its way. There was a guard posted at the Gilded Span all that time, facing anyone who might try to come in.",
-    "The Sentinel can turn aside anything coming from the front. Late in the fight it casts its shield down. Freed of the weight, it covers the hall in a few strides.",
+    "The night Highward called for spears, the yellow guard carried the families of the Fallen Quarter across the Broken Span. By dawn the last child was over. The Sentinel took up its post at the Hall and the guard went back to barring the gates.",
+    "Little gets past the shield. Heavy blows beat it down. Parry the bash or strike while the Sentinel recovers. Its back is the softer mark. Late in the fight it casts the shield aside.",
   ],
   warlord: [
-    "In the fields below the Citadel the taken still hoe the dead rows. At the forges they hammer cold iron. Those who leave their posts climb the crag towards the Warlord's Hall, drawn as surely as the rest are to a fire.",
+    "The taken who leave the fields and forges climb towards the Grey Keep. At the foot of the throne they crowd together as folk do round a fire. The watch once cleared the hall twice a day so their lord could pass.",
     "Near the Warlord even standing still takes an effort. The closer he comes, the harder it is to catch a breath. Each flurry ends with the crown coming down, and a short stillness follows.",
   ],
 };

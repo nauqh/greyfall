@@ -55,6 +55,13 @@ describe("questLog", () => {
     expect(told("brother", [...below, "tobinStays"])).toMatch(/stayed below/);
   });
 
+  it("keeps the landing witnesses out of the sky journal until heard", () => {
+    const sky = (...facts: string[]) => questLog(new Set(["bambooDead", "brokenSpanDown", ...facts])).find((s) => s.quest.id === "sky")!.told.join(" ");
+    expect(sky()).not.toMatch(/Moss|Ansel/);
+    expect(sky("moss.span")).toContain("Wick");
+    expect(sky("ansel.gates")).toContain("Ansel");
+  });
+
   it("logs a contract once taken, a clue a paragraph, and closes it once paid", () => {
     const bear = (facts: string[]) => questLog(new Set(facts)).find((s) => s.quest.id === "northwoodBear");
     expect(bear([])).toBeUndefined();

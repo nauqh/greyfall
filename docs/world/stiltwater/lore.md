@@ -18,9 +18,9 @@ calls it the one hold that went over to the sky.
 
 Not all of Stiltwater takes the pay. Pirates hold Pirate Cove at the far end
 and trade with the finfolk in the channels. Smugglers work the Smugglers'
-Steps under the village and sell salt the militia never weighed. Everyone on
-the boardwalks grumbles that Sunhold pays in gold that is cooler every year,
-and nobody says what that means.
+Steps under the village and sell salt the militia never weighed. At the Fish Market the buyers
+used to give a coin a quick bite. Now they tuck it inside a cuff while
+they look over the catch.
 
 - **Stiltwater.** A stilt town of platforms and boardwalks on the western
   shallows. Its militia wear Sunhold's yellow and take Sunhold's pay to keep
@@ -50,7 +50,8 @@ Salt white, two fish. Salt and fish are its whole trade, and the Grey will not c
 
 ## For writers only
 
-- The cooling gold is Sunhold sinking, slowly. Stiltwater feels it in the
-  coin and does not know.
+- Sunhold pays out its cold coin first. Tare suspects the journey until
+  the wanderer has felt a coin in the Hall. She can refuse the next
+  payment, but the militia is due its wages out of the same chest.
 - The finfolk pull the drowned out of the warm water at Tidewake; the
   pirates have heard of it from them. A pirate may hint, never say.

@@ -1437,7 +1437,7 @@ function chapel(): AreaMap {
   who("pawn", 67, 39, { ...keeper, act: "gold", when: "oldLiftDown", to: { col: 68, row: 53 } });
 
   const notes: Note[] = [
-    { at: { col: 6, row: 31 }, text: "The bell has not rung since the Grey came." },
+    { at: { col: 6, row: 31 }, text: "Change of watch at the bell. If it fails again, send a boy up from the Burg." },
   ];
   const exits: AreaExit[] = [
     { to: "burg", name: "Chapel Door", kind: "open", at: { col: 1, row: 30 } },
@@ -1532,7 +1532,7 @@ function ramparts(): AreaMap {
   t.fires.push({ col: 88, row: 41 });
   for (const r of [40, 42]) prop("sconce", 91, r);
 
-  const notes: Note[] = [{ at: { col: 50, row: 46 }, text: "A narrow wall. What holds it does not turn aside." }];
+  const notes: Note[] = [{ at: { col: 50, row: 46 }, text: "Keep clear of the boar on the wall. There's barely room for a man beside it." }];
   const exits: AreaExit[] = [
     { to: "burg", name: "Rampart Gate", kind: "open", at: { col: 50, row: 48 } },
     { to: "burg", name: "The Sally Port", kind: "shortcut", at: { col: 5, row: 43 }, shut: "sallyPortOpen" },
@@ -2583,11 +2583,11 @@ function harbour(): AreaMap {
   // the Watch's rock, and on the boards over the Mine Hills' deep face.
   const notes: Note[] = [
     { at: { col: Math.round(sx(9)), row: 51 }, text: "The Old Well, sunk in the hill's cave. A rope down; no way back up." },
-    { at: { col: 63, row: 59 }, text: "Seek church ahead" },
+    { at: { col: 63, row: 59 }, text: "The stair beside the chapel goes up to the Ward. Ask Mother Ysolde about it." },
     // Shown once Ferrow's embers are carried, beside the fire they came off.
     { at: { col: 49, row: 54 }, text: "R: Heal" },
-    { at: { col: 95, row: 67 }, text: "Our own dead up there. The dogs came over the hill, not through the gate. Not yet." },
-    { at: { col: 102, row: 45 }, text: "Three winters on this rock. The beacon stays lit. Someone has to see it." },
+    { at: { col: 95, row: 67 }, text: "Those are our own dead on the hill. The dogs came over the crest. Leave a man here to watch it." },
+    { at: { col: 102, row: 45 }, text: "Trim the wick at dusk. In fog, take up enough oil to see you through the morning." },
     { at: { col: 98, row: 21 }, text: "SHUT. The rock is grey past here. Do not dig it. - D." },
   ];
   const tier = unnotch(t.finish({}, [{ col: 71, row: 49 }]));
@@ -3395,10 +3395,10 @@ function crags(): AreaMap {
     { at: { col: 8, row: 48 }, text: "Keep to the road. The guns don't." },
     { at: { col: 15, row: 27 }, text: "They weren't eaten. The cubs just sit with them." },
     { at: { col: 59, row: 63 }, text: "Take the shore road east. Where the pines snapped, turn north. Leave the gold till the imps go." },
-    { at: { col: 52, row: 30 }, text: "Lift the bar. Save the walk." },
+    { at: { col: 52, row: 30 }, text: "Lift the bar for the next shift. It's a long climb with tools." },
     { at: { col: 53, row: 10 }, text: "Wheel first, cage second, gnome last. Never the other way." },
     { at: { col: 83, row: 11 }, text: "They came over in the fog. Light the guns." },
-    { at: { col: 97, row: 22 }, text: "You can see the Citadel from here. It can see you." },
+    { at: { col: 97, row: 22 }, text: "Keep below the rail. In clear weather the watch on the Citadel can count the buttons on your coat." },
     { at: { col: 68, row: 82 }, text: "Ships? Not in three winters. Watch the bridge instead." },
   ];
   const locks = [{ name: "The Hoist", cells: [{ col: 49, row: 33 }], flag: "hoistOpen", from: { col: 51, row: 31 } }];
@@ -3877,12 +3877,12 @@ function greyfall(): AreaMap {
   tier.fires.push({ col: 81, row: 6, name: "The Grey Keep" });
   const notes: Note[] = [
     { at: { col: 30, row: 60 }, text: "The lamps in the Cut went out from the bottom up. Then the cold came up the ladders after us." },
-    { at: { col: 62, row: 16 }, text: "Paid the diggers in coal and fire for the Deep Cut. Deeper next year. By his order." },
-    { at: { col: 63, row: 47 }, text: "Banked, not out. By order. The ore comes up. It waits." },
-    { at: { col: 70, row: 61 }, text: "They walked us here for the warmth. It is warm. That is the worst of it." },
-    { at: { col: 80, row: 10 }, text: "The cold off the Keep turned us at its door. Warm as we were, we were not warm enough." },
+    { at: { col: 62, row: 16 }, text: "Pit store. Pay one scuttle per load. Refuse loose leaves, even those bearing the paymaster's hand." },
+    { at: { col: 63, row: 47 }, text: "Bank the fires till the next load of ore. Leave the bellows where the morning shift can find them." },
+    { at: { col: 70, row: 61 }, text: "If you get your hands free, start on the little ones. Their knots are wet through." },
+    { at: { col: 80, row: 10 }, text: "We carried the last load up to the Keep. Now the cold at the door won't let us in to ask for our pay." },
     { at: { col: 37, row: 19 }, text: "Ring once for the warm ones. Hush them. Ring twice for yourself." },
-    { at: { col: 80, row: 22 }, text: "Bow. He sees from up there. He does not look." },
+    { at: { col: 80, row: 22 }, text: "By order of the lord of the Citadel. No cage is to come up light. Make up the weight in ore." },
   ];
   return { ...tier, area: "greyfall", entry: { col: 6, row: 44 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [...decks, ...keepBridge, ...gallery], notes };
 }
@@ -4176,7 +4176,7 @@ function gilded(): AreaMap {
     { name: "The Broken Span", cells: [{ col: 78, row: 51 }, { col: 79, row: 51 }], flag: "brokenSpanDown", from: { col: 79, row: 54 } },
   ];
   decks.push(...[49, 50, 51, 52, 53].flatMap((row) => [78, 79].map((col) => ({ col, row, planks: "north" as const }))));
-  return seated({ ...tier, area: "gilded", entry: { col: 6, row: 36 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks, locks, notes: [{ at: { col: 32, row: 34 }, text: "The isles ride lower. Heap the gold in the Hall, and spend none." }] });
+  return seated({ ...tier, area: "gilded", entry: { col: 6, row: 36 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks, locks, notes: [{ at: { col: 32, row: 34 }, text: "Weigh out a pound at each end of the ward. Wait for both signals from Brasscrag before you take any more." }] });
 }
 
 function steps(): AreaMap {
@@ -4385,7 +4385,7 @@ function steps(): AreaMap {
   );
   decks.push(...[26, 27, 28, 29, 30].flatMap((row) => [96, 97].map((col) => ({ col, row, planks: "north" as const }))));
   const locks = [{ name: "The Toll Span", cells: [96, 97].map((col) => ({ col, row: 28 })), flag: "tollSpanDown", from: { col: 97, row: 31 } }];
-  return { ...tier, area: "steps", entry: { col: 104, row: 16 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks, locks, notes: [{ at: { col: 88, row: 59 }, text: "Left the gold one night. By morning the sparks were in it. More every night it lies." }] };
+  return { ...tier, area: "steps", entry: { col: 104, row: 16 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks, locks, notes: [{ at: { col: 88, row: 59 }, text: "One night aground and the gold's full of imps. We lost two men trying to get the ropes off." }] };
 }
 
 function undercroft(): AreaMap {
@@ -4512,7 +4512,7 @@ function undercroft(): AreaMap {
     { name: "The Dig", at: { col: 92, row: 79 }, palette: [5], dress: "undercroft" },
   ];
   const tier = stone(t.finish({}, [{ col: 52, row: 14 }]));
-  return { ...tier, area: "undercroft", entry: { col: 52, row: 14 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes: [{ at: { col: 99, row: 72 }, text: "By the town's order: dig east till the gold runs warm. The moor is not to know." }, { at: { col: 53, row: 16 }, text: "The town threw two warm things down this well. Only one of them was a key." }] };
+  return { ...tier, area: "undercroft", entry: { col: 52, row: 14 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes: [{ at: { col: 99, row: 72 }, text: "By the town's order: dig east till the gold runs warm. The moor is not to know." }, { at: { col: 53, row: 16 }, text: "We threw the key down first. The other thing caught in the web. You could see the gold from the street till we put the lid on." }] };
 }
 
 function deeps(): AreaMap {
@@ -5721,14 +5721,14 @@ function landing(): AreaMap {
 
   const notes: Note[] = [
     { at: { col: 36, row: 43 }, text: "W A S D: Move" },
-    { at: { col: 46, row: 12 }, text: "From ash, seek fire" },
+    { at: { col: 46, row: 12 }, text: "There's a fire ahead. Leave the dry wood under the ledge for the next one." },
     { at: { col: 32, row: 37 }, text: "Hold Space: Run" },
     { at: { col: 27, row: 31 }, text: "K: Attack" },
     { at: { col: 22, row: 30 }, text: "L: Strong attack" },
     { at: { col: 18, row: 24 }, text: "Tap Space: Dash" },
     { at: { col: 18, row: 21 }, text: "O: Parry, hold to guard" },
     { at: { col: 33, row: 12 }, text: "R: Heal" },
-    { at: { col: 63, row: 28 }, text: "Gold lost upon death. Reclaim it where you fell" },
+    { at: { col: 63, row: 28 }, text: "You drop your gold when you die. Return to where you fell to reclaim it." },
   ];
   const exits: AreaExit[] = [{ to: "ring", name: "Ring Gate", kind: "open", at: { col: 78, row: 28 } }];
   // Unnamed: no room's name shows walking in, and the fire goes by the Landing's own.
@@ -5785,8 +5785,8 @@ function ring(): AreaMap {
   // A note by the first rock in from the cave, (19,22) of the rubble: the lesson in the Ring's rocks.
   // And one a step short of where he comes down, 2 tiles round (26,20).
   const notes: Note[] = [
-    { at: { col: 18, row: 21 }, text: "Even he cannot run through rock." },
-    { at: { col: 23, row: 20 }, text: "RUNN!" },
+    { at: { col: 18, row: 21 }, text: "Get a rock between you and the charging troll. Hit him while he's dazed." },
+    { at: { col: 23, row: 20 }, text: "He swings twice. Wait for the second." },
   ];
 
   const exits: AreaExit[] = [
@@ -5864,7 +5864,7 @@ function bullwall(): AreaMap {
   t.bosses.push({ name: "The Rampart Boar", area: "burg", col: 10, row: 60 });
 
   // On the court from the Ramparts' walk, before the fog.
-  const notes: Note[] = [{ at: { col: 6, row: 46 }, text: "The parapet holds. Not all of it." }];
+  const notes: Note[] = [{ at: { col: 6, row: 46 }, text: "Stand by the parapet till the boar puts its head down. Step clear and let it hit the stone." }];
   const exits: AreaExit[] = [{ to: "burg", name: "The Ladder", kind: "shortcut", at: { col: 4, row: 70 }, opens: "ladderDown", guard: "rampartBull" }];
   const districts: District[] = [
     { name: "The Bull's Wall", at: { col: 10, row: 60 }, palette: [5, 4, 3], gloom: true, dress: "greyfall", decor: 0.3, box: { x: 2, y: 50, w: 20, h: 35 } },
@@ -5926,7 +5926,7 @@ function belfry(): AreaMap {
   t.bosses.push({ name: "The Stone Warden", area: "burg", col: 14, row: 13 });
 
   // Off the stair's head and the fog, so E at either goes on.
-  const notes: Note[] = [{ at: { col: 27, row: 13 }, text: "The stone fears the bell." }];
+  const notes: Note[] = [{ at: { col: 27, row: 13 }, text: "Strike the bell. The stone beasts go still for a few breaths. Aim for the joints." }];
   const exits: AreaExit[] = [
     { to: "burg", name: "The Bell Stair", kind: "open", at: { col: 28, row: 11 } },
     { to: "emberwood", name: "The Postern", kind: "gate", at: { col: 3, row: 11 }, guard: "stoneWarden" },
@@ -5992,7 +5992,7 @@ function emberHollow(): AreaMap {
   t.bosses.push({ name: "The Ember Bull", area: "emberwood", col: 30, row: 21 });
 
   // Down the road from the fog, so E at the fog goes through it.
-  const notes: Note[] = [{ at: { col: 31, row: 44 }, text: "The pines have stopped him. The ash has not." }];
+  const notes: Note[] = [{ at: { col: 31, row: 44 }, text: "Let the bull run past. You've time for a blow while he gets his breath. Mind the burning ash." }];
   const exits: AreaExit[] = [{ to: "crags", name: "Crag Stair", kind: "open", at: { col: 30, row: 1 }, guard: "minotaur" }];
   const districts: District[] = [
     // Down to the road just past the fog, so a step through it is a step into the room.
@@ -6036,7 +6036,7 @@ function barrow(): AreaMap {
   t.fires.push({ col: 44, row: 17, name: "The King's Stair" });
   t.bosses.push({ name: "The Barrow King", area: "barrow", col: 25, row: 16 });
 
-  const notes: Note[] = [{ at: { col: 26, row: 32 }, text: "He leans on his graves. His dead tend them." }];
+  const notes: Note[] = [{ at: { col: 26, row: 32 }, text: "Break every stone that wards the King. Watch the dead. They'll set them upright again." }];
   const exits: AreaExit[] = [
     { to: "barrowmoor", name: "Barrow Cave", kind: "lift", at: { col: 25, row: 33 } },
     { to: "deeps", name: "The King's Stair", kind: "open", at: { col: 48, row: 17 }, guard: "barrowKing" },
@@ -6087,7 +6087,7 @@ function web(): AreaMap {
   who("weaver", 30, 23, { scale: 2.2 });
   t.bosses.push({ name: "The Weaver", area: "web", col: 30, row: 23 });
 
-  const notes: Note[] = [{ at: { col: 31, row: 6 }, text: "She comes for what the silk holds." }];
+  const notes: Note[] = [{ at: { col: 31, row: 6 }, text: "Step clear of the thread. She jumps as soon as it pulls tight." }];
   const exits: AreaExit[] = [
     { to: "deeps", name: "The Web", kind: "open", at: { col: 30, row: 3 } },
     { to: "hollow", name: "Sinking Stair", kind: "open", at: { col: 30, row: 42 }, guard: "weaver" },
@@ -6138,7 +6138,7 @@ function shellisle(): AreaMap {
   who("shellBelow", 34, 24, { scale: 1.3 });
   t.bosses.push({ name: "The Shell Below", area: "shellisle", col: 34, row: 24 });
 
-  const notes: Note[] = [{ at: { col: 6, row: 23 }, text: "It sleeps soft. Awake, only what stops it turns it over." }];
+  const notes: Note[] = [{ at: { col: 6, row: 23 }, text: "Draw it towards a stone tree when it spins. We saw it go right over on its back." }];
   const exits: AreaExit[] = [
     { to: "hollow", name: "The Shell", kind: "open", at: { col: 1, row: 24 } },
     { to: "fen", name: "The Shell Stair", kind: "lift", at: { col: 34, row: 5 }, guard: "shellBelow" },
@@ -6211,7 +6211,7 @@ function throne(): AreaMap {
     { name: "The Keep Door", at: { col: 32, row: 40 }, levels: [1], palette: [4], dress: "greyfall", decor: 0.5 },
   ];
   const tier = t.finish({}, [{ col: 32, row: 40 }]);
-  const notes: Note[] = [{ at: { col: 33, row: 39 }, text: "Near him, the warmth goes out of you." }];
+  const notes: Note[] = [{ at: { col: 33, row: 39 }, text: "I could barely lift my sword beside his throne. Halfway down the hall I got my breath back." }];
   // At his line the vault comes down between each pair of towers, a tile's gap left by each: the nave closes in.
   const rise = [18, 28].flatMap((row) => [16, 43].flatMap((x) => Array.from({ length: 6 }, (_, i) => ({ col: x + i, row })))).filter((c) => tier.island.rows[c.row]![c.col] === ".");
   const arena = { boss: "warlord", gate: [], inside: { col: 32, row: 22 }, shifts: [{ at: 0.7, rise, hurt: 20, say: "The vault falls" }] };
@@ -6248,7 +6248,7 @@ function peak(): AreaMap {
   who("oldBamboo", 28, 22);
   t.bosses.push({ name: "Old Bamboo", area: "peak", col: 28, row: 22 });
 
-  const notes: Note[] = [{ at: { col: 29, row: 39 }, text: "He never could eat in peace." }];
+  const notes: Note[] = [{ at: { col: 29, row: 39 }, text: "Don't let him finish his dinner. He'll be fit to fight all over again." }];
   const exits: AreaExit[] = [
     { to: "crags", name: "The Tinker Peak", kind: "open", at: { col: 28, row: 42 } },
     { to: "gilded", name: "Gnome Lift", kind: "lift", at: { col: 28, row: 6 }, guard: "oldBamboo" },
