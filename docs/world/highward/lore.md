@@ -192,19 +192,22 @@ count up from the gate court's.
 
 The town wall's east run, from the Bull's Gate at the Ramparts' north-east
 corner down the Burg's east flank to the Gun Bridge: three paces wide over
-the drop, wandering with the hill it was built on. The garrison kept its
-war boar on it, and fed it on the bastion past its stretch. The boar keeps the
+the drop, wandering with the wooded hill it was built on. The garrison kept
+its war boar on it, and fed it in the yard off its stretch. The boar keeps the
 wall still, and a goblin chief keeps the boar.
 
 - **The Bull's Gate.** The gate tower at the wall's north-east corner, the
-  garrison's door onto its east run. Goblin heads on stakes under it now.
+  garrison's door onto its east run, their gatehouse in the court beside
+  it. Goblin heads on stakes under it now.
 - **The wall.** Its walk turns with the hill, and the boar's stretch is the
   level run between two turns. Where the boar has charged the parapet the
   stones are cracked.
 - **The gun bastions.** The garrison's guns, jutting off the wall at its
   turns, turned in on the walk by the goblins. The chief calls their shot
   down.
-- **The boar's bastion.** Where the garrison fed it. Meat and bones still.
+- **The boar's yard.** Either side of its stretch: the sty to the west, where
+  the garrison fed it, its trough still there; the keepers' tower to the east.
+- **The powder store.** On the last bastion before the Gun Bridge.
 - **The Ladder.** Off a bastion on the wall's west side, over the Mill.
   Someone pulled it up from above.
 - **The Gun Bridge.** The wall's foot, stepping down east over the gap to
@@ -218,9 +221,10 @@ wall still, and a goblin chief keeps the boar.
 | The wall | The boar, the one way on: its charge runs down the lanes, and only a charge into the parapet dazes it. The turns are where a charge meets stone soonest. |
 | The north gun bastion | The first gun and its powder, off the first turn: the ground to stand on while the chief calls the shot. |
 | The first south gun bastion | Its gun and powder off the south apex: a turn to bait a charge into. |
-| The boar's bastion | Off the turn past the boar's stretch: its feed and bones, and a tight bastion to draw a charge into its parapet. |
+| The boar's yard | Either side of the boar's stretch: the only room on the wall to step out of its lane, and an edge to draw a charge into. |
 | The third gun bastion | The last gun, under the turn before the Ladder. |
 | The Ladder | The shortcut down to the Mill, let down once the boar falls. |
+| The powder store | West of the way, on the last bastion: room to turn before the Gun Bridge. |
 | The Gun Bridge, its gatehouse and tower | The way on to the Chapel Door, opened by the boar's fall. |
 
 ## The Keep

@@ -22,7 +22,7 @@ const approach = (area: AreaId, boss: string) => {
   return { fire, shut, n };
 };
 
-it.each([["burg", "stoneWarden"], ["greyfall", "warlord"], ["crags", "oldBamboo"]] as const)("opens the ground before %s's %s wider than a corridor", (area, boss) => {
+it.each([["burg", "rampartBull"], ["burg", "stoneWarden"], ["greyfall", "warlord"], ["crags", "oldBamboo"]] as const)("opens the ground before %s's %s wider than a corridor", (area, boss) => {
   expect(approach(area, boss).n).toBeGreaterThan(90);
 });
 

@@ -5824,21 +5824,29 @@ function bullwall(): AreaMap {
   const core = new Set(wall);
   box(5, 44, 8, 5);
   box(7, 41, 4, 3);
-  // The bastions: the Bull's Gate tower's over the court, the boar's off the first turn, the guns' off two more, the Gun
-  // Bridge's gatehouse and tower either side of the bridge, and the Ladder's over the Mill.
-  const bastions: [number, number, number, number][] = [[11, 55, 4, 3], [13, 63, 4, 3], [12, 77, 4, 3], [14, 83, 3, 3], [16, 89, 3, 3], [3, 69, 4, 3]];
+  // The court's east half, where the garrison's gatehouse stands.
+  for (const [x, y, w, h] of [[11, 42, 5, 2], [13, 44, 6, 3], [12, 47, 5, 2]] as const) box(x, y, w, h);
+  // The bastions: the boar's yard either side of its stretch, tower to the east and sty to the west, the guns' off two
+  // turns, the powder store's off the last, the Gun Bridge's gatehouse and tower, and the Ladder's over the Mill.
+  const bastions: [number, number, number, number][] = [
+    [11, 54, 5, 5], [12, 53, 3, 1], [12, 59, 2, 1], [4, 58, 4, 4], [3, 59, 1, 2], [13, 62, 4, 5], [17, 63, 1, 3], [12, 76, 4, 5], [16, 77, 1, 3],
+    [5, 80, 3, 4], [4, 81, 1, 2], [14, 83, 3, 3], [16, 89, 3, 3], [3, 69, 4, 3], [4, 68, 3, 1],
+  ];
   for (const b of bastions) box(...b);
   const land = Array.from({ length: H }, (_, r) => Array.from({ length: W }, (_, c) => (wall.has(`${c},${r}`) ? "^" : "T")).join(""));
   land.forEach((row, r) => [...row].forEach((ch, c) => ch === "T" || (t.ground("burg", c, r, 1, 1), stamp(t, [ch], c, r))));
   t.road(...line);
   // The goblins' cannons on the bastions jutting off the wall, their powder beside: whose shot the chief calls down.
-  for (const [c, r, pile] of [[14, 64, 16], [13, 78, 15]] as const) {
+  for (const [c, r, pile] of [[16, 64, 16], [15, 78, 15]] as const) {
     prop("cannon", c, r, { fixed: true });
     prop("woodPile", pile, r);
   }
   // The garrison's towers: the Bull's Gate's over the court, the Gun Bridge's gatehouse off the bridge's north face and
   // its tower off the south, the boar's own on the bastion where the garrison fed it; the goblins' heads on stakes.
-  for (const [c, r] of [[8, 42], [15, 85], [17, 91], [12, 57]] as const) prop("tower", c, r, blue);
+  for (const [c, r] of [[8, 42], [15, 85], [17, 91], [14, 56]] as const) prop("tower", c, r, blue);
+  prop("barracks", 15, 45, blue);
+  prop("house1", 5, 82, blue);
+  for (const [c, r] of [[4, 60], [6, 59]] as const) prop("feedTrough", c, r, { fixed: true });
   for (const [c, r] of [[6, 48], [18, 85]] as const) prop("skullSpike", c, r);
   who("rampartBull", 10, 60);
   t.bosses.push({ name: "The Rampart Boar", area: "burg", col: 10, row: 60 });
@@ -5868,7 +5876,9 @@ function bullwall(): AreaMap {
   }
   for (const [r, inner] of rows) if (!fall.some((f) => f.row === r)) fall.push(...inner);
   const arena = { boss: "rampartBull", gate: [], inside: { col: 10, row: 60 }, shifts: [{ at: 0.6, fall, hurt: 20, say: "The wall cracks" }] };
-  return { ...tier, area: "burg", entry: { col: 9, row: 46 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes, arenas: [arena] };
+  const m: AreaMap = { ...tier, area: "burg", entry: { col: 9, row: 46 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes, arenas: [arena] };
+  stands(m, [[6, 44], [12, 47], [4, 58], [13, 57.6], [13.6, 65], [13, 79]]);
+  return m;
 }
 
 /**
@@ -6294,6 +6304,23 @@ function spans(ch: string, top: number, rows: readonly (readonly [number, number
   return rows.flatMap(([a, b], i) => Array.from({ length: b - a + 1 }, (_, k): [number, number, string] => [a + k, top + i, ch]));
 }
 
+/** The hill a wall was built on: open water round the `on` districts turned to woods, two to five deep, a channel left
+ *  before any other ground. */
+function footed(m: AreaMap, on: readonly string[]): AreaMap {
+  const deep = noise(`${m.area}:foot`, 4);
+  const wall = (c: number, r: number): boolean => on.includes(m.districts[QUARTER.indexOf(m.districtAt[r]?.[c] ?? "-")]?.name ?? "");
+  const near = (c: number, r: number, reach: number, is: (x: number, y: number) => boolean): boolean => {
+    for (let y = r - 5; y <= r + 5; y++) for (let x = c - 5; x <= c + 5; x++) if (Math.hypot(x - c, y - r) <= reach && is(x, y)) return true;
+    return false;
+  };
+  const cells: [number, number, string][] = [];
+  m.island.rows.forEach((l, r) => [...l].forEach((ch, c) => {
+    if (ch !== "~" || !near(c, r, 3.5 + deep(c, r) * 1.5, wall)) return;
+    if (!near(c, r, 2, (x, y) => !"~T".includes(m.island.rows[y]?.[x] ?? "~") && !wall(x, y))) cells.push([c, r, "T"]);
+  }));
+  return carved(m, cells, on[0]!);
+}
+
 /** Small stands of trees on a finished map's own ground, leaning together with bushes at their foot. */
 function stands(m: AreaMap, spots: readonly (readonly [number, number])[], art = "tree"): void {
   spots.forEach(([col, row], i) => {
@@ -6439,7 +6466,7 @@ function highward(): AreaMap {
     ...spans("#", 16, [[247, 251], [246, 253], [245, 254], [245, 255], [245, 255], [245, 255], [246, 254], [248, 251]]),
     [244, 21, "<"], [256, 21, ">"],
   );
-  const gallery = carved(city, stair, "The Bell Stair");
+  const gallery = carved(footed(city, ["The Bull's Wall", "The Bull's Gate"]), stair, "The Bell Stair");
   gallery.fires.push({ col: 236, row: 26 });
   for (const [col, row] of [[233, 24], [239, 24], [250, 19]] as const) gallery.props.push({ art: "tower", color: "blue", col, row, fixed: true });
   // What the loft has dropped in the yard, heaped before the fog and down the way up to it; a Keeper has the fire.
