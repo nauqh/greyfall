@@ -23,12 +23,14 @@ nothing would climb it, and whoever rides it down unchains it for good.
 
 | Place | What was done there | What is left doing it |
 | --- | --- | --- |
-| Cloud Pier | Sunhold's guard met the barges off the Cloud Bridge. | Its last archer at the post. |
+| Cloud Pier | Sunhold's guard met the barges off the Cloud Bridge and took the toll. | Its last archer, up on the toll post's ledge. |
+| Toll Watch | Highward's post on the east crossing, there to see its share of the toll come down. | The dead guard at the watchtower, and the planks of the Toll Span (`tollSpanDown`): dropped from the watch, they are the short way back up to the pier. |
 | The Broken Stair | Way-towers on the barges' climb. | Bats about the towers, the dead on the steps. |
 | Windward Rest | The steps' keepers slept there. | One keeper, walking the isle. |
 | The Hanging Graves | The watch buried its own. | The dead, risen, and their guard. |
+| Low Watch | The isle that rides lowest: a post on the south way from the Graves to the lift. | The dead who held it, still about the tower. |
 | The Bell Isle | The bell that called the watch. | Its warden on the ruin's floor. |
-| Watch Isle | The Watch Lift ran down onto the Keep. | The watch that was never relieved, keeping the lift chained. |
+| Watch Isle | The Watch Lift ran down onto the Keep. | The watch that was never relieved, keeping the lift chained, their quarters on the ledge beside it. |
 | The Hermit's Rock | Nobody's. | A monk who never went down, walking his rock. |
 | The Gold Wreck | The last gold barge, short of the top. | Imps picking over its warm cargo. |
 

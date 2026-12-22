@@ -46,6 +46,8 @@ export type WorldFlag =
   | "oldQuayDown"
   // Dropped from the Fallen Quarter: the planks up to the foot of the Sun Steps.
   | "brokenSpanDown"
+  // Dropped from the watch on Cloudstair's east crossing: the planks up to Cloud Pier.
+  | "tollSpanDown"
   // Sounded from Warren Hill: the goblins roll the boulders off the Cinder Ford's bridge.
   | "rockpileDown"
   | "hoistOpen"

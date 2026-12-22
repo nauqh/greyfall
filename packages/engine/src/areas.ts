@@ -4191,6 +4191,9 @@ function steps(): AreaMap {
   t.blob("steps", 39, 11, 5, 4);
   t.blob("steps", 50, 43, 6, 5);
   t.blob("steps", 17, 41, 6, 5);
+  t.blob("steps", 17, 50, 7, 5);
+  // Low Watch: the post that rides lowest, on the south way from the Graves to the lift.
+  t.blob("steps", 34, 52, 8, 6);
 
   // The Broken Stair rises in two ragged steps; the Windward Rest stands level with its top, the Old Span between.
   t.shape(2, 80, 20, 9, 6, 0.4, "The Broken Stair");
@@ -4202,6 +4205,15 @@ function steps(): AreaMap {
   t.block(3, 74, 14, 9, 5);
   // The Bell Isle: a raised ruin on its own mound.
   t.shape(2, 36, 30, 6, 4, 0.35, "The Bell Isle");
+  // A ledge on each isle that ends the road: the toll post at the pier, the watch's quarters by the lift, the low post's yard.
+  for (const [owner, x0, y0, rows, stairs] of [
+    ["Cloud Pier", 98, 10, [".####.", "######", "######", ".#####"], [[97, 12, "L"], [104, 13, "R"]]],
+    ["Watch Isle", 16, 48, [".#####", "######", ".####."], [[15, 49, "L"], [22, 49, "R"]]],
+    ["Low Watch", 31, 49, ["..###.", ".#####", "######", ".#####"], [[30, 51, "L"], [37, 52, "R"]]],
+  ] as const) {
+    t.shapes.push({ level: 2, keys: new Set(rows.flatMap((l, r) => [...l].flatMap((ch, c) => (ch === "#" ? [`${x0 + c},${y0 + r}`] : [])))), owner });
+    for (const [c, r, side] of stairs) t.stair(2, c, r, side);
+  }
   // The isles' rims run smooth on their blobs: frayed, clear of the raised ground and the span. The bridges come after.
   const raised = nearRaised(t, decks);
   fray(t, "steps:rim", 0.2, -0.3, (c, r) => raised.has(`${c},${r}`));
@@ -4222,6 +4234,12 @@ function steps(): AreaMap {
   t.bridge({ col: 88, row: 52 }, { col: 91, row: 38 }, 3);
   t.bridge({ col: 91, row: 38 }, { col: 87, row: 27 }, 3);
   t.bridge({ col: 87, row: 27 }, { col: 79, row: 28 }, 3);
+  t.bridge({ col: 20, row: 51 }, { col: 32, row: 54 }, 3);
+  t.bridge({ col: 38, row: 53 }, { col: 51, row: 45 }, 3);
+  // The Toll Span: from the crossing's watch straight up to the pier, its planks dropped from the watch's end.
+  t.bridge({ col: 97, row: 19 }, { col: 97, row: 38 }, 2);
+  t.ground("steps", 98, 32, 1, 2);
+  t.ground("steps", 95, 23, 1, 2);
 
   // A spur hidden behind the eastern graves ends at the wreckers' cache.
   for (const [i, width] of [4, 7, 9, 10, 10, 8, 6, 4].entries())
@@ -4236,11 +4254,11 @@ function steps(): AreaMap {
 
   // Cloud Pier: where the rope bridge from the Gilded City lands; the guard's last post.
   t.fires.push({ col: 99, row: 18 });
-  prop("tower", 103, 13, gold);
-  who("archer", 103.25, 13.25, { ...gold, perch: 1.85 });
+  prop("tower", 101, 12, gold);
+  who("archer", 101.25, 12.25, { ...gold, perch: 1.85 });
   // The toll in gold nobody came for.
   for (const r of [14, 18]) prop("sconce", 107, r);
-  prop("goldStone", 98, 13);
+  prop("goldStone", 99, 12);
 
   // The Broken Stair: a ruined way-tower on each step, the wind's harpies (bats) about it.
   prop("tower", 75, 25, blue);
@@ -4284,15 +4302,24 @@ function steps(): AreaMap {
   prop("tower", 17, 43, blue);
   prop("house2", 9, 44, blue);
   who("archer", 16, 45, blue);
-  who("lancer", 11, 49, { ...blue, to: { col: 18, row: 49 } });
+  who("lancer", 9, 51, { ...blue, to: { col: 14, row: 51 } });
   // A watchman at the lift's chain, keeping it fast.
   who("pawn", 16, 47, { ...blue, act: "hammer", flip: true });
   // The watch's quarters and its wood; a second man at the chain, another feeding the fire, none of them relieved.
-  prop("house1", 19, 50, blue);
+  prop("house1", 19, 49, blue);
   prop("woodPile", 8, 48);
-  for (const [c, r] of [[13, 43], [19, 48]] as const) prop("sconce", c, r);
+  for (const [c, r] of [[13, 43], [23, 51]] as const) prop("sconce", c, r);
   who("pawn", 12, 45, { ...blue, act: "hammer" });
   who("pawn", 9, 49, { ...blue, act: "wood", to: { col: 12, row: 48 } });
+
+  // Low Watch: the dead who held it, still about the post.
+  prop("tower", 34, 51, blue);
+  who("skullGuard", 32, 51);
+  who("skull", 29, 54, { to: { col: 39, row: 54 } });
+  who("skull", 38, 49);
+  for (const [c, r] of [[40, 53], [30, 56], [35, 56]] as const) prop("skullSpike", c, r);
+  for (const [c, r] of [[33, 55], [39, 51]] as const) prop("bones", c, r);
+  prop("goldStone", 35, 47);
 
   // The Hermit's Rock: an old monk who never went down, and what he kept.
   prop("house1", 26, 9, gold);
@@ -4326,10 +4353,12 @@ function steps(): AreaMap {
     // One colour an isle; the isles step from gold at the pier down to the Harbour's green.
     { name: "The Broken Stair", at: { col: 80, row: 30 }, levels: [1, 2, 3], palette: [4, 2, 1], dress: "crags", decor: 2.5 },
     { name: "Windward Rest", at: { col: 58, row: 8 }, levels: [1, 2, 3], palette: [3, 2, 1], dress: "gilded", decor: 2 },
-    { name: "Cloud Pier", at: { col: 100, row: 21 }, levels: [1], palette: [3], dress: "gilded", decor: 2 },
+    { name: "Cloud Pier", at: { col: 100, row: 21 }, levels: [1, 2], palette: [3], dress: "gilded", decor: 2 },
     { name: "The Hanging Graves", at: { col: 58, row: 47 }, levels: [1], palette: [4], dress: "barrowmoor", decor: 2.5 },
     { name: "The Bell Isle", at: { col: 36, row: 39 }, levels: [1, 2], palette: [3], dress: "harbour", decor: 2 },
-    { name: "Watch Isle", at: { col: 14, row: 52 }, levels: [1], palette: [2], dress: "harbour", decor: 2 },
+    { name: "Watch Isle", at: { col: 14, row: 52 }, levels: [1, 2], palette: [2], dress: "harbour", decor: 2 },
+    { name: "Toll Watch", at: { col: 95, row: 36 }, levels: [1], palette: [2], dress: "crags", decor: 2 },
+    { name: "Low Watch", at: { col: 34, row: 57 }, levels: [1, 2], palette: [4], dress: "barrowmoor", decor: 2 },
     { name: "The Hermit's Rock", at: { col: 26, row: 14 }, levels: [1], palette: [2], dress: "gilded", decor: 2 },
     { name: "The Gold Wreck", at: { col: 88, row: 59 }, levels: [1], palette: [4], dress: "saltreach", decor: 2 },
   ];
@@ -4342,7 +4371,9 @@ function steps(): AreaMap {
     { art: "skyVault", col: 78, row: 37 },
     { art: "goldStone", col: 78, row: 39 },
   );
-  return { ...tier, area: "steps", entry: { col: 104, row: 16 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks, notes: [{ at: { col: 88, row: 59 }, text: "Left the gold one night. By morning the sparks were in it. More every night it lies." }] };
+  decks.push(...[26, 27, 28, 29, 30].flatMap((row) => [96, 97].map((col) => ({ col, row, planks: "north" as const }))));
+  const locks = [{ name: "The Toll Span", cells: [96, 97].map((col) => ({ col, row: 28 })), flag: "tollSpanDown", from: { col: 97, row: 31 } }];
+  return { ...tier, area: "steps", entry: { col: 104, row: 16 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks, locks, notes: [{ at: { col: 88, row: 59 }, text: "Left the gold one night. By morning the sparks were in it. More every night it lies." }] };
 }
 
 function undercroft(): AreaMap {
