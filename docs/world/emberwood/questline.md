@@ -33,6 +33,10 @@ Greets you: *"Peace. Walk on the needles, not the twigs."* Walked away from: *"G
 - **pray**
   1. I pray for the pines, one tree a night. I have got as far as the ford.
   2. Go softly. May the Hearth keep you.
+- **rounds** (once, after **bede.why**, when **crownTold**)
+  1. Bede still hopes to light the Hearth, does he? I used to sit the night watch with the sisters at Stillmere.
+  2. Each time we built up the fire, the men outside got to their feet and began their rounds again. One walked on the stumps of his ankles.
+  3. Towards morning I let the fire go out. I have never told Bede.
 - **cooling** (once, after meeting, when **trollKey**)
   1. With the bull dead, I expect the goblins will come out of the hollow in search of another lord.
   2. I spent the morning clearing dry needles from the trees. They will bring their torches.

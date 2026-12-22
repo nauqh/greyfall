@@ -17,10 +17,10 @@ Greets you: *"...Mother?"* Walked away from: *"Don't go far..."*
 
 - **first**
   1. Ahh, is it morning yet? I used to be able to tell by the light under the door.
-  2. We knelt here together while the stones were warm. I remember where each sister sat. I can't remember a single face.
+  2. I know where we all knelt. My place was nearest the door. Mother said it saved me stepping over everybody when I came in late.
 - **warm** (heard to the end, sets **monkFreed**)
   1. Will you give me your hand? There's woodsmoke in your sleeve.
-  2. Someone up there still keeps a fire.
+  2. Did you come through the chapel? Was the door still open?
   3. Could I walk with you? I can't find the stairs any more.
 
 ### Walks with you, once **monkFreed**; sent home, waits at the Drowned Chapel (51, 55)

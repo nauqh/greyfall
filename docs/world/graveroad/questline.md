@@ -18,5 +18,5 @@ Sells, the same to anyone: Smuggler's Coat; Sister's Candle (once **ysoldeDeeper
 
 - **first**
   1. Well, well. A friend of our Tobin's? Come and sit where I can see you.
-  2. I'm Jory, his brother. Has he told you how he came to be down here?
+  2. Jory, his big brother. He used to knock twice on the well stones every morning. My lads got to knocking back before I was up.
   3. Have a look through my stock, friend. If you see anything of yours, I'll knock a bit off.

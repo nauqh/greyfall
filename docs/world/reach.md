@@ -165,8 +165,8 @@ As the Grey climbed the crag the lord had the gold beaten into a crown.
 The men were turned out while the smiths worked. He wore it into the
 Grey Keep, and the men came up the steps after him.
 
-The crown drinks warmth
-from everything near it to keep one man warm, and so the Grey lies thickest
+The crown drinks warmth from everything near it to keep one man warm.
+The Grey lies thickest
 where he stands and thins the further it reaches from him. The taken climb
 his crag because his is the warmest place left in the east. He has forgotten
 his name and kept his crown. Folk call what wears it **the Grey Warlord**.
@@ -229,7 +229,9 @@ which:
 - **The Stilled** pray to the Grey. Warmth, they say, was the world's fever,
   and the cold is it breaking: let the Hearth go out and everything rest. The
   chapel at Stillmere and Greyfall's Ruined Chapel are theirs. They pour water
-  into the sinkhole.
+  into the sinkhole. Fenn and Bede once shared a watch at Stillmere.
+  Fenn let the fire die rather than see the taken walk another round.
+  Bede heard the feet stop and was glad. He still wants the Hearth lit.
 - **The Pilgrims** go down to the Hearth itself, to kneel by the warm water
   and wake what sleeps on it, and do not come back up.
 
@@ -251,11 +253,12 @@ end, shows the same warm water. The player puts it together or does not.
 
 Lanternport held because it is on the salt, because Highward stood
 between it and Emberwood, because it threw its piece of the crown down its
-own well, and because Old Ferrow never let its fire go out. No ship has put in for three winters. The wanderer comes up out of the
-sea cave beneath it.
+own well, and because Old Ferrow kept its fire through three winters
+without a ship. The night he falls asleep the fire goes out. The next
+morning the tide leaves the wanderer in the caves beneath the town.
 
-The wanderer comes with no purpose. Hollis passes on a saying about
-Highward's bell, and they climb Highward on the strength of it. In the Keep,
+Hollis asks the wanderer to ring Highward's bell for the men still waiting
+to be relieved. The bell once called the watch by name. In the Keep,
 past the Ember Bull, Bede the sexton names what they carry and what it is
 for. From then every road out of Lanternport ends at a lord: over Kingsrest
 for the Barrow King, down the Old Well for the Weaver, east to Brasscrag for

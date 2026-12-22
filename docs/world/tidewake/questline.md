@@ -11,9 +11,9 @@ Who lives here, and every line they say. How talks, flags and moving on work is 
   2. I'm Hollis, of Lanternport's watch. A month ago I could get on a horse at a run.
   3. Here, I'll lend you my gaff. I found it in the cave when I went looking for my sword.
 - **bell**
-  1. We used to change the watch by the bell up in Highward. The Keepers rang it every evening.
-  2. The first night it didn't ring, I stood my watch till dawn.
-  3. They used to say if the tide ever gave you back, you were to ring it yourself. Then you'd know what you were sent back for.
+  1. The bell up in Highward used to set the whole watch moving. You could hear the keys coming down the street.
+  2. The first night it didn't ring I stood till dawn. So did the fellow due to take my place. Other end of the same bridge.
+  3. Would you ring it if you get up there? Some of the lads are still waiting to be relieved.
 - **sack**
   1. While you're here at the fire, empty that sack of yours.
   2. Put the food where you can reach it. I spent half the night lying on my supper.
@@ -23,5 +23,5 @@ Who lives here, and every line they say. How talks, flags and moving on work is 
 - **way**
   1. If the sea takes that gaff back, leave it be. I've spent long enough hunting for one bit of iron.
 - **still**
-  1. Would you do me a kindness, if you get to Highward?
-  2. Ring that bell good and loud. I'd like to hear it from here.
+  1. There's a trick to that bell. Give it a good hard blow and stand well back.
+  2. I'd like to hear it once from this side of the water.

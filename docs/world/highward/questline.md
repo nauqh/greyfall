@@ -26,20 +26,23 @@ The bell's sexton, one of the Keepers, after Frampt: he names the wanderer's pur
 ### Home: The Keep, the Square, by the fire under the great oak (29, 30)
 
 - **first** (heard to the end, sets **crownTold**)
-  1. Ahh, 'twas thee. I had my ear to the stone when the bell rang. I can hear it yet.
-  2. I am Bede, sexton here. Feel the warmth in thy sack, child. 'Tis Highward's piece of the crown. The lords broke it when the last king died.
-  3. Each hold took a piece. Four more thou must gather, each from a lord. Some of those lords are beasts.
+  1. Ahh, thou hast come down from the bell. When I heard it I took up the roll and called the first name.
+  2. My own name, child. I am Bede, sexton of Highward. For a moment I quite forgot to answer.
+  3. That warmth in thy sack I know well. Thou hast Highward's piece of the old kings' crown. Four lords hold the rest, and some of them are beasts.
 - **why**
-  1. The cold at the Grey Keep will turn thee back. Only the whole crown giveth warmth enough to pass.
-  2. The Grey hath no hold on those the tide giveth back. See, child, the colour is still in thy hands.
-  3. Carry the whole crown to the Hearth. We Keepers still hope thou canst light the Hearth again with it.
+  1. I saw a man put his hand to the latch of the Grey Keep. He had to leave the skin of his palm on the iron.
+  2. Take the other four pieces. Only the whole crown will keep thee warm enough to reach the Warlord.
+  3. And after? I have prayed that such a heat might kindle the Hearth again. I would give much to know if it were so.
 - **where**
   1. Kingsrest buried its piece with the eldest warden. Lanternport cast its own down the Old Well, though none there will own it.
   2. The Citadel paid the gnomes in the west with its piece. Stiltwater sold theirs to Sunhold for a fair weight, they say.
   3. Every piece, child. Leave the Warlord till thou hast them all.
+- **rounds** (once, after **fenn.rounds**, when **crownTold**)
+  1. Brother Fenn thinketh I slept through that watch. My bed was against the door.
+  2. He let the fire go out a little before dawn. When the feet outside fell still, I lay there and thanked the Hearth.
 - **barrow** (once, after meeting, when **hornedKey**)
-  1. I felt the warmth of Kingsrest's piece before thou camest through the door.
-  2. Thou mayest leave the eldest warden to his rest now.
+  1. Kingsrest's piece. The eldest warden used to bring it out on feast days and let the children hold it.
+  2. He made us wash our hands first. I had forgotten that.
 - **web** (once, after meeting, when **weaverDead**)
   1. So it came up from the Old Well after all. Lanternport's own piece.
   2. Speak softly of it at Ferrow's fire. I think he knoweth already.
@@ -196,8 +199,8 @@ Greets you: *"Come and sit where I can see you."* Walked away from: *"Mind the b
 ### Home: The Lower Burg, The Burg Square, by the fire (51, 32)
 
 - **first**
-  1. Hale, of the Watch. I ought to hand over the barracks key at dusk. Been carrying it a fair while now.
-  2. There were six others here when the bell stopped. I watched the colour go out of them one by one.
+  1. Hale, of the Watch. I hand the barracks key over at dusk, soon as the next man answers to his name.
+  2. There were seven of us when the bell stopped. The other six still come for the key at dusk. Can't get a name out of any of them.
 - **creek**
   1. You came over the creek? How many are still holding the bridges?
 - **ladder**
@@ -206,6 +209,9 @@ Greets you: *"Come and sit where I can see you."* Walked away from: *"Mind the b
 - **keep** (once, after meeting, when **trollKey**)
   1. Is that the Ember Key on your belt?
   2. That'll get you through the Keep Gate. Corwin's lancers ought to be inside, if any are left.
+- **relief** (once, after meeting, when **warlordDead**)
+  1. I went round to all six posts this morning. Told each man in turn he was relieved.
+  2. There's a hook just inside the barracks door. I'd forgotten I could leave the key there.
 - **rest**
   1. Sit a while. I'll mind the bridges.
   2. I heard your step on the bridge. Glad it was you.

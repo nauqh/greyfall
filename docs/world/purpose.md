@@ -1,73 +1,27 @@
 # The wanderer's purpose
 
-How the wanderer learns what they are for. Settled 2026-12-07 (GRE-174) and
-built (GRE-175, GRE-176); the canon is folded into [reach.md](reach.md),
-which wins where the two disagree.
+The wanderer takes on two errands. Hollis wants his watch relieved. Bede
+wants a way into the Grey Keep. The player can do both without settling
+what brought them back to shore.
 
-Today the game hands the player its goal from the first screen: the menu
-says "hunt the Grey Warlord" and the quest log lists the road to him at once.
-This file moves it to Dark Souls 1's shape: wake with no purpose, earn one at
-the end of the first arc, then spend the rest of the game on it.
+## The first climb
 
-## What Dark Souls 1 does
+Hollis and his relief once stood at opposite ends of a bridge all night
+because the bell failed. In Lanternport the watch has stopped calling
+the roll. In the Burg, Hale still waits for a man who can answer to his
+name. At the Belfry the player can strike the bell to stun the Warden.
 
-1. **A dying stranger's saying.** Oscar, dying in the Asylum, passes on a
-   family saying and admits he does not know what it means: ring the Bell of
-   Awakening and "the fate of the Undead thou shalt know".
-   [Dark Souls transcript](https://game-scripts-wiki.blogspot.com/2021/10/dark-souls-transcript.html)
-2. **A first arc with no reason.** The player climbs the Burg and the Parish
-   because Oscar said so. Nothing explains what it is for.
-3. **Someone answers.** Kingseeker Frampt names the purpose only at the end of
-   that arc: "Your fate is to succeed the Great Lord Gwyn", then "fill the
-   vessel with powerful souls", the souls of the Lords.
-   [Kingseeker Frampt, Fextralife](https://darksouls.wiki.fextralife.com/Kingseeker_Frampt)
-4. **The Lords are spread over the map.** Four holders of a Lord Soul, each at
-   the end of its own road. The Kiln, and Gwyn, open only once all are taken.
-5. **The purpose-giver may be wrong.** Kaathe tells the other side: Gwyn
-   "trembled at the Dark" and the fire should be let go.
-   [Darkstalker Kaathe, Fandom](https://darksouls.fandom.com/wiki/Darkstalker_Kaathe)
+The Postern opens on the Emberwood. The Ember Bull gives up the Ember
+Key, and something warm with it. The key opens the Keep.
 
-What we take: the saying, an arc walked without a reason, a voice that names
-the purpose at its end, four lords down four roads, a last door that opens
-only to all four, and a purpose the player is never sure of. What we leave:
-"fate" and "chosen" (rule 11 forbids them), the vessel as an object, and
-souls.
-
-## Greyfall's shape
-
-| Dark Souls 1 | Greyfall |
-| --- | --- |
-| The Asylum, Oscar | Tidewake, Hollis |
-| Firelink | Lanternport's fire, Old Ferrow |
-| The first arc: Burg, Parish, the bells | Highward: the Burg, the Ramparts, the Belfry, the Emberwood, the Ember Bull |
-| Frampt names the purpose | Bede, sexton of the Belfry's bell, in the Keep |
-| The Lord Souls | the five pieces of the old kings' crown |
-| The four Lords | the Barrow King, the Weaver, Old Bamboo, the Sun Sentinel |
-| The Kiln, opened by the Lordvessel | the Grey Keep, too cold to climb into without the whole crown |
-| Gwyn | the Grey Warlord |
-| Kaathe | a Stilled voice: let the pieces go into the sinkhole (later) |
-
-### Arc one: Highward, with no reason
-
-The wanderer washes up, reaches Lanternport, and lights Ferrow's fire. They
-have no goal but the one Hollis passes on without understanding it: there is
-a bell up in Highward, and whoever rings it will know what they are for.
-
-So they climb Highward. The Rampart Boar, the Chapel Ward, the Belfry, where
-the bell rings in the Stone Warden's fight and nothing seems to come of it.
-The Postern opens on the Emberwood; the Ember Bull falls in the Ember Hollow
-and gives up the Ember Key, and something warm with it. The key opens the
-Keep.
-
-### The reveal: the Keep
+## In the Keep
 
 The Keep is the one part of Highward that held, Highward's crown. By its
 fire under the great oak sits Bede, the bell's sexton, who came down when the
-Grey took the bell roof. He heard the bell ring, and has waited for whoever
-rang it to come through the Keep Gate. He names what the warm thing in the
+Grey took the bell roof. He heard the bell ring, and called the roll out of habit. He names what the warm thing in the
 wanderer's sack is, and what it is for.
 
-### Arc two: the lords
+## The four lords
 
 Four roads out of Lanternport, a lord at the end of each:
 
@@ -78,15 +32,15 @@ Four roads out of Lanternport, a lord at the end of each:
 | East, past the Ember Hollow | Brasscrag | Old Bamboo | `peak` |
 | Up the Gnome Lift | Sunhold | the Sun Sentinel | `sunhall` |
 
-Any order. The Shell Below stays out: it is a beast with no piece, its fall
-is the Clear Water fork, and Hearthdeep is kept for the ending.
+The pieces need not come back in this order. The Shell Below holds no
+piece. Its fall decides what Mother Ysolde sees in the water.
 
-### The end
+## The end
 
-With all five pieces, the cold round the Grey Keep no longer stops the
-wanderer, and the Warlord can be reached. After him, the choice the canon has
-left open since 2026-11-21: carry the crown down to the Hearth, wear it, or
-send it up to Sunhold.
+With all five pieces the wanderer can pass the cold at the Grey Keep.
+Killing the Warlord stops the taken. In Lanternport, the watch calls
+the roll again. The crown stays with the wanderer. Bede's hope of
+rekindling the Hearth is not a further task.
 
 ## The pieces
 
@@ -134,79 +88,18 @@ the engine issue linked from GRE-174.
 
 ## The speakers
 
-### Hollis: the saying
+The dialogue lives in the lands' questlines. [Hollis](tidewake/questline.md)
+wants to hear the bell from the caves. [Bede](highward/questline.md) took
+up the roll at the sound of it and forgot to answer to his own name.
 
-Hollis already plays Oscar. One new page in his last talk, in his voice:
+Bede recognises Highward's piece and names the four other holds. His
+certainty ends at the Keep door. When the wanderer has heard his hope
+for the Hearth, [Fenn](emberwood/questline.md) will tell them about the
+night he let a fire die. Go back to Bede to hear who else was awake.
 
-> There's a saying on the watch I never had cause to use. What the tide
-> gives back, it gives back for something.
->
-> Up in Highward there's a bell the Keepers rang every evening of my life.
-> One evening it stopped. Ring it, they said, and you'll know what you're for.
->
-> Well. Now you know as much as I do.
-
-### Bede, sexton of the Belfry's bell
-
-New, by the Keep's fire under the great oak. He says nothing until the Ember
-Bull is dead; before that he only looks up at the bell roof. Counterpart:
-Frampt (Dark Souls 1), since Dark Souls 3 has no one who answers a bell. One
-of the Keepers, so he speaks the old way, like Ysolde. Sign-off: "Ring true,
-child." Motif: "every piece". He is sure of the Hearth and the crown; he may
-be wrong, and rule 4 lets him be.
-
-**first**
-
-> Ahh... So 'twas thee that rang it. I heard it down here, and thought, the
-> one who rang it will come through that gate, or no one will.
->
-> I am Bede, sexton of the bell above us. That warm thing in thy sack, child,
-> is no coal. When the last king died his lords broke his crown, a piece to
-> every hold. Thou carriest Highward's.
->
-> There are four more, and every one is held by something that will not give
-> it up. Lords, folk call them, man or beast. Thou must take each piece from
-> the hand that holds it.
-
-**why**
-
-> Why? Because the cold round the Grey Keep turns back all else, and only a
-> whole crown is warm enough to climb into it.
->
-> And why thee? The Grey hath no hold on what the tide gives back. Thou'rt
-> warm, child, and warm thou'lt stay.
->
-> Make the crown whole and carry it to the Hearth, and it may be lit again.
-> That is the Keepers' hope, and it is all the hope I have.
-
-**where**
-
-> Kingsrest buried theirs with the eldest of its wardens. Lanternport threw
-> theirs down the Old Well, and will not say so. The Citadel's went west to
-> the gnomes as wages, and Stiltwater sold theirs up to the sky and called it
-> a fair weight.
->
-> Every piece, child. Leave the Warlord till thou hast them all.
-
-Once each lord falls he remarks on its piece, once, as Ferrow remarks on the
-folk's news.
-
-## What changes in the game
-
-| Where | Now | After |
-| --- | --- | --- |
-| `apps/web/src/app/menu.ts`, Journey hint | "Wash ashore nameless and hunt the Grey Warlord." | "Wash ashore nameless, and learn what the tide gave you back for." |
-| `README.md`, Atlas intro | the goal stated up front | the shore, Highward, then the lords |
-| `npcs.ts` | | Hollis's saying; Bede in the Keep, three talks and a remark per lord |
-| `quests.ts`, The Ember Key | ends on reaching the Keep | one more task: hear out the sexton (`bede.first`) |
-| `quests.ts`, new road quest The Broken Crown | none | after `bede.first`: Kingsrest's piece (`barrowKing`), Lanternport's (`weaver`), the Citadel's (`oldBamboo`), Stiltwater's (`sunSentinel`) |
-| `quests.ts`, The Stopped Wheel, The Sky City | side roads | roads to two lords, listed with the road quests |
-| `quests.ts`, The Grey Warlord | after the two keys | after The Broken Crown |
-| `hero.ts` / `AtlasScene.ts` | | five piece items, one dropped by each lord |
-| `atlas.ts` | `grey-keep` open, `throne-stair` free | both shut until the four lords have fallen |
-| `prologue.ts` | ends "No one at the fire has yet asked why." | unchanged: it already ends with no purpose |
-| reach.md | | the pieces in The Broken Crown; a row in Who knows what |
-| Belfry | the bell rings in the fight | unchanged: Bede heard it |
+After the Weaver falls, Bede asks the wanderer to speak softly of
+Lanternport's piece. [Ferrow](lanternport/questline.md) helped cover the
+well. He remembers the first good night's sleep he had in weeks.
 
 ## Who knows what
 
@@ -226,9 +119,7 @@ folk's news.
   warmth down a well onto Graveroad. Pairs with Underwell's Dig, where it
   broke the Old Law too.
 
-## Open questions
+## Open question
 
-1. **The Stilled voice.** Who tells the other side, and where? Brother Fenn
-   left the Order; whether he left it for the Stilled is open.
-2. **The ending.** Built after this lands: which of the three roads the game
-   offers, and a closing screen, which has no issue yet.
+Would a full Hearth wake the taken again? Fenn and Bede have both seen
+what a single fire can do. Neither knows what would happen on that scale.

@@ -9,7 +9,7 @@ export const PROLOGUE = {
       "The children knew the order of the names. Sometimes a child would call out for his father before the man could draw breath.",
     ],
     [
-      "In the days of the old kings of Aurum, even the water drawn in winter came up warm. Gold held that warmth for ever. The old folk called its source the Hearth.",
+      "In the days of the old kings of Aurum, even the water drawn in winter came up warm. A coin would keep the heat of the rock long after it passed out of a miner's hand. The old folk called the warmth beneath the land the Hearth.",
       "The kings had one law for the digging of gold. Dig no deeper than a grave. When a king died they laid him as close to the warmth as his own law allowed.",
     ],
     [
@@ -18,7 +18,7 @@ export const PROLOGUE = {
     ],
     [
       "In the Cold Year the Grey rose in the east. First the colour went out of folk, then their names. A man would stand his watch, come off at the bell and walk past his own door.",
-      "The lord of the Citadel lost his name and kept his crown. They call him the Grey Warlord. The west rode against him, and the next its folk saw of their banners they were flying grey on his walls. Sunhold sent no aid.",
+      "The lord of the Citadel lost his name. They call him the Grey Warlord. The western lords rode against him. Their banners came into sight once more, flying grey on his walls. Sunhold sent no aid.",
     ],
     [
       "One evening the bell fell silent. For three winters now, no ship has put in at Lanternport. Still they light the lantern on the harbour wall.",
@@ -54,7 +54,7 @@ export const EPILOGUE = {
     ],
     [
       "That night they called the watch in the square. A child answered for her father. He had to wait for the laughter to die down before he could answer for himself.",
-      "The springs at Stillmere still run cold. The stranger the tide brought in carries the crown of the old kings, whole again and warm. Of the five holds, not one has asked for its share back.",
+      "The springs at Stillmere run cold to this day. The stranger the tide brought in carries the crown of the old kings, whole again and warm. Of the five holds, not one has asked for its share back.",
     ],
   ],
   title: "GREYFALL",

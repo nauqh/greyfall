@@ -17,8 +17,8 @@ Greets you: *"Not one step down. Not one."* Walked away from: *"Count's not done
   2. Paymaster put a stroke by my mark for every load. His books are up in the Counting House.
   3. Get him to sign the book. Pit store checks the stitching, mind. Won't pay out on a loose page.
 - **lip**
-  1. They tell you goblins dug the hole? Aye, I dug my share. Ask who sent us down.
-  2. Not one step down. Count's not done.
+  1. I was at the winding gear when they rang to come up. Cage was light. We'd lost a week's coal for that once.
+  2. I rang back for more ore. Could hear the water down the shaft by then.
 
 ### At Greyfall, the Pits, at the Crater's lip (39, 52), once **ledgerBurned**
 
@@ -53,8 +53,8 @@ Greets you: *"Quick, shut the door!"* Walked away from: *"The door, please."*
   1. Forty years of ledgers ought to have seen me through a good many winters. I reckoned without the draught.
   2. I started with the oldest year. By the time I got to my first pay rise I could feel my toes again.
 - **cold**
-  1. Some nights the taken gather at my window. I suppose they see the stove alight.
-  2. They still form a queue. Right round the corner, in the order I used to pay them.
+  1. Some of the men at my window still have the blankets we issued them the night they came up wet.
+  2. They slept in the lord's hall till he had the gold made into a crown. Now they queue outside in the order I used to pay them.
 - **ledger** (once, after meeting, when **wageOwed**; ends on a deed)
   1. Tally. Yes, I know his mark. He dipped his thumb in the ink and drew a little ear on each side.
   2. Here he is, in the last book. Three hundred and twelve. That takes us to the very morning the water came in.

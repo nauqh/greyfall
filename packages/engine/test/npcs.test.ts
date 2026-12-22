@@ -47,6 +47,21 @@ describe("talking", () => {
     expect(nextTalk(moss, heard, span).id).toBe("up");
   });
 
+  it("lets Fenn answer Bede's hope, then Bede answer Fenn, once each", () => {
+    const heard = new Set(["bede.first", "fenn.first"]);
+    const crown = flags("crownTold");
+    expect(nextTalk(npc("fenn"), heard, crown).id).toBe("plank");
+    expect(nextTalk(npc("bede"), heard, crown).id).toBe("why");
+    heard.add("bede.why");
+    expect(nextTalk(npc("fenn"), heard, crown).id).toBe("rounds");
+    expect(nextTalk(npc("bede"), heard, crown).id).toBe("where");
+    heard.add("fenn.rounds");
+    expect(nextTalk(npc("bede"), heard, crown).id).toBe("rounds");
+    heard.add("bede.rounds");
+    expect(nextTalk(npc("bede"), heard, crown).id).toBe("where");
+    expect(nextTalk(npc("fenn"), heard, crown).id).toBe("plank");
+  });
+
   it("has Tobin warn of the flyers down the well, and point to Wren's bows, until the wanderer listens", () => {
     const tobin = NPCS.find((n) => n.id === "tobin")!;
     const heard = new Set(["tobin.first", "tobin.rule"]);

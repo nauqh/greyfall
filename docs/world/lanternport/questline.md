@@ -10,12 +10,12 @@ Greets you: *"Come in off the sand."* Walked away from: *"Mind the dark, then."*
 
 - **first** (heard to the end, he walks you to the fire and has you light it, if it is cold; lit, it gives his embers, **embersGiven**)
   1. Ahh, come up by the fire. You're leaving a trail of seawater all the way up the pier. Tidewashed, eh?
-  2. I'm Ferrow. I keep the fire here at Lanternport. Fell asleep beside it and let it go out.
-  3. Put a hand to it, would you? Once it's lit I'll give you some embers. Burn one to stop the bleeding.
+  2. Ferrow. I keep the fire here. Three winters I've sat up with it. Last night I put my feet up on the stool.
+  3. Well, come and help me light it again. I'll give you a few embers to carry. Burn one to stop the bleeding.
 - **shore**
   1. The last Tidewashed sat here all night drying his boots. By morning they were stiff as boards.
   2. He went east in his stocking feet. They always go east.
-  3. Were the lanterns lit when you came up out of the cave? I've yet to catch anyone lighting them.
+  3. Leave yours here if you like. I'll keep them well back from the coals.
 - **bull** (once, after meeting, when **bullWon**)
   1. Ahh, the troll in the Ring got you, did he?
   2. You're well out of it. That boat only comes the one way.
@@ -32,7 +32,7 @@ Greets you: *"Come in off the sand."* Walked away from: *"Mind the dark, then."*
   2. I used to drink from it myself. The water's cold enough to hurt your teeth now. That's the Grey.
 - **roads**
   1. Go by the gates, the well or the lift and you'll come back here sooner or later.
-  2. I've kept this fire longer than you've been alive. Some nights I'd like a road that went somewhere else.
+  2. I got as far as the gate myself one morning. Came back to show the lad how to bank the fire. That was two winters ago.
 - **rest**
   1. Take the stool. I've kept it dry for you.
 - **died** (once, after meeting, when **died**)
@@ -47,6 +47,9 @@ Greets you: *"Come in off the sand."* Walked away from: *"Mind the dark, then."*
 - **ansel** (once, after meeting, when **anselRoused**)
   1. Ansel's come down off his wall. First time in years I've seen that stretch of rampart bare.
   2. I used to give him a wave when I got the fire going. Did it this morning out of habit.
+- **lid** (once, after **bede.web**, when **weaverDead**)
+  1. Aye. I helped get the lid on the well. You could see our piece shining right through the cracks.
+  2. First night in weeks the taken passed the houses by. We all slept. I didn't think to ask who lived below.
 - **east** (once, after meeting, when **greyfallReached**)
   1. You went east, and you came back on your own two feet.
   2. Here, let me have those boots. I'll dry them slowly this time.
@@ -131,7 +134,7 @@ Greets you: *"Mind the well's lip."* Walked away from: *"...Right. Off you go."*
 - **first**
   1. Oh, mind the rope! I'm T-Tobin. I keep an eye on it.
   2. My brother dropped a coin down the Old Well. He went down after it and never came up.
-  3. I've dropped a few in since. You can hear one hit the water if the street's quiet.
+  3. We used to knock on the well stones. Twice from me, once back from him. I still give him his two.
 - **rule**
   1. No climbing back up. That's the rule of the well.
   2. Mum taught us that before she'd let us fetch water. Her mum taught her.
@@ -177,7 +180,7 @@ Greets you: *"Mind the well's lip."* Walked away from: *"...Right. Off you go."*
 
 - **home**
   1. Oh, it's you. I can lean right over the well now. See?
-  2. They asked if he's coming up. I said he's counting. Nobody asked what.
+  2. Mum asked if he'd grown. I'd been practising what to tell her all the way up and she asked me that.
 
 ## Mother Ysolde
 
@@ -194,7 +197,7 @@ Greets you: *"Peace on thee, child."* Walked away from: *"May the Hearth keep th
   2. My knees will not bear it now. Thou canst lift the bar from this side.
   3. Take care in the cloister, child. Something walketh there.
 - **candle**
-  1. I light a candle each night.
+  1. One of my sisters always came late to prayer. I used to leave the bolt drawn back for her.
   2. When the hour comes I still fold my hands. Some nights I can get no further.
 
 ### At Underwell, The Drowned Chapel (49, 55), once **monkFreed**
@@ -202,8 +205,8 @@ Greets you: *"Peace on thee, child."* Walked away from: *"May the Hearth keep th
 - **freed**
   1. I heard that one of my sisters walketh with thee. I came down to see her for myself.
   2. I told her her name. She thanked me.
-  3. By the next fire she will have forgotten it. Wilt thou tell her again when thou sittest with her?
-  4. Tonight I shall light one candle fewer.
+  3. Then she asked me if I knew what hour the door was bolted. She hath been late to prayer all her life.
+  4. I shall leave the door unbolted tonight.
 - **lake** (heard to the end, sets **ysoldeDeeper**)
   1. She speaketh in her sleep. There is water beneath us, she saith, warm as a banked hearth. Gold shineth in the rock.
   2. The others went on down to it, and I must go after them.
@@ -241,8 +244,8 @@ Greets you: *"Back from the gate, you."* Walked away from: *"Back to the wall, t
   1. There are lights out on the barrows, some nights, moving about.
   2. I keep my eyes on the wall now. Once you start watching those lights you can lose a whole night.
 - **open** (once, after meeting, when **moorGateOpen**; heard to the end, sets **watchmanOut**)
-  1. You went all the way through the barrows to lift that bar?
-  2. I suppose you'd only go round again if I put it back.
+  1. You came round through the barrows? I can see their lights from here.
+  2. I've counted thirty-nine. I keep getting thirty-nine.
   3. I'll leave the bar where you dropped it.
 
 ### At Kingsrest, Gibbet Hill (38, 57), once **watchmanOut**
@@ -251,8 +254,8 @@ Greets you: *"Back from the gate, you."* Walked away from: *"Back to the wall, t
   1. I thought I'd come out and see what those lights were. Just while the gate's open.
   2. They're lanterns. I got near enough to see the handles swinging. There's nobody holding them.
 - **look**
-  1. I'll just look a little longer.
-  2. It was still light when I came out, wasn't it?
+  1. One of the lads used to walk with a limp. Got a spear in the foot at drill.
+  2. See that light dipping every other step?
 - **spear**
   1. Sergeant Corwin. Is he still drilling boys at the Keep?
   2. Tell him I'm counting the lanterns. He always wanted a count.
