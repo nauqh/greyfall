@@ -4,7 +4,7 @@ Each boss fights in a room of the land, behind fog, and holds the way on until i
 
 ## The Ember Bull
 
-- **Where:** the Ember Hollow, a pan of hot ash over the vents, walled by jungle and ringed by the goblins' fires, pinched at its waist by stands of pine, an ash knoll up a stair on its east side. Emberwood's north end, at the Ash Road's head, fogged where the road comes out of the pines.
+- **Where:** the Ember Hollow, a pan of hot ash steaming from its vents, walled by jungle and ringed by the goblins' fires, pinched at its waist by stands of pine, an ash knoll up a stair on its east side. Emberwood's north end, at the Ash Road's head, fogged where the road comes out of the pines.
 - **Who:** One of the horned, the Citadel's oathsworn guard over its pits, and the one who left his post when the cold came up the Cut. He walked west to the warmest ground in Aurum and lay down in it until the hot ash took to his hide. The goblins, who dug under the horn for a hundred years, still obey one: they feed him, wall him in and call him lord. He met the steward on the Ash Road, and the Ember Key hangs from his harness. He is not taken. Folk think him a beast the goblins keep.
 - **Guards:** The Crag Stair up to Brasscrag.
 - **Its fall:** Drops the Ember Key (`trollKey`), which opens the Keep Gate. Brenna's Grey-Iron Edge and the merchants' later stock come in. Wren goes shooting by Smoke Bluff; Fenn and Dunn each remark on it.

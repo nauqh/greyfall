@@ -14,7 +14,7 @@ Each boss fights in a room of its ward, behind fog, and holds the way on until i
 
 ## The Stone Warden
 
-- **Where:** the Belfry, the bell loft alone, cramped round the bell's timber frame: up the Chapel Ward's Bell Stair, over the bell roof, fogged where the stair comes into the loft.
+- **Where:** the Belfry, the bell loft alone, cramped round the bell's timber frame: up the Chapel Ward's Bell Stair, over the bell roof, fogged where the stair comes into the loft. Wooded hill lies under it, not open sea.
 - **Who:** The belfry's bat, which roosted in the warm loft over the Keepers' bell. The bell roof is Highward's highest, coldest edge, so the Grey reached it first: the bell stopped, and the bat, taken, went on to the last stage and set as stone, still keeping the loft. It is what the end of the Grey looks like. In game, why the bell stopped is never said.
 - **Guards:** The Postern down to the Emberwood.
 - **Its fall:** The Postern opens: the way into the Emberwood.

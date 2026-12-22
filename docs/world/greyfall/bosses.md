@@ -4,7 +4,7 @@ Each boss fights in an arena area of its own and holds the way on until it falls
 
 ## The Grey Warlord
 
-- **Where:** the Grey Keep, off Greyfall's crown (area `throne`).
+- **Where:** the Grey Keep, off Greyfall's crown: a long hall split by two lines of staked skulls up to the dais, a raised gallery down each side, dead woods in its corners (area `throne`).
 - **Who:** The Citadel's last lord, who ordered the Deep Cut. When the cold came up it he set the warm stone the miners lifted out of the Hearth as a crown and put it on. It keeps him warm by drinking warmth from everything near him, so the Grey lies thickest round him. He has forgotten his name and kept his crown. He is not the Grey; he is the drain it runs into. Folk think he is the Grey itself.
 - **Guards:** The Throne Stair up behind his throne to the Throne Isle.
 - **Its fall:** Raises `warlordDead`: the crown stops drinking and the Grey thins; it does not go, because the Hearth is still under water. The first ship ties up at Lanternport, Penny is freed in the Gallows Yard, Ansel is back on the wall if he lived, Quill gives the Stilled Bell.

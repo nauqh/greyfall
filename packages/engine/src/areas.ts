@@ -5759,6 +5759,8 @@ function ring(): AreaMap {
   burrow(t, "ring", [[40, 21], [40, 26], [42, 28]]);
   // The sea channel at the tunnel's end, the fishers' boat moored in it.
   t.pond(47, 18, 4, 5);
+  // The Hearth's water, warm, come up at the rim: a charge ends at it as at rock.
+  for (const [c, r, rx, ry] of [[33, 13, 3, 1.8], [17, 26, 2.6, 1.8], [35, 26, 2.4, 1.6]] as const) pool(t, c, r, rx, ry);
   rubble(t, rng, 26, 20, 13, 10, 7);
   // The drowned who washed in before.
   for (const [c, r] of [[16, 17], [19, 14], [29, 12], [36, 16], [34, 23], [19, 27]] as const) prop("sconce", c, r);
@@ -5767,7 +5769,7 @@ function ring(): AreaMap {
   for (const [c, r] of [[6, 19], [43, 18]] as const) prop("sconce", c, r);
   prop("boat", 48, 20);
   // The warm water coming up through the floor where he sits.
-  for (const [c, r] of [[25, 21], [28, 20]] as const) prop("steam", c, r);
+  for (const [c, r] of [[25, 21], [28, 20], [33, 13], [17, 26], [35, 26]] as const) prop("steam", c, r, { fixed: true });
   t.bosses.push({ name: "Cinder Troll", area: "ring", col: 26, row: 20 });
   who("troll", 26, 20, { to: { col: 27, row: 20 } });
   // A note by the first rock in from the cave, (19,22) of the rubble: the lesson in the Ring's rocks.
@@ -5973,7 +5975,7 @@ function emberHollow(): AreaMap {
   for (const [c, r] of [[20, 12], [40, 30], [15, 27]] as const) prop("woodPile", c, r);
   for (const [c, r] of [[24, 11], [36, 11], [18, 30], [43, 13]] as const) prop("skullSpike", c, r);
   for (const [c, r] of [[25, 21], [35, 18], [33, 29]] as const) prop("flame", c, r);
-  for (const [c, r] of [[14, 18], [46, 26]] as const) prop("steam", c, r);
+  for (const [c, r] of [[14, 18], [46, 26], [27, 19], [33, 25], [24, 25], [41, 21], [31, 14], [28, 31]] as const) prop("steam", c, r);
   // A dead pine alone mid-floor, south of where he waits: the nearest thing to break a rush on.
   prop("deadTree", 29, 26, { scale: 0.7, fixed: true });
   who("minotaur", 30, 21, { to: { col: 34, row: 23 } });
@@ -5984,7 +5986,7 @@ function emberHollow(): AreaMap {
   const exits: AreaExit[] = [{ to: "crags", name: "Crag Stair", kind: "open", at: { col: 30, row: 1 }, guard: "minotaur" }];
   const districts: District[] = [
     // Down to the road just past the fog, so a step through it is a step into the room.
-    { name: "The Ember Hollow", at: { col: 30, row: 22 }, palette: [1], dress: "greyfall", decor: 1.5, box: { x: 10, y: 8, w: 41, h: 30 } },
+    { name: "The Ember Hollow", at: { col: 30, row: 22 }, palette: [4], gloom: true, dress: "greyfall", decor: 1.5, box: { x: 10, y: 8, w: 41, h: 30 } },
     { name: "The Ash Road", at: { col: 30, row: 40 }, levels: [1], palette: [3], dress: "emberwood", decor: 1 },
     { name: "The Crag Stair", at: { col: 30, row: 4 }, levels: [1], palette: [3], dress: "crags", decor: 1 },
   ];
@@ -6116,6 +6118,8 @@ function shellisle(): AreaMap {
   t.blob("shellisle", 34, 6, 4, 3);
   for (const [c, r] of [[27, 20], [41, 20], [28, 29], [40, 29]] as const) prop("deadTree", c, r, { scale: 0.55 });
   for (const [c, r] of [[31, 27], [38, 22]] as const) prop("goldStone", c, r);
+  // The Pilgrims' candles, in a ring round the sleeper and either side of the causeway's landing.
+  for (const [c, r] of [[22, 22], [23, 25], [31, 18], [37, 18], [42, 22], [41, 26], [37, 29], [32, 29]] as const) prop("sconce", c, r);
   // What came looking for the gold before: a fishers' boat wrecked off the west shore, their bones on the isle.
   prop("boat", 15, 30, { flip: true });
   for (const [c, r] of [[30, 21], [38, 27], [34, 28], [37, 20]] as const) prop("bones", c, r, { fixed: true });
@@ -6171,14 +6175,20 @@ function throne(): AreaMap {
   t.stair(2, 44, 10, "R");
   // The woods grown in at the dais's shoulders, so the way up from the nave narrows between them.
   for (const c of [22, 42]) (t.blob("throne", c, 13, 3, 2), t.grove(c, 13, 2.5, 1.6, 0.85));
+  // A gallery stands in each alcove over the nave, and the woods have broken in at the hall's four corners.
+  for (const c of [10, 54]) t.shape(2, c, 22, 4.5, 3.5, 0.35);
+  for (const [c, r, rx, ry] of [[15.5, 15.5, 4.5, 2.2], [50, 15.5, 4, 2.2], [18.5, 31.5, 5.5, 2.6], [45.5, 31.5, 5.5, 2.6]] as const) t.grove(c, r, rx, ry, 1);
   edgeWay(t, { col: 32, row: 37 }, { col: 32, row: 42 });
   t.road([32, 42], [32, 14]);
   for (const r of [18, 28]) for (const c of [14, 23, 41, 50]) prop("tower", c, r, { ...black, fixed: true });
   prop("castle", 32, 7, { ...black, fixed: true });
   // Lanterns in pairs up the nave, the Grey's long dead heaped in the alcoves and under the dais.
   for (const r of [16, 24, 32]) for (const c of [29, 35]) prop("sconce", c, r);
-  for (const [c, r] of [[24, 12], [40, 12], [10, 21], [54, 25]] as const) prop("skullSpike", c, r);
-  for (const [c, r] of [[11, 25], [53, 21], [20, 31], [44, 31], [28, 22]] as const) prop("bones", c, r);
+  for (const [c, r] of [[24, 12], [40, 12], [17, 20], [47, 20], [17, 25], [47, 25]] as const) prop("skullSpike", c, r);
+  // His avenue: the Grey's dead staked in two lines up to the dais, and the trunks that split the floor behind them.
+  for (const r of [15, 18, 21, 24, 27, 30]) for (const c of [26, 38]) prop("skullSpike", c, r, { fixed: true });
+  for (const [c, r, scale] of [[21, 23, 1.2], [43, 22, 1], [24, 32, 0.8], [39, 33, 1.1]] as const) prop("deadTree", c, r, { fixed: true, scale });
+  for (const [c, r] of [[10, 22], [54, 22], [23, 30], [41, 30], [28, 22]] as const) prop("bones", c, r);
   who("warlord", 32, 21);
   t.bosses.push({ name: "The Grey Warlord", area: "throne", col: 32, row: 21 });
 
@@ -6187,7 +6197,7 @@ function throne(): AreaMap {
     { to: "gilded", name: "Throne Stair", kind: "lift", at: { col: 36, row: 9 }, guard: "warlord" },
   ];
   const districts: District[] = [
-    { name: "The Grey Keep", at: { col: 32, row: 22 }, palette: [5, 4], gloom: true, dress: "greyfall", decor: 0.5, box: { x: 7, y: 4, w: 50, h: 35 } },
+    { name: "The Grey Keep", at: { col: 32, row: 22 }, palette: [5, 4], gloom: true, dress: "greyfall", decor: 0.15, trees: 0, box: { x: 7, y: 4, w: 50, h: 35 } },
     { name: "The Keep Door", at: { col: 32, row: 40 }, levels: [1], palette: [4], dress: "greyfall", decor: 0.5 },
   ];
   const tier = t.finish({}, [{ col: 32, row: 40 }]);
@@ -6321,12 +6331,42 @@ function footed(m: AreaMap, on: readonly string[]): AreaMap {
   return carved(m, cells, on[0]!);
 }
 
-/** Small stands of trees on a finished map's own ground, leaning together with bushes at their foot. */
-function stands(m: AreaMap, spots: readonly (readonly [number, number])[], art = "tree"): void {
+/** Trees and brush planted at `spots` on a finished map's own ground, no two alike: an old giant alone, a loose few, a
+ *  crooked line, a thicket, a dead trunk with saplings come up round it. Nothing goes off the spot's own table, or
+ *  where it would stand on or draw over a stair, a building, a note, a fire, folk or a way out. */
+function stands(m: AreaMap, spots: readonly (readonly [number, number])[], dead = false): void {
+  const rows = m.island.rows;
+  const kept: Cell[] = [...m.fires, ...m.dwellers, ...m.dwellers.flatMap((d) => d.to ?? []), ...(m.notes ?? []).map((n) => n.at), ...m.exits.map((e) => e.at)];
   spots.forEach(([col, row], i) => {
-    m.props.push({ art, col, row, scale: 1.2, fixed: true }, { art: "tree", col: col + 1.2, row: row + 0.6, fixed: true });
-    m.props.push({ art: "bush", col: col + 0.2, row: row + 1.4, fixed: true });
-    if (i % 2) m.props.push({ art: "bush", col: col + 1.9, row: row + 1.3, scale: 0.8, fixed: true });
+    const rng = makeRng(`${m.area}:stand:${col}:${row}`);
+    const ground = rows[Math.round(row)]?.[Math.round(col)];
+    const plant = (art: string, dc: number, dr: number, scale: number): void => {
+      const [c, r] = [col + dc, row + dr];
+      const y = Math.round(r);
+      if ([-0.45, 0, 0.45].some((k) => rows[y]?.[Math.round(c + k)] !== ground)) return;
+      // A canopy covers the rows over its trunk.
+      const high = art === "tree" ? 2.6 * scale : 1.4;
+      const over = (at: Cell): boolean => Math.abs(at.col - c) < 1.6 && at.row < r + 1.2 && at.row > r - high;
+      for (let k = y - Math.ceil(high); k <= y + 1; k++) for (let x = Math.round(c) - 1; x <= Math.round(c) + 1; x++) if ("<>[]{}()".includes(rows[k]?.[x] ?? "~")) return;
+      if (kept.some((k) => over(k) || Math.hypot(k.col - c, k.row - r) < 1.6) || m.props.some((p) => /tower|house|barracks|castle|monastery/i.test(p.art) && over(p)) || m.props.some((p) => Math.hypot(p.col - c, p.row - r) < (art === "bush" || p.art === "bush" ? 0.7 : 1.1))) return;
+      m.props.push({ art, col: c, row: r, scale, fixed: true });
+    };
+    const round = (art: string, n: number, near: number, far: number, small: number, big: number): void => {
+      for (let k = 0; k < n; k++) {
+        const [a, d] = [rng.next() * Math.PI * 2, near + rng.next() * (far - near)];
+        plant(art, Math.cos(a) * d, Math.sin(a) * d * 0.8, small + rng.next() * (big - small));
+      }
+    };
+    const kind = dead ? 4 : (i * 2 + Math.floor(rng.next() * 2)) % 5;
+    if (kind === 0) (plant("tree", 0, 0, 1.6 + rng.next() * 0.3), round("bush", 2 + Math.floor(rng.next() * 3), 1, 2.4, 0.7, 1.2));
+    if (kind === 1) (round("tree", 4, 0.4, 2.4, 0.8, 1.4), round("bush", 3, 0.8, 2.6, 0.7, 1.1));
+    if (kind === 2) {
+      const lean = rng.next() * 1.6 - 0.8;
+      for (let k = 0; k < 4; k++) plant("tree", k * 1.3 - 2 + rng.next() * 0.5, k * lean * 0.6 + rng.next() * 0.7, 0.75 + rng.next() * 0.6);
+      round("bush", 2, 1, 2.4, 0.8, 1.2);
+    }
+    if (kind === 3) (round("bush", 6, 0, 1.9, 0.7, 1.4), plant("tree", rng.next() - 0.5, -0.8, 0.9 + rng.next() * 0.4), round("rock", 2, 1.2, 2.4, 0.7, 1.2));
+    if (kind === 4) (plant("deadTree", 0, 0, 0.8 + rng.next() * 0.3), round("tree", 2, 1.5, 2.6, 0.65, 0.9), round("bush", 3, 1.2, 2.6, 0.7, 1.1));
   });
 }
 
@@ -6466,7 +6506,7 @@ function highward(): AreaMap {
     ...spans("#", 16, [[247, 251], [246, 253], [245, 254], [245, 255], [245, 255], [245, 255], [246, 254], [248, 251]]),
     [244, 21, "<"], [256, 21, ">"],
   );
-  const gallery = carved(footed(city, ["The Bull's Wall", "The Bull's Gate"]), stair, "The Bell Stair");
+  const gallery = footed(carved(footed(city, ["The Bull's Wall", "The Bull's Gate"]), stair, "The Bell Stair"), ["The Bell Loft", "The Bell Stair", "The Postern"]);
   gallery.fires.push({ col: 236, row: 26 });
   for (const [col, row] of [[233, 24], [239, 24], [250, 19]] as const) gallery.props.push({ art: "tower", color: "blue", col, row, fixed: true });
   // What the loft has dropped in the yard, heaped before the fog and down the way up to it; a Keeper has the fire.
@@ -6675,19 +6715,19 @@ function stronghold(land: "crags" | "greyfall"): AreaMap {
     // The Grey's watch on the terrace, one arm walked and one left open; the Keep's gate towers either side of the door.
     for (const col of [78, 96]) m.props.push({ art: "tower", color: "black", col, row: 58, fixed: true });
     for (const col of [84, 90]) m.props.push({ art: "tower", color: "black", col, row: 49, fixed: true });
-    stands(m, [[83, 53], [90, 53]], "deadTree");
-    stands(m, [[81, 58], [92, 58], [77, 49], [96, 50]]);
     for (const [col, row] of [[82, 50], [92, 51], [87, 58]] as const) m.props.push({ art: "bones", col, row });
     m.dwellers.push({ kind: "taken", col: 78, row: 55, to: { col: 78, row: 51 } });
   } else {
     // The cane Old Bamboo cut on his way up, and what he left of it.
     for (const [col, row, art] of [[74, 54, "stump"], [76, 57, "stump"], [73, 56, "logPile"], [83, 52, "stump"], [84, 53, "logPile"], [83, 56, "stump"], [80, 62, "woodPile"], [76, 64, "stump"]] as const) m.props.push({ art, col, row });
-    stands(m, [[74, 53], [72, 57], [81, 60], [74, 65], [85, 51], [83, 48], [85, 55]]);
   }
   const across = (col: number, row: number) => [-1, 0, 1].map((dx) => ({ col: col + dx, row }));
   m.arenas![0]!.gate = across(upper, 46);
   if (keep) m.locks!.push({ name: "The Grey Keep", crown: LORDS, cells: across(x, 62) });
-  return finish();
+  const joined = finish();
+  if (keep) stands(joined, [[84, 52], [91, 53]], true);
+  stands(joined, keep ? [[81, 58], [92, 59], [77, 50], [97, 51], [86, 57]] : [[74, 53], [72, 57], [81, 60], [74, 65], [85, 51], [83, 48], [85, 55], [78, 62]]);
+  return joined;
 }
 
 function skyWorld(): AreaMap {
