@@ -37,9 +37,10 @@ and nobody says what that means.
 | Netmakers' Village | The fishers built on the high bank first, then on the slips beside the fire. | Two stairs join the old houses to the gutting yard. The catch dries beside the boats. |
 | Gull Rock | The militia's watch over the cove. | An archer patrols between the stairs, a gun on the seaward shelf. The low walk passes under the watch. |
 | Pirate Cove | Never Stiltwater's. | The lookout keeps the high shelf. Below, the pirates split the haul between the boat sheds and the west slip, out of sight of the watch on Gull Rock. |
-| Lighthouse Rock | The light, kept against the pirates' water. | The keeper waits above the landing. A hand carries wood from the boat at the foot of the rock up to the light. |
-| The Militia Fort | Sunhold's pay paid for it. | The militia drilled on the clock, facing the cove. |
-| Smugglers' Steps | Salt the militia never weighed went out from under the village. | A lookout on the high bank, a stair down to a boat on the west slip and the takings at the far end of the quay. |
+| Lighthouse Rock | The light, kept against the pirates' water. | A hand carries wood up from the boat. In rough water the keeper brings it along the high walk from the Net Lofts instead. |
+| The Wood Rest | A place to set down the load halfway along the high walk. | Gold above the woodpile. From the top you can see the watch on Gull Rock. |
+| The Militia Fort | Sunhold's pay paid for it. | The militia drill facing the cove. Behind them a low plank walk runs from the back of the yard to the smugglers' boat. |
+| Smugglers' Steps | Salt the militia never weighed went out from under the village. | A lookout on the high bank, a stair down to a boat on the west slip and the takings at the far end of the quay. The plank walk brings buyers from the fort without passing through the village. |
 | The Shingle Spit | The militia watched the inland road. | A fire above the Fen Causeway, a lancer on the walk and lizards below. |
 | The Eel Pens | Eels kept and killed. | Their keeper at the knife. |
 

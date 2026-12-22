@@ -5137,16 +5137,19 @@ function fen(): AreaMap {
     "~~~~............~~~..~",
     "~~~~~~~..........~~~~~",
   ]);
+  // The offering walk stays below the mound until its last stair.
+  draw(33, 29, 2, ["    ^^", "^^^^^^", "^^^^^^", "    ^^"]);
   draw(19, 30, 0, ["..", ".."]);
   draw(59, 50, 1, ["..", ".."]);
   t.bridge({ col: 21, row: 31 }, { col: 18, row: 31 });
   t.bridge({ col: 60, row: 49 }, { col: 60, row: 52 });
   const decks: AreaMap["decks"] = [
+    ...[33, 34, 35, 36].flatMap((col) => [30, 31].map((row) => ({ col, row, planks: "east" as const }))),
     ...[19, 20].flatMap((col) => [30, 31].map((row) => ({ col, row, planks: "east" as const }))),
     ...[50, 51].flatMap((row) => [59, 60].map((col) => ({ col, row, planks: "north" as const }))),
   ];
   // A height with one stair drawn finds none of its own, so the way up to the Shallows is drawn with them.
-  for (const [level, col, row, side] of [[2, 46, 11, "L"], [2, 58, 47, "R"], [2, 55, 57, "R"], [3, 27, 31, "L"]] as const) t.stair(level, col, row, side);
+  for (const [level, col, row, side] of [[2, 46, 11, "L"], [2, 58, 47, "R"], [2, 55, 57, "R"], [3, 27, 31, "L"], [4, 46, 20, "L"], [4, 38, 31, "L"]] as const) t.stair(level, col, row, side);
   const tierNames = ["Causeway Landing", "Eel Shallows", "The Drowned Village", "Lizard Warren"];
   for (let k = 1; k <= 3; k++) {
     const keys = new Set<string>();
@@ -5290,7 +5293,10 @@ function fen(): AreaMap {
     { name: "The Chapel Mound", at: { col: cx, row: cy + 6 }, palette: [2], dress: "fen", decor: 1.5 },
     { name: "The Cold Springs", at: { col: 60, row: 57 }, palette: [4], dress: "fen", decor: 2.5 },
   ];
-  const locks = [{ name: "The Old Quay", cells: [30, 31].map((row) => ({ col: 20, row })), flag: "oldQuayDown", from: { col: 22, row: 33 } }];
+  const locks = [
+    { name: "The Old Quay", cells: [30, 31].map((row) => ({ col: 20, row })), flag: "oldQuayDown", from: { col: 22, row: 33 } },
+    { name: "The Chapel Walk", cells: [30, 31].map((row) => ({ col: 35, row })), flag: "chapelWalkDown", from: { col: 38, row: 31 } },
+  ];
   const tier = t.finish({}, [{ col: 6, row: cy }]);
   // Colour follows the tiers: each district one height of the climb.
   const districtAt = tier.areaAt.map((line, r) =>
@@ -5326,7 +5332,7 @@ function saltreach(): AreaMap {
   // out over the Old Bridge, so the market and the saltworks crowd the landing. The fishers live at the heart, where
   // every walk meets. Pirates hold the far west; the militia hold the line against them, just: their fort faces the
   // cove, a watch on Gull Rock looks down on it, and the cove is joined to the town by one plank walk off that rock,
-  // nothing else. The smugglers who deal with the pirates keep a hidden landing under the village with no way on.
+  // nothing else. A back walk from the drill yard leads to the smugglers below the village.
   const walk = (a: keyof typeof P, b: keyof typeof P) => t.bridge({ col: P[a][0], row: P[a][1] }, { col: P[b][0], row: P[b][1] });
   for (const [a, b] of [["landing", "market"], ["landing", "saltworks"], ["market", "lofts"], ["saltworks", "lofts"], ["lofts", "gull"], ["lofts", "village"], ["saltworks", "pens"], ["pens", "spit"], ["village", "spit"], ["village", "steps"], ["gull", "light"], ["gull", "cove"]] as const) walk(a, b);
   // The fort's walk lands at its east foot, so it never cuts through the piled rock.
@@ -5512,6 +5518,26 @@ function saltreach(): AreaMap {
   prop("boat", 3, 27, { fixed: true });
   prop("boat", 10, 31, { fixed: true, flip: true });
 
+  // The timber road runs above the tide. Its two spans meet on the rock where the bearers rest.
+  t.ground("saltreach", 27, 5, 12, 7);
+  stamp(t, [
+    "www##^^wwwww",
+    "ww##^^^##www",
+    "w##[^^^^###w",
+    "w###########",
+    "###########w",
+    "###www###www",
+    "##wwwwwwwwww",
+  ], 27, 5);
+  t.stair(2, 18, 12, "R");
+  t.ground("saltreach", 48, 7, 5, 4);
+  stamp(t, ["###ww", "####w", "#####", "w####"], 48, 7);
+  const decks: AreaMap["decks"] = [...t.span(2, 18, 9, 10, 2), ...t.span(2, 37, 7, 11, 2)].map((c) => ({ ...c, planks: "east" }));
+  prop("logPile", 30, 6, { fixed: true });
+  prop("stump", 31, 9, { fixed: true });
+  prop("goldStone", 32, 6, { fixed: true });
+  who("pawn", 30, 9, { ...yellow, act: "wood", to: { col: 17, row: 10 } });
+
   // Lighthouse Rock: the light on its crag at the town's north-west corner, warning ships off the pirates' water.
   prop("tower", 12, 7, yellow);
   t.fires.push({ col: 14, row: 10 });
@@ -5553,6 +5579,12 @@ function saltreach(): AreaMap {
   who("thief", 41, 48, { to: { col: 46, row: 48 } });
   prop("boat", 35, 50, { fixed: true });
 
+  // The back walk slips under the cannon line and lands just above the smugglers' boat.
+  t.pond(30, 49, 1, 1);
+  t.bridge({ col: 27, row: 48 }, { col: 38, row: 48 });
+  for (let col = 29; col <= 37; col++)
+    for (const row of [47, 48]) decks.push({ col, row, planks: "east" });
+
   // The Shingle Spit: the way out to the Fen, a militia post at its root, lizards coming up off the causeway.
   prop("watchtower", 54, 46);
   t.fires.push({ col: 59, row: 46 });
@@ -5590,9 +5622,10 @@ function saltreach(): AreaMap {
     { name: "Smugglers' Steps", at: { col: 42, row: 50 }, levels: [1, 2], palette: [4], dress: "saltreach", decor: 2 },
     { name: "The Shingle Spit", at: { col: 59, row: 46 }, levels: [1], palette: [3], dress: "saltreach", decor: 2.5 },
     { name: "The Eel Pens", at: { col: 78, row: 44 }, levels: [1], palette: [3], dress: "fen", decor: 2 },
+    { name: "The Wood Rest", at: { col: 32, row: 8 }, levels: [2, 3], palette: [3], dress: "saltreach", decor: 1 },
   ];
   const tier = t.finish({}, [{ col: 86, row: 14 }]);
-  return { ...tier, area: "saltreach", entry: { col: 86, row: 14 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [] };
+  return { ...tier, area: "saltreach", entry: { col: 86, row: 14 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks };
 }
 
 function landing(): AreaMap {

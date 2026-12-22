@@ -34,8 +34,8 @@ The Shell Stair goes down from the fen to Hearthdeep, shut from above.
 | The Drowned Village | The fen's old village on the causeway. | The drowned in the lane, snakes in the reed. |
 | The Old Quay | The village's landing, two steps down off the street. | A boat nobody came back for, and the plank drawn up on the village side (`oldQuayDown`): dropped, it is the short way in from the Causeway Landing. |
 | The Cold Springs | The fenfolk laid in the pools while the water came up warm. | Fenfolk sitting by pools with no eggs in them, one keeping the rock above, a fisher's eel-skin coat behind it. |
-| Lizard Warren | The fenfolk's warren. | The fenfolk round their fire, on guard for the chapel. |
-| The Chapel Mound | The Stilled built their chapel over the sinkhole. | Sisters and fenfolk carrying water from the edge down to the sinkhole. |
+| Lizard Warren | The fenfolk's warren. | The fenfolk guard the long way up to the chapel. The shorter walk across the channel is barred from the mound. |
+| The Chapel Mound | The Stilled built their chapel over the sinkhole. | Sisters and fenfolk carry water down to the sinkhole. They can lower the Chapel Walk from this bank to bring the village offerings across. |
 
 ## Banner
 

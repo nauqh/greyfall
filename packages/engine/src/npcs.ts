@@ -44,6 +44,7 @@ export type WorldFlag =
   | "drawnPlankDown"
   // Dropped from the Drowned Village: the plank from its quay to the Causeway Landing.
   | "oldQuayDown"
+  | "chapelWalkDown"
   // Dropped from the Fallen Quarter: the planks up to the foot of the Sun Steps.
   | "brokenSpanDown"
   // Dropped from the watch on Cloudstair's east crossing: the planks up to Cloud Pier.
