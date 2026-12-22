@@ -265,7 +265,7 @@ export function BestiaryPage({ mark }: { mark: string }) {
         {p && (
           <section className="sackSheet sackCaptain beastMiddle" key={`${p.kind}-middle`} aria-label={p.name}>
             <header className="sackWho">
-              {p.name}
+              <span className="sackName">{p.name}</span>
               <small>{`${p.family}, felled ${p.kills}`}</small>
             </header>
             <div className="beastScene" aria-hidden>

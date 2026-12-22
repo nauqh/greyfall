@@ -2,9 +2,7 @@
    as the sack stands its captain, its page of writing on the right. */
 .packBody.bestiary {
 	/* Where the list stops short of the sheet's foot; the middle's numbers end on the same line. */
-	--beastFoot: clamp(24px, 7vh, 72px);
 	grid-template-columns: clamp(250px, 17vw, 320px) minmax(0, 1fr) clamp(360px, 27vw, 520px);
-	gap: 0;
 }
 
 .beastList {
@@ -12,9 +10,7 @@
 	flex-direction: column;
 	gap: 12px;
 	min-height: 0;
-	/* Ends short of the sheet's foot, cut clean as the travel list is. */
-	margin-bottom: var(--beastFoot);
-	padding: 2px 8px 0 0;
+	padding: 14px;
 	overflow-y: auto;
 	scrollbar-width: none;
 }
@@ -32,70 +28,50 @@
 	color: var(--brown);
 }
 
-/* Each family a bar of its own, as The Witcher 3 boxes its kinds of monster, with how many of it are felled. */
 .beastList h3 {
 	display: flex;
 	justify-content: space-between;
 	align-items: baseline;
-	margin: 0 0 4px;
-	padding: 6px 10px;
-	border: 1px solid color-mix(in srgb, var(--goldLine) 60%, transparent);
-	background: color-mix(in srgb, var(--frame) 14%, transparent);
+	margin: 0 0 6px;
+	padding: 6px 14px 4px 4px;
+	border-bottom: 1px solid;
+	border-image: linear-gradient(90deg, var(--goldLine), transparent) 1;
 	font-family: var(--display), serif;
 	font-weight: 800;
-	font-size: 12px;
-	letter-spacing: 0.16em;
-	text-transform: uppercase;
+	font-size: 17px;
 	color: var(--gold);
 }
 
 .beastList h3 small {
-	font-size: 12px;
-	letter-spacing: 0.04em;
+	font-size: 14px;
 	color: var(--mute);
 }
 
 .beastRow {
+	scroll-margin: 40px 0 28px;
 	display: flex;
 	align-items: center;
 	gap: 10px;
 	width: 100%;
-	padding: 3px 10px 3px 8px;
-	border: 1px solid transparent;
+	padding: 6px 14px 6px 8px;
+	border: 0;
 	background: none;
 	color: var(--bark);
 	font: inherit;
 	text-align: left;
 	cursor: pointer;
-	transition:
-		background-color 140ms ease-out,
-		border-color 140ms ease-out;
-}
-
-.beastRow:hover {
-	background: color-mix(in srgb, var(--paperRaised) 50%, transparent);
-}
-
-.beastRow[aria-pressed="true"] {
-	border-color: var(--gold);
-	background: var(--brown);
-	box-shadow: inset 3px 0 var(--goldLine);
-}
-
-.beastRow[aria-pressed="true"] b,
-.beastRow[aria-pressed="true"] span {
-	color: var(--onPicked);
+	transition: background-color 140ms ease-out;
 }
 
 .beastRow b {
 	flex: 1;
 	font-family: var(--display), serif;
 	font-weight: 700;
-	font-size: 16px;
+	font-size: 17px;
 	color: var(--brown);
 }
 
-.beastRow span {
+.beastRow > span:last-child {
 	font-size: 13px;
 	font-weight: 700;
 	color: var(--mute);
@@ -107,6 +83,12 @@
 	overflow: hidden;
 	border-radius: 50%;
 	background: var(--paperRaised);
+}
+
+/* In the list, framed as the sack frames a good. */
+.beastRow .beastAvatar {
+	border-radius: 0;
+	background: url("/tiny-swords/ui/bannerSlots.png") center / 106%;
 }
 
 /* The pack's portraits sit small in a wide margin: drawn half again as large, the margin clipped. */
@@ -133,13 +115,9 @@
 	animation: beastFade 220ms ease-out both;
 }
 
+/* The middle is clipped to its box, so the ribbon keeps inside it. */
 .beastMiddle .sackWho {
-	font-size: clamp(26px, 2.4vw, 38px);
-	text-align: center;
-}
-
-.beastMiddle .sackWho small {
-	order: -1;
+	margin-top: 0;
 }
 
 .beastScene {
@@ -172,16 +150,14 @@
 }
 
 .beastMiddle .beastBane figcaption {
-	text-transform: none;
-	letter-spacing: 0.04em;
-	font-size: 13px;
-	color: var(--bark);
+	font-size: 16px;
 }
 
 .beastMiddle .sackAttrs {
 	align-self: center;
 	width: min(100%, 460px);
-	margin: 0 0 var(--beastFoot);
+	margin: 14px 0;
+	padding: 12px 16px 16px;
 }
 
 .beastPage {
@@ -189,11 +165,6 @@
 	flex-direction: column;
 	gap: 12px;
 	min-height: 0;
-	/* Framed all round, its foot on the list's last line. */
-	margin: 0 0 var(--beastFoot);
-	padding: clamp(18px, 2vw, 34px);
-	border-block: 1px solid var(--goldLine);
-	background: color-mix(in srgb, var(--paperRaised) 48%, transparent);
 	overflow-y: auto;
 	scrollbar-width: none;
 	animation: beastFade 220ms ease-out both;
@@ -216,14 +187,12 @@
 	color: var(--mute);
 }
 
-/* Section heads as the sack's Status: gold caps over a fading rule. */
+/* Section heads as the sack's Status. */
 .beastPage h3 {
 	margin: 0;
 	font-family: var(--display), serif;
-	font-weight: 800;
-	font-size: 12px;
-	letter-spacing: 0.16em;
-	text-transform: uppercase;
+	font-weight: 900;
+	font-size: 17px;
 	color: var(--gold);
 }
 

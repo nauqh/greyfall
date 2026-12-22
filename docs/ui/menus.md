@@ -1,7 +1,7 @@
 # Menus and panels
 
 How Greyfall's menus look and take keys, after Dark Souls III's system menu but
-on the game's paper. The field menu (`apps/web/src/app/atlas/Pack.tsx`, styles
+on the game's paper and wood. The field menu (`apps/web/src/app/atlas/Pack.tsx`, styles
 in `atlas/sack.css`) is the model; build a new menu like it.
 The Dark Souls screens it answers to are in `docs/ui/refs/` (inventory, its
 annotated copy, create character, level up): open the one for your screen
@@ -13,24 +13,23 @@ it shows.
 - **A side panel** (the rest, the level up, a merchant) is built on `SidePanel` and
   docks left in `.sideDock`, centred top to bottom, with the HUD off under it. It keeps
   its brown frame and its framed sheets, as Dark Souls frames its sheet.
-- **Small caps for heads only**: a tab's name, a column's head (Status, Attributes), a
-  slot's name and a panel's kicker, as the Dark Souls sheets label theirs. Running text,
+- **Small caps for a side panel's heads only**: a column's head and a panel's kicker, as the Dark Souls sheets label theirs. Running text,
   key strips and rows stay in sentence case.
-- **Tabs** as the field menu's (`.packTop` in `atlas/sack.css`): the pages
-  in one row, each a large mark off the item icon sheet (a tied sack, a sealed
-  notice, a dark tome; `TAB_ICON` in `Pack.tsx`, the closed pages' faded) over
-  its name in small caps, docked left on the page's own ground (as Blood of
-  Dawnwalker docks its pages), the page's numbers at its right end, A and D key caps at
-  its ends, the open page in `--onPicked` on a torn smear of brown ink (The Blood of Dawnwalker), the rest faded ink.
-- **No framed sheet**: the page stands straight on the paper. Where two
-  columns meet, a gold hairline parts them. Line colour is opaque
-  (`--frame: #ae8e6c`), never a translucent mix: overlapping translucent lines
-  darken at the seam.
+- **The table** (`.packSheet` in `atlas/sack.css`): the field menu is the kit's wooden table over the dimmed world, as
+  the Lane House board is. Pages are sheets of the kit's paper (`paperBare.png`) laid on it, each as long as what is
+  written on it, the wood showing between: no frames, no hairlines between columns, no painting behind the words.
+  What stands on the bare wood (tabs, the captain, slot names, counts) is cream outlined in `--outline`.
+- **Tabs**: the pages in one row on the wood, each a mark (`TAB_ICON` in `Pack.tsx`) beside its name in sentence
+  case, the page's numbers at the row's right end, A and D key caps at its ends, the open page on a slip of paper.
+- **Heads on a sheet** are sentence case in `--gold` over a fading rule. Slots are the kit's slot cloth
+  (`bannerSlots.png`), unframed.
+- **A picked row** in a list (goods, quests, kinds, a page's buttons) is flat in the blue of the kit's buttons and key
+  caps, its words `--onPicked`: never near-black, never a double border. Its count or tag stands plain at the right.
 - **Rows** as Dark Souls sets a setting: name right-aligned on the left, value
   on the right, no rule between rows. The picked row's name gets an ember glow
   rising to its end (`.setRow.picked dt`), never a box.
-- **Buttons** (a page's actions, `Defaults`): narrow (220px), tall (56px),
-  text centred, vertically centred in the sheet when they are the whole page.
+- **Buttons** (a page's actions, `Defaults`): narrow (220px), 48px tall, text
+  centred, on the slot cloth, blue when picked.
 - **Sliders** in the panel's inks (`.setRange` in `settings/settings.css`):
   rust fill to the level, faint rust past it, a paper knob. The bar spans only
   the knob centre's travel, so at 0 and 100 the knob covers the end.
@@ -39,33 +38,28 @@ it shows.
 
 The sack, the quests, the bestiary and the settings are one screen (`atlas/Pack.tsx`, styles in
 `atlas/sack.css`), after The Witcher 3 and Kingdom Come: Deliverance II: one
-sheet covering the whole paused world, edge to edge, its content held to 1600px in the middle; it appears in place
-with a short fade, never sliding. Its head runs a little wider than the page under it, so it reads as laid over
-the content. The head's right end, after The Blood of Dawnwalker, carries the page's own count (gold, quests done,
+table over the whole paused world, held to 1600px in the middle; it appears in place
+with a short fade, never sliding. The head's right end, after The Blood of Dawnwalker, carries the page's own count (gold, quests done,
 kinds felled) and last the level XP has reached, large, with the XP toward the next over a thin bar (`xpLevel`). The pages are named in one row across its
-head, as both games do, with the page keys A and D at its ends; the open page rides
-the titles' blue ribbon, the rest are faded ink. The columns stand straight on the
-sheet, unframed: its frame is the only one. Under the sheet's parchment, at
-80%, each page has a painting (`.packSheet[data-page]` in `sack.css`): a keep
-in the hills for the sack, a scholar's desk for the quests, a tavern for the
-bestiary.
+head, as both games do, with the page keys A and D at its ends.
 Tab opens it at the sack, Esc at the settings, and Tab or Esc shuts it from any page; the pages are
 tabs, so A/D turn them. The settings show the keys in three panes, two at a time (F slides on, R back), beside
 the volume and the way out, fixed: S steps down from the tabs onto a level, A/D set it, E runs the rest. The sack's
-columns run goods (kept, then trade goods with what they fetch, as KCD2 sorts
-its inventory, the picked good under them), then the captain in the middle as both games stand theirs between
-goods and numbers: name and level over the figure, weapon, armour and oil
-down its left, the charms down its right, and the six attributes under it;
-then the status, its numbers alone. The
+columns run goods by kind (weapons, armour, charms, oils, what is kept for good, then trade goods with what they
+fetch), each row one line of what it gives and a tag when it is worn; then the captain in the middle as both games
+stand theirs between goods and numbers: name on the kit's blue ribbon and any points left to spend over the figure, weapon, armour and oil
+down its left, the charms down its right, each slot a button to its good, and the picked good told on a card under
+them with its key; then the status, each number beside what wearing the pick would make it, `--good` or `--bad`,
+and the six attributes under it. The
 quests run list, the picked quest's story and tasks, then where its task on hand
 leads: the place, its land, its blurb and the road there, as The Witcher 3's
 journal names a quest's region. The bestiary runs every kind down the left under
-framed family bars with how many of each are felled (a kind never felled is not listed at all), the picked one stood
+its family's head with how many of each are felled (a kind never felled is not listed at all), the picked one stood
 in the middle as the sack stands its captain: its name over it, the figure, its oil in a slot under it, and its numbers
 two to a line ending on the list's last line, how many more falls learn them at the right of their head. Every
 ordinary kind is drawn at one pixel scale (a goblin as tall as the sack's captain) and a keeper of a way half again;
-on a short pane all ordinary kinds shrink by one share, so none stands smaller than another. The right pane, framed on
-three sides, is its page of writing (`LORE` in `bestiary.ts`) under "What is known": its line, what Lanternport
+on a short pane all ordinary kinds shrink by one share, so none stands smaller than another. The right sheet
+is its page of writing (`LORE` in `bestiary.ts`) under "What is known": its line, what Lanternport
 knows of it, how it fights, and its traits once learned, as The Witcher 3's bestiary sits beside its journal. A new page here
 is a tab, not another drawer.
 
@@ -76,8 +70,8 @@ the hex. Parchment `--parchmentPane` (a pane: the sack, a shop, a side panel),
 `--parchmentNote` (a pinned note) and `--parchment` (the prologue). Paper
 `--paper` (open tab) and `--paperRaised` (options, cells). Inks `--brown`, `--bark`, `--mute` (the faintest that still reads on
 the paper). Lines `--frame`, gilt `--goldLine`, gold sums and heads `--gold`.
-`--good` and `--bad` for a rise and a fall. A picked row is `--onPicked` over
-the brown bar, its second line `--onPickedNote`. `pnpm --filter @greyfall/web
+`--good` and `--bad` for a rise and a fall. A side panel's picked row is `--onPicked` over
+the brown bar, its second line `--onPickedNote`; the field menu's is on the kit's blue. `pnpm --filter @greyfall/web
 test` (`scripts/check-colours.mjs`) enforces this and the text contrast; a
 colour that is truly the screen's own carries an `/* own colour: why */` note.
 
@@ -101,8 +95,8 @@ colour that is truly the screen's own carries an `/* own colour: why */` note.
   Creation inks its keys on the
   sheet, the Lane House board outlines them along the wood's foot. The page
   keys (A/D) are the key caps at the tab row's ends, not repeated in the foot.
-  The field menu's foot shows only what E does on the pick (wear, follow), and
-  nothing when E does nothing: no W/S or Esc there.
+  The field menu shows only what E does on the pick (wear, follow), under the pick's
+  own telling and pressed by mouse too, and nothing when E does nothing: no W/S or Esc there.
 - **The keys**: A/D change (the page, or the picked level), W/S move, E choose,
   Esc back or resume. A talk that ends on deeds takes the same keys over the
   world, under its last page: W/S pick, E choose, Esc leave it undecided

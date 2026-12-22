@@ -136,7 +136,7 @@ export function QuestsPage({ area, tracked, onTrack }: { area: AreaId; tracked: 
           ))}
         </section>
         {picked && (
-          <section className="sackSheet sackNote questNote" aria-live="polite">
+          <section className="sackSheet sackNote questNote" aria-live="polite" onMouseDown={(e) => e.preventDefault()}>
             <header>
               <LandBanner land={picked.quest.land} />
               <span>
@@ -156,6 +156,7 @@ export function QuestsPage({ area, tracked, onTrack }: { area: AreaId; tracked: 
                 ) : null,
               )}
             </ul>
+            {trackable !== null && <KeyHints className="sackKeys" keys={`E ${following ? "unfollow" : "follow"}`} onKey={{ E: () => onTrack(trackable) }} />}
           </section>
         )}
         {where && (
@@ -168,7 +169,6 @@ export function QuestsPage({ area, tracked, onTrack }: { area: AreaId; tracked: 
           </section>
         )}
       </div>
-      {trackable !== null && <KeyHints className="sackKeys" keys={`E ${following ? "unfollow" : "follow"}`} />}
     </>
   );
 }

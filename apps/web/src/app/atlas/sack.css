@@ -53,48 +53,81 @@
 	}
 }
 
-/* The field menu, after The Witcher 3 and Kingdom Come: Deliverance II: one sheet of the panels' parchment over the
-   whole paused world, the pages as folder tabs along its head and the keys along its foot. It appears in place. */
+/* The field menu: the captain's table, the kit's wood over the dimmed world as the Lane House board has it, the pages'
+   sheets laid on it in the kit's paper. What stands on the bare wood is lettered as the map's labels are. */
 .pack {
 	position: absolute;
 	inset: 0;
 	z-index: 5;
 	/* Flex, not grid: a grid's auto row would let the sheet's 100% height grow with its content. */
 	display: flex;
+	justify-content: center;
+	padding: 14px;
+	background: rgb(12 16 26 / 0.6);
 	animation: packIn 140ms ease-out both;
 }
 
 .packSheet {
 	--ink: var(--brown);
 	--text: var(--bark);
-	/* On a wide screen the page keeps to 1600px in the middle; the paper runs edge to edge. */
-	--padY: clamp(16px, 3.5vh, 40px);
-	--padX: max(clamp(16px, 4%, 72px), calc((100% - 1600px) / 2));
+	position: relative;
+	isolation: isolate;
 	width: 100%;
+	max-width: 1600px;
 	height: 100%;
 	display: flex;
 	flex-direction: column;
-	gap: clamp(16px, 2.5vh, 28px);
-	padding: var(--padY) var(--padX);
+	gap: clamp(14px, 2.4vh, 26px);
+	padding: 26px clamp(30px, 3.2vw, 52px) 44px;
 	color: var(--text);
 	font-family: var(--book), serif;
 	font-weight: 700;
 	font-size: 15px;
 	font-variant-numeric: tabular-nums;
-	/* One flat ground: the pane's parchment darkens to its rim, which at this size takes half the screen. */
+}
+
+/* The rim repeats at the art's own size; the boards are drawn, as the art's own notches every 64px crowd a table this
+   wide. A shade darker, so the paper is what the eye goes to. The art has 44px of air
+   round it, drawn outside the box. */
+.packSheet::before {
+	content: "";
+	position: absolute;
+	inset: -44px -44px -26px;
+	z-index: -1;
+	border-image: url("/tiny-swords/ui/woodTable.png") 80 / 80px round;
+	image-rendering: pixelated;
+	filter: brightness(0.8);
+}
+
+/* The boards, laid over the art's own inside its rim, stepped round its steel corners. */
+.packSheet::after {
+	content: "";
+	position: absolute;
+	inset: 23px 23px 40px;
+	z-index: -1;
+	clip-path: polygon(12px 0, calc(100% - 12px) 0, calc(100% - 12px) 12px, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 12px calc(100% - 12px), 0 calc(100% - 12px), 0 12px, 12px 12px);
 	background:
-		var(--grain),
-		linear-gradient(to bottom, color-mix(in srgb, var(--paperRaised) 92%, transparent) 15%, color-mix(in srgb, var(--paperRaised) 84%, transparent) 75%, color-mix(in srgb, var(--paperRaised) 80%, transparent)),
-		var(--art, url("/images/menu.webp")) center / cover,
-		var(--paperRaised);
+		repeating-linear-gradient(#1c2634 0 2px, #7f5145 2px 4px, transparent 4px 96px), /* own colour */
+		repeating-linear-gradient(#6d4339 0 34px, #714639 34px 40px, #6d4339 40px 70px, #683f36 70px 76px, #6d4339 76px 96px); /* own colour */
 }
 
-.packSheet[data-page="Quests"] {
-	--art: url("/images/quests.jpg");
-}
-
-.packSheet[data-page="Bestiary"] {
-	--art: url("/images/bestiary.jpg");
+/* A sheet of the kit's paper, its torn edge outside the words. */
+.packTab.on,
+.sackList,
+.sackPick,
+.sackStatus,
+.sackSheet:has(> .sackEmpty),
+.questList,
+.questNote,
+.questPlace,
+.beastList,
+.beastPage,
+.beastMiddle .sackAttrs,
+.settings > .sackSheet {
+	border: 0;
+	border-image: url("/tiny-swords/ui/paperBare.png") 32 fill / 32px / 20px 14px 22px stretch;
+	image-rendering: pixelated;
+	filter: drop-shadow(0 4px 0 rgb(38 18 12 / 0.45));
 }
 
 @keyframes packIn {
@@ -119,17 +152,13 @@
 	display: grid;
 	grid-template-columns: 1fr auto;
 	align-items: center;
-	margin-top: calc(12px - var(--padY));
-	padding-bottom: 10px;
-	border-bottom: 1px solid;
-	border-image: linear-gradient(90deg, transparent, var(--goldLine) 8% 92%, transparent) 1;
 }
 
 .packTabs {
 	grid-column: 1;
 	display: flex;
 	align-items: center;
-	gap: clamp(8px, 1vw, 18px);
+	gap: clamp(4px, 0.6vw, 10px);
 }
 
 .packTab {
@@ -138,15 +167,14 @@
 	justify-content: center;
 	gap: 8px;
 	height: 44px;
-	padding: 0 14px;
-	border: 0 solid transparent;
+	padding: 0 16px 0 12px;
+	border: 0;
 	background: none;
-	color: var(--mute);
+	color: var(--cream);
+	text-shadow: -1px -1px 0 var(--outline), 1px -1px 0 var(--outline), -1px 1px 0 var(--outline), 1px 1px 0 var(--outline), 0 2px 0 var(--outline);
 	font-family: var(--display), serif;
 	font-weight: 900;
-	font-size: 11px;
-	letter-spacing: 0.1em;
-	text-transform: uppercase;
+	font-size: 17px;
 	white-space: nowrap;
 	cursor: pointer;
 }
@@ -161,40 +189,45 @@
 	outline-offset: 3px;
 }
 
-.packTab:not(.on):hover {
-	color: var(--brown);
+.packTab svg {
+	filter: drop-shadow(0 2px 0 var(--outline));
 }
 
-.packTab.on {
-	position: relative;
-	isolation: isolate;
+.packTab:not(.on):hover {
 	color: var(--onPicked);
 }
 
-/* The active tab is a torn strip of dyed cloth. */
-.packTab.on::before {
-	content: "";
-	position: absolute;
-	inset: -3px -5px;
-	z-index: -1;
-	background:
-		var(--grain),
-		var(--ribbon);
-	box-shadow: inset 0 0 0 6px var(--goldLine);
-	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cfilter id='r' x='-10%25' y='-10%25' width='120%25' height='120%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.18' numOctaves='4' seed='7'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='7'/%3E%3C/filter%3E%3Cpath filter='url(%23r)' d='M5 5 H95 V95 H5 Z'/%3E%3C/svg%3E")
-		center / 100% 100% no-repeat;
-	animation: packMark 240ms ease-out both;
+.packTab.on {
+	color: var(--brown);
+	text-shadow: none;
+	animation: packMark 160ms ease-out both;
+}
+
+.packTab.on svg {
+	filter: none;
+}
+
+/* The picked row of every list, in the blue of the kit's buttons and key caps. */
+.sackRow[aria-pressed="true"],
+.questRow[aria-pressed="true"],
+.packSheet .beastRow[aria-pressed="true"] {
+	background: #2f7482; /* own colour: the kit's button blue, deep enough for small words */
+	color: var(--onPicked);
+}
+
+.packBody [aria-pressed="true"] :is(b, small, em, i, .questCount),
+.beastRow[aria-pressed="true"] > span:last-child {
+	color: var(--onPicked);
 }
 
 @keyframes packMark {
 	from {
-		opacity: 0;
-		clip-path: inset(0 50%);
+		opacity: 0.4;
 	}
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.packTab.on::before {
+	.packTab.on {
 		animation: none;
 	}
 }
@@ -215,13 +248,14 @@
 	gap: 8px;
 	font-family: var(--display), serif;
 	font-weight: 800;
-	font-size: 15px;
-	color: var(--mute);
+	font-size: 16px;
+	color: var(--cream);
+	text-shadow: -1px -1px 0 var(--outline), 1px -1px 0 var(--outline), -1px 1px 0 var(--outline), 1px 1px 0 var(--outline), 0 2px 0 var(--outline);
 }
 
 .packAside b {
-	font-size: 22px;
-	color: var(--gold);
+	font-size: 24px;
+	color: #ffd66b; /* own colour: the purse's coin, on wood */
 }
 
 .packLevel {
@@ -229,7 +263,8 @@
 	align-items: center;
 	gap: 10px;
 	font-family: var(--display), serif;
-	color: var(--brown);
+	color: var(--cream);
+	text-shadow: -1px -1px 0 var(--outline), 1px -1px 0 var(--outline), -1px 1px 0 var(--outline), 1px 1px 0 var(--outline), 0 2px 0 var(--outline);
 }
 
 .packLevel > b {
@@ -246,25 +281,24 @@
 .packLevel small {
 	font-weight: 800;
 	font-size: 14px;
-	color: var(--bark);
 	font-variant-numeric: tabular-nums;
 }
 
 .packLevel i {
 	display: block;
 	width: clamp(120px, 12vw, 200px);
-	height: 4px;
+	height: 10px;
+	border: 2px solid var(--outline);
 	background:
-		linear-gradient(var(--gold), var(--gold)) 0 0 / var(--fill) 100% no-repeat,
-		color-mix(in srgb, var(--goldLine) 35%, transparent);
-	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--goldLine) 50%, transparent);
+		linear-gradient(#ffd66b, #e0a02e) 0 0 / var(--fill) 100% no-repeat, /* own colour: the coin's gold */
+		var(--bark);
 }
 
 .packBody {
 	flex: 1 1 auto;
 	display: grid;
 	grid-template-rows: minmax(0, 1fr);
-	gap: 16px;
+	gap: clamp(28px, 2.8vw, 44px);
 	min-height: 0;
 	animation: packPage 220ms ease-out both;
 }
@@ -277,19 +311,7 @@
 
 /* The goods, the picked one large, and the captain's numbers, left to right as The Witcher 3 lays its inventory. */
 .sackBody {
-	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 340px;
-	grid-template-rows: minmax(0, 1fr) auto;
-}
-
-/* The captain runs down to the foot; the keys sit under the goods and the pick only. */
-.sackBody > .sackStatus {
-	grid-column: 3;
-	grid-row: 1 / span 2;
-}
-
-.sackBody > .sackKeys {
-	grid-column: 1 / 3;
-	grid-row: 2;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) 340px;
 }
 
 /* The tasks down the left, the picked one's story in the middle and the place it leads to on the right, as The Witcher
@@ -298,26 +320,29 @@
 	grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) 300px;
 }
 
-/* A column straight on the sheet: the sheet's own frame is the only one. */
 .sackSheet {
 	display: flex;
 	flex-direction: column;
 	min-height: 0;
-	padding: 8px;
 }
 
-/* Between columns, a gold hairline down the middle of the gap, fading at both ends so it parts them without boxing them. */
-.packBody > .sackSheet + .sackSheet {
-	margin-left: -8px;
-	padding-left: 16px;
-	border-left: 1px solid;
-	border-image: linear-gradient(transparent, var(--goldLine) 12% 88%, transparent) 1;
+/* A sheet is as long as what is written on it; the wood shows below. */
+.sackStatus,
+.questList,
+.questNote,
+.questPlace,
+.beastPage,
+.settings > .sackSheet {
+	align-self: start;
+	max-height: 100%;
+	padding: 16px 18px 18px;
 }
 
-/* The goods one to a row, as Dark Souls lists them: the picture in its own frame, the name over what it gives. Past a
-   sheetful a bar down its side says there are more, and the list scrolls. The bar
+/* The goods one to a row, as Dark Souls lists them: the picture in its own frame, the name over what it gives, and at
+   the end whether it is worn. Past a sheetful a bar down its side says there are more, and the list scrolls. The bar
    is drawn, not the browser's, which some systems hide until the list is touched. */
 .sackList {
+	padding: 14px 12px 14px 16px;
 	flex: 1;
 	display: flex;
 	gap: 8px;
@@ -326,12 +351,12 @@
 
 .sackGoods {
 	flex: 1;
-	display: grid;
-	align-content: start;
-	gap: 4px;
+	min-width: 0;
 	min-height: 0;
+	padding-bottom: 28px;
 	overflow-y: auto;
 	scrollbar-width: none;
+	mask: linear-gradient(#000 calc(100% - 28px), transparent);
 }
 
 .sackGoods::-webkit-scrollbar {
@@ -355,16 +380,15 @@
 }
 
 .sackRow {
-	flex: none;
-	height: 76px;
+	width: 100%;
+	height: 64px;
+	scroll-margin: 40px 0 28px;
 	display: grid;
-	grid-template: 1fr 1fr / auto 1fr;
-	min-height: 0;
+	grid-template: 1fr 1fr / 48px 1fr auto;
 	align-items: center;
 	column-gap: 14px;
-	padding: 4px 14px 4px 4px;
+	padding: 8px 14px 8px 8px;
 	border: 0;
-	border-radius: 4px;
 	background: none;
 	color: inherit;
 	font: inherit;
@@ -377,42 +401,35 @@
 	align-self: end;
 	font-family: var(--display), serif;
 	font-weight: 800;
-	font-size: 18px;
+	font-size: 17px;
+	line-height: 1.2;
+	color: var(--brown);
 }
 
 .sackRow small {
+	grid-area: 2 / 2;
 	align-self: start;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 	font-size: 14px;
+	line-height: 1.25;
 	color: var(--good);
 }
 
-.sackIcon {
+.sackIcon,
+.sackLook {
 	position: relative;
 	grid-row: span 2;
 	display: grid;
 	place-items: center;
-	/* As tall as the row, so the frame stays inside the picked bar however short the sheet makes it. */
-	height: 100%;
-	max-height: 72px;
+	width: 48px;
 	aspect-ratio: 1;
+	padding: 0;
 	overflow: hidden;
-	border: 2px solid var(--frame);
-	border-radius: 4px;
-	background: radial-gradient(circle, var(--paperRaised), color-mix(in srgb, var(--frame) 35%, var(--paper)));
-}
-
-.sackRow:hover {
-	background: color-mix(in srgb, var(--frame) 22%, transparent);
-}
-
-/* The picked row on the brown bar the menus pick in. */
-.sackRow[aria-pressed="true"] {
-	background: var(--brown);
-	color: var(--onPicked);
-}
-
-.sackRow[aria-pressed="true"] small {
-	color: var(--onPickedNote);
+	border: 0;
+	background: url("/tiny-swords/ui/bannerSlots.png") center / 106%;
+	image-rendering: pixelated;
 }
 
 /* How many are carried, on the icon's corner as Dark Souls numbers a stack. */
@@ -427,20 +444,14 @@
 	text-shadow: -1px -1px 0 var(--brown), 1px -1px 0 var(--brown), -1px 1px 0 var(--brown), 1px 1px 0 var(--brown), 0 2px 0 var(--brown);
 }
 
-/* Worn, marked on the icon's other corner as Dark Souls marks what is equipped. */
+/* Worn, said at the row's end. */
 .sackWorn {
-	position: absolute;
-	left: 5px;
-	top: 1px;
+	grid-area: 1 / 3 / 3;
 	font-family: var(--display), serif;
+	font-style: normal;
 	font-weight: 800;
-	font-size: 18px;
-	color: var(--light);
-	text-shadow: -1px -1px 0 var(--brown), 1px -1px 0 var(--brown), -1px 1px 0 var(--brown), 1px 1px 0 var(--brown), 0 2px 0 var(--brown);
-}
-
-.sackRow[aria-pressed="true"] .sackIcon {
-	border-color: var(--goldLine);
+	font-size: 14px;
+	color: var(--gold);
 }
 
 /* Nothing felled, no page to tell of: the empty sheet takes the page's columns too. */
@@ -485,21 +496,34 @@
 .sackWho {
 	display: grid;
 	justify-items: center;
-	gap: 2px;
-	padding-top: 4px;
+	gap: 4px;
+	margin-top: -14px;
+	color: var(--cream);
+	text-shadow: -1px -1px 0 var(--outline), 1px -1px 0 var(--outline), -1px 1px 0 var(--outline), 1px 1px 0 var(--outline), 0 2px 0 var(--outline);
+}
+
+.sackName {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 330px;
+	height: 84px;
+	padding-bottom: 8px;
+	border: solid transparent;
+	border-width: 0 84px;
+	border-image: url("/tiny-swords/ui/ribbonBlue.png") 0 128 fill / 0 84px stretch;
+	image-rendering: pixelated;
 	font-family: var(--display), serif;
 	font-weight: 900;
-	font-size: 22px;
-	color: var(--brown);
+	font-size: 25px;
+	white-space: nowrap;
 }
 
 .sackWho small {
 	font-family: var(--display), serif;
 	font-weight: 800;
-	font-size: 13px;
-	letter-spacing: 0.12em;
-	text-transform: uppercase;
-	color: var(--gold);
+	font-size: 16px;
+	color: #ffd66b; /* own colour: the purse's coin, on wood */
 }
 
 /* The standing of the hold underfoot, under the captain's name, as Kingdom Come shows a town's regard where it applies. */
@@ -507,11 +531,9 @@
 	display: flex;
 	align-items: center;
 	gap: 6px;
-	margin-top: 6px;
 	font-family: var(--book), serif;
 	font-weight: 700;
-	font-size: 15px;
-	color: var(--bark);
+	font-size: 16px;
 }
 
 .sackDoll {
@@ -519,8 +541,8 @@
 	grid-template: repeat(3, auto) / auto 192px auto;
 	grid-auto-flow: column;
 	align-items: center;
-	column-gap: 16px;
-	row-gap: 6px;
+	column-gap: clamp(8px, 2vw, 28px);
+	row-gap: 8px;
 }
 
 .sackFigure {
@@ -530,7 +552,7 @@
 	background-repeat: no-repeat;
 	image-rendering: pixelated;
 	/* The frame is mostly air around the captain: grown, the figure fills the space between the slots. */
-	scale: 1.6;
+	scale: 2;
 	/* Its idle sheet looped a frame at a time, at the field's 9 a second. */
 	animation: sackIdle calc(var(--frames) * 1000ms / 9) steps(var(--frames)) infinite;
 }
@@ -547,8 +569,6 @@
 	}
 }
 
-
-
 .sackGear {
 	display: grid;
 	justify-items: center;
@@ -558,8 +578,8 @@
 
 .sackGear .sackIcon {
 	grid-row: auto;
-	width: 56px;
-	height: 56px;
+	width: 60px;
+	cursor: pointer;
 }
 
 .slotEtching {
@@ -568,26 +588,20 @@
 }
 
 .sackGear[data-match="true"] .sackIcon {
-	border-color: var(--rust);
-	outline: 1px solid var(--gold);
-	outline-offset: 2px;
+	outline: 3px solid #ffd66b; /* own colour: the purse's coin, on wood */
 }
 
 .sackGear figcaption {
 	font-family: var(--display), serif;
 	font-weight: 800;
-	font-size: 11px;
-	letter-spacing: 0.12em;
-	text-transform: uppercase;
-	color: var(--mute);
+	font-size: 14px;
+	color: var(--cream);
+	text-shadow: -1px -1px 0 var(--outline), 1px -1px 0 var(--outline), -1px 1px 0 var(--outline), 1px 1px 0 var(--outline), 0 2px 0 var(--outline);
 }
 
-
-
-
-
 .sackStatus {
-	overflow: hidden;
+	overflow-y: auto;
+	scrollbar-width: none;
 }
 
 .sackStatus .sackStats,
@@ -602,10 +616,10 @@
 	padding: 3px 6px;
 }
 
-/* Under the figure, the seven attributes two to a line, as short as the level up's. */
+/* The six attributes two to a line, as short as the level up's. */
 .sackAttrs {
 	align-self: stretch;
-	margin-top: auto;
+	margin-top: 12px;
 }
 
 .sackAttrs .sackStats {
@@ -662,6 +676,31 @@
 	font-weight: 800;
 }
 
+/* A gap where one group of numbers ends and the next begins. */
+.sackStats .first:not(:first-child) {
+	margin-top: 10px;
+}
+
+/* What the picked good would make of a number, pointed at from what it is. */
+.better,
+.worse {
+	color: var(--good);
+}
+
+.worse {
+	color: var(--bad);
+}
+
+.better i,
+.worse i {
+	display: inline-block;
+	margin: 0 8px;
+	border: 5px solid transparent;
+	border-right-width: 0;
+	border-left: 7px solid;
+	vertical-align: 1px;
+}
+
 /* The picked good large in its frame, then what it gives and what it is, in its own words. */
 .sackNote {
 	gap: 8px;
@@ -689,18 +728,28 @@
 	color: var(--bark);
 }
 
-/* The picked good at the goods' foot, its picture beside its name. */
+/* The picked good under the captain, on a card of its own: its picture beside its name, what it is and what it gives. */
 .sackPick {
 	display: grid;
-	grid-template-columns: auto 1fr;
+	grid-template-columns: auto 1fr auto;
 	align-content: start;
+	align-self: stretch;
 	column-gap: 16px;
-	row-gap: 4px;
-	flex: none;
-	max-height: 45%;
-	margin-top: 8px;
-	padding: 12px 4px 0;
-	border-top: 1px solid var(--goldLine);
+	row-gap: 2px;
+	flex: 0 1 auto;
+	min-height: 0;
+	margin-top: clamp(4px, 2vh, 24px);
+	padding: 18px;
+}
+
+/* Beside the name, where a short screen never cuts it off. */
+.sackPick .sackKeys {
+	grid-area: 1 / 3;
+	padding: 0;
+}
+
+.sackPick :is(small, em) {
+	grid-column: 2 / -1;
 }
 
 .sackPick p {
@@ -711,13 +760,7 @@
 .sackLook {
 	grid-row: span 3;
 	align-self: start;
-	display: grid;
-	place-items: center;
-	width: 88px;
-	aspect-ratio: 1;
-	border: 2px solid var(--frame);
-	border-radius: 4px;
-	background: radial-gradient(circle, var(--paperRaised), color-mix(in srgb, var(--frame) 35%, var(--paper)));
+	width: 80px;
 }
 
 .sackNote p {
@@ -726,6 +769,16 @@
 	font-style: italic;
 	line-height: 1.45;
 	color: var(--mute);
+}
+
+/* A key's hint pressed by mouse as well as by key. */
+.sackKeys .keyHint {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	cursor: pointer;
 }
 
 .sackKeys {
@@ -739,14 +792,51 @@
 	font-size: 14px;
 }
 
+/* A laptop's short screen: the same table, set closer. */
+@media (max-height: 800px) and (min-width: 761px) {
+	.sackName {
+		height: 64px;
+		padding-bottom: 6px;
+		border-width: 0 64px;
+		border-image-width: 0 64px;
+		min-width: 270px;
+		font-size: 21px;
+	}
+
+	.sackGear .sackIcon {
+		width: 48px;
+	}
+
+	.sackDoll {
+		row-gap: 2px;
+	}
+
+	.sackCaptain {
+		gap: 6px;
+	}
+
+	.sackPick {
+		padding: 12px 16px;
+	}
+
+	.sackLook {
+		width: 64px;
+	}
+
+	.sackStatus .sackStats div,
+	.sackAttrs .sackStats div {
+		padding-block: 1px;
+	}
+}
+
 @media (max-width: 1000px) {
 	.packTab {
 		flex-direction: column;
 		gap: 2px;
 		width: 68px;
-		height: 52px;
+		height: 58px;
 		padding: 0;
-		font-size: 10px;
+		font-size: 13px;
 	}
 }
 
@@ -771,7 +861,18 @@
 		justify-self: center;
 	}
 
+	.pack {
+		padding: 0;
+	}
+
+	.packSheet::before,
+	.packSheet::after {
+		content: none;
+	}
+
 	.packSheet {
+		padding: 16px;
+		background: #74483b; /* own colour: the table's wood, plain where it scrolls */
 		overflow-y: auto;
 	}
 
@@ -783,12 +884,6 @@
 
 	.sackSheet {
 		flex: none;
-	}
-
-	.sackBody > .sackStatus,
-	.sackBody > .sackKeys {
-		grid-column: auto;
-		grid-row: auto;
 	}
 
 	.sackGoods {
@@ -807,17 +902,15 @@
 		animation-duration: 1ms;
 	}
 
-	.sackRow,
-	.questRow::before {
+	.sackRow {
 		transition: none;
 	}
 }
 
 /* The task log's page, after The Witcher 3's journal: each task under its land's banner down one sheet, the picked
-   one's road and steps beside it. The pick is the pause menu's ember glow, not the sack's dark bar. */
+   one's road and steps beside it. */
 .questList {
 	gap: 2px;
-	padding: 4px 8px 8px;
 	overflow-y: auto;
 	scrollbar-width: none;
 }
@@ -832,10 +925,8 @@
 	border-bottom: 1px solid;
 	border-image: linear-gradient(90deg, var(--goldLine), transparent) 1;
 	font-family: var(--display), serif;
-	font-weight: 800;
-	font-size: 12px;
-	letter-spacing: 0.16em;
-	text-transform: uppercase;
+	font-weight: 900;
+	font-size: 17px;
 	color: var(--gold);
 }
 
@@ -847,11 +938,13 @@
 
 .sackGoods h3 span {
 	margin-left: auto;
-	letter-spacing: 0.08em;
+	font-weight: 700;
+	font-size: 14px;
 	color: var(--mute);
 }
 
-.sackGoods h3:first-child,
+.sackGoods section:first-child h3,
+.sackStatus > h3,
 .questPlace h3,
 .questList > :first-child h3 {
 	margin-top: 4px;
@@ -863,36 +956,13 @@
 	align-items: center;
 	column-gap: 12px;
 	width: 100%;
-	padding: 6px 12px 6px 8px;
+	padding: 8px 14px 8px 12px;
 	border: 0;
-	border-radius: 4px;
 	background: none;
 	color: var(--bark);
 	font: inherit;
 	text-align: left;
 	cursor: pointer;
-	position: relative;
-	isolation: isolate;
-}
-
-/* The glow on its own layer, faded in place: a sliding background ran against the pick when it moved up. */
-.questRow::before {
-	content: "";
-	position: absolute;
-	inset: 0;
-	z-index: -1;
-	border-radius: 4px;
-	background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--rust) 28%, transparent));
-	opacity: 0;
-	transition: opacity 160ms ease-out;
-}
-
-.questRow:hover::before {
-	opacity: 0.5;
-}
-
-.questRow[aria-pressed="true"]::before {
-	opacity: 1;
 }
 
 .questRow .landBanner {
@@ -926,12 +996,13 @@
 	color: var(--gold);
 }
 
-.questRow.done {
+.questRow.done .landBanner {
+	filter: grayscale(0.6);
 	opacity: 0.6;
 }
 
 .questRow.done b {
-	text-decoration: line-through;
+	color: var(--mute);
 }
 
 .questNote {
@@ -957,15 +1028,18 @@
 }
 
 .questNote header small {
-	font-size: 13px;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
+	font-size: 14px;
 	color: var(--mute);
 }
 
 .quests .questNote p {
+	font-size: 16px;
 	font-style: normal;
 	color: var(--bark);
+}
+
+.questNote .sackKeys {
+	justify-content: flex-start;
 }
 
 .questNote ul {
@@ -999,7 +1073,6 @@
 
 .questNote li.done {
 	color: var(--mute);
-	text-decoration: line-through;
 }
 
 .questNote li.done::before {
@@ -1009,6 +1082,9 @@
 }
 
 .questTracked {
+	margin-left: 8px;
+	padding-left: 5px;
+	border-left: 1px solid var(--goldLine);
 	font-style: normal;
 	font-weight: 800;
 	color: var(--gold);
@@ -1017,7 +1093,6 @@
 /* Where the picked task leads: the place's name and land, what it is, and the first step of the road there. */
 .questPlace {
 	gap: 8px;
-	padding: 4px 16px 16px;
 	overflow-y: auto;
 	scrollbar-width: none;
 }
@@ -1031,9 +1106,7 @@
 
 .questPlace small {
 	margin-top: -6px;
-	font-size: 13px;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
+	font-size: 14px;
 	color: var(--mute);
 }
 
@@ -1069,6 +1142,57 @@
 	grid-column: 1 / -1;
 }
 
+.questPlace h3 {
+	margin-inline: 0;
+}
+
+.packBody.settings h2 {
+	font-weight: 900;
+	font-size: 17px;
+	letter-spacing: 0;
+	text-transform: none;
+	color: var(--gold);
+}
+
+/* On the bare wood. */
+.settings > .sackKeys {
+	color: var(--cream);
+	text-shadow: -1px -1px 0 var(--outline), 1px -1px 0 var(--outline), -1px 1px 0 var(--outline), 1px 1px 0 var(--outline), 0 2px 0 var(--outline);
+}
+
+/* Buttons as the menu's own: narrow, centred, on the slots' cloth, picked in the lists' blue. */
+.packBody.settings .panelOptions {
+	align-items: center;
+	margin: 20px 0 0;
+}
+
+.packBody.settings .panelOption {
+	justify-content: center;
+	width: 220px;
+	height: 48px;
+	border: 0;
+	border-radius: 0;
+	background: url("/tiny-swords/ui/bannerSlots.png") center / 106%;
+	box-shadow: none;
+	text-align: center;
+}
+
+.packBody.settings .panelOption:hover,
+.packBody.settings .panelOption.picked {
+	background: #2f7482; /* own colour: the kit's button blue, deep enough for small words */
+	color: var(--onPicked);
+}
+
+.packBody.settings .panelOptionName {
+	font-size: 17px;
+	letter-spacing: 0;
+	text-transform: none;
+}
+
+.packBody.settings .panelOption:active {
+	transform: translateY(1px);
+}
+
 .packBody.settings .setGame {
-	margin-top: 32px;
+	margin-top: 40px;
 }

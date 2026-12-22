@@ -398,6 +398,8 @@ export interface SackItem<L extends string = ItemName> {
   /** A good worn rather than kept: where, and whether it is on. */
   slot?: Slot;
   worn?: boolean;
+  /** The numbers putting it on would move, and whether for the better. */
+  change?: { key: keyof Kit; after: string; better: boolean }[];
 }
 
 /** The sack: the goods kept, and every number of the captain's. */
@@ -934,6 +936,7 @@ const ATLAS_ART = {
   exitSteps: "/art/gates/steps.png",
   wheat: "/art/props/wheat.png",
 } as const;
+const LESS_IS_BETTER: ReadonlySet<keyof Kit> = new Set(["block", "roll", "swing", "weight"]);
 /** Each of the captain's numbers, named and in words, as the sack and a good's card show it. */
 const STATS: Record<keyof Kit, { label: string; words: (n: number) => string }> = {
   hp: { label: "Health", words: String },
@@ -3323,9 +3326,13 @@ export class AtlasScene extends Phaser.Scene {
     const stats = (Object.keys(STATS) as (keyof Kit)[]).map((k) => ({ key: k, label: STATS[k].label, now: statWords(k, this.gear) }));
     const lv = levels();
     const level = heroLevel(lv);
+    const change = (item: ItemName) => {
+      const after = kit(bought, lv, toggleWorn(on, item));
+      return (Object.keys(STATS) as (keyof Kit)[]).filter((k) => statWords(k, after) !== statWords(k, this.gear)).map((k) => ({ key: k, after: statWords(k, after), better: LESS_IS_BETTER.has(k) ? after[k] < this.gear[k] : after[k] > this.gear[k] }));
+    };
     const goods = (Object.entries(held()) as [LootName, number][]).filter(([, n]) => n > 0).map(([loot, n]) => ({ label: loot, icon: ITEM_ICON[loot], count: n, worth: LOOT[loot].worth, gives: `${LOOT[loot].worth} gold each to ${NPCS.find((m) => m.id === LOOT[loot].buyer)?.name}`, about: LOOT[loot].about }));
     const standing = standings(this.deeds()).map((h) => ({ hold: h.hold, name: h.name, rank: RANKS[h.rank]!, level: h.rank, off: OFF[h.rank]!, next: h.next }));
-    this.hooks.onSack?.({ name: stored<string | null>(NAME, null), items: [...items.map((i) => ({ ...sackItem(i), ...(slotOf(i) && { slot: slotOf(i), worn: isOn(i) }) })), ...goods], stats, level, xp: xpLevel(xp()), attributes: attributes(lv), standing });
+    this.hooks.onSack?.({ name: stored<string | null>(NAME, null), items: [...items.map((i) => ({ ...sackItem(i), ...(slotOf(i) && { slot: slotOf(i), worn: isOn(i), ...(!isOn(i) && { change: change(i) }) }) })), ...goods], stats, level, xp: xpLevel(xp()), attributes: attributes(lv), standing });
   }
 
   /** Who walks with the captain: the one companion stored, while their questline still lets them (older saves kept three). */

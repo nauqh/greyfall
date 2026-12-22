@@ -10,10 +10,7 @@ export const CONTROLS: Mode[] = [
       {
         title: "Movement",
         binds: [
-          { action: "Move up", keys: ["W", "Up"] },
-          { action: "Move left", keys: ["A", "Left"] },
-          { action: "Move down", keys: ["S", "Down"] },
-          { action: "Move right", keys: ["D", "Right"] },
+          { action: "Move", keys: ["W", "A", "S", "D", "Arrows"] },
           { action: "Dash (backstep standing still)", keys: ["Space"] },
           { action: "Sprint (hold while moving)", keys: ["Space"] },
         ],
