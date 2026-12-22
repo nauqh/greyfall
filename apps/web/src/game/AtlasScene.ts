@@ -688,6 +688,10 @@ function chart(local: AreaMap, ground: (tileset: number) => string): HTMLCanvasE
   const rock = local.base === "rock";
   const open = (c: number, r: number): boolean => isLand(c, r) && !isForest(c, r);
   const pen = new Phaser.Math.RandomDataGenerator(["chart"]);
+  const bar = (x: number, y: number, w: number, h: number, colour: string) => {
+    g.fillStyle = colour;
+    g.fillRect(x, y, w, h);
+  };
   const disc = (x: number, y: number, radius: number, colour: string) => {
     g.fillStyle = colour;
     g.beginPath();
@@ -723,8 +727,12 @@ function chart(local: AreaMap, ground: (tileset: number) => string): HTMLCanvasE
       } else if (isForest(col, row)) {
         const u = x + pen.between(-1, 1);
         const v = y + pen.between(-1, 1);
-        disc(u, v, 5, "#384633");
-        disc(u - 1, v - 1, 3.5, "#52603c");
+        disc(u, v, 5, "#233d35");
+        disc(u - 1, v - 1, 3.5, "#426146");
+        bar(u - 2.5, v - 3.5, 3, 1, "#668051");
+      } else if (local.base === "sea" && pen.between(0, 18) === 0) {
+        bar(x - 2.5, y - 0.5, 5, 1, "#365965");
+        bar(x + 0.5, y + 1.5, 3, 1, "#2c4c59");
       }
     }
   }
@@ -735,11 +743,18 @@ function chart(local: AreaMap, ground: (tileset: number) => string): HTMLCanvasE
     g.roundRect(x - k / 2 - margin, y - k / 2 - margin, k + 2 * margin, k + 2 * margin, margin + 1);
     g.fill();
   };
-  for (const { x, y } of floor) wash(x, y, 3, rock ? "#526473" : "#89af9d");
+  if (local.base === "sea") {
+    for (const { x, y } of floor) wash(x, y, 5, "#336573");
+  }
+  for (const { x, y } of floor) wash(x, y, 3, rock ? "#526473" : "#abc9aa");
   for (const { x, y, colour } of floor) wash(x, y, 1, colour);
   if (local.streets) {
-    for (const t of local.roads) wash((t.col + 0.5) * k, (t.row + 0.5) * k, 0, "#c7a671");
+    for (const t of local.roads) wash((t.col + 0.5) * k, (t.row + 0.5) * k, 0, "#e4c38b");
   }
+  // Mark the centre of a three-tile causeway only where both banks run straight.
+  const crossing = (c: number, r: number, dx: number, dy: number) =>
+    local.island.rows[r - 2 * dy]?.[c - 2 * dx] === "~" && local.island.rows[r + 2 * dy]?.[c + 2 * dx] === "~" &&
+    open(c - dx, r - dy) && open(c, r) && open(c + dx, r + dy);
   // Dark scarps stop at the stair treads so the way up reads even on pale ground.
   for (let r = 0; r < STRAT_ROWS; r++) {
     for (let c = 0; c < STRAT_COLS; c++) {
@@ -752,44 +767,64 @@ function chart(local: AreaMap, ground: (tileset: number) => string): HTMLCanvasE
         g.fillRect(c * k, r * k + 3, k, 1);
         continue;
       }
+      if (local.base === "sea") {
+        const vertical = crossing(c, r, 1, 0) && crossing(c, r - 1, 1, 0) && crossing(c, r + 1, 1, 0);
+        const horizontal = crossing(c, r, 0, 1) && crossing(c - 1, r, 0, 1) && crossing(c + 1, r, 0, 1);
+        if (vertical || horizontal) bar(c * k, r * k, k, k, "#e4c38b");
+      }
       g.fillStyle = "rgba(35, 26, 23, 0.68)";
       const cliff = (x: number, y: number) => open(x, y) && !isSlope(x, y) && level(x, y) !== level(c, r);
       if (cliff(c + 1, r)) g.fillRect((c + 1) * k - 1, r * k, 2, k);
       if (cliff(c, r + 1)) g.fillRect(c * k, (r + 1) * k - 1, k, 2);
     }
   }
-  const hall = new Path2D("M-6 -7H5V-2H0V1H-6Z");
-  const ridge = new Path2D("M-6 -7H5L3 -5H-4V-1L-6 1Z");
-  const cottage = new Path2D("M-5 -5L-2 -7H4L5 -2L2 0H-4Z");
-  const pitch = new Path2D("M-5 -5L-2 -7H4L1 -4L-4 -3Z");
-  const hull = new Path2D("M-5 -1Q-1 -5 6 -1Q0 2 -5 -1Z");
+  for (const { col, row, planks } of local.decks) {
+    if (isSlope(col, row)) continue;
+    const x = col * k;
+    const y = row * k;
+    bar(x, y, k, k, planks ? "#cb965d" : "#bcb09a");
+    bar(x, y, planks === "east" ? 1 : k, planks === "east" ? k : 1, "#766051");
+  }
+  const ink = "#292638";
   for (const p of local.props) {
     const feet = ["tree", "rock", "bush", "waterRock"].includes(p.art);
     g.save();
-    g.translate((p.col + (feet ? 0 : 0.5)) * k, (p.row + (feet ? 0 : 0.95)) * k);
+    g.translate(Math.round((p.col + (feet ? 0 : 0.5)) * k), Math.round((p.row + (feet ? 0 : 0.95)) * k));
     const roof = p.color ? ROOFS[p.color] : ["#74514b", "#bd8a59"] as const;
     if (p.art === "boat") {
-      g.rotate(p.flip ? -0.6 : 0.6);
-      g.fillStyle = "#8d6857";
-      g.fill(hull);
+      g.scale(p.flip ? -1 : 1, 1);
+      bar(-5, -2, 10, 2, ink);
+      bar(-4, 0, 7, 1, ink);
+      bar(-4, -2, 8, 2, "#bc7950");
+      bar(-2, -6, 1, 4, ink);
+      bar(-1, -6, 1, 4, "#f8dfac");
+      bar(0, -5, 1, 3, "#f8dfac");
+      bar(1, -4, 1, 2, "#d8b57d");
+      bar(2, -3, 1, 1, "#d8b57d");
     } else if (p.art === "tree" || p.art === "deadTree" || p.art === "bush") {
-      const radius = p.art === "bush" ? 2 : 4;
-      disc(1, 0, radius, "#383b28aa");
-      disc(-1, -1, radius, "#475331cc");
-      disc(-2, -2, radius / 2, "#717344");
+      const r = p.art === "bush" ? 2 : 4;
+      bar(-1, -2, 2, 3, "#573e2f");
+      disc(0, -r, r, "#233d35");
+      disc(0, -r - 1, r - 0.7, "#426146");
+      bar(-r + 1, -r - 2, r, 2, "#82984f");
     } else if (p.art === "cave" || p.art === "goldMine") {
       disc(0, -2, 4, "#5b4b39");
       disc(0, -1, 3, "#332a21");
     } else if (/tower|castle/i.test(p.art)) {
-      disc(0, -3, 4, roof[0]);
-      disc(-1, -4, 2.5, roof[1]);
+      bar(-4, -9, 8, 10, ink);
+      bar(-3, -5, 6, 5, "#dac79c");
+      bar(-1, -4, 2, 2, ink);
+      bar(-3, -8, 6, 3, roof[0]);
+      bar(-3, -8, 6, 1, roof[1]);
+      for (const x of [-4, -1, 2]) bar(x, -10, 2, 2, ink);
     } else if (COVER_ART.has(p.art) && p.art !== "trollDead") {
-      const small = p.art === "house1" || p.art.endsWith("Hut");
-      g.scale(p.flip || p.art === "house3" ? -1 : 1, 1);
-      g.fillStyle = roof[0];
-      g.fill(small ? cottage : hall);
-      g.fillStyle = roof[1];
-      g.fill(small ? pitch : ridge);
+      const w = p.art === "house1" || p.art.endsWith("Hut") ? 4 : 5;
+      bar(1 - w, -7, 2 * w - 2, 8, ink);
+      bar(2 - w, -3, 2 * w - 4, 3, "#e9cb93");
+      bar(-1, -2, 2, 2, ink);
+      bar(-w, -5, 2 * w, 2, ink);
+      bar(1 - w, -5, 2 * w - 2, 1, roof[0]);
+      bar(2 - w, -6, 2 * w - 4, 1, roof[1]);
     } else if (p.art === "sconce" || p.art === "flame") {
       disc(0, -1, 1.5, "#e3aa59");
     } else if (p.art !== "steam" && p.art !== "goldStone") {

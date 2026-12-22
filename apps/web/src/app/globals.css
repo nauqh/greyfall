@@ -2624,19 +2624,29 @@ textarea {
 	border-radius: 50%;
 }
 
-.chartMark.fire {
-	width: 9px;
-	height: 9px;
-	background: #ffb347; /* own colour: a bonfire's flame */
-	box-shadow: 0 0 0 1.5px #3a1d08, 0 0 8px 2px rgb(255 150 60 / 0.8);
+.chartMark.fire,
+.chartMark.cold {
+	width: 13px;
+	height: 13px;
+	background: #271e23;
+	box-shadow: 0 0 0 1px #efdab0;
 }
 
-/* Not yet lit: the same dot in cold ash, without the glow. */
-.chartMark.cold {
-	width: 9px;
-	height: 9px;
-	background: #8a8378; /* own colour: cold ash */
-	box-shadow: 0 0 0 1.5px #0b0c0f;
+.chartMark.fire::before,
+.chartMark.cold::before {
+	content: "";
+	position: absolute;
+	inset: 2px 3px;
+	clip-path: polygon(42% 0, 77% 34%, 74% 52%, 100% 40%, 100% 77%, 74% 100%, 23% 100%, 0 78%, 0 38%, 31% 52%);
+	background: #a49f96; /* own colour: cold ash */
+}
+
+.chartMark.fire::before {
+	background: #ffb347; /* own colour: a bonfire's flame */
+}
+
+.chartMark.fire {
+	box-shadow: 0 0 0 1px #ffcb78, 0 0 6px 2px rgb(255 150 60 / 0.7);
 }
 
 .chartMark.exit {
