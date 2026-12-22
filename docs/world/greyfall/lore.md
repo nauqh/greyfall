@@ -87,6 +87,7 @@ garrison still fights. The rest do not look up.
 | The Lower City | The Cut's ore smelted; the goblins' barracks. | Taken smiths hammering cold iron, carts pushed up empty from the Pits. |
 | The High City | The lords' city: the Counting House, the market, the treasury, the garrison. | Traders holding out cold gold, the guard on the treasury, the garrison at drill until the Warlord falls. |
 | The Warlord's Hall | The lord's court. | The taken courtiers bowing to an empty seat. |
+| The Keep's terrace and court | The lord's guard stood round his door, over the chasm. | One of the taken walking the west arm, the east arm unwatched; a stair off each down to the court between the Keep's gate towers. |
 | The Gallows Yard | The pens and the gibbets. | Lanternport's folk penned, the watch walking the yard. |
 
 ## Banner

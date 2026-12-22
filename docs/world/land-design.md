@@ -62,6 +62,8 @@ Edges and purpose are the structure, and density passing does not make up for th
 
 **No edge runs straight.** Step each side of a tier in or out a tile in runs of two to four rows, and round a crater or a ring as a wobbling ellipse. Lay each tier on an underlay of the tier below, so a notch drops one height rather than opening a hole to the marsh. Hold straight only the rows a stair or a bridge needs. One-tile comb teeth (`##..##..##`) along a straight line are not stepping: an edge drifts two or more rows, in bays and bulges, within any ten tiles. Houses on a rim move with the rim, their rows staggered, rather than notches cut between them.
 
+**A boss gets a forecourt, not a corridor.** The ground before the fog is a place of its own: a rest or a post, a yard wide enough to turn in, and where there is room two ways to it. A room laid onto its land by `annex()` or `compose()` needs the join shaped by hand with `spans()`, or it reads as a strip across the water. `test/approaches.test.ts` holds three of them.
+
 ## Bonfires
 
 - Place them by measured runback (`pnpm area`): Greyfall keeps its farthest walkable tile at 46, the Keep door 33 from a fire.

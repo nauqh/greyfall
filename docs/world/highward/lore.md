@@ -174,6 +174,9 @@ count up from the gate court's.
 | The Cloister | the garth, sunk to the court's height | The still pond and the gold by it, down a stair off the west walk. |
 | The Chapel | the terrace, two up | The Ward's fire at the chapel door, up the lanterned stair; every way in the Ward starts here. |
 | The Chapel | the Bell landing, three up | The Bell Stair up into the Belfry and the Stone Warden: the way on. |
+| The Bell Stair | the headland, down off the roof | The rest before the Warden, a Keeper at the fire. |
+| The Bell Stair | the Keepers' watch, one up | A tower over the rest: over it to the yard, or round its foot. |
+| The Bell Stair | the yard | The loft's fallen stones, the note and the fog. |
 | The Chapel | the shelf, two up | The walk from the fire to the forge, past the woodcutters' piles. |
 | The Coppice | its wood, two up | The woodcutters at work; the Keepers' houses. |
 | The Coppice | the crest, three up | The watchtower: the whole Ward below it, the bell tower over the trees. |

@@ -210,7 +210,9 @@ Heights are 1 (lowland) to 5.
   the gatehouse over the Sky Bridge's deck, towers and guns turned east,
   held by gnolls come over the bridge from Greyfall (foes; the rest came
   down to the Wheel Step and the Batteries' west end); the summit path climbing north from the fire to
-  the map's edge, the lift's ropes beside it.
+  the map's edge, the lift's ropes beside it. Past the edge it climbs a bare
+  shoulder to a ledge, then drops off it into the hollow under the bamboo,
+  Old Bamboo's cut cane lying along it, to his fog.
 - **Hooks:** Moss's later spot; gnomes come back up once Old
   Bamboo is dead (`when:` his flag). Note at the gatehouse: "They came over
   in the fog. Light the guns."

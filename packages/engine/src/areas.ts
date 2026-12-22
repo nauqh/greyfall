@@ -6289,6 +6289,20 @@ function sunhall(): AreaMap {
   return { ...tier, area: "sunhall", entry: { col: 4, row: 15 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes, arenas: [arena] };
 }
 
+/** Ground for `carved`: `rows` from `top` down, each its first and last column. */
+function spans(ch: string, top: number, rows: readonly (readonly [number, number])[]): [number, number, string][] {
+  return rows.flatMap(([a, b], i) => Array.from({ length: b - a + 1 }, (_, k): [number, number, string] => [a + k, top + i, ch]));
+}
+
+/** Small stands of trees on a finished map's own ground, leaning together with bushes at their foot. */
+function stands(m: AreaMap, spots: readonly (readonly [number, number])[], art = "tree"): void {
+  spots.forEach(([col, row], i) => {
+    m.props.push({ art, col, row, scale: 1.2, fixed: true }, { art: "tree", col: col + 1.2, row: row + 0.6, fixed: true });
+    m.props.push({ art: "bush", col: col + 0.2, row: row + 1.4, fixed: true });
+    if (i % 2) m.props.push({ art: "bush", col: col + 1.9, row: row + 1.3, scale: 0.8, fixed: true });
+  });
+}
+
 /** A finished map's cells set by hand, each `[col, row, ground]`, open water out of every district, the rest in `district`. */
 function carved(m: AreaMap, cells: readonly (readonly [number, number, string])[], district: string): AreaMap {
   const [rows, area, quarter] = [m.island.rows, m.areaAt, m.districtAt].map((g) => g.map((l) => [...l]));
@@ -6412,15 +6426,26 @@ function highward(): AreaMap {
     stair.push([211 + 2 * i, r, "4^#"[i]!], [212 + 2 * i, r, edge]);
   }
   stair.push([213, 19, "^"], [215, 20, "#"]);
-  for (let c = 217; c <= 254; c++) {
+  for (let c = 217; c <= 226; c++) {
     const bend = Math.round(3 * Math.sin((c - 217) * Math.PI / 37));
-    const width = Math.max(0, 4 - Math.floor(Math.abs(c - 236) / 2));
-    for (let r = 22 + bend - width; r <= 24 + bend + width; r++) stair.push([c, r, "."]);
+    for (let r = 22 + bend; r <= 24 + bend; r++) stair.push([c, r, "."]);
   }
-  for (let r = 10; r < 22; r++) for (let c = 252; c <= 254; c++) stair.push([c, r, "."]);
+  // The headland under the loft: the rest, then over the Keepers' watch or round its foot, and up to the Warden's yard.
+  stair.push(
+    ...spans(".", 5, [[252, 256], [251, 258], [251, 259], [250, 260], [250, 260], [250, 259], [250, 260], [251, 261], [252, 260], [253, 260], [254, 261], [255, 261], [255, 260], [256, 261], [257, 262]]),
+    ...spans(".", 20, [[242, 244], [235, 244], [233, 245], [231, 247], [222, 261], [222, 259], [224, 255], [227, 246], [228, 243], [230, 240], [233, 239], [235, 237]]),
+    ...spans(".", 20, [[256, 262], [256, 261], [255, 261], [252, 261]]),
+    ...spans(".", 27, [[250, 253]]),
+    ...spans("#", 16, [[247, 251], [246, 253], [245, 254], [245, 255], [245, 255], [245, 255], [246, 254], [248, 251]]),
+    [244, 21, "<"], [256, 21, ">"],
+  );
   const gallery = carved(city, stair, "The Bell Stair");
   gallery.fires.push({ col: 236, row: 26 });
-  for (const col of [233, 239]) gallery.props.push({ art: "tower", color: "blue", col, row: 24, fixed: true });
+  for (const [col, row] of [[233, 24], [239, 24], [250, 19]] as const) gallery.props.push({ art: "tower", color: "blue", col, row, fixed: true });
+  // What the loft has dropped in the yard, heaped before the fog and down the way up to it; a Keeper has the fire.
+  for (const [col, row, scale] of [[253, 7, 1.6], [254.2, 7.3, 1.1], [258, 11, 1.4], [256.6, 11.3, 0.9], [255, 14, 1.4], [256.1, 14.4, 0.9]] as const) gallery.props.push({ art: "rock", col, row, scale });
+  stands(gallery, [[231, 28], [241, 27], [236, 22], [259, 20], [247, 17], [252, 18], [256, 7], [257, 13], [258, 17]]);
+  gallery.dwellers.push({ kind: "monk", color: "blue", col: 235, row: 30 });
   return { ...gallery, roads: [], streets: false };
 }
 
@@ -6529,7 +6554,7 @@ function compose(first: AreaId, parts: Partial<Record<AreaId, readonly [number, 
   };
   for (const id of regions) {
     const [x, y] = parts[id]!;
-    const src = id === "peak" || id === "throne" ? lifted(areaMap(id), 3) : areaMap(id);
+    const src = id === "peak" || id === "throne" ? unframed(lifted(areaMap(id), 3)) : areaMap(id);
     const part = shifted(src, x, y, 0, 0);
     const code = AREA_CODE[AREAS.findIndex((a) => a.id === id)]!;
     const base = m.districts.length;
@@ -6599,15 +6624,38 @@ function stronghold(land: "crags" | "greyfall"): AreaMap {
   const { m, floor, owner, quarter, finish } = compose(land, keep ? citadel : mountain, keep ? 130 : 118, keep ? 138 : 156, "~");
   const x = keep ? 83 : 77;
   const upper = x + 4;
-  // A switchback steps off the fifth table onto the arena's fourth, clear of the gate.
-  for (let y = 50; y < (keep ? 68 : 60); y++) {
-    const high = y >= 52;
-    for (let c = high ? x - 1 : upper - 1; c <= (y <= 56 ? upper + 1 : x + 1); c++) {
-      const top = c <= x || (c === x + 1 && (y === 54 || y > 56));
-      floor[y]![c] = top ? (c === x + 1 && y === 54 ? ")" : "5") : "4";
-      owner[y]![c] = top ? owner[keep ? 71 : 61]![x]! : owner[48]![upper]!;
-      quarter[y]![c] = top ? quarter[keep ? 71 : 61]![x]! : quarter[48]![upper]!;
-    }
+  // The Keep stands over its chasm: a court before the door, a stair down to it off each arm of the terrace round it.
+  // The Peak's path climbs a bare shoulder to a ledge, and drops off it into the hollow at the bamboo's edge.
+  const way = keep
+    ? [
+        ...spans("4", 47, [[85, 89], [83, 91], [82, 92], [81, 93], [81, 93], [81, 93], [81, 93], [83, 91]]),
+        ...spans("5", 49, [[77, 79], [76, 80], [76, 80], [76, 80], [76, 80], [76, 80], [76, 80], [76, 81], [76, 98], [76, 98], [77, 97], [78, 94], [80, 88], [82, 84], [81, 85], [80, 86], [80, 86], [80, 85]]),
+        ...spans("5", 49, [[95, 97], [94, 98], [94, 98], [94, 98], [94, 98], [94, 98], [94, 98], [93, 98]]),
+        [81, 52, ")"], [93, 52, "("],
+      ] as const
+    : [
+        ...spans("4", 47, [[79, 83], [79, 84], [78, 85], [78, 86], [78, 87], [78, 88], [79, 88], [80, 88], [81, 88], [80, 87], [81, 86]]),
+        ...spans("5", 52, [[74, 77], [73, 78], [72, 79], [72, 79], [71, 79], [71, 78], [72, 80], [72, 81], [73, 82], [74, 83], [75, 84], [74, 84], [73, 84], [73, 83], [74, 82]]),
+        [80, 55, ")"],
+      ] as const;
+  const [low, high] = [[48, upper], [keep ? 71 : 61, x]] as const;
+  const from = [low, high].map(([r, c]) => [owner[r]![c]!, quarter[r]![c]!] as const);
+  for (const [c, y, ch] of way) {
+    floor[y]![c] = ch;
+    [owner[y]![c], quarter[y]![c]] = from[ch === "4" ? 0 : 1]!;
+  }
+  if (keep) {
+    // The Grey's watch on the terrace, one arm walked and one left open; the Keep's gate towers either side of the door.
+    for (const col of [78, 96]) m.props.push({ art: "tower", color: "black", col, row: 58, fixed: true });
+    for (const col of [84, 90]) m.props.push({ art: "tower", color: "black", col, row: 49, fixed: true });
+    stands(m, [[83, 53], [90, 53]], "deadTree");
+    stands(m, [[81, 58], [92, 58], [77, 49], [96, 50]]);
+    for (const [col, row] of [[82, 50], [92, 51], [87, 58]] as const) m.props.push({ art: "bones", col, row });
+    m.dwellers.push({ kind: "taken", col: 78, row: 55, to: { col: 78, row: 51 } });
+  } else {
+    // The cane Old Bamboo cut on his way up, and what he left of it.
+    for (const [col, row, art] of [[74, 54, "stump"], [76, 57, "stump"], [73, 56, "logPile"], [83, 52, "stump"], [84, 53, "logPile"], [83, 56, "stump"], [80, 62, "woodPile"], [76, 64, "stump"]] as const) m.props.push({ art, col, row });
+    stands(m, [[74, 53], [72, 57], [81, 60], [74, 65], [85, 51], [83, 48], [85, 55]]);
   }
   const across = (col: number, row: number) => [-1, 0, 1].map((dx) => ({ col: col + dx, row }));
   m.arenas![0]!.gate = across(upper, 46);
