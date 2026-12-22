@@ -332,7 +332,7 @@ export interface AtlasHooks {
   /** What E would do where the captain stands, other than swing: talk, or rest at a bonfire; `more` when W/S switch among several. */
   onNear?: (action: string | null, more?: boolean) => void;
   /** The embers left. */
-  onFlasks?: (n: number) => void;
+  onFlasks?: (n: number, most: number) => void;
   /** The captain's health and stamina, a few times a second while they change. */
   onVitals?: (v: Vitals) => void;
   /** The gold carried. */
@@ -1652,7 +1652,7 @@ export class AtlasScene extends Phaser.Scene {
       this.spawnHero(near);
       if (this.hooks.carry) this.hero!.hp = Math.max(1, Math.min(this.hero!.max, this.hooks.carry.hp));
       for (const item of this.seaTook) this.time.delayedCall(1200, () => this.float(this.hero!.s.x, this.hero!.s.y - this.hero!.lift - 30, `The sea took ${item}`, "#9fc8d8", 2600));
-      this.hooks.onFlasks?.(this.flasks);
+      this.hooks.onFlasks?.(this.flasks, maxFlasks());
       this.hooks.onGold?.(this.gold);
       this.emitSack();
       this.walking().forEach((kind, i) => this.addCompanion(kind, this.hooks.carry?.band[i]));
@@ -2979,7 +2979,7 @@ export class AtlasScene extends Phaser.Scene {
     hero.way = [];
     hero.hp = hero.max;
     this.flasks = maxFlasks();
-    this.hooks.onFlasks?.(this.flasks);
+    this.hooks.onFlasks?.(this.flasks, maxFlasks());
     for (const b of [...this.foes, ...this.band]) {
       // Marked dead first, so a blow still in flight finds no one.
       b.dead = true;
@@ -3151,7 +3151,7 @@ export class AtlasScene extends Phaser.Scene {
     play(GLASS);
     Object.assign(hero, { hp: d.hp, way: [], busy: time + 600 });
     this.flasks = d.flasks;
-    this.hooks.onFlasks?.(this.flasks);
+    this.hooks.onFlasks?.(this.flasks, maxFlasks());
     this.play(hero.s, hero.idle);
     const [x, y] = [hero.s.x, hero.s.y];
     const drop = this.add.image(x, y - hero.lift - 6, EMBER_ICON.key).setCrop(44, 44, 40, 40).setTint(0xff7a3c).setScale(0.9).setDepth(DEPTH.fx + 1);
@@ -3308,7 +3308,7 @@ export class AtlasScene extends Phaser.Scene {
     this.gear = gearNow();
     const hero = this.hero!;
     this.flasks += this.gear.flasks - was.flasks;
-    this.hooks.onFlasks?.(this.flasks);
+    this.hooks.onFlasks?.(this.flasks, maxFlasks());
     hero.max = this.gear.hp;
     hero.hp += this.gear.hp - was.hp;
     this.stamina += this.gear.stamina - was.stamina;
@@ -4742,7 +4742,7 @@ export class AtlasScene extends Phaser.Scene {
     const flask = BOSS_FLASK.has(kind);
     if (flask) {
       this.flasks += 1;
-      this.hooks.onFlasks?.(this.flasks);
+      this.hooks.onFlasks?.(this.flasks, maxFlasks());
     }
     // A beat for the body to go down before the word comes up.
     this.herald("Enemy fell", 1500);
@@ -5432,7 +5432,7 @@ export class AtlasScene extends Phaser.Scene {
   private giveEmbers(): void {
     this.flag("embersGiven");
     this.flasks = maxFlasks();
-    this.hooks.onFlasks?.(this.flasks);
+    this.hooks.onFlasks?.(this.flasks, maxFlasks());
     this.herald("Embers gained", 1500);
     for (const n of this.local!.notes ?? []) {
       if (!HEAL_NOTE.test(n.text) || this.notes.some((o) => o.at.col === n.at.col && o.at.row === n.at.row)) continue;
@@ -6578,7 +6578,7 @@ export class AtlasScene extends Phaser.Scene {
       this.flasks = maxFlasks();
     }
     if (patch.flasks !== undefined) this.flasks = patch.flasks;
-    if (patch.heal || patch.flasks !== undefined) this.hooks.onFlasks?.(this.flasks);
+    if (patch.heal || patch.flasks !== undefined) this.hooks.onFlasks?.(this.flasks, maxFlasks());
     if (patch.flags) remember(FLAGS, (this.flags = new Set(patch.flags)));
     if (patch.keys) remember(KEYS, new Set(patch.keys));
     if (patch.slain) remember(SLAIN, new Set(patch.slain));

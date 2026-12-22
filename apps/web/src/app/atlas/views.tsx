@@ -10,7 +10,8 @@ import type { AtlasApi, AtlasHooks, BandView, BoardView, BossView, Departure, De
 import { Veil, useVeilExit } from "../../game/Veil";
 import { foldDone } from "../Fold";
 import { sackItem } from "../../game/goods";
-import { packUrl } from "../../game/art";
+import { AVATARS, packUrl } from "../../game/art";
+import { ItemIcon } from "./ItemIcon";
 import { GameCanvas } from "../../game/GameCanvas";
 import { usePad } from "../../game/pad";
 import { Board } from "./Board";
@@ -93,7 +94,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   const typing = useRef<(() => boolean) | null>(null);
   const [near, setNear] = useState<string | null>(null);
   const [nearMore, setNearMore] = useState(false);
-  const [flasks, setFlasks] = useState<number | null>(null);
+  const [flasks, setFlasks] = useState<{ n: number; most: number } | null>(null);
   const [vitals, setVitals] = useState<Vitals | null>(null);
   const [gold, setGold] = useState<number | null>(null);
   const [boss, setBoss] = useState<BossView | null>(null);
@@ -319,7 +320,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
       setNear(action);
       setNearMore(!!more);
     },
-    onFlasks: setFlasks,
+    onFlasks: (n, most) => setFlasks({ n, most }),
     onVitals: setVitals,
     onGold: setGold,
     onBoss: setBoss,
@@ -558,7 +559,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
                   name={firePanel.name}
                   area={AREAS.find((a) => a.id === area)?.name ?? ""}
                   view={sat}
-                  flasks={flasks ?? 0}
+                  flasks={flasks?.n ?? 0}
                   options={bonfire.map((o) => ({ label: o.label, note: "note" in o ? o.note : undefined }))}
                   pick={firePanel.pick}
                   onPick={(pick) => setFire({ ...firePanel, pick })}
@@ -668,21 +669,29 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
         {/* Off under any menu, as Dark Souls clears the screen for one; H hides it the rest of the time. */}
         <div className={intro ? "worldHud worldHudIntro" : arrive ? "worldHud worldHudArrive" : "worldHud"} hidden={!hud || drawer || !!firePanel || !!shopPanel || !!boardPanel || !!mapPanel}>
           {vitals && (
-            // After Dark Souls 1: a round badge holding the embers, and beside it health over stamina, the health bar as long as
-            // the captain's health is deep; a paler trail lingers where a blow took it.
-            <div className="vitals" aria-label={`Health ${vitals.hp} of ${vitals.max}, stamina ${vitals.stamina}, ${flasks ?? 0} embers`}>
-              <span className="vitalBadge" title="Embers">
-                <b>{String(flasks ?? 0).padStart(2, "0")}</b>
-                <StatIcon stat="flasks" size={22} />
-              </span>
+            // After Dark Souls 1: health over stamina, the health bar as long as the captain's health is deep, a paler trail
+            // lingering where a blow took it; under them the embers, a flame each, dark once burned.
+            <div className={vitals.hp <= vitals.max / 4 ? "vitals low" : "vitals"} aria-label={`Health ${vitals.hp} of ${vitals.max}, stamina ${vitals.stamina}, ${flasks?.n ?? 0} embers`}>
+              <img className="hudFace" src={faceUrl("warrior")} alt="" />
               <span className="vitalBars">
-                <span className="vitalBar hp" style={{ width: `${vitals.max * 2.4}px` }}>
-                  <i style={{ width: `${(100 * vitals.hp) / vitals.max}%` }} />
-                  <span style={{ width: `${(100 * vitals.hp) / vitals.max}%` }} />
-                </span>
-                <span className="vitalBar stamina" style={{ width: `${vitals.staminaMax * 1.9}px` }}>
-                  <span style={{ width: `${(100 * vitals.stamina) / vitals.staminaMax}%` }} />
-                </span>
+                <HudBar kind="hp" now={vitals.hp} max={vitals.max} width={vitals.max * 2.4} />
+                <HudBar kind="stamina" now={vitals.stamina} max={vitals.staminaMax} width={vitals.staminaMax * 1.9} />
+                {flasks && Math.max(flasks.n, flasks.most) > 0 && (
+                  <span className="embers" title="Embers">
+                    {Math.max(flasks.n, flasks.most) > 8 ? (
+                      <>
+                        <ItemIcon icon={EMBER} size={32} />
+                        {flasks.n}
+                      </>
+                    ) : (
+                      Array.from({ length: Math.max(flasks.n, flasks.most) }, (_, i) => (
+                        <span key={i} className={i < flasks.n ? undefined : "spent"}>
+                          <ItemIcon icon={EMBER} size={32} />
+                        </span>
+                      ))
+                    )}
+                  </span>
+                )}
               </span>
             </div>
           )}
@@ -690,16 +699,9 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
             // A major boss, after Dark Souls: its name over a long bar, low and centred.
             <div className="bossBar" role="status" aria-label={`${boss.name}, health ${boss.hp} of ${boss.max}`}>
               <span className="bossName">{boss.name}</span>
-              <span className="vitalBar hp">
-                <i style={{ width: `${(100 * boss.hp) / boss.max}%` }} />
-                <span style={{ width: `${(100 * boss.hp) / boss.max}%` }} />
-              </span>
-              {boss.stagger !== undefined && (
-                // Fills with the captain's blows, after Sekiro's posture; full while the boss reels.
-                <span className={boss.stagger === 1 ? "vitalBar stagger full" : "vitalBar stagger"}>
-                  <span style={{ width: `${100 * boss.stagger}%` }} />
-                </span>
-              )}
+              <HudBar kind="hp" now={boss.hp} max={boss.max} />
+              {/* Fills with the captain's blows, after Sekiro's posture; full while the boss reels. */}
+              {boss.stagger !== undefined && <HudBar kind="stagger" now={boss.stagger} max={1} />}
             </div>
           )}
           {vitals && note && (
@@ -795,17 +797,11 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
             </div>
           )}
           {band?.members.map((m) => (
-            <div key={m.kind} className="bandPanel">
-              <span className="vitalBadge">
-                <BandFace kind={m.kind} />
-              </span>
+            <div key={m.kind} className={m.hp === 0 ? "bandPanel fallen" : "bandPanel"}>
+              <img className="hudFace" src={faceUrl(m.kind)} alt="" />
               <div className="bandMember">
                 <b>{m.name}</b>
-                <span>{m.hp} / {m.max}</span>
-                <span className="vitalBar hp" role="meter" aria-label={`${m.name}'s health`} aria-valuenow={m.hp} aria-valuemin={0} aria-valuemax={m.max}>
-                  <i style={{ width: `${(100 * m.hp) / m.max}%` }} />
-                  <span style={{ width: `${(100 * m.hp) / m.max}%` }} />
-                </span>
+                <HudBar kind="hp" now={m.hp} max={m.max} label={`${m.name}'s health`} />
                 <span className="bandOrder" role="status">
                   {m.hp === 0
                     ? "Fallen. Rest at a bonfire."
@@ -880,22 +876,24 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
 
 const idle = (): void => {};
 
-/** A companion's idle sheet, and the top left of an 88 px square round its head and shoulders in the first frame. */
-const BAND_FACE = {
-  lancer: { idle: "Units/Blue Units/Lancer/Lancer_Idle.png", frames: 12, frame: 320, face: [115, 121] },
-  archer: { idle: "Units/Blue Units/Archer/Archer_Idle.png", frames: 6, frame: 192, face: [50, 46] },
-  monk: { idle: "Units/Blue Units/Monk/Idle.png", frames: 6, frame: 192, face: [53, 63] },
-} as const;
+/** The icon sheet's little fire. */
+const EMBER = { x: 64, y: 128 };
 
-/** A companion's face, drawn at half. */
-function BandFace({ kind }: { kind: keyof typeof BAND_FACE }) {
-  const { idle: sheet, frames, frame, face } = BAND_FACE[kind];
-  const style = {
-    backgroundImage: `url("${packUrl(sheet)}")`,
-    backgroundSize: `${(frames * frame) / 2}px ${frame / 2}px`,
-    backgroundPosition: `${-face[0] / 2}px ${-face[1] / 2}px`,
-  };
-  return <span className="crThumb" aria-hidden="true" style={style} />;
+/** The pack's blue portraits, by number; `PORTRAIT` in autoPlan has them too, but brings Phaser, which no server can load. */
+const FACE = { warrior: 1, lancer: 2, archer: 3, monk: 4 } as const;
+const faceUrl = (kind: keyof typeof FACE): string => packUrl(`${AVATARS.file}0${FACE[kind]}.png`);
+
+/** A bar in the pack's wooden frame; what a blow took lingers pale, then drains. `label` names one that stands alone. */
+function HudBar({ kind, now, max, width, label }: { kind: "hp" | "stamina" | "stagger"; now: number; max: number; width?: number; label?: string }) {
+  const share = { width: `${(100 * now) / max}%` };
+  return (
+    <span className={`hudBar ${kind}${now >= max ? " full" : ""}`} style={{ width }} {...(label && { role: "meter", "aria-label": label, "aria-valuenow": now, "aria-valuemin": 0, "aria-valuemax": max })}>
+      <span>
+        {kind === "hp" && <i style={share} />}
+        <b style={share} />
+      </span>
+    </span>
+  );
 }
 
 /** A panel's value kept `ms` after it turns null, so the panel can play its way out: [shown, leaving]. */

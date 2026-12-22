@@ -324,18 +324,6 @@
 }
 
 /* A class's face: 88 art px drawn at half, its cut edges faded out so no crop shows a hard line. */
-.crThumb {
-	flex: none;
-	width: 44px;
-	height: 44px;
-	background-repeat: no-repeat;
-	image-rendering: pixelated;
-	mask:
-		linear-gradient(#000 82%, transparent),
-		linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-	mask-composite: intersect;
-}
-
 /* The window onto the shore, in the sheet's ink line only, as tall as the ledger. */
 .crScene {
 	grid-area: scene;

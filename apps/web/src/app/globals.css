@@ -2056,90 +2056,112 @@ textarea {
 	background-color: rgb(12 9 16 / 0.32);
 }
 
+/* The captain's portrait, its bars tucked in behind it. */
 .vitals {
 	position: absolute;
-	left: 32px;
-	top: 32px;
+	left: 20px;
+	top: 16px;
 	display: flex;
-	align-items: flex-start;
-	gap: 6px;
+	align-items: center;
 }
 
-.vitalBadge {
+/* The pack's portraits stand in the middle of a wide empty square. */
+.hudFace {
 	position: relative;
-	display: grid;
-	place-items: center;
-	width: 52px;
-	height: 52px;
-	border-radius: 50%;
-	border: 2px solid #8a7a58;
-	background: radial-gradient(circle at 50% 40%, #2a2d33, #0b0c0f 70%);
-	box-shadow: 0 0 0 2px #14161a, inset 0 0 6px rgb(0 0 0 / 0.9);
+	z-index: 1;
+	width: 120px;
+	height: 120px;
+	margin: -12px -20px -12px -10px;
+	filter: drop-shadow(0 3px 0 rgb(22 28 46 / 0.35));
 }
 
-.vitalBadge b {
-	font: 700 19px var(--display), serif;
-	color: #e9e2cf;
-	text-shadow: 0 1px 2px #000;
-}
-
-.vitalBadge .statIcon {
-	position: absolute;
-	right: -6px;
-	bottom: -6px;
-}
-
-/* The fire arrow's slot under the badge: dark while it waits, the shade sweeping off clockwise, bright when ready. */
 .vitalBars {
 	display: grid;
-	gap: 5px;
-	padding-top: 11px;
+	justify-items: start;
+	gap: 2px;
 }
 
-.vitalBar {
+/* The pack's small bar, drawn in its own colours: ink, a cream and wood rim, ink, a dark channel; corners a step cut. */
+.hudBar,
+.purse {
+	padding: 3px;
+	border: 2px solid #161c2e;
+	background: linear-gradient(#efe1ab 3px, #c8a876 3px calc(100% - 3px), #a78f7b 0) padding-box;
+	clip-path: polygon(2px 0, calc(100% - 2px) 0, calc(100% - 2px) 2px, 100% 2px, 100% calc(100% - 2px), calc(100% - 2px) calc(100% - 2px), calc(100% - 2px) 100%, 2px 100%, 2px calc(100% - 2px), 0 calc(100% - 2px), 0 2px, 2px 2px);
+}
+
+.hudBar {
+	display: block;
+	max-width: calc(100vw - 130px);
+}
+
+.hudBar > span {
 	position: relative;
 	display: block;
-	max-width: calc(100vw - 112px);
-	height: 10px;
-	border: 1px solid #000;
-	outline: 1px solid #5d5442;
-	outline-offset: 0;
-	background: linear-gradient(#0d0e10, #1c1d20);
-	box-shadow: 0 1px 3px rgb(0 0 0 / 0.7);
-}
-
-.vitalBars .hp {
 	height: 18px;
+	border: 2px solid #161c2e;
+	background: linear-gradient(#383032 30%, #5b4848 0);
 }
 
-.vitalBar.stamina {
-	width: 240px;
-	height: 7px;
+.hudBar.stamina {
+	padding: 2px;
 }
 
-.vitalBar > span,
-.vitalBar > i {
+.hudBar.stamina > span {
+	height: 11px;
+}
+
+.hudBar i,
+.hudBar b {
 	position: absolute;
 	inset: 0 auto 0 0;
-	display: block;
-}
-
-.vitalBar > span {
-	transition: width 120ms linear;
 }
 
 /* The trail: it waits, then drains to the health left, so a blow's size reads at a glance. */
-.vitalBar > i {
-	background: #c9a46a;
+.hudBar i {
+	background: #efe1ab;
 	transition: width 500ms ease-in 450ms;
 }
 
-.vitalBar.hp > span {
-	background: linear-gradient(#d0503f, #8e1d16 55%, #6a120d);
+.hudBar b {
+	background: linear-gradient(#bf3158 14%, #ff3e3e 14% 28%, #ffa762 28% 42%, #ff3e3e 42% 72%, #b22249 0);
+	transition: width 120ms linear;
 }
 
-.vitalBar.stamina > span {
-	background: linear-gradient(#7fc463, #3d7d2c 55%, #2b5c1f);
+.hudBar.stamina b {
+	background: linear-gradient(#a9d15a 30%, #6fae45 30% 70%, #3f7d47 0);
+}
+
+/* A quarter of its health left: the bar beats. */
+.vitals.low .hudBar.hp b {
+	animation: lowHealth 700ms steps(2, jump-none) infinite alternate;
+}
+
+@keyframes lowHealth {
+	to {
+		filter: brightness(1.5);
+	}
+}
+
+.embers {
+	display: flex;
+	align-items: center;
+	height: 28px;
+	padding-left: 10px;
+	color: var(--onPicked);
+	font: 900 18px/1 var(--display), serif;
+	-webkit-text-stroke: 4px var(--outline);
+	paint-order: stroke fill;
+}
+
+.embers > span {
+	margin-right: -6px;
+}
+
+/* A burned ember: the fire gone out of it, its place kept. */
+.embers .spent {
+	filter: grayscale(1) brightness(0.45);
+	opacity: 0.75;
 }
 
 /* A major boss: the name in the display face over a long thin bar, low and centred. */
@@ -2161,25 +2183,32 @@ textarea {
 	text-shadow: 0 1px 3px #000, 0 0 8px #000;
 }
 
-.bossBar .vitalBar {
-	width: 100%;
+.bossBar .hudBar {
 	max-width: none;
-	height: 10px;
 }
 
-.bossBar .vitalBar.stagger {
-	height: 6px;
+.bossBar .hudBar.hp > span {
+	height: 14px;
 }
 
-.vitalBar.stagger > span {
-	background: linear-gradient(#e6c46a, #a87a26);
+.bossBar .hudBar.stagger {
+	margin-top: -4px;
+	padding: 2px;
 }
 
-.vitalBar.stagger.full > span {
+.bossBar .hudBar.stagger > span {
+	height: 9px;
+}
+
+.hudBar.stagger b {
+	background: linear-gradient(#ffe08a 30%, #e6b84a 30% 70%, #a87a26 0);
+}
+
+.hudBar.stagger.full b {
 	background: #fff0b0;
 }
 
-/* Gold carried where Dark Souls keeps its souls: a dark plate, bottom right. */
+/* Gold carried where Dark Souls keeps its souls, bottom right, in the bars' own frame. */
 .purse {
 	position: absolute;
 	right: 32px;
@@ -2189,10 +2218,17 @@ textarea {
 	gap: 10px;
 	min-width: 120px;
 	justify-content: space-between;
-	padding: 6px 14px 6px 8px;
-	border: 1px solid #5d5442;
-	background: linear-gradient(rgb(12 13 16 / 0.85), rgb(24 25 29 / 0.85));
-	box-shadow: 0 0 0 1px #000;
+	padding: 9px 16px 9px 12px;
+	isolation: isolate;
+}
+
+.purse::before {
+	content: "";
+	position: absolute;
+	inset: 3px;
+	z-index: -1;
+	border: 2px solid #161c2e;
+	background: linear-gradient(#383032 30%, #5b4848 0);
 }
 
 .purse img {
@@ -2219,50 +2255,58 @@ textarea {
 	}
 }
 
-/* The band shares the captain's badge and health bar, one size down. */
+/* The band shares the captain's portrait and health bar, a size down. */
 .worldHud > .bandPanel {
 	position: absolute;
-	left: 32px;
-	top: 98px;
+	left: 34px;
+	top: 124px;
 	display: flex;
 	align-items: center;
-	gap: 8px;
 	pointer-events: none;
 }
 
-.bandPanel .vitalBadge {
-	width: 50px;
-	height: 50px;
+.bandPanel .hudFace {
+	width: 84px;
+	height: 84px;
+	margin: -8px -8px -8px -12px;
+}
+
+.bandPanel.fallen .hudFace {
+	filter: grayscale(1) brightness(0.7);
 }
 
 .bandMember {
 	display: grid;
-	grid-template-columns: 1fr auto;
-	align-items: baseline;
-	width: min(174px, calc(100vw - 112px));
-	gap: 4px;
+	gap: 2px;
+	width: min(170px, calc(100vw - 130px));
 	color: var(--onPicked);
 	font: 700 14px/1.1 var(--book), serif;
-	font-variant-numeric: tabular-nums;
-	text-shadow: 0 1px 0 var(--outline), 0 0 4px var(--outline), 0 0 2px var(--outline);
+	-webkit-text-stroke: 4px var(--outline);
+	paint-order: stroke fill;
 }
 
-.bandMember b {
+.bandMember > b {
+	padding-left: 8px;
 	font: 900 17px/1.1 var(--display), serif;
 }
 
-.bandMember .vitalBar,
-.bandOrder {
-	grid-column: 1 / -1;
+.bandMember .hudBar > span {
+	height: 12px;
 }
 
 .bandOrder {
+	padding-left: 8px;
 	color: var(--onPickedNote);
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.bandMember .vitalBar > * {
+	.hudBar :is(i, b) {
 		transition: none;
+	}
+
+	.vitals.low .hudBar.hp b {
+		animation: none;
+		filter: brightness(1.4);
 	}
 }
 
@@ -2462,7 +2506,7 @@ textarea {
 }
 
 /* The compass and the tracked task as one column down the top right, after The Witcher 3's minimap and quest
-   tracker: a badge cast like the embers', the task under it in bare text. */
+   tracker: a dial rimmed in the bars' ink and wood, the task under it in bare text. */
 .compass {
 	position: absolute;
 	top: 32px;
@@ -2479,9 +2523,17 @@ textarea {
 	width: 68px;
 	height: 68px;
 	border-radius: 50%;
-	border: 2px solid #8a7a58;
-	background: radial-gradient(circle at 50% 40%, #2a2d33, #0b0c0f 70%);
-	box-shadow: 0 0 0 2px #14161a, inset 0 0 6px rgb(0 0 0 / 0.9);
+	background: #383032;
+}
+
+/* Smooth, not stepped: a pixel circle this size reads as jagged. */
+.compassDial::before {
+	content: "";
+	position: absolute;
+	inset: -7px;
+	border: 2px solid #161c2e;
+	border-radius: 50%;
+	box-shadow: inset 0 0 0 3px #c8a876, inset 0 2px 0 3px #efe1ab, inset 0 0 0 5px #161c2e;
 }
 
 .compass svg {
@@ -2531,9 +2583,6 @@ textarea {
 .compassDial.charted {
 	width: 170px;
 	height: 170px;
-	border: 1px solid #c5a16b;
-	background: #0b0c0f;
-	box-shadow: 0 3px 10px 2px #08071099;
 }
 
 /* The map is clipped to the dial; the svg over it is not, so the quest's ray can stand out past the rim. */
@@ -2542,14 +2591,6 @@ textarea {
 	inset: 0;
 	border-radius: 50%;
 	overflow: hidden;
-}
-
-.chartWindow::after {
-	content: "";
-	position: absolute;
-	inset: 0;
-	border-radius: inherit;
-	box-shadow: inset 0 0 15px 3px #090c14ad;
 }
 
 .compassDial.charted svg {
