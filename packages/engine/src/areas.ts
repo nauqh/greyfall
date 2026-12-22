@@ -3366,6 +3366,14 @@ function crags(): AreaMap {
   prop("goldStone", 64, 79);
   who("gnome", 66, 80, { to: { col: 74, row: 82 } });
 
+  // The Fallen Cage: the same frame as the Workshop's, split open on the downhill side.
+  t.fences.push({ col: 78, row: 49, w: 5, h: 3, gate: 1, gateW: 3 });
+  prop("logStack", 79, 50, pinned);
+  prop("logPile", 83, 53, pinned);
+  for (const [c, r] of [[77, 54], [78, 58], [82, 58]] as const) prop("stump", c, r, pinned);
+  for (const [c, r] of [[81, 50], [80, 52], [79, 56]] as const) prop("goldStone", c, r, pinned);
+  who("imp", 78, 53);
+  who("imp", 82, 51);
   who("golem", 85, 55);
   who("golem", 94, 44);
 
@@ -3386,6 +3394,7 @@ function crags(): AreaMap {
   const notes: Note[] = [
     { at: { col: 8, row: 48 }, text: "Keep to the road. The guns don't." },
     { at: { col: 15, row: 27 }, text: "They weren't eaten. The cubs just sit with them." },
+    { at: { col: 59, row: 63 }, text: "Take the shore road east. Where the pines snapped, turn north. Leave the gold till the imps go." },
     { at: { col: 52, row: 30 }, text: "Lift the bar. Save the walk." },
     { at: { col: 53, row: 10 }, text: "Wheel first, cage second, gnome last. Never the other way." },
     { at: { col: 83, row: 11 }, text: "They came over in the fog. Light the guns." },
@@ -3409,6 +3418,7 @@ function crags(): AreaMap {
     { name: "Crag Gate", at: { col: 8, row: 48 }, palette: [4], dress: "crags", decor: 2 },
     { name: "Bamboo Grove", at: { col: 20, row: 22 }, palette: [4, 3, 2], dress: "emberwood", decor: 2, clearing: 7 },
     { name: "Tinker Town", at: { col: 48, row: 63 }, palette: [4, 3, 2], dress: "harbour", decor: 2, clearing: 9 },
+    { name: "The Fallen Cage", at: { col: 80, row: 52 }, box: { x: 75, y: 47, w: 11, h: 11 }, palette: [4], dress: "crags", decor: 1 },
     { name: "Foothills", at: { col: 82, row: 63 }, palette: [4], dress: "crags", decor: 2.5 },
     { name: "The Terraces", at: { col: 57, row: 73 }, levels: [2], palette: [1], dress: "harbour", decor: 1.5 },
     { name: "Windward Shore", at: { col: 104, row: 47 }, palette: [5], dress: "saltreach", decor: 2 },
@@ -3443,7 +3453,7 @@ function crags(): AreaMap {
   const places: readonly (readonly [number, number, number, number])[] = [
     [10, 46, 8, 6], [20, 28, 13, 10], [12, 30, 9, 8], [36, 26, 10, 8], [42, 40, 5, 4], [48, 64, 28, 6], [50, 52, 7, 9],
     [28, 61, 2, 2], [44, 61, 2, 2], [55, 60, 2, 2], [70, 61, 2, 2],
-    [69, 46, 7, 4], [14, 58, 6, 5], [10, 54, 7, 6], [57, 75, 13, 7], [70, 83, 6, 3], [80, 64, 12, 7], [93, 44, 7, 4],
+    [69, 46, 7, 4], [14, 58, 6, 5], [10, 54, 7, 6], [57, 75, 13, 7], [70, 83, 6, 3], [80, 64, 12, 7], [80, 52, 6, 7], [93, 44, 7, 4],
     [91, 41, 3, 2], [64, 49, 3, 2], [74, 48, 3, 2], ...knolls.map(([c, r]) => [c, r, 6, 5] as const),
   ];
   const ragged = noise("crags:woods", 5);
@@ -6284,7 +6294,11 @@ function sunhall(): AreaMap {
   // The isles' rims frayed, the spans and the road never cut, clear of the gallery and the plinths.
   const raised = nearRaised(t);
   fray(t, "sunhall:rim", -0.1, -0.3, (c, r) => raised.has(`${c},${r}`) || t.paths.has(`${c},${r}`) || t.roadSet.has(`${c},${r}`));
-  for (const [c, r] of [[22, 11], [46, 11], [22, 20], [46, 20]] as const) prop("tower", c, r, { ...gold, fixed: true });
+  // The rear pair sit a row beyond the stair feet, with a ledge behind each base.
+  for (const c of [23, 45]) {
+    t.ground("sunhall", c - 1, 21, 3, 2);
+    for (const r of [11, 21]) prop("tower", c, r, { ...gold, fixed: true });
+  }
   for (const [c, r] of [[8, 12], [8, 18], [57, 12], [57, 18]] as const) prop("sconce", c, r);
   for (const [c, r] of [[12, 13], [27, 9], [31, 8], [36, 8], [41, 9], [42, 16]] as const) prop("goldStone", c, r);
   for (const c of [10, 55]) for (const r of [12, 18]) prop("tower", c, r, gold);
@@ -6292,7 +6306,7 @@ function sunhall(): AreaMap {
   who("sunSentinel", 32, 15);
   t.bosses.push({ name: "The Sun Sentinel", area: "sunhall", col: 32, row: 15 });
 
-  const notes: Note[] = [{ at: { col: 4, row: 14 }, text: "Its shield faces only one way." }];
+  const notes: Note[] = [{ at: { col: 4, row: 14 }, text: "Three hard blows to beat the shield down. Quicker to get behind it." }];
   const exits: AreaExit[] = [
     { to: "gilded", name: "The Sun Hall", kind: "open", at: { col: 1, row: 15 } },
     { to: "gilded", name: "The Gilded Span", kind: "open", at: { col: 62, row: 15 }, guard: "sunSentinel" },

@@ -45,6 +45,8 @@ export const champions: Record<string, BossKit> = {
   },
   sunSentinel: {
     moves: {
+      volley: { shape: "mark", windup: 1.6, radius: 1, damage: 22, colour: 0xff753c, then: "crossfire" },
+      crossfire: { shape: "mark", windup: 1.2, radius: 1, damage: 18, colour: 0xff753c, recover: 1.8 },
       thrust: { shape: "line", windup: 0.9, tiles: 6, width: 1, speed: 22, damage: 38, past: 2 },
       pivot: { shape: "front", windup: 0.85, radius: 2, damage: 24, then: "sunburst" },
       bash: { shape: "front", windup: 0.6, radius: 1, damage: 26, then: "rebash" },
@@ -58,9 +60,15 @@ export const champions: Record<string, BossKit> = {
     },
     recover: 1.4,
     rage: { at: 0.35, haste: 0.6, opener: "flare", bare: true },
-    shield: true,
+    shield(attack, front, recovering, heavy) {
+      const guarded = front && !recovering;
+      const share = !front ? 1.5 : guarded ? 0.15 : 1;
+      return { damage: Math.max(1, Math.round(attack * share)), guarded, pressure: guarded && heavy ? 4 : 0 };
+    },
     stagger: 10,
     pick(d, last, raging, sees) {
+      if (!sees.burning && !sees.recent?.includes("crossfire") &&
+          ((!last && d >= 3) || last === "sunburst" || last === "dawn")) return "volley";
       if (d > 6) {
         if (raging && d <= 7 && last !== "dawn") return "dawn";
         return sees.burning || last === "thrust" ? null : "sunfire";

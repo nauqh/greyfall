@@ -143,6 +143,18 @@ it.each(["gilded", "sunhall"] as const)("can lose either stair flight in %s with
   }));
 });
 
+it("seats the four Sun Hall archer towers a tile inside the rim", () => {
+  const m = playMap("sunhall");
+  useIsland(m.island);
+  const towers = m.props.filter(p => p.art === "tower" && p.fixed && savedCell(m, p).area === "sunhall");
+  expect(towers).toHaveLength(4);
+  for (const { col, row } of towers) {
+    for (let y = row - 1; y <= row + 1; y++) for (let x = col - 1; x <= col + 1; x++) {
+      expect(isWalkable(x, y) && level(x, y) === level(col, row), `tower at ${col},${row} overhangs ${x},${y}`).toBe(true);
+    }
+  }
+});
+
 it("keeps both tiles of every sky stair clear of props and overhanging towers", () => {
   const m = playMap("steps");
   useIsland(m.island);

@@ -232,7 +232,7 @@ export interface BossKit {
   rage?: { at: number; haste: number; opener?: string; look?: string; bare?: boolean };
   stone?: number;
   wards?: string;
-  shield?: boolean;
+  shield?(attack: number, front: boolean, recovering: boolean, heavy: boolean): { damage: number; guarded: boolean; pressure: number };
   /** Its stone skin opens only when a charge leaves it dazed, not after every move. */
   dazedOnly?: boolean;
   /** Asleep at its post until struck: the first blow lands whole and wakes it. */

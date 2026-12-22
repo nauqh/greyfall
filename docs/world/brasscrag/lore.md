@@ -87,6 +87,7 @@ a sum they say aloud.
 | Bamboo Grove | The bamboo-folk cut cane for the gnomes' gantry poles. | The cubs in the thicket, bees, the folk still carrying cane to the yard under the face. |
 | Tinker Town | The lift's gear mended and its cages made. | The town in its street, tinkers at the gear in both yards with their mallets. |
 | The Terraces | The gnomes' fields, and the watch for the grain ships. | The farmers and their stock. |
+| The Fallen Cage | A cage of gold went through the pines below the Works. | Imps over the spill. Recover the gold through the gap in the timbers. |
 | The Works | The lift's gold dug out. | Miners still carrying ore from the shaft to the heap, and breaking it small. |
 | The Batteries | The gun line over the rock's gold. | The slingers, who shoot anything on the steps. |
 | The Wheel Step | The lift's ropes ran up to the wheel. | Slack ropes and the cut timbers; a slinger's post. |
