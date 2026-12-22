@@ -1,13 +1,13 @@
 // A good as the sack, the shops and the creation's gift step show it, apart from the scene so a page can list goods
 // without loading Phaser.
 
-import { FAMILIES, ITEMS, STAMINA, type Arms, type Bane, type Family, type ItemName, type Kit } from "@greyfall/engine";
+import { FAMILIES, ITEMS, STAMINA, type Arms, type Bane, type Family, type ItemName, type Kit, titleOf } from "@greyfall/engine";
 
 import type { SackItem } from "./AtlasScene";
 import { ITEM_ICON } from "./itemIcons";
 
 export function sackItem(item: ItemName): SackItem {
-  return { label: item, icon: ITEM_ICON[item], gives: gives(item), about: ITEMS[item].about };
+  return { label: item, title: titleOf(item), icon: ITEM_ICON[item], gives: gives(item), about: ITEMS[item].about };
 }
 /** What a good does to the captain's numbers, in words. */
 export function gives(item: ItemName): string {

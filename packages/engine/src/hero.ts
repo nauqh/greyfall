@@ -531,8 +531,8 @@ export const ITEMS = {
   "Wheel Cog": { cost: 0, slot: "charm", adds: { stamina: 20 }, about: "A cog off the lift wheel, worn bright by Old Bamboo's feet. Raises the bearer's stamina. Carried, it seems to keep turning." },
   // Worn, not kept: a weapon in the hand, a coat on the back. Brenna's forge yard.
   "Watch Hanger": { cost: 350, slot: "weapon", adds: {}, arms: { attack: 5, swing: 0.85, reach: 1, scales: { agility: 1, strength: 0.25 } }, about: "A short sword of the Ward's watch, light in the hand. Quick to swing, and it grows with agility. Brenna found a rack of them in the Garrison, and no hands to go with them." },
-  "Bearded Axe": { cost: 600, slot: "weapon", adds: {}, arms: { attack: 9, swing: 1.25, reach: 1, scales: { strength: 1.25 } }, about: "A woodcutter's axe off the Coppice, the beard ground to an edge. Slow to swing, every blow deep, and it grows with strength. The Keepers still cut with its brothers, and did not ask for this one back." },
-  "Rampart Bill": { cost: 800, slot: "weapon", adds: {}, arms: { attack: 7, swing: 1.2, reach: 2, scales: { strength: 1, vigour: 0.25 } }, about: "A hook on a pole, the watch's weapon on the Ramparts. Strikes a step further off, slow to swing. The wall was held with these, until there was no watch left to hold them." },
+  "Bearded Axe": { title: "Garrison Broadsword", cost: 600, slot: "weapon", adds: {}, arms: { attack: 9, swing: 1.25, reach: 1, scales: { strength: 1.25 } }, about: "A broad, heavy sword out of the Garrison. Slow to swing, every blow deep, and it grows with strength. It hung over the door there so long that the wall behind it is a different colour." },
+  "Rampart Bill": { title: "Rampart Longsword", cost: 800, slot: "weapon", adds: {}, arms: { attack: 7, swing: 1.2, reach: 2, scales: { strength: 1, vigour: 0.25 } }, about: "A long sword carried by the watch on the Ramparts. Slow to swing, but strikes a step further off. The edge near the point is nicked all one way, from the rims of shields." },
   "Quilted Jack": { cost: 300, slot: "armour", adds: { hp: 15, weight: 0.1 }, about: "Linen stitched thick over wool, a watchman's coat. Raises health, and weighs little. It was cut for a broader man." },
   "Keeper's Mail": { cost: 900, slot: "armour", adds: { hp: 40, weight: 0.3 }, about: "Iron rings riveted shut at Brenna's anvil, one at a time. Raises health a good deal; rolls come slower, and the breath after them. She made it for a Keeper who never came to fetch it." },
   // Found lying in the lands (finds.ts), never sold: each a trade against what a slot already holds.
@@ -546,7 +546,7 @@ export const ITEMS = {
   "Stone Root": { cost: 0, slot: "charm", adds: { stamina: 10, block: -0.24 }, about: "A root off the Stone Grove, heavy as a fist. Raises stamina a little, and a blow taken on the shield costs less of it. The trees there went to stone standing. The cold came to them first." },
   "Bell Clapper": { cost: 0, slot: "charm", adds: { attack: 3 }, about: "The tongue of a watch bell, worn flat on one side. Every blow lands harder. The bell on Cloudstair called the watch until the watch stopped coming. Nobody says who took the tongue out of it." },
   "Gilder's Wax": { cost: 0, slot: "charm", adds: { flask: 20 }, about: "The wax Sunhold's gilders laid their gold leaf on. Each ember heals more. They left it in the Fallen Quarter with the pot still open, and none of them came back up the steps for it." },
-  "Horned Maul": { cost: 0, slot: "weapon", adds: {}, arms: { attack: 13, swing: 1.5, reach: 1, scales: { strength: 1.5 } }, about: "A maul from the Citadel, its grip cut for the hands of the horned. Slow to swing, every blow a heavy one, and it grows with strength. The horned stood over the diggers with these. They are standing there yet." },
+  "Horned Maul": { title: "Horned Greatsword", cost: 0, slot: "weapon", adds: {}, arms: { attack: 13, swing: 1.5, reach: 1, scales: { strength: 1.5 } }, about: "A greatsword from the Citadel, its grip cut for the hands of the horned. Slow to swing, every blow a heavy one, and it grows with strength. The horned stood over the diggers with these. They are standing there yet." },
   // The gifts: one picked at a new game's start, come ashore with the captain; never sold.
   "Drowned Locket": { cost: 0, slot: "charm", adds: { hp: 20 }, about: "A locket come ashore, salt in the hinge. Raises the bearer's health. Whose face was in it, the sea kept. It still sits warm against the chest." },
   "Notched Whetstone": { cost: 0, slot: "charm", adds: { attack: 2 }, about: "A whetstone worn hollow by a hand that is not the bearer's. Every blow bites deeper. Whose hand, the sea kept." },
@@ -556,8 +556,13 @@ export const ITEMS = {
   "Hunter's Oil": { cost: 300, slot: "oil", adds: {}, bane: { family: "beast", share: 0.3 }, about: "Bear fat and pine smoke, a trapper's oil. Bites deeper into beasts. The trappers stopped coming down for it three winters ago." },
   "Grave Oil": { cost: 350, slot: "oil", adds: {}, bane: { family: "dead", share: 0.3 }, about: "The oil the barrow-diggers rubbed into their spades. Bites deeper into the dead. Jory says the diggers never needed it twice." },
   "Salt Oil": { cost: 400, slot: "oil", adds: {}, bane: { family: "taken", share: 0.3 }, about: "Brine boiled down to an oil, white at the rim. Bites deeper into the Grey's own. Salt holds against the Grey; nobody in Lanternport can say why." },
-} as const satisfies Record<string, { cost: number; adds: Partial<Kit>; needs?: string; slot?: Slot; arms?: Arms; bane?: Bane; about: string }>;
+} as const satisfies Record<string, { title?: string; cost: number; adds: Partial<Kit>; needs?: string; slot?: Slot; arms?: Arms; bane?: Bane; about: string }>;
 export type ItemName = keyof typeof ITEMS;
+
+/** What a good is called on screen: saves and shops know it by its key, which three weapons, once no swords, have outgrown. */
+export function titleOf(item: ItemName): string {
+  return (ITEMS[item] as { title?: string }).title ?? item;
+}
 /** The gifts a new game offers: one taken ashore, kept for the run. */
 export const GIFTS: readonly ItemName[] = ["Drowned Locket", "Notched Whetstone", "Tinder Tin", "Gull-Picked Purse"];
 /** Lent on the Landing, to learn the sack on: gone once the captain is ashore past the Ring. */
@@ -718,6 +723,26 @@ export function slips(before: number): boolean {
 /** A guard counter, after Elden Ring: a strong attack begun within `open` s of a blow held on the shield lands `hit` s
  *  in, not `HEAVY.hit`, and counts `stagger` blows toward a reel. */
 export const COUNTER = { open: 0.8, hit: 0.25, stagger: 3 } as const;
+
+/**
+ * K's other blows, after the Souls games: the moment picks the move, no button is added. `slash` out of a sprint lunges
+ * and throws the foe back; `rise` within `after` s of a roll's end is quick; `bash` from behind the shield hardly hurts, but
+ * shoves and breaks any wind-up but a boss's. `blow` and `stamina` are shares of a swing's, `wait` of the finisher's
+ * recovery; it lands `hit` s in, `lunge` tiles on.
+ */
+export const STRIKES = {
+  slash: { blow: 1.2, stamina: 1.2, hit: 0.25, wait: 1, lunge: 1.2 },
+  rise: { blow: 1, stamina: 1, hit: 0.12, wait: 0.6, after: 0.3 },
+  bash: { blow: 0.3, stamina: 1.2, hit: 0.15, wait: 0.9 },
+} as const;
+export type Strike = keyof typeof STRIKES;
+
+/** The move K makes now, or none for the combo. A foe `open` to a heavier blow is swung at, not wasted on a bash. */
+export function strikeFor(guarding: boolean, sprinting: boolean, sinceRoll: number, open: boolean): Strike | undefined {
+  if (guarding) return open ? undefined : "bash";
+  if (sprinting) return "slash";
+  return sinceRoll >= 0 && sinceRoll <= STRIKES.rise.after ? "rise" : undefined;
+}
 
 /** Whether a blow `since` seconds after the parry's press is caught. */
 export function parries(since: number, window: number = PARRY.window): boolean {

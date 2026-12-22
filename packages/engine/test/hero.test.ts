@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { AREA_WEIGHT, weighed, BOSS_KITS, bossAim, vary, FOES, GIFTS, HERO, LENT, ITEMS, LOOT, lootDrop, NPCS, LEVEL_UP, NO_LEVELS, SOFT_CAP, savedLevels, heroLevel, swingWait, HEAVY, heavyBlow, heavyCost, heavyWait, type Levels, kit, levelXp, xpLevel, xpAt, killXp, onOffer, NOTHING_WORN, toggleWorn, wearIfFree, WEIGHT, STAMINA, swingCost, PARRY, parries, SLIP, slips, COUNTER, PACE, breaksWindup, block, canAct, recover, spend, clearLine, clearShot, comboStep, drink, findPath, canReach, foeIntent, routeToward, smoothPath, struck, throughGuard, useIsland } from "../src/index.ts";
+import { AREA_WEIGHT, weighed, BOSS_KITS, bossAim, vary, FOES, GIFTS, HERO, LENT, ITEMS, LOOT, lootDrop, NPCS, LEVEL_UP, NO_LEVELS, SOFT_CAP, savedLevels, heroLevel, swingWait, HEAVY, heavyBlow, heavyCost, heavyWait, STRIKES, strikeFor, titleOf, type Levels, kit, levelXp, xpLevel, xpAt, killXp, onOffer, NOTHING_WORN, toggleWorn, wearIfFree, WEIGHT, STAMINA, swingCost, PARRY, parries, SLIP, slips, COUNTER, PACE, breaksWindup, block, canAct, recover, spend, clearLine, clearShot, comboStep, drink, findPath, canReach, foeIntent, routeToward, smoothPath, struck, throughGuard, useIsland } from "../src/index.ts";
 
 const goblin = FOES.torch!;
 const home = { col: 10, row: 10 };
@@ -419,6 +419,30 @@ describe("a boss's moves", () => {
     expect(boar.pick(5, "cannons", false, { ...calm, recent: ["cannons", "wheel", "charge", "volley"] })).toBe("charge");
     expect(boar.moves.bolt!.then).toBe("back");
   });
+});
+
+describe("K's other blows", () => {
+  it("go by the moment: a bash behind the shield, a slash at a sprint, a rising cut off a roll", () => {
+    expect(strikeFor(true, false, 9, false)).toBe("bash");
+    expect(strikeFor(false, true, 9, false)).toBe("slash");
+    expect(strikeFor(false, false, 0.1, false)).toBe("rise");
+    expect(strikeFor(false, false, STRIKES.rise.after + 0.1, false)).toBeUndefined();
+    expect(strikeFor(false, false, -0.1, false)).toBeUndefined();
+  });
+
+  it("leave a foe open to a riposte to a full swing, shield up or not", () => {
+    expect(strikeFor(true, false, 9, true)).toBeUndefined();
+  });
+
+  it("never out-pay the combo by the point of stamina, and the bash is no way to win", () => {
+    for (const m of Object.values(STRIKES)) expect(m.blow / m.stamina).toBeLessThanOrEqual(1);
+    expect(STRIKES.bash.blow / STRIKES.bash.stamina).toBeLessThan(0.5);
+  });
+});
+
+it("calls every weapon a sword, under the key a save knows it by", () => {
+  expect(titleOf("Rampart Bill")).toBe("Rampart Longsword");
+  expect(titleOf("Watch Hanger")).toBe("Watch Hanger");
 });
 
 it("keeps a flier out of a sword's reach, not a longer arm's", () => {

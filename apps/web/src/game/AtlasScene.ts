@@ -92,6 +92,10 @@ import {
   drink,
   swingWait,
   HEAVY,
+  STRIKES,
+  type Strike,
+  strikeFor,
+  titleOf,
   baneOf,
   bites,
   chosenDeed,
@@ -381,6 +385,8 @@ export interface StatLine {
 /** One good in the captain's sack. */
 export interface SackItem<L extends string = ItemName> {
   label: L;
+  /** Its name on screen, where that is not its label. */
+  title?: string;
   icon: ShopIcon;
   gives: string;
   /** How many are carried, drawn on the icon; a good kept for good has none. */
@@ -1044,9 +1050,14 @@ function untint(s: Phaser.GameObjects.Sprite): void {
 }
 /** What the captain was called at the start. Not `greyfall.name`, the duel's name, which a new game keeps. */
 const NAME = "greyfall.hero";
+/** The goods in the sack: those the save holds, and on a dev page every weapon too, never saved, as both share one save. */
+function owned(): Set<string> {
+  const dev = location.pathname.startsWith("/atlas/dev") ? (Object.keys(ITEMS) as ItemName[]).filter((i) => slotOf(i) === "weapon") : [];
+  return new Set([...remembered(BOUGHT), ...dev]);
+}
 /** The captain's numbers from the goods owned and the levels bought. */
 function gearNow(): Kit {
-  return kit(remembered(BOUGHT), levels(), worn());
+  return kit(owned(), levels(), worn());
 }
 /** The charms, weapon and coat on; a save from before them wears the charms it owns. */
 const WORN = "greyfall.worn";
@@ -1267,8 +1278,11 @@ export class AtlasScene extends Phaser.Scene {
   private chartBase?: HTMLCanvasElement;
   /** F held: the hero stands behind its shield. */
   private guarding = false;
-  /** A swing or a strong attack pressed before the last swing was through: it goes the moment it can, not never. */
-  private queued: false | "swing" | "strong" = false;
+  /** A blow pressed before the last swing was through: it goes the moment it can, not never. */
+  private queued: false | "swing" | "strong" | "bash" = false;
+  /** Whether the hero ran this frame, and a running slash's lunge: until when, and which way. */
+  private sprinting = false;
+  private lunge = { until: 0, dx: 0, dy: 0 };
   /** The hero's place in its three-swing combo. */
   private combo = 0;
   private spawn: Cell = { col: 0, row: 0 };
@@ -1708,7 +1722,7 @@ export class AtlasScene extends Phaser.Scene {
       next: () => (this.reading ? this.read(null) : this.nextPage()),
       sit: (on) => this.sit(on),
       track: (to) => void (this.wayTo = to),
-      levels: () => ({ levels: levels(), points: xpLevel(xp()).level - heroLevel(levels()), gold: this.gold, kit: { ...this.gear, flasks: maxFlasks() }, with: (lv) => ({ ...kit(remembered(BOUGHT), lv, worn()), flasks: maxFlasks() }), start: attributes() }),
+      levels: () => ({ levels: levels(), points: xpLevel(xp()).level - heroLevel(levels()), gold: this.gold, kit: { ...this.gear, flasks: maxFlasks() }, with: (lv) => ({ ...kit(owned(), lv, worn()), flasks: maxFlasks() }), start: attributes() }),
       levelUp: (stat) => this.levelUp(stat),
       wear: (item) => {
         const was = worn();
@@ -2670,6 +2684,7 @@ export class AtlasScene extends Phaser.Scene {
       this.swingHit?.remove();
       this.swingHit = null;
       this.queued = false;
+      this.lunge.until = 0;
       to.busy = Math.max(to.busy, now + HERO.flinch * 1000);
       this.play(to.s, to.idle);
     }
@@ -3276,7 +3291,7 @@ export class AtlasScene extends Phaser.Scene {
     remember(BOUGHT, bought.add(item));
     this.regear();
     const hero = this.hero!;
-    this.float(hero.s.x, hero.s.y - hero.lift - 30, `${item} gained`, "#f4cf6b");
+    this.float(hero.s.x, hero.s.y - hero.lift - 30, `${titleOf(item)} gained`, "#f4cf6b");
   }
 
   /** The captain with `gift` in the sack and called `name`, kept for the run. */
@@ -3301,7 +3316,7 @@ export class AtlasScene extends Phaser.Scene {
   }
 
   private emitSack(): void {
-    const bought = remembered(BOUGHT);
+    const bought = owned();
     const items = (Object.keys(ITEMS) as ItemName[]).filter((item) => bought.has(item));
     const on = worn();
     const isOn = (item: ItemName) => (slotOf(item) === "charm" ? on.charms.includes(item) : on[slotOf(item) as "weapon" | "armour"] === item);
@@ -3386,11 +3401,11 @@ export class AtlasScene extends Phaser.Scene {
       const bought = remembered(BOUGHT);
       const goods = this.stock(f).map((item) => {
         const sold = bought.has(item);
-        const after = kit(new Set([...bought, item]), levels(), wearIfFree(worn(), item));
+        const after = kit(new Set([...owned(), item]), levels(), wearIfFree(worn(), item));
         const changed: (keyof Kit)[] = slotOf(item) === "weapon" ? ["attack", "swing", "reach"] : (Object.keys(ITEMS[item].adds) as (keyof Kit)[]);
         const change = changed.map((k) => ({ label: STATS[k].label, now: statWords(k, this.gear), after: statWords(k, after) }));
         const cost = this.priceAt(f, item);
-        return { label: item, note: `${cost}`, icon: ITEM_ICON[item], gives: gives(item), sold, about: ITEMS[item].about, afford: !sold && this.gold >= cost, change };
+        return { label: titleOf(item), note: `${cost}`, icon: ITEM_ICON[item], gives: gives(item), sold, about: ITEMS[item].about, afford: !sold && this.gold >= cost, change };
       });
       return [...goods, { label: "Back" }];
     }
@@ -3810,6 +3825,7 @@ export class AtlasScene extends Phaser.Scene {
     const hero = this.hero!;
     const rolling = time < this.roll.until;
     if (!hero.dead) hero.s.setAngle(0);
+    this.sprinting = false;
     this.guarding = !rolling && !hero.dead && !this.gone && this.playing && this.shieldUp && time >= this.guardBroken && time >= this.armoured;
     if (rolling) {
       this.slide(this.roll.dx, this.roll.dy, (this.roll.speed * dt) / 1000, !this.roll.back);
@@ -3821,7 +3837,8 @@ export class AtlasScene extends Phaser.Scene {
       // Behind the shield it stands its ground, once any swing is through, the shield kept to the nearest monster.
       hero.way = [];
       if (this.queued === "strong" && time < this.counterUntil) this.heavy(time);
-      else this.queued = false;
+      else if (this.queued !== "bash") this.queued = false;
+      else if (time >= hero.busy && time >= hero.next) this.attack(time);
       if (time >= hero.busy) {
         const foe = this.foes.filter((f) => !f.dead && tileDistance(f.at, hero.at) <= 3).sort((a, b) => tileDistance(a.at, hero.at) - tileDistance(b.at, hero.at))[0];
         if (foe && Math.abs(foe.s.x - hero.s.x) > 4) hero.s.setFlipX(foe.s.x < hero.s.x);
@@ -3830,7 +3847,7 @@ export class AtlasScene extends Phaser.Scene {
     } else if (!hero.dead && !this.gone) {
       // Space held past a tap, while moving: a sprint, for as long as the stamina lasts.
       const [kx, ky] = this.keyDir();
-      const sprinting = this.spaceAt >= 0 && time - this.spaceAt >= TAP && (kx || ky || hero.way.length > 0) && canAct(this.stamina) && time >= hero.busy;
+      const sprinting = this.sprinting = this.spaceAt >= 0 && time - this.spaceAt >= TAP && !!(kx || ky || hero.way.length > 0) && canAct(this.stamina) && time >= hero.busy;
       const web = this.embers.find((e) => e.snare && e.at.col === hero.at.col && e.at.row === hero.at.row);
       hero.speed = HERO.speed * (sprinting ? HERO.sprint : 1) * (web?.snare ?? 1);
       if (sprinting) {
@@ -3844,7 +3861,11 @@ export class AtlasScene extends Phaser.Scene {
       if (steering) {
         // Walked by the keys this frame.
       } else if (time < hero.busy) {
-        // Mid-swing: it holds still.
+        // Mid-swing: it holds still, but for a running slash.
+        if (time < this.lunge.until) {
+          this.slide(this.lunge.dx, this.lunge.dy, (STRIKES.slash.lunge * CELL * dt) / (STRIKES.slash.hit * 1000), false);
+          if (time - this.roll.trail > 45) (this.roll.trail = time), this.echo();
+        }
       } else this.advance(hero, dt);
       this.stepped += Math.hypot(hero.s.x - x0, hero.s.y - y0);
       if (this.stepped >= 1.1 * CELL) (this.stepped = 0, play(STEP, 0.6));
@@ -6170,20 +6191,25 @@ export class AtlasScene extends Phaser.Scene {
     return this.walker(t.folk.npc) || t.folk.npc.shop ? this.openMenu(t.folk) : this.talkTo(t.folk);
   }
 
-  /** A swing the way the hero faces: at the monster in reach nearest ahead, else the air. */
+  /** K: the combo's next swing at the monster in reach nearest ahead, else the air; or the move the moment calls for. */
   private attack(time: number): void {
     const hero = this.hero!;
-    if (hero.dead || this.gone || this.menu || this.board || this.talk || this.guarding || !canAct(this.stamina)) return;
-    if (time < hero.busy || time < hero.next) return void (this.queued = "swing");
+    if (hero.dead || this.gone || this.menu || this.board || this.talk || !canAct(this.stamina)) return;
+    if (time < hero.busy || time < hero.next) return void (this.queued = this.guarding ? "bash" : "swing");
     this.queued = false;
-    this.heroSwing(this.aim(this.gear.reach), time);
+    const foe = this.aim(this.gear.reach);
+    const move = strikeFor(this.guarding, this.sprinting, (time - this.roll.until - ROLL.recover) / 1000, time < this.slipUntil || time < (foe?.riposte ?? 0));
+    if (move) this.makeMove(move, foe, time);
+    else this.heroSwing(foe, time);
   }
 
-  /** The monster within `r` tiles nearest ahead of the hero, in a clear line past arm's length. */
-  private aim(r: number): Foe | null {
+  /** The monster within `r` tiles nearest ahead of the hero, in a clear line past arm's length; on a `lunge`, that far on
+   *  and only the way it goes. */
+  private aim(r: number, lunge?: { tiles: number; dx: number; dy: number }): Foe | null {
     const hero = this.hero!;
     const at = { x: hero.s.x + (hero.s.flipX ? -1 : 1), y: hero.s.y };
-    const reach = this.foes.filter((f) => !f.dead && canReach(r, f.stats) && tileDistance(f.at, hero.at) <= r && Math.hypot(f.s.x - hero.s.x, f.s.y - hero.s.y) < (r + 0.5) * CELL && (r === 1 || clearShot(hero.at, f.at, this.blocks)));
+    const far = r + (lunge?.tiles ?? 0);
+    const reach = this.foes.filter((f) => !f.dead && canReach(r, f.stats) && tileDistance(f.at, hero.at) <= far && Math.hypot(f.s.x - hero.s.x, f.s.y - hero.s.y) < (far + 0.5) * CELL && (!lunge || (f.s.x - hero.s.x) * lunge.dx + (f.s.y - hero.s.y) * lunge.dy > 0) && (far === 1 || clearShot(hero.at, f.at, this.blocks)));
     return reach.sort((a, b) => Math.hypot(a.s.x - at.x, a.s.y - at.y) - Math.hypot(b.s.x - at.x, b.s.y - at.y))[0] ?? null;
   }
 
@@ -6191,7 +6217,7 @@ export class AtlasScene extends Phaser.Scene {
   private heroSwing(foe: Foe | null, time: number): void {
     const hero = this.hero!;
     const step = (this.combo = comboStep(this.combo, (time - hero.next) / 1000));
-    this.stamina = spend(this.stamina, swingCost(worn(), remembered(BOUGHT)));
+    this.stamina = spend(this.stamina, swingCost(worn(), owned()));
     this.spentAt = time;
     const anim = step === 2 ? HERO_ART.attack2.key : step === 3 ? "hero_finisher" : HERO_ART.attack.key;
     this.swing(hero, foe, swingWait(step, this.gear.swing), time, anim, true);
@@ -6211,6 +6237,46 @@ export class AtlasScene extends Phaser.Scene {
     });
   }
 
+  /** One of `STRIKES` in place of the combo, which starts over: a running slash goes where the hero ran, at a monster that way. */
+  private makeMove(move: Strike, foe: Foe | null, time: number): void {
+    const hero = this.hero!;
+    const { blow, stamina, hit, wait } = STRIKES[move];
+    if (move === "slash") {
+      let [dx, dy] = this.keyDir();
+      const next = hero.way[0];
+      if (!dx && !dy && next) [dx, dy] = [next.x - hero.s.x, next.y - hero.s.y];
+      if (!dx && !dy) dx = hero.s.flipX ? -1 : 1;
+      foe = this.aim(this.gear.reach, { tiles: STRIKES.slash.lunge, dx, dy });
+      if (foe) [dx, dy] = [foe.s.x - hero.s.x, foe.s.y - hero.s.y];
+      this.lunge = { until: time + hit * 1000, dx, dy };
+    }
+    this.combo = 0;
+    this.stamina = spend(this.stamina, Math.round(swingCost(worn(), owned()) * stamina));
+    this.spentAt = time;
+    hero.way = [];
+    hero.next = time + HERO.every * wait * this.gear.swing * 1000;
+    hero.busy = time + (hit + 0.25) * 1000;
+    if (foe && Math.abs(foe.s.x - hero.s.x) > 4) hero.s.setFlipX(foe.s.x < hero.s.x);
+    // Each sheet's third frame is its blow.
+    const art = { slash: HERO_ART.attack, rise: HERO_ART.attack2, bash: HERO_ART.parry }[move];
+    hero.s.play({ key: `${art.key}_once`, frameRate: 2 / hit });
+    hero.s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => !hero.dead && this.play(hero.s, hero.idle));
+    if (move === "bash") play(GUARD, 0.6);
+    else play(SWING[move === "slash" ? 2 : 0]!, 0.6);
+    if (!foe) return this.toll(time);
+    this.lastHit = foe;
+    this.swingHit = this.time.delayedCall(hit * 1000, () => {
+      this.swingHit = null;
+      const { reach } = this.gear;
+      if (hero.dead || foe.dead || tileDistance(foe.at, hero.at) > reach || Math.hypot(foe.s.x - hero.s.x, foe.s.y - hero.s.y) > (reach + 0.6) * CELL) return;
+      const bash = move === "bash";
+      this.hurt(hero, foe, Math.max(1, Math.round(this.gear.attack * blow)), false, false, bash ? 0 : undefined);
+      if (foe.dead || move === "rise" || BOSSES.has(foe.kind)) return;
+      if (bash) this.flinch(foe, this.time.now, 500, true);
+      this.knockBack(foe, this.time.now);
+    });
+  }
+
   /** L with a blade, after the Souls games' strong attack: a longer swing, the blade wound back before it falls at twice
    *  the weight, breaking a poised wind-up. The hero lunges into it as it lands. Committed once begun. */
   private heavy(time: number): void {
@@ -6220,7 +6286,7 @@ export class AtlasScene extends Phaser.Scene {
     if (time < hero.busy || time < hero.next) return void (this.queued = "strong");
     this.queued = false;
     this.combo = 0;
-    this.stamina = spend(this.stamina, heavyCost(swingCost(worn(), remembered(BOUGHT))));
+    this.stamina = spend(this.stamina, heavyCost(swingCost(worn(), owned())));
     this.spentAt = time;
     const counter = time < this.counterUntil;
     this.counterUntil = 0;

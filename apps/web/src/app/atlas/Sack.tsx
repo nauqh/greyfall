@@ -94,7 +94,7 @@ export function SackPage({ sack, area, onWear }: { sack: SackView; area: AreaId;
   const gear = (["weapon", "armour", "oil"] as const).map((k) => [k, sack.items.find((s) => s.slot === k && s.worn)] as const);
   const slot = (kind: keyof typeof SLOT_WORD, s: SackView["items"][number] | undefined, key: string) => (
     <figure key={key} className="sackGear" data-match={good?.slot === kind && (kind !== "charm" || (good.worn ? good === s : !s))}>
-      <span className="sackIcon" title={s?.label ?? "Empty"}>
+      <span className="sackIcon" title={s?.title ?? s?.label ?? "Empty"}>
         {s ? <ItemIcon icon={s.icon} size={48} /> : <span className="slotEtching"><ItemIcon icon={SLOT_ICON[kind]} size={36} /></span>}
       </span>
       <figcaption>{SLOT_WORD[kind]}</figcaption>
@@ -120,7 +120,7 @@ export function SackPage({ sack, area, onWear }: { sack: SackView; area: AreaId;
         {s.count !== undefined && <b className="sackCount">{s.count}</b>}
         {s.worn && <b className="sackWorn">E</b>}
       </span>
-      <b>{s.label}</b>
+      <b>{s.title ?? s.label}</b>
       <small>{s.gives}</small>
     </button>
   );
@@ -154,7 +154,7 @@ export function SackPage({ sack, area, onWear }: { sack: SackView; area: AreaId;
               <span className="sackLook">
                 <ItemIcon icon={good.icon} size={72} />
               </span>
-              <b>{good.label}</b>
+              <b>{good.title ?? good.label}</b>
               <small>{good.gives}</small>
               {good.slot && (
                 <em className="sackSlot">

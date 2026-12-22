@@ -175,3 +175,24 @@ one, and the boss stagger was counted but never shown.
 - Driven in the running game with set-up foes, not yet played through. The
   numbers to retune first are `SLIP.window` and the critical's 2.5x, which
   shortens boss fights for whoever earns staggers.
+
+## K's other blows (GRE-241)
+
+Dec 22, 2026. The Warrior had one answer on K whatever was going on. Three
+moves join it with no new button, cooldown or meter: `strikeFor` picks by the
+moment, `STRIKES` holds the numbers.
+
+| K | Move | Numbers |
+| --- | --- | --- |
+| At a sprint | Running slash: lunges 1.2 tiles at what is ahead, throws it back | 1.2x a swing, 1.2x its stamina |
+| Within 0.3 s of a roll's end | Rising cut: quick, lands in 0.12 s | A plain swing's |
+| Shield up | Shield bash: shoves, breaks any wind-up but a boss's | 0.3x, 1.2x the stamina, nothing toward a stagger |
+
+- With a foe open to a riposte or a slip's blow, K behind the shield is a
+  full swing, so a bash never wastes the opening.
+- The sheets draw only a sword and shield: down cut, up cut, shield thrown
+  out. So no move by weapon, and the Bearded Axe, Rampart Bill and Horned
+  Maul are shown as the Garrison Broadsword, Rampart Longsword and Horned
+  Greatsword (`titleOf`), numbers unchanged. Their keys stay, for saves.
+- Driven in the running game against a set-up foe, not played through. The
+  numbers to retune first are the bash's 1.2x stamina and `rise.after`.
