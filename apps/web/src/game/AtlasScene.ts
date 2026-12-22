@@ -306,6 +306,8 @@ export interface AtlasHooks {
   carry?: { hp: number; flasks: number; band: number[] };
   /** Dev mode: the tools, on the dev route only. */
   dev?: boolean;
+  /** Dev mode: the free camera was on when the last area was left, so this one opens in it too. */
+  free?: boolean;
   /** Asks the page to travel through an exit to another area. */
   onExit?: (exit: Departure) => void;
   /** Asks the page to show an area's card, or with null (a click on no land) to close it. */
@@ -1757,6 +1759,7 @@ export class AtlasScene extends Phaser.Scene {
       for (const [n, w] of this.folkHere()) this.addFolk(n, w);
       this.input.keyboard?.on("keydown-E", (e: KeyboardEvent) => this.interact(e.repeat));
       this.setFree(false, this.hero!.at, true);
+      if (this.hooks.free) this.setFree(true);
       if (this.hooks.arrive === "fall") {
         // Dropped in: the hero comes down onto the spot and lands with a jolt.
         const s = this.hero!.s;
@@ -1777,7 +1780,7 @@ export class AtlasScene extends Phaser.Scene {
       },
       travel: (to, from, arrive) => {
         const carry = arrive === "rest" || !this.hero ? undefined : { hp: this.hero.hp, flasks: this.flasks, band: this.band.map((c) => (c.dead ? 0 : c.hp)) };
-        this.scene.restart({ ...this.hooks, area: to, from, arrive, carry });
+        this.scene.restart({ ...this.hooks, area: to, from, arrive, carry, free: this.free });
       },
       warm: (to) => void areaMap(to),
       freeCamera: (on) => this.setFree(on),
