@@ -5344,11 +5344,24 @@ function saltreach(): AreaMap {
   who("pawn", 66, 10, { ...yellow, act: "meat", to: { col: 77, row: 15 } });
   who("pawn", 81, 16, { ...yellow, act: "gold", to: { col: 87, row: 15 } });
 
-  // The Fish Market: on the platform nearest the landing, the boats in against its edge to sell, the catch on display.
-  prop("fishHut", 66, 7);
-  for (const [c, r] of [[62, 9], [65, 10], [68, 10], [70, 9]] as const) prop("meat", c, r);
-  crowd(t, rng, "pawn", { col: 66, row: 9 }, 3, 2, { ...yellow, act: "knife" });
-  for (const [c, r] of [[60, 5], [72, 5]] as const) prop("boat", c, r, { flip: c > 66 });
+  // The Fish Market: two boat berths, with the fish house between them and the through road behind.
+  t.ground("saltreach", 60, 4, 13, 7);
+  stamp(t, [
+    "wwww~~~wwwwww",
+    "w~~ww~~~ww~~w",
+    "~~~ww~~~ww~~~",
+    "~~~ww~~~ww~~~",
+    "w~~~~~~~~~~~w",
+    "~~~~~~~~~~~~w",
+    "~~~~~~~www~~~",
+  ], 60, 4);
+  prop("fishHut", 66, 6, { fixed: true });
+  prop("dryingRack", 70, 7, { fixed: true });
+  for (const c of [63, 68]) prop("boat", c, 6, { fixed: true, flip: c > 66 });
+  for (const [c, r] of [[62, 7], [66, 9], [69, 8]] as const) {
+    prop("meat", c, r, { fixed: true });
+    who("pawn", c - 1, r, { ...yellow, act: "knife" });
+  }
 
   // The Saltworks: two fenced salt pans, each a shallow pond of seawater left to dry, fuel stacked for boiling,
   // the salt carried to the landing.
@@ -5362,43 +5375,116 @@ function saltreach(): AreaMap {
   for (const [c, r] of [[65, 28], [71, 28]] as const) who("pawn", c + 4, r + 2, { ...yellow, act: "fetch", to: { col: c, row: r } });
   who("pawn", 64, 29, { ...yellow, act: "wood", to: { col: 67, row: 28 } });
 
-  // The Net Lofts: the boatwrights' platform, where every walk crosses: a hull on the slip, timber, tools.
-  prop("house3", 52, 15, yellow);
-  for (const [c, r, art] of [[49, 17, "woodPile"], [55, 18, "tools"]] as const) prop(art, c, r);
-  prop("boat", 57, 16, {});
-  who("pawn", 54, 17, { ...yellow, act: "hammer" });
+  // The Net Lofts: keep the crossroad below the timber shelf and the slip open to the south.
+  t.ground("saltreach", 47, 10, 12, 10);
+  stamp(t, [
+    "ww###wwwwwww",
+    "w#####wwwwww",
+    "w######www~~",
+    "~~#####~~~~~",
+    "~<#####>~~~~",
+    "~~~###~~~~~~",
+    "~~~~~~~~~~~~",
+    "~~~~~~~~~ww~",
+    "w~~~~~~~~ww~",
+    "ww~~~ww~~ww~",
+  ], 47, 10);
+  prop("house3", 50, 12, { ...yellow, fixed: true });
+  prop("logPile", 52, 13, { fixed: true });
+  prop("tools", 54, 18, { fixed: true });
+  prop("boat", 56.5, 18, { fixed: true });
+  who("pawn", 55, 18, { ...yellow, act: "hammer" });
   who("pawn", 58, 18, { ...yellow, act: "hammer", flip: true });
   // Timber off the Harbour's carts, carried in from the landing.
-  who("pawn", 76, 17, { ...yellow, act: "wood", to: { col: 50, row: 17 } });
+  who("pawn", 76, 17, { ...yellow, act: "wood", to: { col: 51, row: 13 } });
 
   // Netmakers' Village: the fishers' homes crowded round the fire at the heart of the town, the day's catch drying.
-  for (const [c, r, art] of [[42, 30, "house1"], [48, 29, "house2"], [52, 32, "house3"], [42, 35, "house2"], [50, 35, "house1"]] as const) prop(art, c, r, yellow);
-  t.fires.push({ col: 46, row: 33 });
-  for (const [c, r] of [[44, 31], [49, 32]] as const) prop("meat", c, r);
+  t.ground("saltreach", 38, 25, 16, 12);
+  stamp(t, [
+    "wwww###ww~~~wwww",
+    "ww#######~~wwwww",
+    "ww#######~~wwwww",
+    "w~#######~~~wwww",
+    "~~######~~~~~~~w",
+    "~<######>~~~~~~~",
+    "~~~##~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~w",
+    "w~~~~~~~~~~~~~~~",
+    "ww~~~~~~~~~~~~~~",
+    "ww~~~~~~~~~~~~~w",
+    "ww~~~~~~ww~~~~~w",
+  ], 38, 25);
+  t.pond(46, 37, 3, 1);
+  for (const [c, r, art] of [[41, 27, "house1"], [44, 27, "house2"], [50, 30, "house3"], [41, 35, "house2"], [50, 35, "house1"]] as const) prop(art, c, r, { ...yellow, fixed: true });
+  t.fires.push({ col: 44, row: 33 });
+  prop("dryingRack", 52, 33, { fixed: true });
+  for (const [c, r] of [[40, 32], [49, 32]] as const) prop("meat", c, r);
   crowd(t, rng, "pawn", { col: 46, row: 32 }, 4, 3, { ...yellow, act: "knife" });
-  who("monk", 44, 33, yellow);
+  who("monk", 45, 33, yellow);
   // The catch carried from the village to the market, and back for more.
-  who("pawn", 48, 30, { ...yellow, act: "meat", to: { col: 64, row: 11 } });
-  for (const [c, r] of [[38, 33], [54, 30]] as const) prop("boat", c, r, { flip: c > 46 });
+  who("pawn", 48, 30, { ...yellow, act: "meat", to: { col: 62, row: 9 } });
+  prop("boat", 47, 37, { fixed: true });
+  prop("boat", 54, 30, { flip: true });
 
-  // Gull Rock: the militia's watch over the cove, the one walk to it running off its west side.
-  prop("watchtower", 30, 18);
-  who("archer", 28, 21, { ...yellow, to: { col: 32, row: 21 } });
-  prop("bones", 33, 20);
+  // Gull Rock: the patrol takes the upper path between the walks. The cove road skirts its foot.
+  t.ground("saltreach", 25, 12, 12, 10);
+  stamp(t, [
+    "wwwww###wwww",
+    "wwww##^^^www",
+    "www##^^^^^ww",
+    "ww####^^^^ww",
+    "w####[^^^#ww",
+    "~~~#######~~",
+    "~~<#######>~",
+    "~~~######~~~",
+    "~~~~~~~~~~~~",
+    "~~~~~~~~~~~w",
+  ], 25, 12);
+  prop("watchtower", 32, 14, { fixed: true });
+  prop("cannon", 28, 16, { flip: true, fixed: true });
+  who("archer", 28, 18, { ...yellow, to: { col: 34, row: 18 } });
+  prop("bones", 33, 21);
 
   // Pirate Cove: the pirates' shacks, their tower standing in the water, their stolen haul and the boats they took it in.
   prop("pirateTowerWater", 4, 34);
-  for (const [c, r] of [[8, 26], [12, 26]] as const) prop("house1", c, r, { color: "black" });
-  for (const [c, r] of [[9, 30], [13, 29]] as const) prop("goldStone", c, r);
-  crowd(t, rng, "thief", { col: 10, row: 29 }, 3, 2);
-  for (const [c, r] of [[3, 27], [6, 33]] as const) prop("boat", c, r, {});
+  t.ground("saltreach", 4, 21, 14, 13);
+  stamp(t, [
+    "wwww###wwwwwww",
+    "www######wwwww",
+    "ww########ww~~",
+    "w~~######~~~~~",
+    "w~<######>~~~~",
+    "w~~#####~~~~~~",
+    "w~~~##~~~~~~~~",
+    "w~~~~~~~~~~~~w",
+    "w~~~~~~~~~~~ww",
+    "w~~~~ww~~~~~ww",
+    "w~~~~www~~~~~w",
+    "ww~~wwwww~~~ww",
+    "wwwwwwwww~~www",
+  ], 4, 21);
+  const black = { color: "black", fixed: true } as const;
+  prop("house3", 9, 23, black);
+  prop("house1", 13, 28, black);
+  prop("goldStone", 11, 24, { fixed: true });
+  prop("goldStone", 14, 31, { fixed: true });
+  who("thief", 11, 25, { to: { col: 7, row: 25 } });
+  who("thief", 12, 30, { to: { col: 15, row: 27 } });
+  who("thief", 7, 29, { to: { col: 5, row: 27 } });
+  prop("boat", 3, 27, { fixed: true });
+  prop("boat", 10, 31, { fixed: true, flip: true });
 
   // Lighthouse Rock: the light on its crag at the town's north-west corner, warning ships off the pirates' water.
   prop("tower", 12, 7, yellow);
   t.fires.push({ col: 14, row: 10 });
   who("monk", 10, 11, yellow);
   // Wood for the light, up from the rock's foot.
-  who("pawn", 17, 14, { ...yellow, act: "wood", to: { col: 13, row: 10 } });
+  t.ground("saltreach", 16, 15, 4, 4);
+  stamp(t, ["~~~~", "~~~~", "w~~~", "w~~w"], 16, 15);
+  prop("boat", 16, 18, { fixed: true });
+  prop("logPile", 19, 16, { fixed: true });
+  prop("woodPile", 10, 12, { fixed: true });
+  who("pawn", 18, 17, { ...yellow, act: "wood", to: { col: 13, row: 10 } });
 
   // The Militia Fort: the barracks on the piled rock, its guns turned west to the cove, the garrison drilling.
   prop("barracks", 23, 40, { ...yellow, fixed: true });
@@ -5410,11 +5496,24 @@ function saltreach(): AreaMap {
   // Sunhold's sergeant drills them on the clock, facing the cove.
   for (const c of [18, 21, 24]) who("lancer", c, 47, { ...yellow, act: "drill", to: { col: c, row: 46 }, flip: true });
 
-  // Smugglers' Steps: a low landing under the village, no way on but the water: crates, a lookout, a boat waiting.
-  for (const [c, r] of [[37, 48], [39, 50]] as const) prop("woodPile", c, r);
-  prop("goldStone", 43, 50);
-  who("thief", 41, 48, { to: { col: 43, row: 48 } });
-  prop("boat", 34, 50, {});
+  // Smugglers' Steps: come in above the boat, then double back under the lookout to reach the haul.
+  t.ground("saltreach", 36, 45, 13, 10);
+  stamp(t, [
+    "wwwww~~~~~~ww",
+    "wwwww###>~~ww",
+    "www~~###~~~ww",
+    "ww~~<#######w",
+    "w~~~~######ww",
+    "~~~~~~##wwwww",
+    "~~~ww~~~~~~ww",
+    "w~~~~~~~~~~~w",
+    "wwwww~~~~~~~w",
+    "wwwwwwww~~~ww",
+  ], 36, 45);
+  for (const [c, r] of [[37, 50], [45, 53]] as const) prop("woodPile", c, r, { fixed: true });
+  prop("goldStone", 46, 52, { fixed: true });
+  who("thief", 41, 48, { to: { col: 46, row: 48 } });
+  prop("boat", 35, 50, { fixed: true });
 
   // The Shingle Spit: the way out to the Fen, a militia post at its root, lizards coming up off the causeway.
   prop("watchtower", 54, 46);
@@ -5444,14 +5543,14 @@ function saltreach(): AreaMap {
     { name: "Old Bridge Landing", at: { col: 80, row: 19 }, levels: [1], palette: [3], dress: "harbour", decor: 2 },
     { name: "The Fish Market", at: { col: 66, row: 4 }, levels: [1], palette: [3], dress: "saltreach", decor: 2 },
     { name: "The Saltworks", at: { col: 68, row: 31 }, levels: [1], palette: [3], dress: "harbour", decor: 1.5 },
-    { name: "The Net Lofts", at: { col: 52, row: 12 }, levels: [1], palette: [3], dress: "harbour", decor: 2 },
-    { name: "Netmakers' Village", at: { col: 46, row: 38 }, levels: [1], palette: [3], dress: "harbour", decor: 2 },
-    { name: "Gull Rock", at: { col: 30, row: 24 }, levels: [1], palette: [3], dress: "saltreach", decor: 2.5 },
-    { name: "Pirate Cove", at: { col: 10, row: 33 }, levels: [1], palette: [4], dress: "saltreach", decor: 2 },
+    { name: "The Net Lofts", at: { col: 52, row: 12 }, levels: [1, 2], palette: [3], dress: "harbour", decor: 2 },
+    { name: "Netmakers' Village", at: { col: 45, row: 31 }, levels: [1, 2], palette: [3], dress: "harbour", decor: 2 },
+    { name: "Gull Rock", at: { col: 30, row: 18 }, levels: [1, 2, 3], palette: [3], dress: "saltreach", decor: 2.5 },
+    { name: "Pirate Cove", at: { col: 10, row: 27 }, levels: [1, 2], palette: [4], dress: "saltreach", decor: 2 },
     { name: "Lighthouse Rock", at: { col: 12, row: 15 }, levels: [1, 2, 3], palette: [3], dress: "crags", decor: 2 },
     { name: "The Militia Fort", at: { col: 22, row: 48 }, levels: [1, 2, 3], palette: [3], dress: "harbour", decor: 1.5 },
-    { name: "Smugglers' Steps", at: { col: 40, row: 52 }, levels: [1], palette: [4], dress: "saltreach", decor: 2 },
-    { name: "The Shingle Spit", at: { col: 58, row: 52 }, levels: [1], palette: [3], dress: "saltreach", decor: 2.5 },
+    { name: "Smugglers' Steps", at: { col: 42, row: 50 }, levels: [1, 2], palette: [4], dress: "saltreach", decor: 2 },
+    { name: "The Shingle Spit", at: { col: 59, row: 46 }, levels: [1], palette: [3], dress: "saltreach", decor: 2.5 },
     { name: "The Eel Pens", at: { col: 78, row: 44 }, levels: [1], palette: [3], dress: "fen", decor: 2 },
   ];
   const tier = t.finish({}, [{ col: 86, row: 14 }]);
