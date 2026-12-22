@@ -8,7 +8,7 @@ Greets you: *"Mind the sparks, love."* Walked away from: *"Come back with gold, 
 
 As Lanternport's standing rises, greets you instead: Known *"Back already? Let's see what you've done to it."* Trusted *"I've heard about you up in the Ward. Come in, love."* Honoured *"I put some good iron aside for you. I'll let you have it cheap."*
 
-Sells, cheaper by Lanternport's standing: Brenna's Edge; Keener Edge (once the Stone Warden falls); Grey-Iron Edge (once the Ember Bull falls); Banded Shield; Watch Hanger; Quilted Jack; Rampart Bill (once the Rampart Boar falls); Bearded Axe and Keeper's Mail (once the Stone Warden falls); Ansel's Edge (once **anselAhead**); Digger's Torch (once **warlordDead**); Pitch Oil.
+Sells, cheaper by Lanternport's standing: Brenna's Edge; Keener Edge (once the Stone Warden falls); Grey-Iron Edge (once the Ember Bull falls); Banded Shield; Watch Hanger; Quilted Jack; Rampart Longsword (once the Rampart Boar falls); Garrison Broadsword and Keeper's Mail (once the Stone Warden falls); Ansel's Edge (once **anselAhead**); Digger's Torch (once **warlordDead**); Pitch Oil.
 
 ### Home: The Chapel Ward, the Forge Yard (73, 29)
 
