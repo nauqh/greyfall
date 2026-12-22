@@ -6,7 +6,7 @@ import { AREAS, cavernDepth, EPILOGUE, GIFTS, NO_LEVELS, heading, heroLevel, tas
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
-import type { AtlasApi, AtlasHooks, BandView, BoardView, Departure, DevState, MenuView, SackView, Say, Vitals } from "../../game/AtlasScene";
+import type { AtlasApi, AtlasHooks, BandView, BoardView, BossView, Departure, DevState, MenuView, SackView, Say, Vitals } from "../../game/AtlasScene";
 import { Veil, useVeilExit } from "../../game/Veil";
 import { foldDone } from "../Fold";
 import { sackItem } from "../../game/goods";
@@ -96,7 +96,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   const [flasks, setFlasks] = useState<number | null>(null);
   const [vitals, setVitals] = useState<Vitals | null>(null);
   const [gold, setGold] = useState<number | null>(null);
-  const [boss, setBoss] = useState<{ name: string; hp: number; max: number } | null>(null);
+  const [boss, setBoss] = useState<BossView | null>(null);
   const [band, setBand] = useState<BandView | null>(null);
   const [menu, setMenu] = useState<MenuView | null>(null);
   const [board, setBoard] = useState<BoardView | null>(null);
@@ -700,6 +700,12 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
                 <i style={{ width: `${(100 * boss.hp) / boss.max}%` }} />
                 <span style={{ width: `${(100 * boss.hp) / boss.max}%` }} />
               </span>
+              {boss.stagger !== undefined && (
+                // Fills with the captain's blows, after Sekiro's posture; full while the boss reels.
+                <span className={boss.stagger === 1 ? "vitalBar stagger full" : "vitalBar stagger"}>
+                  <span style={{ width: `${100 * boss.stagger}%` }} />
+                </span>
+              )}
             </div>
           )}
           {vitals && note && (

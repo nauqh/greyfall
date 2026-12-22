@@ -31,8 +31,8 @@ inside the area map.
 | W A S D or the arrows | Walk the way they point, diagonals too, sliding along walls; in a merchant's menu, W and S move the pick |
 | K | Attack the way the hero faces: the monster in reach nearest ahead. An Archer draws while it is held; a press made mid-swing is kept |
 | O | Parry, then guard while held (Warrior, Lancer), after Sekiro. The press throws the shield out as a gold glint flashes on a blade, through to its strike (0.12 to 0.22 s, by monster; a lizard's frill and an imp's breath cannot be caught). A blade landing then does nothing, breaks its swing and leaves it open 1.4 s, its next hit from you taken 2.5 times over (a riposte). A boss's blow from the front (a bite, a swat, a bash) is caught too: no riposte, but two blows toward its stagger. Missiles are not caught. A press within 0.5 s of the last opens no window. Held, the guard: walk at your pace behind the shield, turned to the nearest monster, stamina coming back at a third the speed; a blow from the front lets a fifth through and costs 1.2 stamina a point of it. Space rolls straight out of it |
-| L | Strong attack (Warrior, Lancer), after the Souls games' heavy: a longer swing at twice a swing's weight, with a longer recovery, committed once begun, for 1.6 times a swing's stamina. A blow taken while it winds up does not stop it. It breaks any wind-up, a gnoll's or a lizard's too, and knocks back; on a boss it breaks nothing but counts two blows toward its stagger |
-| Space (tap) | Roll the way you walk, or backstep standing still: nothing lands during it, costs stamina |
+| L | Strong attack (Warrior, Lancer), after the Souls games' heavy: a longer swing at twice a swing's weight, with a longer recovery, committed once begun, for 1.6 times a swing's stamina. A blow taken while it winds up does not stop it. It breaks any wind-up, a gnoll's or a lizard's too, and knocks back; on a boss it breaks nothing but counts two blows toward its stagger. Pressed within 0.8 s of a blow held on the shield it is a guard counter, after Elden Ring: it lands in half the time and counts three blows toward a stagger. The shield is down until it lands |
+| Space (tap) | Roll the way you walk, or backstep standing still: nothing lands during it, costs stamina. Pressed within 0.2 s of a blow landing, or with a missile, a charge or a wave passing through it, the blow is evaded: the stamina comes back and your next hit within 2 s lands 1.5 times over. Every class has it |
 | Space (hold, moving) | Sprint, draining stamina |
 | E | Interact: talk and turn the page, light or rest at a bonfire, traverse the clouds at a way out (or ride the lift, or drop) |
 | R | Burn an ember |
@@ -46,6 +46,10 @@ presses the keys above (`apps/web/src/game/pad.ts`), so the on-screen hints
 still name keys. B and the d-pad change under a menu: a talk, a bonfire, a
 merchant, the notice board, the pause screen or the task log. The sack sits
 beside play, so B still rolls there.
+
+A boss struck often enough staggers (`BossKit.stagger`): it stands open 2 s and your
+first hit on it lands 2.5 times over. The thin gold bar under its health shows how
+near that is.
 
 | Pad | In play | Under a menu |
 | --- | --- | --- |

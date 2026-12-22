@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { AREA_WEIGHT, weighed, BOSS_KITS, bossAim, vary, CLASSES, FOES, GIFTS, HERO, LENT, ITEMS, LOOT, lootDrop, NPCS, LEVEL_UP, NO_LEVELS, SOFT_CAP, savedLevels, heroLevel, swingWait, HEAVY, canHeavy, heavyBlow, heavyCost, heavyWait, drawn, drawnBlow, type Levels, kit, levelXp, xpLevel, xpAt, killXp, onOffer, NOTHING_WORN, toggleWorn, wearIfFree, WEIGHT, STAMINA, swingCost, PARRY, parries, PACE, breaksWindup, block, canAct, recover, spend, clearLine, clearShot, comboStep, drink, findPath, canReach, foeIntent, routeToward, smoothPath, struck, throughGuard, useIsland } from "../src/index.ts";
+import { AREA_WEIGHT, weighed, BOSS_KITS, bossAim, vary, CLASSES, FOES, GIFTS, HERO, LENT, ITEMS, LOOT, lootDrop, NPCS, LEVEL_UP, NO_LEVELS, SOFT_CAP, savedLevels, heroLevel, swingWait, HEAVY, canHeavy, heavyBlow, heavyCost, heavyWait, drawn, drawnBlow, type Levels, kit, levelXp, xpLevel, xpAt, killXp, onOffer, NOTHING_WORN, toggleWorn, wearIfFree, WEIGHT, STAMINA, swingCost, PARRY, parries, SLIP, slips, COUNTER, PACE, breaksWindup, block, canAct, recover, spend, clearLine, clearShot, comboStep, drink, findPath, canReach, foeIntent, routeToward, smoothPath, struck, throughGuard, useIsland } from "../src/index.ts";
 
 const goblin = FOES.torch!;
 const home = { col: 10, row: 10 };
@@ -109,6 +109,20 @@ describe("stamina", () => {
     expect(swingCost("warrior")).toBe(STAMINA.swing);
     expect(swingCost("archer")).toBe(STAMINA.swing);
     expect(swingCost("monk")).toBe(STAMINA.swing);
+  });
+
+  it("is slipped only by a roll pressed as it lands", () => {
+    expect(slips(0)).toBe(true);
+    expect(slips(SLIP.window)).toBe(true);
+    expect(slips(SLIP.window + 0.01)).toBe(false);
+    expect(slips(-0.01)).toBe(false);
+  });
+
+  it("pays a parry better than a slip, and a guard counter better than a strong attack", () => {
+    expect(SLIP.blow).toBeGreaterThan(1);
+    expect(SLIP.blow).toBeLessThan(PARRY.riposte);
+    expect(COUNTER.hit).toBeLessThan(HEAVY.hit);
+    expect(COUNTER.stagger).toBeGreaterThan(HEAVY.stagger);
   });
 
   it("catches a blow only inside the parry's window", () => {

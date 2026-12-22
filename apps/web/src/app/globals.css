@@ -2200,6 +2200,18 @@ textarea {
 	height: 10px;
 }
 
+.bossBar .vitalBar.stagger {
+	height: 6px;
+}
+
+.vitalBar.stagger > span {
+	background: linear-gradient(#e6c46a, #a87a26);
+}
+
+.vitalBar.stagger.full > span {
+	background: #fff0b0;
+}
+
 /* Gold carried where Dark Souls keeps its souls: a dark plate, bottom right. */
 .purse {
 	position: absolute;

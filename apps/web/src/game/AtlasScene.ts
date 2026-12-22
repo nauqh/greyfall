@@ -78,6 +78,9 @@ import {
   mayEngage,
   STAMINA,
   PARRY,
+  SLIP,
+  slips,
+  COUNTER,
   parries,
   block,
   canAct,
@@ -335,7 +338,7 @@ export interface AtlasHooks {
   /** The band: its order, and each companion's health, 0 for one fallen. */
   onBand?: (band: BandView) => void;
   /** A boss in the fight, by name, its health for the bar; null once there is none. */
-  onBoss?: (boss: { name: string; hp: number; max: number } | null) => void;
+  onBoss?: (boss: BossView | null) => void;
   /** The Grey Warlord has fallen: the epilogue, once the body is down and the banner read. */
   onEnding?: () => void;
   /** Rested at a bonfire, in place: the page sits the captain at it. */
@@ -433,6 +436,14 @@ export interface MenuView {
   shop?: boolean;
   /** The captain's trade goods this merchant buys, opened from Sell: the goods' cards, priced as an offer. */
   sell?: boolean;
+}
+
+export interface BossView {
+  name: string;
+  hp: number;
+  max: number;
+  /** How near it is to a stagger, 0 to 1, for a boss that can be staggered. */
+  stagger?: number;
 }
 
 export interface Vitals {
@@ -1260,7 +1271,11 @@ export class AtlasScene extends Phaser.Scene {
   /** When Space went down, -1 when it is up: a tap rolls, a hold sprints. */
   private spaceAt = -1;
   /** A roll under way: until when it moves, until when nothing can hurt, which way, how fast, and when it last left an echo. */
-  private roll = { until: 0, safe: 0, dx: 0, dy: 0, speed: 0, trail: 0, back: false };
+  private roll = { until: 0, safe: 0, dx: 0, dy: 0, speed: 0, trail: 0, back: false, slipped: false };
+  /** Until when a blow slipped makes the next one land harder. */
+  private slipUntil = 0;
+  /** Until when a blow held on the shield can be answered with a guard counter. */
+  private counterUntil = 0;
   /** A guard broken by a blow it could not pay for holds nothing up until then. */
   private guardBroken = 0;
   /** When O last threw the shield out into a parry, and when it was last pressed at all. */
@@ -1445,7 +1460,8 @@ export class AtlasScene extends Phaser.Scene {
     this.queued = false;
     this.spentAt = -1e9;
     this.spaceAt = -1;
-    this.roll = { until: 0, safe: 0, dx: 0, dy: 0, speed: 0, trail: 0, back: false };
+    this.roll = { until: 0, safe: 0, dx: 0, dy: 0, speed: 0, trail: 0, back: false, slipped: false };
+    this.slipUntil = this.counterUntil = 0;
     this.guardBroken = 0;
     this.parryAt = this.pressAt = -1e9;
     this.armoured = 0;
@@ -2637,11 +2653,12 @@ export class AtlasScene extends Phaser.Scene {
   }
 
   /** A blow landing: the target's flash and the number off it; a guarding hero takes little from the front. */
-  private hurt(from: Body, to: Body, attack: number, open = false, heavy = false): void {
+  private hurt(from: Body, to: Body, attack: number, open = false, heavy = false, pressure: number = heavy ? HEAVY.stagger : 1): void {
     const now = this.time.now;
     if (this.crossingFog && (to === this.hero || this.band.includes(to as Companion))) return;
     // Mid-roll nothing lands, as in Dark Souls.
-    if (to === this.hero && (now < this.roll.safe || this.devGod)) return;
+    if (to === this.hero && now < this.roll.safe) return void (!open && this.slip(now));
+    if (to === this.hero && this.devGod) return;
     let blocked = !open && to === this.hero && this.guarding && this.facing(to, from);
     if (blocked) {
       const b = block(this.stamina, attack, this.gear.block);
@@ -2654,7 +2671,7 @@ export class AtlasScene extends Phaser.Scene {
         to.busy = Math.max(to.busy, now + 900);
         play(GUARD_BREAK, 0.6);
         this.float(to.s.x, to.s.y - to.lift - 40, "Guard broken", "#fdfaf0");
-      }
+      } else this.counterUntil = now + COUNTER.open * 1000;
     }
     const foe = this.foes.includes(to as Foe) ? (to as Foe) : undefined;
     const kit = foe && BOSS_KITS[foe.kind];
@@ -2683,12 +2700,16 @@ export class AtlasScene extends Phaser.Scene {
       this.float(to.s.x, to.s.y - to.lift - 40, "Shelled", "#9cc0b0");
       return;
     }
-    const riposte = from === this.hero && !!foe && now < (foe.riposte ?? 0);
-    if (riposte) (foe!.riposte = 0), this.float(to.s.x, to.s.y - to.lift - 70, "Riposte", "#ffe080");
+    // A burn spends neither opening: both are for the next blow struck.
+    const riposte = from === this.hero && !!foe && !open && now < (foe.riposte ?? 0);
+    const slipped = from === this.hero && !!foe && !open && !riposte && now < this.slipUntil;
+    if (riposte) (foe!.riposte = 0), this.float(to.s.x, to.s.y - to.lift - 70, now < (foe!.reeling ?? 0) ? "Critical" : "Riposte", "#ffe080");
+    if (slipped) (this.slipUntil = 0), this.float(to.s.x, to.s.y - to.lift - 70, "Punished", "#ffe080");
     const bane = from === this.hero && foe && !open ? baneOf(worn(), remembered(BOUGHT)) : undefined;
     const oiled = !!foe && bites(bane, foe.kind);
     if (oiled) attack = Math.round(attack * (1 + bane!.share));
-    const whole = blocked ? throughGuard(attack) : riposte ? Math.round(attack * PARRY.riposte) : attack;
+    if (riposte || slipped) attack = Math.round(attack * (riposte ? PARRY.riposte : SLIP.blow));
+    const whole = blocked ? throughGuard(attack) : attack;
     const bite = foe?.stats.hide !== undefined && !heavy && !open ? foe.stats.hide : 1;
     const dealt = stone * bite < 1 ? Math.max(1, Math.round(whole * stone * bite)) : whole;
     if (bite < 1) this.float(to.s.x, to.s.y - to.lift - 70, "Glanced off", "#c8c2b8");
@@ -2707,7 +2728,7 @@ export class AtlasScene extends Phaser.Scene {
       const ink = blocked ? 0x9cc4e8 : to === this.hero ? 0xff8a7a : 0xffe080;
       const x = to.s.x - away * 0.2 * CELL, y = to.s.y - to.lift * 0.5;
       if (boss) {
-        const hit = blocked ? "guard" : stone < 1 ? "glance" : heavy || riposte ? "heavy" : "hit";
+        const hit = blocked ? "guard" : stone < 1 ? "glance" : heavy || riposte || slipped ? "heavy" : "hit";
         contact(this, x, y, blocked || stone < 1 ? 0x9cc4e8 : TURN[boss.kind]?.colour ?? ink, hit, away);
       }
       this.sparks(x, y, away, boss ? 3 : heavy ? 10 : 6, ink);
@@ -2723,7 +2744,7 @@ export class AtlasScene extends Phaser.Scene {
       this.play(to.s, to.idle);
     }
     // Burns count for no stagger: it is earned blade in hand.
-    if (to.hp > 0 && !open && kit?.stagger && this.isBoss(foe!)) for (let i = heavy ? HEAVY.stagger : 1; i > 0; i--) if ((this.reel(foe!, kit.stagger, now), !foe!.hits)) break;
+    if (to.hp > 0 && !open && kit?.stagger && this.isBoss(foe!)) for (let i = pressure; i > 0; i--) if ((this.reel(foe!, kit.stagger, now), !foe!.hits)) break;
     if (to.hp === 0) this.fall(to, from);
     else if (this.band.includes(to as Companion)) this.emitBand();
     // A burn hurts, but breaks no wind-up: else a monster stood in fire could never strike.
@@ -3815,15 +3836,40 @@ export class AtlasScene extends Phaser.Scene {
     const len = Math.hypot(dx, dy);
     const { tiles } = back ? ROLL.back : ROLL;
     const ms = (back ? ROLL.back : ROLL).ms * (1 + this.gear.weight * WEIGHT.roll);
+    const slipped = this.foes.some((f) => this.landing(f, time));
     this.stamina = spend(this.stamina, this.gear.roll);
     play(DASH, 0.5);
     this.spentAt = time;
     this.queued = false;
     this.drawAt = -1;
-    this.roll = { until: time + ms, safe: time + Math.min(ms, ROLL.safe), dx: dx / len, dy: dy / len, speed: (tiles * CELL) / (ms / 1000), trail: 0, back };
+    this.roll = { until: time + ms, safe: time + Math.min(ms, ROLL.safe), dx: dx / len, dy: dy / len, speed: (tiles * CELL) / (ms / 1000), trail: 0, back, slipped: false };
     Object.assign(hero, { way: [], busy: time + ms + ROLL.recover });
     if (!back) hero.s.setFlipX(dx < 0);
     this.play(hero.s, hero.move ?? hero.idle);
+    if (slipped) this.slip(time);
+  }
+
+  /** Whether `f`'s blow is about to land where the hero stands. A missile, a charge or a wave reaches the hero later, so
+   *  it is slipped in `hurt`, passing through the roll. */
+  private landing(f: Foe, time: number): boolean {
+    const w = f.windup;
+    const hero = this.hero!;
+    if (f.dead || !w || !slips((w.at - time) / 1000)) return false;
+    if (!w.move) return w.mark === hero && !MISSILE[f.kind] && this.inReach(f, hero);
+    const move = BOSS_KITS[f.kind]!.moves[w.move]!;
+    return move.damage > 0 && !move.burn && move.shape !== "line" && move.shape !== "wave" && w.aim!.some((c) => c.col === hero.at.col && c.row === hero.at.row);
+  }
+
+  /** A blow slipped, once a roll: its stamina back, and the next blow the heavier. */
+  private slip(time: number): void {
+    if (this.roll.slipped) return;
+    this.roll.slipped = true;
+    this.slipUntil = time + SLIP.open * 1000;
+    this.stamina = Math.min(this.gear.stamina, this.stamina + this.gear.roll);
+    const { s, lift } = this.hero!;
+    play(UNSHEATHE, 0.5);
+    this.echo(s, 0xffe080, 0.8);
+    this.float(s.x, s.y - lift - 40, "Evaded", "#ffe080");
   }
 
   private echo(s = this.hero!.s, tint = 0xdfe8ff, alpha = 0.45): void {
@@ -3837,7 +3883,7 @@ export class AtlasScene extends Phaser.Scene {
     const hero = this.hero!;
     const rolling = time < this.roll.until;
     if (!hero.dead) hero.s.setAngle(0);
-    this.guarding = !rolling && !hero.dead && !this.gone && this.playing && this.shieldUp && CLASSES[this.cls].shield && time >= this.guardBroken;
+    this.guarding = !rolling && !hero.dead && !this.gone && this.playing && this.shieldUp && CLASSES[this.cls].shield && time >= this.guardBroken && time >= this.armoured;
     const { draw } = CLASSES[this.cls];
     const free = !rolling && !hero.dead && !this.gone && this.playing && !this.menu && !this.board && !this.talk;
     if (this.drawAt >= 0 && !free) this.drawAt = -1;
@@ -3894,7 +3940,8 @@ export class AtlasScene extends Phaser.Scene {
     } else if (this.guarding) {
       // Behind the shield it stands its ground, once any swing is through, the shield kept to the nearest monster.
       hero.way = [];
-      this.queued = false;
+      if (this.queued === "strong" && time < this.counterUntil) this.heavy(time);
+      else this.queued = false;
       if (time >= hero.busy) {
         const foe = this.foes.filter((f) => !f.dead && tileDistance(f.at, hero.at) <= 3).sort((a, b) => tileDistance(a.at, hero.at) - tileDistance(b.at, hero.at))[0];
         if (foe && Math.abs(foe.s.x - hero.s.x) > 4) hero.s.setFlipX(foe.s.x < hero.s.x);
@@ -4074,16 +4121,21 @@ export class AtlasScene extends Phaser.Scene {
     if (mark.dead) return;
     const missile = MISSILE[f.kind];
     if (missile) return void this.loose(f, mark, f.stats.attack, missile);
-    if (tileDistance(f.at, mark.at) > 1 || Math.hypot(mark.s.x - f.s.x, mark.s.y - f.s.y) >= 1.6 * CELL) return;
+    if (!this.inReach(f, mark)) return;
     if (this.caught(f, windup)) return this.parried(f, time);
     this.hurt(f, mark, f.stats.attack);
+  }
+
+  /** Whether `f`, beside its mark, can land a blade on it. */
+  private inReach(f: Foe, mark: Body): boolean {
+    return tileDistance(f.at, mark.at) <= 1 && Math.hypot(mark.s.x - f.s.x, mark.s.y - f.s.y) < 1.6 * CELL;
   }
 
   /** Whether the captain's parry caught `f`'s blow: pressed within its window before the strike frame, facing it, in reach. */
   private caught(f: Foe, w: NonNullable<Foe["windup"]>): boolean {
     const mark = w.mark;
     if (!w.parry || mark !== this.hero) return false;
-    return parries((w.at - this.parryAt) / 1000, w.parry / 1000) && this.facing(mark, f) && tileDistance(f.at, mark.at) <= 1 && Math.hypot(mark.s.x - f.s.x, mark.s.y - f.s.y) < 1.6 * CELL;
+    return parries((w.at - this.parryAt) / 1000, w.parry / 1000) && this.facing(mark, f) && this.inReach(f, mark);
   }
 
   /** O pressed: the shield thrown into a blow, then held as the guard. A catch is `parried`; a miss is only a guard.
@@ -4440,7 +4492,7 @@ export class AtlasScene extends Phaser.Scene {
     f.hits = (f.hits ?? 0) + 1;
     if (f.hits < hits) return;
     f.hits = 0;
-    Object.assign(f, { windup: null, way: [], reeling: now + REEL });
+    Object.assign(f, { windup: null, way: [], reeling: now + REEL, riposte: now + REEL });
     f.busy = f.open = Math.max(f.busy, now + REEL);
     this.play(f.s, f.idle);
     this.active.shake(220, 0.008);
@@ -6390,15 +6442,18 @@ export class AtlasScene extends Phaser.Scene {
   private heavy(time: number): void {
     const hero = this.hero!;
     const strong = STRONG[this.cls];
-    if (!strong || !canHeavy(this.cls) || !this.playing || hero.dead || this.gone || this.menu || this.board || this.talk || this.guarding) return void (this.queued = false);
+    if (!strong || !canHeavy(this.cls) || !this.playing || hero.dead || this.gone || this.menu || this.board || this.talk || (this.guarding && time >= this.counterUntil)) return void (this.queued = false);
     if (!canAct(this.stamina)) return void (this.queued = false);
     if (time < hero.busy || time < hero.next) return void (this.queued = "strong");
     this.queued = false;
     this.combo = 0;
     this.stamina = spend(this.stamina, heavyCost(swingCost(this.cls, worn(), remembered(BOUGHT))));
     this.spentAt = time;
-    this.armoured = time + HEAVY.hit * 1000;
-    const rate = strong.hit / HEAVY.hit;
+    const counter = time < this.counterUntil;
+    this.counterUntil = 0;
+    const lands = counter ? COUNTER.hit : HEAVY.hit;
+    this.armoured = time + lands * 1000;
+    const rate = strong.hit / lands;
     hero.way = [];
     hero.next = time + heavyWait(this.cls, this.gear.swing) * 1000;
     hero.busy = time + (strong.frames.length / rate) * 1000;
@@ -6406,7 +6461,7 @@ export class AtlasScene extends Phaser.Scene {
     if (foe && Math.abs(foe.s.x - hero.s.x) > 4) hero.s.setFlipX(foe.s.x < hero.s.x);
     hero.s.play({ key: `strong_${this.cls}`, frameRate: rate });
     hero.s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => !hero.dead && this.play(hero.s, hero.idle));
-    this.time.delayedCall(HEAVY.hit * 1000, () => {
+    this.time.delayedCall(lands * 1000, () => {
       if (hero.dead) return;
       play(SWING[2]!, 0.8);
       this.tweens.add({ targets: hero.s, x: hero.s.x + (hero.s.flipX ? -1 : 1) * 0.2 * CELL, duration: 80, yoyo: true, hold: 60 });
@@ -6414,7 +6469,8 @@ export class AtlasScene extends Phaser.Scene {
       const { reach } = this.gear;
       if (foe.dead || tileDistance(foe.at, hero.at) > reach || Math.hypot(foe.s.x - hero.s.x, foe.s.y - hero.s.y) > (reach + 0.6) * CELL) return;
       this.lastHit = foe;
-      this.hurt(hero, foe, heavyBlow(this.gear.attack), false, true);
+      if (counter) this.float(hero.s.x, hero.s.y - hero.lift - 40, "Guard counter", "#ffe080");
+      this.hurt(hero, foe, heavyBlow(this.gear.attack), false, true, counter ? COUNTER.stagger : undefined);
       this.active.shake(120, 0.004);
       if (!foe.dead && !BOSSES.has(foe.kind)) this.knockBack(foe, this.time.now);
     });
@@ -6785,10 +6841,12 @@ export class AtlasScene extends Phaser.Scene {
           this.bossTune?.();
           this.bossTune = boss ? loop(BOSS_MUSIC, 0.8, 2500) : null;
         }
-        const bossKey = boss ? `${name},${boss.hp}` : "";
+        const reels = boss && BOSS_KITS[boss.kind]?.stagger;
+        const stagger = reels ? (time < (boss.reeling ?? 0) ? 1 : (boss.hits ?? 0) / reels) : undefined;
+        const bossKey = boss ? `${name},${boss.hp},${stagger}` : "";
         if (bossKey !== this.bossKey) {
           this.bossKey = bossKey;
-          this.hooks.onBoss?.(boss ? { name: name ?? boss.kind, hp: boss.hp, max: boss.max } : null);
+          this.hooks.onBoss?.(boss ? { name: name ?? boss.kind, hp: boss.hp, max: boss.max, stagger } : null);
         }
       }
     }

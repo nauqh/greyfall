@@ -256,7 +256,8 @@ export interface BossKit {
   drops?: number;
   /** Stamina drawn a second from a hero within `radius` tiles, and none of it coming back there. */
   drains?: { radius: number; rate: number; raging?: number };
-  /** Struck this many times, as in Hollow Knight, it reels: its blow undone, open and hurt in full a moment. */
+  /** Struck this many times, as in Hollow Knight, it reels: its blow undone, open and hurt in full a moment, the
+   *  captain's first blow on it a riposte. */
   stagger?: number;
   final?: { at: number; opener: string };
   pick(distance: number, last: string | null, raging: boolean, sees: BossSight): string | null;
@@ -744,6 +745,19 @@ export function block(stamina: number, attack: number, rate: number = STAMINA.bl
  *  striker reeling `open` s, its next hit taken `riposte` times over; a boss takes no riposte but `stagger` blows toward
  *  a reel. A press within `mash` s of the last opens no window; a miss is only a guard. */
 export const PARRY = { window: 0.2, mash: 0.5, open: 1.4, riposte: 2.5, stagger: 2 } as const;
+
+/** A roll pressed at the last moment, after Bayonetta and Breath of the Wild, for every class: within `window` s of the
+ *  blow it slips, the roll's stamina comes back and the next blow within `open` s lands `blow` times over. */
+export const SLIP = { window: 0.2, open: 2, blow: 1.5 } as const;
+
+/** Whether a roll pressed `before` seconds ahead of a blow slips it: only one about to land. */
+export function slips(before: number): boolean {
+  return before >= 0 && before <= SLIP.window;
+}
+
+/** A guard counter, after Elden Ring: a strong attack begun within `open` s of a blow held on the shield lands `hit` s
+ *  in, not `HEAVY.hit`, and counts `stagger` blows toward a reel. */
+export const COUNTER = { open: 0.8, hit: 0.25, stagger: 3 } as const;
 
 /** Whether a blow `since` seconds after the parry's press is caught. */
 export function parries(since: number, window: number = PARRY.window): boolean {

@@ -146,3 +146,27 @@ answer still won.
   camera.
 - Not yet played by hand. The numbers to retune first are `PACE.commit`
   and the hitstop lengths.
+
+## Paying for good timing (GRE-230)
+
+Dec 22, 2026. Only the parry paid for good timing, only two classes have
+one, and the boss stagger was counted but never shown.
+
+| From | Theirs | Ours |
+| --- | --- | --- |
+| [Bayonetta, Breath of the Wild](https://dgmiwiki.wpi.edu/mechanic/perfect_dodge) | A dodge at the last moment opens a free attack | `SLIP`, every class: a roll within 0.2 s of the blow gives its stamina back, and the next hit within 2 s lands 1.5x |
+| [Elden Ring, guard counter](https://eldenring.wiki.gg/wiki/Guard_Counter) | A heavy straight off a block; slower than a parry, large stance damage | `COUNTER`: L within 0.8 s of a held blow lands in 0.25 s, not 0.5, and counts 3 toward a stagger, not 2 |
+| [Lies of P, fatal attack](https://www.ginx.tv/en/fatal-attacks) | A staggered foe takes one critical blow | The captain's first hit on a reeling boss is a riposte, 2.5x |
+| Sekiro, posture bar | The stagger is on screen | A thin gold bar under the boss's health |
+
+- The parry stays the best paid: 2.5x against the slip's 1.5x. The two
+  never stack, and a burn spends neither.
+- The shield is down while a strong attack winds up, O held or not, so a
+  guard counter into a string's second blow is a risk.
+- Left out: Bloodborne's rally. Health won back by trading blows undoes
+  the flinch, which is there to make trading cost something.
+- Left for later: a backstab. Foes notice by distance alone, so it needs
+  them to have a line of sight first.
+- Driven in the running game with set-up foes, not yet played through. The
+  numbers to retune first are `SLIP.window` and the critical's 2.5x, which
+  shortens boss fights for whoever earns staggers.
