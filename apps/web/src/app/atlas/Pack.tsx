@@ -124,7 +124,7 @@ export function Pack({ sack, gold, area, tracked, quests, game, esc, onOpen, onT
                   </span>
                 ) : null}
                 <span className="packLevel" title={`Level ${sack.xp.level}`}>
-                  <b>{sack.xp.level}</b>
+                  <b><small>Lv.</small> {sack.xp.level}</b>
                   <span>
                     <small>
                       {sack.xp.into}/{sack.xp.need} XP
@@ -132,9 +132,12 @@ export function Pack({ sack, gold, area, tracked, quests, game, esc, onOpen, onT
                     <i aria-hidden style={{ "--fill": `${(sack.xp.into / sack.xp.need) * 100}%` } as CSSProperties} />
                   </span>
                 </span>
+                <button type="button" className="packClose" aria-label="Close menu" title="Close menu (Esc)" onMouseDown={(e) => e.preventDefault()} onClick={() => setPage(null)}>
+                  <span aria-hidden>×</span>
+                </button>
               </div>
             </header>
-            {view === "Sack" ? <SackPage sack={sack} area={area} onWear={page ? onWear : () => {}} /> : view === "Quests" ? <QuestsPage area={area} tracked={tracked} onTrack={onTrack} /> : view === "Bestiary" ? (
+            {view === "Sack" ? <SackPage mark={TAB_ICON.Sack} sack={sack} area={area} onWear={page ? onWear : () => {}} /> : view === "Quests" ? <QuestsPage area={area} tracked={tracked} onTrack={onTrack} /> : view === "Bestiary" ? (
               <BestiaryPage mark={TAB_ICON.Bestiary} />
             ) : (
               <SettingsPage game={game} />

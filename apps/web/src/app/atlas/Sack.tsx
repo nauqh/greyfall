@@ -61,7 +61,7 @@ const SLOT_ICON = {
 /** The sack's page of the field menu, after The Witcher 3 and Kingdom Come: the goods down the left by kind, the captain in the
  *  middle with what they wear about them and the picked good told under them, their numbers on the right, each beside what the
  *  pick would make it. W/S or the arrows pick a good; E puts a charm, weapon or coat on or takes it off. */
-export function SackPage({ sack, area, onWear }: { sack: SackView; area: AreaId; onWear: (item: ItemName) => void }) {
+export function SackPage({ mark, sack, area, onWear }: { mark: string; sack: SackView; area: AreaId; onWear: (item: ItemName) => void }) {
   const [pick, setPick] = useState(0);
   const items = GROUPS.flatMap(([, is]) => sack.items.filter(is));
   const itemsRef = useRef(items);
@@ -105,23 +105,25 @@ export function SackPage({ sack, area, onWear }: { sack: SackView; area: AreaId;
   // Only the hold the captain stands in, as its folk's word is the one that counts here; none out in the wilds.
   const hold = sack.standing.find((h) => h.hold === holdOf(area));
   const gear = (["weapon", "armour", "oil"] as const).map((k) => [k, sack.items.find((s) => s.slot === k && s.worn)] as const);
-  const slot = (kind: keyof typeof SLOT_WORD, s: SackView["items"][number] | undefined, key: string) => (
-    <figure key={key} className="sackGear" data-match={good?.slot === kind && (kind !== "charm" || (good.worn ? good === s : !s))}>
-      <button
-        type="button"
-        className="sackIcon"
-        title={s?.title ?? s?.label ?? "Empty"}
-        onMouseDown={(e) => e.preventDefault()}
-        onClick={() => {
-          const at = items.findIndex((i) => (s ? i === s : i.slot === kind));
-          if (at >= 0) setPick(at);
-        }}
-      >
-        {s ? <ItemIcon icon={s.icon} size={48} /> : <span className="slotEtching"><ItemIcon icon={SLOT_ICON[kind]} size={36} /></span>}
-      </button>
-      <figcaption>{SLOT_WORD[kind]}</figcaption>
-    </figure>
-  );
+  const slot = (kind: keyof typeof SLOT_WORD, s: SackView["items"][number] | undefined, key: string) => {
+    const at = items.findIndex((i) => (s ? i === s : i.slot === kind));
+    return (
+      <figure key={key} className="sackGear" data-match={good?.slot === kind && (kind !== "charm" || (good.worn ? good === s : !s))}>
+        <button
+          type="button"
+          className="sackIcon"
+          disabled={at < 0}
+          aria-label={`${SLOT_WORD[kind]}: ${s?.title ?? s?.label ?? "Empty"}`}
+          title={s?.title ?? s?.label ?? "Empty"}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => setPick(at)}
+        >
+          {s ? <ItemIcon icon={s.icon} size={48} /> : <span className="slotEtching"><ItemIcon icon={SLOT_ICON[kind]} size={36} /></span>}
+        </button>
+        <figcaption>{SLOT_WORD[kind]}</figcaption>
+      </figure>
+    );
+  };
   const name = sack.name ?? "The Wanderer";
   const worth = sack.items.reduce((n, s) => n + (s.worth ?? 0) * (s.count ?? 0), 0);
   const row = (s: SackView["items"][number], i: number) => (
@@ -171,7 +173,13 @@ export function SackPage({ sack, area, onWear }: { sack: SackView; area: AreaId;
               )}
             </div>
           ) : (
-            <p className="sackEmpty">Empty. Merchants sell goods you keep for good, and the folk give some.</p>
+            <p className="sackEmpty">
+              <svg viewBox="0 0 512 512" width={64} height={64} fill="currentColor" aria-hidden>
+                <path d={mark} />
+              </svg>
+              <strong>Your sack is empty</strong>
+              Buy gear from merchants or help the folk you meet along the road.
+            </p>
           )}
         </section>
         <section className="sackSheet sackCaptain" aria-label="Captain">

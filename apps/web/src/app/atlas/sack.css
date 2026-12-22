@@ -77,8 +77,8 @@
 	height: 100%;
 	display: flex;
 	flex-direction: column;
-	gap: clamp(14px, 2.4vh, 26px);
-	padding: 26px clamp(30px, 3.2vw, 52px) 44px;
+	gap: clamp(16px, 3vh, 32px);
+	padding: 36px clamp(36px, 4vw, 64px) 56px;
 	color: var(--text);
 	font-family: var(--book), serif;
 	font-weight: 700;
@@ -182,15 +182,35 @@
 .packTab svg {
 	width: 26px;
 	height: 26px;
-}
-
-.packTab:focus-visible {
-	outline: 2px solid var(--gold);
-	outline-offset: 3px;
-}
-
-.packTab svg {
 	filter: drop-shadow(0 2px 0 var(--outline));
+}
+
+.packClose {
+	display: grid;
+	place-items: center;
+	min-width: 36px;
+	min-height: 36px;
+	padding: 0 0 3px;
+	border: 0;
+	background: url("/tiny-swords/ui/redButton.png") center / 128% no-repeat;
+	image-rendering: pixelated;
+	color: var(--cream);
+	font: 900 26px/1 var(--display), serif;
+	text-shadow: 1px 2px var(--outline);
+	cursor: pointer;
+}
+
+.packClose:hover {
+	filter: brightness(1.12);
+}
+
+.packClose:active {
+	translate: 0 2px;
+}
+
+.packSheet :is(.packTab, .packClose, .sackIcon):focus-visible {
+	outline: 2px solid var(--cream);
+	outline-offset: 3px;
 }
 
 .packTab:not(.on):hover {
@@ -273,6 +293,10 @@
 	line-height: 1;
 }
 
+.packLevel > b small {
+	font-size: 17px;
+}
+
 .packLevel > span {
 	display: grid;
 	gap: 5px;
@@ -311,7 +335,7 @@
 
 /* The goods, the picked one large, and the captain's numbers, left to right as The Witcher 3 lays its inventory. */
 .sackBody {
-	grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) 340px;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) clamp(290px, 27vw, 370px);
 }
 
 /* The tasks down the left, the picked one's story in the middle and the place it leads to on the right, as The Witcher
@@ -457,10 +481,38 @@
 /* Nothing felled, no page to tell of: the empty sheet takes the page's columns too. */
 .bestiary > .beastList:has(.sackEmpty) {
 	grid-column: 1 / -1;
+	place-self: center;
+	width: min(100%, 460px);
+	max-height: 100%;
+	padding: 36px 24px;
 }
 
 .quests > .sackSheet:has(.sackEmpty) {
 	grid-column: span 2;
+}
+
+.sackBody:has(.sackEmpty) .sackStatus,
+.sackBody > .sackSheet:has(> .sackEmpty) {
+	align-self: center;
+}
+
+.sackBody > .sackSheet:has(> .sackEmpty) {
+	max-height: 100%;
+	padding: clamp(18px, 4vh, 48px) 24px;
+	overflow-y: auto;
+}
+
+.sackEmpty svg {
+	display: block;
+	margin: 0 auto 14px;
+	color: var(--gold);
+}
+
+.sackEmpty strong {
+	display: block;
+	margin-bottom: 8px;
+	font: normal 800 24px var(--display), serif;
+	color: var(--brown);
 }
 
 .sackEmpty {
@@ -490,7 +542,8 @@
    name over the figure, the weapon, coat and oil down its left and the charms down its right. */
 .sackCaptain {
 	align-items: center;
-	gap: 12px;
+	justify-content: safe center;
+	gap: clamp(12px, 2vh, 24px);
 }
 
 .sackWho {
@@ -546,6 +599,7 @@
 }
 
 .sackFigure {
+	pointer-events: none;
 	grid-row: 1 / 4;
 	width: 192px;
 	height: 192px;
@@ -585,6 +639,14 @@
 .slotEtching {
 	filter: brightness(0);
 	opacity: 0.22;
+}
+
+.sackGear .sackIcon:disabled {
+	cursor: default;
+}
+
+.sackGear .sackIcon:enabled:hover {
+	filter: brightness(1.12);
 }
 
 .sackGear[data-match="true"] .sackIcon {
@@ -752,9 +814,11 @@
 	grid-column: 2 / -1;
 }
 
-.sackPick p {
+.sackNote.sackPick p {
 	grid-column: 1 / -1;
-	margin-top: 6px;
+	margin-top: 8px;
+	font-size: 16px;
+	color: var(--bark);
 }
 
 .sackLook {
@@ -793,7 +857,7 @@
 }
 
 /* A laptop's short screen: the same table, set closer. */
-@media (max-height: 800px) and (min-width: 761px) {
+@media (max-height: 820px) and (min-width: 960px) {
 	.sackName {
 		height: 64px;
 		padding-bottom: 6px;
@@ -808,11 +872,11 @@
 	}
 
 	.sackDoll {
-		row-gap: 2px;
+		row-gap: 6px;
 	}
 
 	.sackCaptain {
-		gap: 6px;
+		gap: 12px;
 	}
 
 	.sackPick {
@@ -829,7 +893,78 @@
 	}
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 1160px) {
+	.sackRow {
+		grid-template-columns: 48px minmax(0, 1fr) auto;
+		column-gap: 6px;
+		padding-inline: 4px;
+	}
+
+	.sackRow b {
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+
+	.sackRow small {
+		grid-column: 2 / -1;
+	}
+
+	.sackWorn {
+		grid-row: 1;
+		align-self: end;
+		font-size: 12px;
+		white-space: nowrap;
+	}
+
+	.sackPick {
+		scrollbar-width: thin;
+		column-gap: 10px;
+	}
+
+	.sackPick .sackLook {
+		width: 64px;
+	}
+
+
+	.sackPick .sackKeys {
+		grid-area: 2 / 3;
+	}
+
+	.sackPick b {
+		grid-column: 2 / -1;
+	}
+
+	.sackPick .sackSlot {
+		grid-column: 2;
+	}
+	.sackDoll {
+		grid-template-columns: auto 136px auto;
+		column-gap: 6px;
+	}
+
+	.sackFigure {
+		justify-self: center;
+		scale: 1.6;
+	}
+
+	.sackGear .sackIcon {
+		width: 48px;
+	}
+
+	.sackName {
+		border-width: 0 44px;
+		border-image-width: 0 44px;
+		min-width: 240px;
+		font-size: 20px;
+	}
+
+	.packRight {
+		gap: 12px;
+	}
+}
+
+@media (max-width: 1060px) {
 	.packTab {
 		flex-direction: column;
 		gap: 2px;
@@ -840,8 +975,8 @@
 	}
 }
 
-/* A phone: the pages stack down one scrolling sheet. */
-@media (max-width: 760px) {
+/* Stack before the equipment slots can overlap either sheet. */
+@media (max-width: 959px) {
 	.packTop {
 		grid-template-columns: 1fr;
 		row-gap: 12px;
@@ -859,6 +994,9 @@
 	.packRight {
 		grid-column: 1;
 		justify-self: center;
+		gap: 12px;
+		flex-wrap: wrap;
+		justify-content: center;
 	}
 
 	.pack {
@@ -879,6 +1017,7 @@
 	.packBody,
 	.packBody.quests {
 		flex: none;
+		grid-template-rows: auto;
 		grid-template-columns: minmax(0, 1fr);
 	}
 
@@ -1033,7 +1172,7 @@
 }
 
 .quests .questNote p {
-	font-size: 16px;
+	font-size: clamp(16px, 1.4vw, 19px);
 	font-style: normal;
 	color: var(--bark);
 }

@@ -15,19 +15,6 @@
 	scrollbar-width: none;
 }
 
-.beastList .sackEmpty svg {
-	display: block;
-	margin: 0 auto 18px;
-	color: var(--gold);
-}
-
-.beastList .sackEmpty strong {
-	display: block;
-	margin-bottom: 8px;
-	font: normal 800 28px var(--display), serif;
-	color: var(--brown);
-}
-
 .beastList h3 {
 	display: flex;
 	justify-content: space-between;
@@ -281,7 +268,7 @@
 	}
 }
 
-@media (max-width: 760px) {
+@media (max-width: 959px) {
 	.packBody.bestiary {
 		grid-template-columns: minmax(0, 1fr);
 	}
