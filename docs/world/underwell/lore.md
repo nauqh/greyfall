@@ -31,7 +31,7 @@ down the Old Well, so nobody could open the gate. The well goes further down tha
 | --- | --- | --- |
 | The Well Bottom | Lanternport drew its water. | A fire under the shaft of light, and what fell down the well. |
 | The Cisterns | The town's water, held in channels. | Fish and a turtle in the black water, the dead on the walkways. |
-| Smugglers' Nook | A storeroom off the gallery. | The smugglers over their cache. |
+| Smugglers' Nook | A storeroom off the gallery. | The smugglers, their cache up on its ledge, and the cut they dug from its far corner to the cisterns' door. |
 | The Spider Pillars | A hall of pillars under the town. | Spiders in their webs, bats in the roof. |
 | The Drowned Chapel | The Order's sisters prayed on their way to the Hearth. | Its priests walking the pool's edge, blind fish under the causeway. |
 | The Ossuary | Lanternport buried its dead. | The dead in their rows, and their warden. |

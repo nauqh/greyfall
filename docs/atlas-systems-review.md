@@ -19,8 +19,8 @@ Measured on the maps as walked (joined), by how the named places connect. A loop
 | Map | Places | Loops | Places on no loop |
 | --- | --- | --- | --- |
 | Highward | 33 | 19 | 11, most of them wall tops and gates |
-| Stiltwater, Stillmere, Kingsrest | 30 | 13, was 12 | Stillmere had all 5 of its places here; now the Warren, the Chapel Mound and the Cold Springs |
-| The Underneath | 32 | 11 | The boss rooms, Tidewake, Smugglers' Nook, Cistern Mouth |
+| Stiltwater, Stillmere, Kingsrest | 31, was 30 | 12, was 11 | Pirate Cove, the Moor Gate, the Cold Springs. The Warren and the Chapel Mound count here only while the Chapel Walk is up |
+| The Underneath | 34, was 32 | 12, was 11 | The boss rooms, Tidewake, Cistern Mouth. Smugglers' Nook and Robbers' Camp each have two ways, both to the same neighbour |
 | Greyfall | 14 | 9 | The Grey Keep |
 | Emberwood | 11 | 7 | Postern Crag, the Ember Hollow, the Crag Stair |
 | Cloudstair, Sunhold | 23, was 21 | 10, was 7 | Cloud Landing |
@@ -34,6 +34,11 @@ Stillmere was the outlier: one spiral, a single way in and out. Built since:
 - **The robbers' cut**: Robbers' Camp in Graveroad was a dead end; it now runs through to the lower road.
 - **The Broken Span**: Sunhold's Fallen Quarter was a dead end; its planks now drop up to the Sun Steps, and both its isles have a height.
 - **Cloudstair**: the Toll Span drops from Toll Watch back up to Cloud Pier, and Low Watch, a new isle, gives Watch Isle a second road from the Graves. All three ends have a ledge.
+- **Smugglers' Nook**: a cut from its far corner to the cisterns' door, and its cache up on a ledge.
+- **The Wood Rest**: a high timber walk from the Net Lofts to Lighthouse Rock, over Gull Rock's low road.
+- **The Militia Fort's back walk**: planks from the drill yard to Smugglers' Steps; the gold there goes from 64 steps to 25.
+- **The Chapel Walk**: dropped from the Chapel Mound to the Drowned Village. The first way in is as long as it was; with both of Stillmere's planks down it is about a third.
+- **Names underground**: the Weaver's Web in Graveroad and the West Shallows owned no ground, and the Ossuary Galleries only their ledge; the next place over had taken it. Each now has its own.
 - **West Fields**: the farm steps down in three heights, house, wheat, pastures.
 - **Raised ground**: a gallery for the Ossuary's keeper, a knoll under the Pilgrims' shrine in Hearthdeep.
 

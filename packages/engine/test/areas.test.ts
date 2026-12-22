@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { FLYING, FOES, MAPPED_AREAS, NPCS, tileDistance, STRAT_COLS, canStep, clearOfHigher, SEA_KINDS, AREAS, areaMap, cavernDepth, DESCENTS, playMap, playMapId, mapCell, savedCell, cellKey, edges, findPath, footprint, illSeated, isSlope, isWalkable, level, shown, solidCells, stairLean, stairsUnderHigh, stepsFrom, sunkWoods, unreached, useIsland, walked, type AreaId, type AreaMap, type Cell } from "../src/index.ts";
+import { FLYING, FOES, MAPPED_AREAS, NPCS, tileDistance, STRAT_COLS, canStep, clearOfHigher, SEA_KINDS, AREAS, areaMap, cavernDepth, DESCENTS, playMap, playMapId, mapCell, savedCell, districtOf, cellKey, edges, findPath, footprint, illSeated, isSlope, isWalkable, level, shown, solidCells, stairLean, stairsUnderHigh, stepsFrom, sunkWoods, unreached, useIsland, walked, type AreaId, type AreaMap, type Cell } from "../src/index.ts";
 
 const reach = walked;
 
@@ -52,6 +52,25 @@ it("opens the Old Quay from the Drowned Village only, and halves the walk to the
   const warren = cellKey(m.fires[2]!);
   expect(shut.get(cellKey(quay!.from!))).toBeGreaterThan(100);
   expect(open.get(warren)! * 2).toBeLessThan(shut.get(warren)!);
+});
+
+// A name point on a tunnel claims no ground, and the next place over takes the whole chamber.
+it.each(["undercroft", "deeps", "hollow"] as const)("gives every place in %s its own floor", (id) => {
+  const m = areaMap(id);
+  const own = new Map<string, number>();
+  m.island.rows.forEach((line, row) => [...line].forEach((ch, col) => {
+    const name = "~%T".includes(ch) ? undefined : districtOf(m, col, row)?.name;
+    if (name) own.set(name, (own.get(name) ?? 0) + 1);
+  }));
+  for (const d of m.districts) expect(own.get(d.name) ?? 0, d.name).toBeGreaterThan(40);
+});
+
+it("leaves Smugglers' Nook by its own cut with the gallery shut", () => {
+  const m = playMap("undercroft");
+  useIsland(m.island);
+  const shut = new Set([...blockedCells(m), ...[11, 12, 13, 14, 15, 16, 17].map((col) => cellKey(mapCell("undercroft", { col, row: 21 })))]);
+  const seen = reach(mapCell("undercroft", { col: 14, row: 13 }), shut);
+  expect(seen.has(cellKey(mapCell("undercroft", { col: 24, row: 30 })))).toBe(true);
 });
 
 it.each(MAPPED_AREAS)("keeps something in every pen in %s, and room for its beasts", (id) => {

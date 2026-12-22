@@ -4205,11 +4205,12 @@ function steps(): AreaMap {
   t.block(3, 74, 14, 9, 5);
   // The Bell Isle: a raised ruin on its own mound.
   t.shape(2, 36, 30, 6, 4, 0.35, "The Bell Isle");
-  // A ledge on each isle that ends the road: the toll post at the pier, the watch's quarters by the lift, the low post's yard.
+  // A ledge on each isle that ends the road: the toll court at the pier, the watch's quarters by the lift,
+  // the low post's yard, split where the isle sank.
   for (const [owner, x0, y0, rows, stairs] of [
-    ["Cloud Pier", 98, 10, [".####.", "######", "######", ".#####"], [[97, 12, "L"], [104, 13, "R"]]],
+    ["Cloud Pier", 97, 10, ["..####..", ".######.", "########", "####..##"], [[96, 12, "L"], [105, 13, "R"]]],
     ["Watch Isle", 16, 48, [".#####", "######", ".####."], [[15, 49, "L"], [22, 49, "R"]]],
-    ["Low Watch", 31, 49, ["..###.", ".#####", "######", ".#####"], [[30, 51, "L"], [37, 52, "R"]]],
+    ["Low Watch", 31, 49, [".###....", "####..##", "####.###", ".###.###"], [[30, 51, "L"], [39, 52, "R"]]],
   ] as const) {
     t.shapes.push({ level: 2, keys: new Set(rows.flatMap((l, r) => [...l].flatMap((ch, c) => (ch === "#" ? [`${x0 + c},${y0 + r}`] : [])))), owner });
     for (const [c, r, side] of stairs) t.stair(2, c, r, side);
@@ -4239,6 +4240,7 @@ function steps(): AreaMap {
   // The Toll Span: from the crossing's watch straight up to the pier, its planks dropped from the watch's end.
   t.bridge({ col: 97, row: 19 }, { col: 97, row: 38 }, 2);
   t.ground("steps", 98, 32, 1, 2);
+  t.ground("steps", 104, 12, 4, 2);
   t.ground("steps", 95, 23, 1, 2);
 
   // A spur hidden behind the eastern graves ends at the wreckers' cache.
@@ -4254,11 +4256,11 @@ function steps(): AreaMap {
 
   // Cloud Pier: where the rope bridge from the Gilded City lands; the guard's last post.
   t.fires.push({ col: 99, row: 18 });
-  prop("tower", 101, 12, gold);
-  who("archer", 101.25, 12.25, { ...gold, perch: 1.85 });
+  prop("tower", 99, 12, { ...gold, fixed: true });
+  who("archer", 99.25, 12.25, { ...gold, perch: 1.85 });
   // The toll in gold nobody came for.
   for (const r of [14, 18]) prop("sconce", 107, r);
-  prop("goldStone", 99, 12);
+  prop("goldStone", 103, 12);
 
   // The Broken Stair: a ruined way-tower on each step, the wind's harpies (bats) about it.
   prop("tower", 75, 25, blue);
@@ -4313,13 +4315,13 @@ function steps(): AreaMap {
   who("pawn", 9, 49, { ...blue, act: "wood", to: { col: 12, row: 48 } });
 
   // Low Watch: the dead who held it, still about the post.
-  prop("tower", 34, 51, blue);
-  who("skullGuard", 32, 51);
+  prop("tower", 33, 51, { ...blue, fixed: true });
+  who("skullGuard", 33, 52);
   who("skull", 29, 54, { to: { col: 39, row: 54 } });
   who("skull", 38, 49);
   for (const [c, r] of [[40, 53], [30, 56], [35, 56]] as const) prop("skullSpike", c, r);
-  for (const [c, r] of [[33, 55], [39, 51]] as const) prop("bones", c, r);
-  prop("goldStone", 35, 47);
+  for (const [c, r] of [[33, 55], [41, 51]] as const) prop("bones", c, r);
+  prop("goldStone", 37, 51);
 
   // The Hermit's Rock: an old monk who never went down, and what he kept.
   prop("house1", 26, 9, gold);
@@ -4427,6 +4429,10 @@ function undercroft(): AreaMap {
   // The Ossuary: two shelves of bone raised against its north wall.
   t.shape(2, 74, 54, 4, 2.5, 0.3, "The Ossuary");
   t.shape(2, 83, 54, 4, 2.5, 0.3, "The Ossuary");
+  // The smugglers' own cut, rough like the Dig, from the Nook's far corner to the cisterns' door; their cache on a ledge.
+  burrow(t, u, [[19, 15], [23, 18], [25, 22], [24, 26]], 1.4);
+  t.shapes.push({ level: 2, keys: new Set(["#####", "#####", ".####"].flatMap((l, r) => [...l].flatMap((ch, c) => (ch === "#" ? [`${16 + c},${8 + r}`] : [])))), owner: "Smugglers' Nook" });
+  t.stair(2, 15, 9, "L");
   // The Dig: hacked out of the rock, ragged, off the Ossuary's corner.
   t.blob(u, 90, 72, 8, 5);
   passage(t, rng, u, [[84, 65], [86, 68], [88, 70]]);
@@ -4447,8 +4453,9 @@ function undercroft(): AreaMap {
   t.fires.push({ col: 22, row: 46 });
 
   // Smugglers' Nook: a storeroom off the end of the gallery, the thieves' cache.
-  for (const [c, r] of [[10, 10], [18, 10]] as const) prop("goldStone", c, r);
+  for (const [c, r] of [[10, 10], [18, 9]] as const) prop("goldStone", c, r);
   prop("meat", 14, 14);
+  prop("woodPile", 20, 9);
   crowd(t, rng, "thief", { col: 14, row: 12 }, 2, 2);
 
   // The Spider Pillars: still pools between the pillars, stone trees in its corners, what they caught, bats in the roof.
@@ -4568,7 +4575,7 @@ function deeps(): AreaMap {
   for (const [c, r] of [[26, 46], [32, 47]] as const) who("bombFish", c, r, { to: { col: c + 3, row: r - 1 } });
   t.fires.push({ col: 18, row: 49 });
 
-  // Robbers' Camp: a dead end, grave-robbers round their fire with their haul.
+  // Robbers' Camp: grave-robbers round their fire with their haul.
   t.fires.push({ col: 8, row: 65 });
   t.fires.push({ col: 38, row: 92, name: "The Web Mouth" });
   for (const [c, r] of [[5, 63], [11, 66]] as const) prop("goldStone", c, r);
@@ -4599,11 +4606,11 @@ function deeps(): AreaMap {
   const districts: District[] = [
     { name: "Cistern Mouth", at: { col: 12, row: 29 }, palette: [4], dress: "undercroft" },
     { name: "The Great Barrow", at: { col: 44, row: 4 }, palette: [5, 4, 3], dress: "deeps" },
-    { name: "Ossuary Galleries", at: { col: 66, row: 53 }, palette: [4], dress: "deeps" },
+    { name: "Ossuary Galleries", at: { col: 66, row: 46 }, palette: [4], dress: "deeps" },
     { name: "The Drowned Graves", at: { col: 24, row: 56 }, palette: [4], dress: "deeps" },
     { name: "Robbers' Camp", at: { col: 8, row: 72 }, palette: [4], dress: "undercroft" },
     { name: "The Collapsed Hall", at: { col: 62, row: 71 }, palette: [5], dress: "deeps" },
-    { name: "The Weaver's Web", at: { col: 38, row: 90 }, palette: [5], dress: "deeps" },
+    { name: "The Weaver's Web", at: { col: 39, row: 83 }, palette: [5], dress: "deeps" },
   ];
   const tier = stone(t.finish({}, [{ col: 12, row: 22 }]));
   return { ...tier, area: "deeps", entry: { col: 12, row: 22 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes: [{ at: { col: 30, row: 18 }, text: "Cut over the arch: NO DEEPER THAN A GRAVE." }] };
@@ -4704,7 +4711,7 @@ function hollow(): AreaMap {
     { name: "The Stair Foot", at: { col: 60, row: 8 }, palette: [4, 5], dress: "deeps" },
     { name: "The North Shore", at: { col: 54, row: 25 }, palette: [5, 3], dress: "hollow" },
     { name: "The Stone Grove", at: { col: 86, row: 24 }, palette: [5, 4], dress: "hollow" },
-    { name: "The West Shallows", at: { col: 22, row: 50 }, palette: [3, 5], dress: "hollow" },
+    { name: "The West Shallows", at: { col: 20, row: 43 }, palette: [3, 5], dress: "hollow" },
     { name: "Pilgrims' Rest", at: { col: 92, row: 52 }, palette: [4], dress: "hollow" },
     { name: "Sinkhole Landing", at: { col: 42, row: 62 }, palette: [4, 5], dress: "undercroft" },
     { name: "The Shell Isle", at: { col: 54, row: 49 }, palette: [5, 3], dress: "hollow", box: { x: 44, y: 34, w: 21, h: 13 } },
