@@ -23,7 +23,8 @@ export const predators: Record<string, BossKit> = {
       if (d === 0 || d > 8) return last === "crash" ? "rubble" : "crash";
       if (raging) {
         if (sees.adds > 0 && !sees.recent?.includes("bank") && last !== "rubble") return "bank";
-        return last === "rubble" ? "dive" : "swoop";
+        if (last === "rubble") return vary(last, "dive", d <= 1 ? "buffet" : "crash");
+        return last === "crash" ? vary(last, "swoop", "dive") : "swoop";
       }
       if (sees.behind && d <= 3) return "bank";
       if (d <= 1) return last === "crash" ? "bank" : "buffet";
@@ -79,7 +80,9 @@ export const predators: Record<string, BossKit> = {
     pick(d, last, raging, sees) {
       if (last === null || (raging && last === "quake" && sees.adds === 0)) return "cubs";
       if (last === "toss") return (sees.food ?? 1) > 0 ? "eat" : "heave";
-      if (last === "slam" || d > 8) return raging ? "hail" : "toss";
+      const volley = raging ? "hail" : "toss";
+      if (d > 8) return volley;
+      if (last === "slam") return d <= 1 ? vary(last, volley, "swat") : vary(last, volley, volley, "roll");
       if (sees.behind && d <= 2) return "slam";
       if (d <= 1) return raging ? vary(last, "swat", "swat", "quake") : "swat";
       return vary(last, "roll", "roll", "toss");

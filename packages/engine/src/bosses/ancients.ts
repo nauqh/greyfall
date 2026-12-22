@@ -49,6 +49,7 @@ export const ancients: Record<string, BossKit> = {
       stamp: { shape: "self", windup: 1.5, radius: 2, damage: 29, recover: 2 },
       spin: { shape: "line", windup: 1.35, tiles: 10, width: 3, speed: 13, damage: 36, stun: 3.5 },
       surge: { shape: "wave", windup: 1.35, radius: 8, speed: 5, damage: 22, colour: 0x72d4e8 },
+      geyser: { shape: "scatter", windup: 1.3, patches: 6, radius: 3, damage: 24, colour: 0x72d4e8 },
       breach: { shape: "line", windup: 1.6, tiles: 10, past: 1, width: 3, speed: 11, damage: 38, stun: 2, recover: 3.5 },
       heave: { shape: "self", windup: 1.65, radius: 3, damage: 32, recover: 3 },
     },
@@ -69,8 +70,8 @@ export const ancients: Record<string, BossKit> = {
       }
       if (raging && last === "surge") return "breach";
       if (d > 8) return last === "spin" ? "breach" : "spin";
-      if (last === "breach" || last === "spin") return "surge";
-      return vary(last, "spin", "surge");
+      if (raging) return last === "breach" ? vary(last, "surge", "surge", "spin", "geyser") : "surge";
+      return vary(last, "spin", "surge", "geyser");
     },
   },
 };

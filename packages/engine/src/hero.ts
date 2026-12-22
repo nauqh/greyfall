@@ -168,7 +168,7 @@ export function weighed(kind: string, stats: FoeStats, area: AreaId, weight = AR
  * - trail: the cells from the boss to the mark;
  * - summon: `n` of `kind` raised beside the boss, while fewer than `cap` it raised still stand;
  * - wave: a shockwave rolling out from the boss to `radius` at `speed` tiles a second, hurting only at its front: roll
- *   through it as it passes.
+ *   through it as it passes, or stand behind whatever stops it.
  * With `burn`, the cells stay alight that many seconds, hurting `damage` every `tick`, guard or no.
  */
 export interface BossMove {
@@ -275,7 +275,7 @@ export function bossAim(move: BossMove, self: Cell, mark: Cell, open: (c: Cell) 
     case "self":
       return round(self, move.radius ?? 1);
     case "wave":
-      return round(self, move.radius ?? 5, (x, y) => x !== 0 || y !== 0);
+      return round(self, move.radius ?? 5, (x, y) => (x !== 0 || y !== 0) && clearShot(self, { col: self.col + x, row: self.row + y }, (c) => !open(c)));
     case "ring":
       return round(self, move.radius ?? 3, (x, y) => Math.max(Math.abs(x), Math.abs(y)) >= (move.inner ?? 2));
     case "front":

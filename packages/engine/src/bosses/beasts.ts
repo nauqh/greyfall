@@ -46,8 +46,11 @@ export const beasts: Record<string, BossKit> = {
       if (sees.burning && !sees.recent?.includes("eruption") && last !== "eruption") return "eruption";
       if (d <= 2 && (sees.behind || d > 1) && !sees.recent?.includes("kick") && last !== "kick") return "kick";
       if (d <= 1) return vary(last, "swipe", "swipe", "stomp", "tremor");
-      if (d >= 3 && d <= 9 && last !== "rush" && last !== "again") return vary(last, "rush", "rush", "tremor");
-      return null;
+      if (d <= 2) return vary(last, "stomp", "tremor");
+      if (d > 9) return null;
+      if (last !== "rush" && last !== "again") return vary(last, "rush", "rush", "tremor");
+      // Spent, he walks a while; with the ash already spent too, he must not be walked away from for good.
+      return sees.recent?.includes("eruption") ? "tremor" : null;
     },
   },
   rampartBull: {
@@ -61,6 +64,7 @@ export const beasts: Record<string, BossKit> = {
       cannons: { shape: "scatter", windup: 1.4, patches: 6, radius: 3, damage: 18 },
       bolt: { shape: "line", windup: 0.8, tiles: 14, width: 1, speed: 16, damage: 24, past: 3, stun: 2.5, then: "back" },
       back: { shape: "line", windup: 0.4, tiles: 14, width: 1, speed: 16, damage: 22, past: 3, stun: 2.5, recover: 1.6 },
+      stamp: { shape: "wave", windup: 1.1, radius: 6, speed: 7, damage: 18, colour: 0xc8b898 },
       throw: { shape: "summon", windup: 0.5, damage: 0, summon: { kind: "boarChief", n: 1, cap: 1 } },
     },
     recover: 1.1,
@@ -72,7 +76,7 @@ export const beasts: Record<string, BossKit> = {
         if (sees.behind || last === "buck") return "check";
         return "gore";
       }
-      if (raging) return "bolt";
+      if (raging) return last === "back" || last === "bolt" ? vary(null, "bolt", "stamp") : "bolt";
       if (d >= 3 && (last === "cannons" || last === "check") && !sees.recent?.includes("volley")) return "volley";
       return "charge";
     },

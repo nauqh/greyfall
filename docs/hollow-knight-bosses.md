@@ -23,11 +23,29 @@ Nov 30, 2026. GRE-64.
 - **Old Bamboo:** rolls or tosses at range, quakes up close when raging; stagger 10.
 - **Sun Sentinel:** bash or sunburst up close, thrust or sunfire off; `dawn` wave past its line; stagger 10, counted only from behind.
 
+## Second pass (GRE-244)
+
+Dec 22, 2026. Each `pick` was run 4000 times against six fixed habits: hug,
+behind, two tiles off, mid, kite and a mix.
+
+| Found | Now |
+| --- | --- |
+| `every` still paced the bosses, so they stood idle but armoured for up to 29% of a fight (the Warlord past his line), and more once raging | A boss is paced by each move's `recover` alone. The Warlord's follow-up to a cleave comes 0.85 s after its wind-up starts, not 2 s |
+| The Ember Bull never struck again at a mark two tiles off, or one that kept away after a rush. The Warlord only walked at one past 7 tiles | Both answer: tremor or stomp, lunge or pursuit |
+| Stone Warden past half: dive, swoop, for good. Rampart Boar past its line: only the bolt. The Shell, the Sentinel and the Warlord's last phase: two or three moves in a fixed order | A choice at each: `crash` or `buffet`, `stamp`, `geyser` or `spin`, `pivot`, `lunge` |
+| Old Bamboo always threw after a slam | He may swat or roll instead |
+| A wave passed through walls | Whatever a body cannot stand on stops it, so pillars, trees and pits are cover |
+| Dropped frames ran a phase's opener late, cutting short a blow already wound up | The boss is held, unharmed, until its opener |
+
+Left alone: the Troll's lesson fight, the Barrow King, the Weaver, and the
+Shell's slow last third. `boss-movesets.test.ts` keeps the stalls out. Driven in
+the running game, not played through: the numbers to retune first are the late
+phases', which now give less time to drink an ember.
+
 ## Later, if play asks
 
 - A parry stance (Hornet): struck during it, the boss counters. Punishes mashing.
 - A hop back before a lunge (Hornet's evade), so bosses move like fighters, not walkers.
-- A wave stopped by walls, so cover answers it too. Now it passes behind them.
 
 ## Sources
 

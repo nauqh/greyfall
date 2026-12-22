@@ -4167,7 +4167,7 @@ export class AtlasScene extends Phaser.Scene {
     const fx = f.final ? { colour: 0xf4ca80, herald: "" } : TURN[f.kind] ?? { colour: 0xffffff, herald: "" };
     const opener = f.final ? kit.final?.opener : kit.rage?.opener;
     const [rest, flare] = [1600, 1600];
-    Object.assign(f, { turned: true, turning: time + rest + flare, busy: time + rest + flare, way: [], feeding: undefined });
+    Object.assign(f, { turned: true, turning: Infinity, busy: Infinity, way: [], feeding: undefined });
     this.play(f.s, f.idle);
     if (fx.herald) this.herald(fx.herald);
     // Spent: slowed, bowed, its colour smouldering up off it.
@@ -4230,6 +4230,8 @@ export class AtlasScene extends Phaser.Scene {
       });
       this.time.delayedCall(flare, () => {
         const hero = this.hero;
+        // Held until here, not by the clock: dropped frames run these timers late, and the opener would cut a blow short.
+        f.busy = f.turning = this.time.now;
         if (f.dead || !hero || hero.dead || !opener) return;
         this.bossWindUp(f, hero, opener, this.time.now);
       });
@@ -4514,7 +4516,8 @@ export class AtlasScene extends Phaser.Scene {
     const facing = Math.atan2(mark.at.row - f.at.row, mark.at.col - f.at.col);
     const windup = { at: time + ms, mark, move: name, aim, facing, dazed };
     f.recent = [name, ...(f.recent ?? [])].slice(0, 5);
-    Object.assign(f, { last: name, repositioning: false, way: [], windup, next: time + f.stats.every * 1000, busy: time + ms });
+    // Paced by each move's recover alone: `every` left it idle but armoured, the more so once raging.
+    Object.assign(f, { last: name, repositioning: false, way: [], windup, next: time + ms, busy: time + ms });
     if (f.kind === "sunSentinel" && (name === "volley" || name === "crossfire")) this.towerVolley(f, mark.at, ms);
     if (move.shape === "front" && mark === this.hero) this.time.delayedCall(Math.max(0, ms - PARRY.window * 1000), () => !f.dead && f.windup === windup && this.glint(f, PARRY.window * 1000));
     const tell = f.kind === "troll" && TROLL_TELL[name];

@@ -1,4 +1,5 @@
 import type { BossKit } from "../hero.ts";
+import { vary } from "./tactics.ts";
 
 const final = { at: 0.3, opener: "eclipse" };
 
@@ -30,13 +31,13 @@ export const champions: Record<string, BossKit> = {
         return d <= 7 ? "lunge" : "crown";
       }
       if (ending) {
-        if (d > 8) return last === "grey" || sees.burning ? null : "grey";
-        if (last === "crown" && sees.recent?.includes("winter")) return d <= 2 ? "cleave" : "frost";
+        if (d > 8) return last === "grey" || sees.burning ? "pursuit" : "grey";
+        if (last === "crown" && sees.recent?.includes("winter")) return d <= 2 ? "cleave" : vary(last, "frost", "lunge");
         return d <= 2 ? "sweep" : "pursuit";
       }
-      if (d > 7) return last === "grey" || sees.burning ? null : "grey";
+      if (d > 7) return last === "grey" || sees.burning ? "lunge" : "grey";
       if (last === "crown") {
-        if (raging && d <= 3 && !sees.behind) return "cold";
+        if (raging && d <= 3 && !sees.behind) return d <= 2 ? vary(last, "cold", "cold", "cleave") : "cold";
         if (raging && d > 3) return "frost";
         if (!sees.burning && !sees.recent?.includes("grey")) return "grey";
       }
@@ -76,7 +77,7 @@ export const champions: Record<string, BossKit> = {
       if (raging) {
         if (d <= 3 && last !== "flare" && (sees.behind || last === "back")) return "flare";
         if (last === "back") return "dawn";
-        return "lance";
+        return last === "flare" && d <= 2 ? vary(last, "lance", "pivot") : "lance";
       }
       if (last === "sunburst") return "thrust";
       if (sees.behind && d <= 2 && !sees.recent?.includes("pivot")) return "pivot";
