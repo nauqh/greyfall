@@ -1318,6 +1318,73 @@ textarea {
 	transform: none;
 }
 
+/* Nothing else on screen while the bars are in. */
+.cinema.on ~ .worldHud {
+	opacity: 0;
+	transition-duration: 300ms;
+}
+
+.cinema.on ~ :is(.areaReveal, .sackNudge) {
+	visibility: hidden;
+}
+
+/* Its name with its cry, low between the bars: closing up out of a blur, a gold rule drawn under it. */
+.bossMet {
+	position: absolute;
+	bottom: 16%;
+	left: 0;
+	right: 0;
+	z-index: 4;
+	color: #f3e3bd;
+	font: 700 clamp(30px, 4.6vw, 58px) var(--display), serif;
+	letter-spacing: 0.1em;
+	text-align: center;
+	text-shadow: 0 2px 4px #000, 0 0 22px #000;
+	pointer-events: none;
+	animation: bossMet 2300ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.bossMet::after {
+	content: "";
+	display: block;
+	width: min(46vw, 560px);
+	height: 2px;
+	margin: 10px auto 0;
+	background: linear-gradient(90deg, transparent, #d9a441, transparent);
+	animation: bossMetRule 1100ms cubic-bezier(0.23, 1, 0.32, 1) 150ms both;
+}
+
+@keyframes bossMet {
+	0% {
+		opacity: 0;
+		letter-spacing: 0.4em;
+		filter: blur(8px);
+	}
+	35%,
+	82% {
+		opacity: 1;
+		letter-spacing: 0.1em;
+		filter: none;
+	}
+	100% {
+		opacity: 0;
+		letter-spacing: 0.1em;
+	}
+}
+
+@keyframes bossMetRule {
+	from {
+		transform: scaleX(0);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.bossMet,
+	.bossMet::after {
+		animation: none;
+	}
+}
+
 /* An area's name as you arrive, once the veil has lifted: up, held, gone. */
 .areaReveal {
 	position: absolute;
@@ -2239,6 +2306,17 @@ textarea {
 
 .bossBar .hudBar.hp > span {
 	height: 14px;
+}
+
+/* Its health fills as the fight opens. */
+.bossBar .hudBar.hp :is(i, b) {
+	animation: bossFill 900ms ease-out;
+}
+
+@keyframes bossFill {
+	from {
+		width: 0;
+	}
 }
 
 .bossBar .hudBar.stagger {

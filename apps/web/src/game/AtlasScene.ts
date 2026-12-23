@@ -231,6 +231,8 @@ export interface AtlasApi {
   /** Dev: the way out at a cell gone through, barred or not, or the lever there pulled, its boulders heaped up again
    *  first; the free camera is back once it is over. */
   devCross: (col: number, row: number) => void;
+  /** Dev: a boss's opening scene, met or fallen, with nothing of it saved; the free camera is back once it is over. */
+  devMeet: (kind: string) => void;
   /** Dev: the hero rested at this area's bonfire nearest them, as E there would. */
   devRest: () => void;
   /** Dev: the hero killed where they stand. */
@@ -361,7 +363,7 @@ export interface AtlasHooks {
   /** A word across the screen in gold, on the area name's banner: a bonfire lit, a boss fallen, a thing gained. */
   onHerald?: (text: string) => void;
   /** A boss's first meeting playing out: the screen's black bars in, or out. */
-  onCinema?: (on: boolean) => void;
+  onCinema?: (on: boolean, name?: string) => void;
   /** Dev mode toggled, or the dev state changed. */
   onDev?: (s: DevState) => void;
 }
@@ -1092,6 +1094,23 @@ const dropName = (kind: string): string => [BOSS_KEY[kind], PIECE[kind]].filter(
 /** What a boss's fall proves, raised from SLAIN on each entry so old saves have it too. */
 const BOSS_FLAG: Partial<Record<string, WorldFlag>> = { minotaur: "trollKey", barrowKing: "hornedKey", weaver: "weaverDead", warlord: "warlordDead", shellBelow: "shellDead", oldBamboo: "bambooDead", sunSentinel: "sentinelDead" };
 const BOSSES = new Set(["troll", "minotaur", "rampartBull", "stoneWarden", "barrowKing", "weaver", "shellBelow", "warlord", "oldBamboo", "sunSentinel"]);
+/** What a boss's cry throws out round it. */
+type Burst = "cracks" | "web" | "rays" | "leaves" | "gust" | "wisps";
+type Entrance = "rise" | "descend" | "charge" | "kindle" | "drink" | "shine" | "stamp";
+/** How a boss comes into its opening scene, over `ms`, and its cry: the sound, its volume and its pitch. One with no
+ *  `how` has just dropped in. Who each is: docs/world, their land's bosses.md. */
+const ENTRANCE: Partial<Record<string, { how?: Entrance; ms: number; burst: Burst; cry: [string | readonly string[], number, number] }>> = {
+  minotaur: { how: "kindle", ms: 1500, burst: "cracks", cry: [TROLL_ROAR, 0.8, 1.1] },
+  rampartBull: { how: "charge", ms: 1100, burst: "gust", cry: [TROLL_CHARGE, 0.9, 1.1] },
+  stoneWarden: { ms: 0, burst: "gust", cry: [TROLL_ROAR, 0.6, 1.6] },
+  barrowKing: { how: "rise", ms: 1700, burst: "wisps", cry: [TROLL_ROAR, 0.7, 0.7] },
+  weaver: { how: "descend", ms: 1700, burst: "web", cry: [TROLL_ROAR, 0.6, 1.8] },
+  warlord: { how: "drink", ms: 1700, burst: "cracks", cry: [TROLL_LAND, 1, 0.8] },
+  oldBamboo: { how: "stamp", ms: 1800, burst: "leaves", cry: [TROLL_ROAR, 0.8, 0.85] },
+  sunSentinel: { how: "shine", ms: 1500, burst: "rays", cry: [CLASH, 1, 0.8] },
+};
+/** Not on their ground until their entrance. */
+const UNSEEN: ReadonlySet<Entrance | undefined> = new Set(["rise", "descend", "charge"]);
 /** The exit last gone through, so a crossing lands at the way of the same name when two ways join the same areas. */
 const VIA = "greyfall.via";
 /** Where a way within one area was taken from, so the crossing lands at its other end. */
@@ -1287,6 +1306,8 @@ export class AtlasScene extends Phaser.Scene {
   /** Paints the dark of this underground map again, as a bonfire in it catches. */
   private hoists: Hoist[] = [];
   private tour = false;
+  /** Dev: the boss whose opening is being shown. */
+  private staged: string | null = null;
   /** The leap into a drop, held until the page has let it go ahead. */
   private plunge: (() => void) | null = null;
   private relight: ((ms?: number) => void) | null = null;
@@ -1458,6 +1479,7 @@ export class AtlasScene extends Phaser.Scene {
     // A crossing restarts this same scene as the next area: start clean.
     this.hoists = [];
     this.tour = false;
+    this.staged = null;
     this.plunge = null;
     this.building = "surface";
     this.view = "surface";
@@ -1884,6 +1906,7 @@ export class AtlasScene extends Phaser.Scene {
         // Once the camera is back on the hero.
         this.time.delayedCall(350, () => this.traverse(e, true));
       },
+      devMeet: (kind) => this.devMeet(kind),
       devRest: () => {
         const fires = this.local?.fires ?? [];
         const hero = this.hero;
@@ -2806,6 +2829,7 @@ export class AtlasScene extends Phaser.Scene {
       .setFlipX(Math.random() < 0.5);
     const tint = BEAST[d.kind]?.tint;
     if (tint) s.setTint(tint).setData("tint", tint);
+    if (kit && !this.met.has(d.kind) && UNSEEN.has(ENTRANCE[d.kind]?.how)) s.setAlpha(0);
     this.play(s, look.idle.key);
     const at = { col: d.col, row: d.row };
     const attack = BEAST[d.kind]?.attack ? `beast_${d.kind}_attack` : undefined;
@@ -2885,8 +2909,7 @@ export class AtlasScene extends Phaser.Scene {
   private quake(at: Cell): void {
     const x = (at.col + 0.5) * CELL;
     const y = (at.row + 0.75) * CELL;
-    const wave = this.add.ellipse(x, y, 2 * CELL, CELL).setStrokeStyle(6, 0xe8dcc0, 0.8).setDepth(DEPTH.unit - 1);
-    this.tweens.add({ targets: wave, scale: 7, alpha: 0, duration: 700, ease: "Quad.easeOut", onComplete: () => wave.destroy() });
+    this.shock(x, y);
     if (!this.anims.exists("fogPuff_fade")) this.anims.create({ key: "fogPuff_fade", frames: this.anims.generateFrameNumbers("fogPuff"), frameRate: 9, repeat: 0 });
     for (let i = 0; i < 16; i++) {
       const a = (i / 16) * Math.PI * 2;
@@ -2902,6 +2925,41 @@ export class AtlasScene extends Phaser.Scene {
       const ms = Phaser.Math.Between(400, 900);
       this.tweens.add({ targets: rock, y: ty, angle: rock.angle + 180, duration: ms, delay: Phaser.Math.Between(0, 500), ease: "Quad.easeIn", onComplete: () => (rock.destroy(), this.blast(c, 0x8a8070)) });
     }
+  }
+
+  /** A shockwave along the ground, in broken strokes that taper at their ends and thin as it spreads.
+   *  Drawn anew each frame: a scaled ring thickens as it grows. */
+  private shock(x: number, y: number): void {
+    // Each stroke's middle, half its length, how far behind the front it runs, and its weight.
+    const strokes = Array.from({ length: 22 }, (_, i) => ({
+      a: ((i + Math.random() * 0.7) / 22) * Math.PI * 2,
+      half: Phaser.Math.FloatBetween(0.07, 0.2),
+      lag: i % 3 === 0 ? Phaser.Math.FloatBetween(0.1, 0.22) : Phaser.Math.FloatBetween(0, 0.05),
+      weight: Phaser.Math.FloatBetween(0.5, 1),
+    }));
+    const g = this.add.graphics().setDepth(DEPTH.unit - 1);
+    this.tweens.addCounter({
+      from: 0,
+      to: 1,
+      duration: 900,
+      ease: "Cubic.easeOut",
+      onUpdate: (tw) => {
+        const t = tw.getValue() ?? 0;
+        g.clear().fillStyle(0xe8dcc0, 0.85 * (1 - t) ** 0.8);
+        for (const { a, half, lag, weight } of strokes) {
+          const reach = (0.8 + 5.7 * t) * CELL * (1 - lag);
+          const thick = 11 * weight * (1 - 0.7 * t);
+          const edge = (side: number) => (k: number): Phaser.Math.Vector2 => {
+            const b = a + half * (k / 4 - 1) * side;
+            const d = reach + side * thick * Math.sin((k / 8) * Math.PI);
+            return new Phaser.Math.Vector2(x + Math.cos(b) * d, y + Math.sin(b) * d * 0.5);
+          };
+          const along = [0, 1, 2, 3, 4, 5, 6, 7, 8];
+          g.fillPoints([...along.map(edge(1)), ...along.map(edge(-1))], true);
+        }
+      },
+      onComplete: () => g.destroy(),
+    });
   }
 
   /** Plays a sheet's loop, unless it is already playing: a body stepping cell to cell keeps its stride. */
@@ -2973,7 +3031,7 @@ export class AtlasScene extends Phaser.Scene {
     if (this.crossingFog && (to === this.hero || this.band.includes(to as Companion))) return;
     // Mid-roll nothing lands, as in Dark Souls.
     if (to === this.hero && now < this.roll.safe) return void (!open && this.slip(now));
-    if (to === this.hero && this.devGod) return;
+    if (to === this.hero && (this.devGod || this.staged)) return;
     let blocked = !open && to === this.hero && this.guarding && this.facing(to, from);
     if (blocked) {
       const b = block(this.stamina, attack, this.gear.block);
@@ -4618,13 +4676,15 @@ export class AtlasScene extends Phaser.Scene {
   }
 
   /** A boss met for the first time, after the Souls games: the bars come in and the camera leaves the captain for it,
-   *  draws in while it rises to the fight in its colour, then comes back and the fight
-   *  opens. A sleeping one is only looked on. Nothing strikes or is hurt meanwhile. */
+   *  the room dark round it while it makes its own entrance. Then its cry, with its name under it, and the fight opens.
+   *  A sleeping one is only looked on. Nothing strikes or is hurt meanwhile. */
   private meet(f: Foe): void {
-    remember(MET, this.met.add(f.kind));
+    this.met.add(f.kind);
+    if (!this.staged) remember(MET, this.met);
     const hero = this.hero!;
-    const [pan, hold] = [1200, 2600];
-    const end = this.time.now + 2 * pan + hold;
+    const show = f.asleep ? undefined : ENTRANCE[f.kind];
+    const [pan, enter, hold, back] = [1100, show?.ms ?? 0, 2300, 1000];
+    const end = this.time.now + pan + enter + hold + back;
     this.cinema = true;
     this.gone = true;
     this.shieldUp = false;
@@ -4637,49 +4697,269 @@ export class AtlasScene extends Phaser.Scene {
     const zoom = cam.zoom;
     cam.stopFollow();
     cam.pan(f.s.x, f.s.y - f.lift * 0.4, pan, "Sine.easeInOut", true);
-    cam.zoomTo(zoom * 1.3, pan + hold, "Sine.easeInOut", true);
+    cam.zoomTo(zoom * 1.3, pan + enter, "Sine.easeInOut", true);
     const colour = TURN[f.kind]?.colour ?? 0xc8b898;
-    this.time.delayedCall(pan, () => {
+    const dark = this.add.rectangle(f.s.x, f.s.y, 80 * CELL, 80 * CELL, 0x05070c).setAlpha(0).setDepth(DEPTH.fx - 2);
+    this.tweens.add({ targets: dark, alpha: 0.6, duration: pan });
+    f.s.setDepth(DEPTH.fx - 1);
+    if (f.s.x !== hero.s.x) f.s.setFlipX(hero.s.x < f.s.x);
+    if (show?.how) this.entrance(f, show.how, pan, enter);
+    this.time.delayedCall(pan + enter, () => {
       if (f.dead || f.asleep) return;
-      // It turns on the captain and shows itself: a blow at the air, the ground shaking, a ring of its colour.
-      if (f.s.x !== hero.s.x) f.s.setFlipX(hero.s.x < f.s.x);
+      const name = this.local?.bosses.find((b) => tileDistance(b, f.home) <= 2)?.name;
+      this.hooks.onCinema?.(true, name);
+      this.bossTune ??= loop(BOSS_MUSIC, 0.8, 1200);
+      if (show) play(...show.cry);
       if (f.attack && this.anims.exists(`${f.attack}_once`)) {
         f.s.play(`${f.attack}_once`);
-        f.s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => !f.dead && this.play(f.s, f.idle));
-      }
-      play(TROLL_LAND, 0.5);
-      cam.shake(600, 0.008);
-      this.quake(f.at);
-      const [r, g, b] = [(colour >> 16) & 255, (colour >> 8) & 255, colour & 255];
-      cam.flash(250, r, g, b);
-      for (const delay of [0, 350]) {
-        this.time.delayedCall(delay, () => {
-          const wave = this.add.ellipse(f.s.x, f.s.y, 2 * CELL, CELL).setStrokeStyle(8, colour, 0.9).setDepth(DEPTH.fx);
-          this.tweens.add({ targets: wave, scale: 8, alpha: 0, duration: 1000, ease: "Quad.easeOut", onComplete: () => wave.destroy() });
+        f.s.anims.timeScale = 0.7;
+        f.s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
+          f.s.anims.timeScale = 1;
+          if (!f.dead) this.play(f.s, f.idle);
         });
       }
+      cam.shake(600, 0.008);
+      cam.zoomTo(zoom * 1.45, 220, "Back.easeOut", true);
+      if (show) this.burst(f, show.burst, colour);
+      this.tweens.add({ targets: dark, alpha: 0.25, duration: 120 });
       // Its colour rising off it through the hold.
-      this.time.addEvent({
-        delay: 90,
-        repeat: Math.floor(hold / 90) - 1,
-        callback: () => {
-          if (f.dead) return;
-          const p = this.add.circle(f.s.x + Phaser.Math.Between(-50, 50), f.s.y - Phaser.Math.Between(0, f.lift), Phaser.Math.Between(2, 4), colour).setDepth(DEPTH.fx).setAlpha(0.8);
-          this.tweens.add({ targets: p, y: p.y - Phaser.Math.Between(50, 100), alpha: 0, duration: 1100, ease: "Sine.easeOut", onComplete: () => p.destroy() });
-        },
-      });
+      this.time.addEvent({ delay: 90, repeat: Math.floor(hold / 90) - 1, callback: () => !f.dead && this.spark(f, colour) });
     });
-    this.time.delayedCall(pan + hold, () => {
+    this.time.delayedCall(pan + enter + hold, () => {
       this.hooks.onCinema?.(false);
-      cam.pan(hero.s.x, hero.s.y, pan, "Sine.easeInOut", true);
-      cam.zoomTo(zoom, pan, "Sine.easeInOut", true);
+      cam.pan(hero.s.x, hero.s.y, back, "Sine.easeInOut", true);
+      cam.zoomTo(zoom, back, "Sine.easeInOut", true);
+      this.tweens.add({ targets: dark, alpha: 0, duration: back, onComplete: () => dark.destroy() });
     });
-    this.time.delayedCall(2 * pan + hold, () => {
+    this.time.delayedCall(pan + enter + hold + back, () => {
       this.cinema = false;
+      if (!f.dead) f.s.setDepth(standing(f.s.y));
       if (!this.hero || this.free) return;
       cam.startFollow(this.hero.s, true, 0.15, 0.15);
       this.gone = false;
     });
+  }
+
+  /** A fleck of a colour going up off a boss. */
+  private spark(f: Foe, colour: number): void {
+    const p = this.add.circle(f.s.x + Phaser.Math.Between(-50, 50), f.s.y - Phaser.Math.Between(0, f.lift), Phaser.Math.Between(2, 4), colour).setDepth(DEPTH.fx).setAlpha(0.8);
+    this.tweens.add({ targets: p, y: p.y - Phaser.Math.Between(50, 100), alpha: 0, duration: 1100, ease: "Sine.easeOut", onComplete: () => p.destroy() });
+  }
+
+  /** What a boss's cry throws out, on the ground behind it or up into the air. */
+  private burst(f: Foe, how: Burst, colour: number): void {
+    const { x, y } = f.s;
+    const ground = DEPTH.fx - 1.5;
+    const glow = this.add.image(x, y, "glow").setBlendMode(Phaser.BlendModes.ADD).setTint(colour).setScale(2.4, 1.1).setAlpha(0.6).setDepth(ground);
+    this.tweens.add({ targets: glow, alpha: 0, duration: 1400, ease: "Sine.easeIn", onComplete: () => glow.destroy() });
+    const between = Phaser.Math.FloatBetween;
+    /** Drawn as it grows from 0 to 1, then left to fade. */
+    const drawn = (grow: number, fade: number, draw: (g: Phaser.GameObjects.Graphics, t: number) => void): Phaser.GameObjects.Graphics => {
+      const g = this.add.graphics().setDepth(ground);
+      this.tweens.addCounter({ from: 0, to: 1, duration: grow, ease: "Quad.easeOut", onUpdate: (tw) => draw(g.clear(), tw.getValue() ?? 0) });
+      this.tweens.add({ targets: g, alpha: 0, delay: grow + 400, duration: fade, onComplete: () => g.destroy() });
+      return g;
+    };
+    if (how === "cracks") {
+      // The ground splits away from it, lit from under.
+      const splits = Array.from({ length: 9 }, (_, i) => {
+        let a = ((i + between(0.1, 0.9)) / 9) * Math.PI * 2;
+        // From round its feet, not one point, or they read as roots.
+        let [px, py] = [x + Math.cos(a) * 0.7 * CELL, y + Math.sin(a) * 0.35 * CELL];
+        return Array.from({ length: 8 }, () => {
+          a += between(-0.5, 0.5);
+          const step = between(0.35, 0.75) * CELL;
+          const from = { x: px, y: py };
+          px += Math.cos(a) * step;
+          py += Math.sin(a) * step * 0.55;
+          return { from, to: { x: px, y: py } };
+        });
+      });
+      drawn(380, 1300, (g, t) => {
+        for (const [ink, wide] of [[0x120c0c, 13], [colour, 6], [0xfff2d0, 2]] as const)
+          for (const legs of splits)
+            legs.slice(0, Math.ceil(t * legs.length)).forEach(({ from, to }, i) => g.lineStyle(Math.max(1, wide * (1 - i / legs.length)), ink, 0.95).lineBetween(from.x, from.y, to.x, to.y));
+      });
+    } else if (how === "web") {
+      // Flung out over the floor, strand by strand.
+      const spokes = Array.from({ length: 13 }, (_, i) => ({ a: ((i + between(-0.25, 0.25)) / 13) * Math.PI * 2, far: between(4, 6.5) * CELL }));
+      const at = ({ a, far }: { a: number; far: number }, k: number) => ({ x: x + Math.cos(a) * far * k, y: y + Math.sin(a) * far * k * 0.55 });
+      drawn(520, 1300, (g, t) => {
+        g.lineStyle(3, colour, 0.85);
+        for (const s of spokes) g.lineBetween(x, y, at(s, t).x, at(s, t).y);
+        g.lineStyle(2, colour, 0.6);
+        for (const k of [0.22, 0.42, 0.62, 0.82].filter((k) => k <= t))
+          spokes.forEach((s, i) => {
+            const [from, to] = [at(s, k), at(spokes[(i + 1) % spokes.length]!, k)];
+            // Each strand sags in toward the middle.
+            const mid = { x: x + ((from.x + to.x) / 2 - x) * 0.88, y: y + ((from.y + to.y) / 2 - y) * 0.88 };
+            g.lineBetween(from.x, from.y, mid.x, mid.y).lineBetween(mid.x, mid.y, to.x, to.y);
+          });
+      });
+    } else if (how === "rays") {
+      const beams = Array.from({ length: 16 }, (_, i) => ({ a: (i / 16) * Math.PI * 2, far: (i % 2 ? 3.4 : 6) * CELL, wide: i % 2 ? 0.05 : 0.09 }));
+      const g = drawn(450, 1300, (g, t) => {
+        // Each widest halfway and drawn to a point.
+        g.fillStyle(colour, 0.26);
+        for (const { a, far, wide } of beams) {
+          const at = (b: number, d: number) => new Phaser.Math.Vector2(Math.cos(b) * d * t, Math.sin(b) * d * t);
+          g.fillPoints([at(a, 0), at(a - wide, far * 0.5), at(a, far), at(a + wide, far * 0.5)], true);
+        }
+      });
+      g.setPosition(x, y - f.lift * 0.5).setBlendMode(Phaser.BlendModes.ADD);
+      this.tweens.add({ targets: g, angle: 14, duration: 2150 });
+    } else if (how === "leaves") {
+      for (let i = 0; i < 34; i++) {
+        const leaf = this.add.ellipse(x, y - f.lift * 0.6, between(14, 22), between(5, 8), [0x6fae45, 0xa9d15a, 0x3f7d47][i % 3]!).setAngle(between(0, 360)).setDepth(DEPTH.fx);
+        const up = between(0.5, 3) * CELL;
+        const ms = between(1100, 2000);
+        this.tweens.add({ targets: leaf, x: x + between(-6, 6) * CELL, angle: leaf.angle + between(-540, 540), duration: ms, ease: "Quad.easeOut" });
+        this.tweens.chain({
+          targets: leaf,
+          tweens: [
+            { y: leaf.y - up, duration: ms * 0.35, ease: "Quad.easeOut" },
+            { y: y + between(-1, 1.5) * CELL, duration: ms * 0.65, ease: "Sine.easeIn" },
+            { alpha: 0, duration: 300 },
+          ],
+          onComplete: () => leaf.destroy(),
+        });
+      }
+    } else if (how === "gust") {
+      // Out to either side of it, low along the ground.
+      for (let i = 0; i < 26; i++) {
+        const side = i % 2 ? 1 : -1;
+        const [sx, sy] = [x + side * between(0.5, 1.4) * CELL, y + between(-1.1, 0.7) * CELL];
+        const o = i % 3 === 0 ? this.add.sprite(sx, sy, "fogPuff", 0).setScale(0.7).setTint(0xb8ab94) : this.add.rectangle(sx, sy, between(40, 110), between(2, 5), 0xe8dcc0);
+        o.setAlpha(0.8).setDepth(ground);
+        this.tweens.add({ targets: o, x: sx + side * between(3, 7) * CELL, scaleX: 1.5, alpha: 0, delay: between(0, 260), duration: between(500, 950), ease: "Quad.easeOut", onComplete: () => o.destroy() });
+      }
+    } else {
+      // The dead going up out of the floor round it, each with its tail.
+      for (let i = 0; i < 16; i++) {
+        const [sx, sy, sway, tall] = [x + between(-5, 5) * CELL, y + between(-1.6, 1.4) * CELL, between(0, 6), between(2.5, 4.5) * CELL];
+        const g = this.add.graphics().setDepth(sy < y ? ground : DEPTH.fx);
+        this.tweens.addCounter({
+          from: 0,
+          to: 1,
+          delay: between(0, 700),
+          duration: between(1000, 1500),
+          ease: "Sine.easeOut",
+          onUpdate: (tw) => {
+            const t = tw.getValue() ?? 0;
+            g.clear();
+            for (let k = 0; k < 9; k++) {
+              const u = Math.max(0, t - k * 0.028);
+              g.fillStyle(k ? colour : 0xe8fff0, (1 - t) * (1 - k / 10)).fillCircle(sx + Math.sin(u * 7 + sway) * 16, sy - u * tall, 8 - k * 0.8);
+            }
+          },
+          onComplete: () => g.destroy(),
+        });
+      }
+    }
+  }
+
+  /** A boss's own way into its opening scene, `ms` long and `delay` from now, once the camera is on its ground. */
+  private entrance(f: Foe, how: Entrance, delay: number, ms: number): void {
+    const s = f.s;
+    const { x, y } = s;
+    const colour = TURN[f.kind]!.colour;
+    const every = (gap: number, go: (i: number) => void): void => {
+      for (let i = 0; i * gap < ms; i++) this.time.delayedCall(delay + i * gap, () => !f.dead && go(i));
+    };
+    /** Runs `at` from 0 to 1 over the entrance. */
+    const over = (ease: string, at: (t: number) => void, done?: () => void): void => {
+      this.tweens.addCounter({ from: 0, to: 1, delay, duration: ms, ease, onUpdate: (tw) => at(tw.getValue() ?? 0), onComplete: () => (at(1), done?.()) });
+    };
+    /** A shape in the dark, its own colours coming up. */
+    const kindle = (): void => {
+      const own = Phaser.Display.Color.IntegerToColor((s.getData("tint") as number | undefined) ?? 0xffffff);
+      const coal = Phaser.Display.Color.IntegerToColor(0x181416);
+      s.setTint(coal.color);
+      over("Quad.easeIn", (t) => {
+        const c = Phaser.Display.Color.Interpolate.ColorWithColor(coal, own, 100, t * 100);
+        s.setTint(Phaser.Display.Color.GetColor(c.r, c.g, c.b));
+      }, () => untint(s));
+    };
+    if (how === "rise") {
+      // Up out of its grave: drawn only as far down as the ground it is coming through.
+      const { width, height } = s.frame;
+      const feet = height * s.originY + 12;
+      s.setAlpha(0);
+      over("Sine.easeInOut", (t) => {
+        const under = feet * (1 - t);
+        s.setAlpha(1).setY(y + under * s.scaleY).setCrop(0, 0, width, feet - under);
+      }, () => s.setCrop());
+      every(260, (i) => {
+        if (i % 2 === 0) play(BONES, 0.5, 0.7);
+        this.dust(f.at, 7, 1.6);
+        this.active.shake(200, 0.003);
+        for (let k = 0; k < 4; k++) this.mote({ col: f.at.col + Phaser.Math.Between(-2, 2), row: f.at.row + Phaser.Math.Between(-1, 1) }, colour, 2 * CELL, DEPTH.fx);
+      });
+    } else if (how === "descend") {
+      const top = y - 11 * CELL;
+      const thread = this.add.graphics().setDepth(DEPTH.fx - 2);
+      s.setAlpha(1).setY(top);
+      s.anims.timeScale = 0.6;
+      over("Sine.easeInOut", (t) => {
+        // It checks itself on the way down, as a spider does.
+        s.setY(top + (y - top) * (t + Math.sin(t * Math.PI * 4) * 0.03));
+        thread.clear().lineStyle(3, 0xe8e2d4, 0.8).lineBetween(x, top - 6 * CELL, x, s.y - f.lift * 0.6);
+      }, () => {
+        s.anims.timeScale = 1;
+        this.tweens.add({ targets: thread, alpha: 0, duration: 500, onComplete: () => thread.destroy() });
+      });
+    } else if (how === "charge") {
+      // In at a run from the far side, and a skid.
+      const side = this.hero!.s.x < x ? 1 : -1;
+      s.setAlpha(0).setFlipX(side > 0);
+      if (f.move) this.play(s, f.move);
+      over("Quad.easeOut", (t) => s.setX(x + side * 9 * CELL * (1 - t)).setAlpha(Math.min(1, t * 5)), () => {
+        this.play(s, f.idle);
+        this.dust(f.at, 12, 2);
+      });
+      every(140, () => {
+        play(TROLL_STEP, 0.5, 1.3);
+        this.dust({ col: Math.floor(s.x / CELL), row: f.at.row }, 5, 1);
+      });
+    } else if (how === "kindle") {
+      kindle();
+      play(CRACKLE, 0.6);
+      every(40, () => this.mote({ col: f.at.col + Phaser.Math.Between(-3, 3), row: f.at.row + Phaser.Math.Between(-1, 1) }, colour, 3 * CELL, DEPTH.fx));
+    } else if (how === "drink") {
+      // The warmth of the hall goes in to the crown.
+      kindle();
+      every(35, () => {
+        const a = Math.random() * Math.PI * 2;
+        const p = this.add.circle(x + Math.cos(a) * 6 * CELL, y + Math.sin(a) * 3.5 * CELL, Phaser.Math.Between(3, 5), 0xf4ca80).setAlpha(0).setDepth(DEPTH.fx);
+        this.tweens.add({ targets: p, x, y: y - f.lift, alpha: 0.9, duration: 800, ease: "Quad.easeIn", onComplete: () => p.destroy() });
+      });
+    } else if (how === "shine") {
+      kindle();
+      const shaft = this.add.graphics().setDepth(DEPTH.fx - 2).setBlendMode(Phaser.BlendModes.ADD).setAlpha(0);
+      for (const [w, a] of [[2.6, 0.16], [1.8, 0.2], [1, 0.24]] as const)
+        shaft.fillStyle(colour, a).fillPoints([new Phaser.Math.Vector2(x - w * 0.4 * CELL, y - 12 * CELL), new Phaser.Math.Vector2(x + w * 0.4 * CELL, y - 12 * CELL), new Phaser.Math.Vector2(x + w * CELL, y), new Phaser.Math.Vector2(x - w * CELL, y)], true).fillEllipse(x, y, 2 * w * CELL, w * CELL * 0.8);
+      this.tweens.add({ targets: shaft, alpha: 1, delay, duration: ms * 0.6, ease: "Sine.easeOut" });
+      this.tweens.add({ targets: shaft, alpha: 0, delay: delay + ms + 1200, duration: 900, onComplete: () => shaft.destroy() });
+    } else {
+      // Three stamps, each heavier, the ground jumping under them.
+      const [sx, sy] = [s.scaleX, s.scaleY];
+      const beat = ms / 3;
+      every(beat, (i) => {
+        this.tweens.chain({
+          targets: s,
+          tweens: [
+            { y: y - (14 + i * 12), scaleY: sy * 1.06, duration: beat * 0.45, ease: "Quad.easeOut" },
+            { y, scaleY: sy * 0.86, scaleX: sx * 1.08, duration: beat * 0.2, ease: "Quad.easeIn" },
+            { scaleX: sx, scaleY: sy, duration: beat * 0.25 },
+          ],
+        });
+        this.time.delayedCall(beat * 0.65, () => {
+          play(TROLL_SLAM, 0.4 + i * 0.2, 0.9);
+          this.active.shake(180, 0.004 + i * 0.003);
+          this.dust(f.at, 8 + i * 3, 1.5 + i);
+        });
+      });
+    }
   }
 
   /** A boss's end, slow: it stops where it stands, its colour drains to grey, it sinks, and it goes up in ash of its
@@ -5111,9 +5391,9 @@ export class AtlasScene extends Phaser.Scene {
   }
 
   /** A mote lifting off a cell and fading, under the wind-up's red cells. */
-  private mote(c: Cell, colour: number, rise: number): void {
+  private mote(c: Cell, colour: number, rise: number, depth = DEPTH.unit - 3): void {
     const [x, y] = [(c.col + Math.random()) * CELL, (c.row + Math.random()) * CELL];
-    const p = this.add.circle(x, y, Phaser.Math.Between(3, 4), colour).setDepth(DEPTH.unit - 3);
+    const p = this.add.circle(x, y, Phaser.Math.Between(3, 4), colour).setDepth(depth);
     this.tweens.add({ targets: p, x: x + Phaser.Math.Between(-20, 20), y: y - rise, alpha: { from: 0.6, to: 0 }, duration: Phaser.Math.Between(1400, 2400), ease: "Sine.easeOut", onComplete: () => p.destroy() });
   }
 
@@ -7078,6 +7358,47 @@ export class AtlasScene extends Phaser.Scene {
     });
   }
 
+  private devMeet(kind: string): void {
+    const d = this.local?.dwellers.find((o) => o.kind === kind && BOSSES.has(kind));
+    if (!d || !this.hero || this.hero.dead || this.gone || this.staged) return;
+    const clear = (): void => {
+      const f = this.foes.find((o) => o.kind === kind && this.isBoss(o));
+      if (!f) return;
+      f.asleep?.remove();
+      f.bar.destroy();
+      f.s.destroy();
+      this.foes.splice(this.foes.indexOf(f), 1);
+    };
+    const met = this.met.has(kind);
+    this.staged = kind;
+    clear();
+    this.met.delete(kind);
+    this.clearMist(kind, 300);
+    this.addFoe(d);
+    const at = { col: Math.round(d.col), row: Math.round(d.row) };
+    // One that drops comes down once the captain is under it.
+    const drops = this.aloft?.kind === kind;
+    // At the play zoom at once: the scene takes its own zoom from it.
+    this.setFree(false, { col: at.col, row: at.row + (drops ? 1 : 4) }, true);
+    const foe = (): Foe | undefined => this.foes.find((o) => o.kind === kind && this.isBoss(o));
+    if (!drops) this.time.delayedCall(350, () => !this.met.has(kind) && this.meet(foe()!));
+    let landed = 0;
+    const over = this.time.addEvent({
+      delay: 250,
+      loop: true,
+      callback: () => {
+        if (foe()) landed ||= this.time.now;
+        // The troll has no scene but his fall and his roar.
+        if (!landed || this.gone || (kind === "troll" ? this.time.now < landed + 2200 : !this.met.has(kind))) return;
+        over.remove();
+        this.staged = null;
+        if (!met) this.met.delete(kind);
+        if (remembered(SLAIN).has(kind)) clear();
+        this.setFree(true);
+      },
+    });
+  }
+
   private devFell(kind: string): void {
     const at = this.local?.bosses.find((b) => this.bossAt(b) === kind);
     if (!at || !this.hero || this.hero.dead || this.gone || remembered(SLAIN).has(kind)) return;
@@ -7089,7 +7410,9 @@ export class AtlasScene extends Phaser.Scene {
         this.aloft = null;
       }
       const f = this.foes.find((o) => o.kind === kind && !o.dead && this.isBoss(o));
-      if (f) this.fall(f);
+      if (!f) return;
+      f.s.setAlpha(1);
+      this.fall(f);
     });
   }
 
@@ -7240,7 +7563,7 @@ export class AtlasScene extends Phaser.Scene {
         // The troll is the Landing's lesson, met with no ceremony.
         if (found && !this.cinema && found.kind !== "troll" && !this.met.has(found.kind)) this.meet(found);
         const boss = this.cinema ? undefined : found;
-        if (!boss !== !this.bossTune) {
+        if (!this.cinema && !boss !== !this.bossTune) {
           this.bossTune?.();
           this.bossTune = boss ? loop(BOSS_MUSIC, 0.8, 2500) : null;
         }

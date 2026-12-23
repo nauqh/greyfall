@@ -9,7 +9,7 @@ import "./dev.css";
 const MAP_NAMES: Partial<Record<AreaId, string>> = { saltreach: "Southern Lowlands", steps: "The Sky", landing: "The Underneath" };
 const destinations = AREAS.filter((a) => MAPPED_AREAS.includes(a.id));
 const maps = destinations.filter((a) => playMapId(a.id) === a.id);
-const TABS = ["Go", "Hero", "Screens", "Crossings"] as const;
+const TABS = ["Go", "Hero", "Screens", "Scenes"] as const;
 type Tab = (typeof TABS)[number];
 const TAB_KEY = "greyfall.devTab";
 export type DevScreen = "rest" | "level" | "travel" | "map" | "settings" | "create" | "prologue";
@@ -53,7 +53,7 @@ function Section({ title, count, children }: { title: string; count?: number; ch
   );
 }
 
-/** Dev mode's panel, in four tabs: where to go, the hero, the screens to open, and the crossings to play. It hides with the HUD. */
+/** Dev mode's panel, in four tabs: where to go, the hero, the screens to open, and the crossings and boss openings to play. It hides with the HUD. */
 export function DevPanel({
   state: s,
   api,
@@ -100,7 +100,7 @@ export function DevPanel({
         {tab === "Go" && <Go key={playMapId(s.area)} s={s} api={api} onArea={onArea} />}
         {tab === "Hero" && <Hero s={s} set={set} />}
         {tab === "Screens" && <Screens s={s} api={api} onScreen={onScreen} />}
-        {tab === "Crossings" && <Crossings s={s} api={api} busy={busy} onArea={onArea} />}
+        {tab === "Scenes" && <Scenes s={s} api={api} busy={busy} onArea={onArea} />}
       </div>
       <footer className="devFoot">
         <kbd>`</kbd> free camera <kbd>H</kbd> hide
@@ -213,7 +213,7 @@ function Go({ s, api, onArea }: { s: DevState; api: RefObject<AtlasApi | null>; 
   );
 }
 
-const KINDS = ["Boat", "Lifts", "Caves and stairs", "Drops", "Roads, gates and ladders", "Rockfalls"] as const;
+const KINDS = ["Boss openings", "Boat", "Lifts", "Caves and stairs", "Drops", "Roads, gates and ladders", "Rockfalls"] as const;
 interface Way {
   key: string;
   kind: (typeof KINDS)[number];
@@ -222,6 +222,8 @@ interface Way {
   map: AreaId;
   col: number;
   row: number;
+  /** The boss's kind, for its opening. */
+  boss?: string;
 }
 const landOf = (id: AreaId) => AREAS.find((a) => a.id === id)!;
 const kindOf = (from: AreaId, e: AreaMap["exits"][number]): Way["kind"] => {
@@ -231,7 +233,7 @@ const kindOf = (from: AreaId, e: AreaMap["exits"][number]): Way["kind"] => {
   return e.kind === "drop" ? "Drops" : "Caves and stairs";
 };
 let ways: Way[] | undefined;
-/** Every way out of every map, and every heap a lever brings down. Builds them all the first time, some 2 s. */
+/** Every way out of every map, every heap a lever brings down and every boss. Builds them all the first time, some 2 s. */
 const allWays = (): Way[] =>
   (ways ??= maps.flatMap(({ id }) => {
     const m = playMap(id);
@@ -240,13 +242,20 @@ const allWays = (): Way[] =>
       return { key: `${id}:${e.at.col},${e.at.row}`, kind: kindOf(from, e), name: e.name, route: `${landOf(from).name} to ${landOf(e.to).name}`, map: id, ...e.at };
     });
     for (const { name, lever } of m.locks ?? []) if (lever) out.push({ key: `${id}:${name}`, kind: "Rockfalls", name, route: `${landOf(savedCell(m, lever.at).area).name}: ${lever.verb}`, map: id, ...lever.at });
+    for (const { boss } of m.arenas ?? []) {
+      const d = m.dwellers.find((o) => o.kind === boss);
+      const b = d && m.bosses.find((o) => Math.max(Math.abs(o.col - d.col), Math.abs(o.row - d.row)) <= 2);
+      if (b) out.push({ key: `${id}:${boss}`, kind: "Boss openings", name: b.name, route: landOf(savedCell(m, b).area).name, map: id, col: b.col, row: b.row, boss });
+    }
     return out;
   }));
-// Outlive the panel, which is gone while a crossing plays: the one waiting for its map, and the last one played.
+// Outlive the panel, which is gone while a scene plays: the one waiting for its map, and the last one played.
 let waiting: Way | undefined;
 let played: string | undefined;
 
-function Crossings({ s, api, busy, onArea }: { s: DevState; api: RefObject<AtlasApi | null>; busy: boolean; onArea: (to: AreaId) => void }) {
+const play = (api: AtlasApi | null, w: Way): void => (w.boss ? api?.devMeet(w.boss) : api?.devCross(w.col, w.row));
+
+function Scenes({ s, api, busy, onArea }: { s: DevState; api: RefObject<AtlasApi | null>; busy: boolean; onArea: (to: AreaId) => void }) {
   const [list, setList] = useState(ways);
   useEffect(() => {
     // After a paint, so the wait is seen to be one.
@@ -259,21 +268,21 @@ function Crossings({ s, api, busy, onArea }: { s: DevState; api: RefObject<Atlas
   const here = playMapId(s.area);
   useEffect(() => {
     if (busy || waiting?.map !== here) return;
-    const { col, row } = waiting;
+    const w = waiting;
     waiting = undefined;
-    api.current?.devCross(col, row);
+    play(api.current, w);
   }, [busy, here, api]);
   const go = (w: Way): void => {
     if (busy) return;
     played = w.key;
-    if (w.map === here) return api.current?.devCross(w.col, w.row);
+    if (w.map === here) return play(api.current, w);
     waiting = w;
     onArea(w.map);
   };
   if (!list) return <p className="devHint">Reading every map...</p>;
   return (
     <>
-      <p className="devHint">Click to play one, barred or not. This panel comes back after.</p>
+      <p className="devHint">Click to play one: a way barred or not, a boss met or fallen. This panel comes back after.</p>
       {KINDS.map((kind) => {
         // This map's own first.
         const of = list.filter((w) => w.kind === kind).sort((a, b) => Number(b.map === here) - Number(a.map === here));

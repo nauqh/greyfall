@@ -81,7 +81,8 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   // The name up out of the dark: the area's as you arrive, a quarter's as you walk into it.
   // `gold`: the scene's own word (a bonfire lit, a boss fallen, a thing gained), not a place.
   const [reveal, setReveal] = useState<{ text: string; gold?: boolean } | null>(null);
-  const [cinema, setCinema] = useState(false);
+  /** A scene under the black bars, with the name of a boss met in it. */
+  const [cinema, setCinema] = useState<{ name?: string } | null>(null);
   useEffect(() => {
     if (reveal && !reveal.gold) play(ARRIVE, 0.7);
   }, [reveal]);
@@ -343,7 +344,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
       setDied(to);
     },
     onHerald: (text) => !now.current.travelling && setReveal({ text, gold: true }),
-    onCinema: setCinema,
+    onCinema: (on, name) => setCinema(on ? { name } : null),
     opened: () => {
       // Under the prologue the scene pauses only once its veil has lifted: paused at ready, it hung half lifted
       // till the page washed off onto them.
@@ -487,6 +488,11 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
         <div className={`fieldShade${firePanel || shopPanel || boardPanel ? " dim" : ""}${firePanel ? " fireShade" : ""}`} data-tier={AREAS.find((a) => a.id === area)?.tier} aria-hidden="true" />
         {/* A boss met: black bars in from the top and bottom, as in a film. */}
         <div className={`cinema${cinema ? " on" : ""}`} aria-hidden="true" />
+        {cinema?.name && (
+          <div className="bossMet" role="status">
+            {cinema.name}
+          </div>
+        )}
         {reveal && (
           // After the Souls games: up out of the dark, held, gone.
           // The scene's banner on lighting a bonfire: held longer, in gold.
