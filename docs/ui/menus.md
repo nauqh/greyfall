@@ -78,7 +78,8 @@ ordinary kind is drawn at one pixel scale (a goblin as tall as the sack's captai
 on a short pane all ordinary kinds shrink by one share, so none stands smaller than another. The right sheet
 is its page of writing (`LORE` in `bestiary.ts`) under "What is known": its line, what Lanternport
 knows of it, how it fights, and its traits once learned, as The Witcher 3's bestiary sits beside its journal. A new page here
-is a tab, not another drawer.
+is a tab, not another drawer. The combos (`Combos.tsx`, C) are laid out as the bestiary: each
+move with its keys at the row's end, the picked one performed in the middle with its keys lit in time.
 
 ## Colours
 
@@ -91,6 +92,13 @@ the paper). Lines `--frame`, gilt `--goldLine`, gold sums and heads `--gold`.
 the brown bar, with `--onPickedNote` on the second line. `pnpm --filter @greyfall/web
 test` (`scripts/check-colours.mjs`) enforces this and the text contrast; a
 colour that is truly the screen's own carries an `/* own colour: why */` note.
+
+## The captain's numbers
+
+The portrait stands in a dial with the minimap's rim, and the bars run out from behind it as one piece: health, and
+stamina hung from its rim, each as long as it is deep. Spirit is a ring in the dial, not a bar.
+The portrait itself is the embers,
+after Black Myth: Wukong's gourd: its colour drains from the top as they are spent, and it is cold grey with none left.
 
 ## Messages
 
@@ -108,6 +116,8 @@ paper: the kit's scroll, unrolled at the left, as tall as its words. They grow o
   `"W/S pick   E choose   Esc back"`: three spaces between hints, `/` between
   keys. It shows them as Dark Souls 1 does, `W/S: Pick`: a colon after the
   keys and the word capitalised.
+- **The practice's keys** (`.trialKeys`) are the exception to a slip: a bare column down the left edge under the bars, each key before its
+  act in the map labels' outlined lettering. H hides it with the HUD.
 - **A key message with no screen of its own is a `.keySlip`** (`globals.css`):
   a `KeyHints` strip on a slip of the menu's paper. The title's slip has inked
   edges; the sack nudge uses bare paper. The field's E prompt is not a slip,
@@ -144,6 +154,8 @@ The chapel has a shop and stands near enough to everything:
 | Lane House board | `pnpm shot atlas/dev/chapel out.png 4000 --click "Notice board"` |
 | Bonfire rest | `pnpm shot atlas/dev/chapel out.png --click Rest` |
 | Settings | `pnpm shot atlas/dev/chapel out.png --keys Escape` |
+| Combos | `pnpm shot boss out.png 5000 --keys c` |
+| A standing stone's foes | walk to a stone on `/boss`, E: the bonfire's panel over the picked foe's illustration (`app/boss/illustration.ts`) |
 | Tracked quest | `pnpm shot atlas/dev/chapel out.png --no-dev` |
 | Field menu, quests | `pnpm shot atlas/harbour out.png 20000 --keys Tab,d` (a fresh save) |
 | Field menu, sack | `pnpm shot atlas/harbour out.png 20000 --keys Tab` |

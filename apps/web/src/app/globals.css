@@ -1328,7 +1328,7 @@ textarea {
 	visibility: hidden;
 }
 
-/* Its name with its cry, low between the bars: closing up out of a blur, a gold rule drawn under it. */
+/* Its name with its cry, low between the bars: closing up out of a blur. */
 .bossMet {
 	position: absolute;
 	bottom: 16%;
@@ -1342,16 +1342,6 @@ textarea {
 	text-shadow: 0 2px 4px #000, 0 0 22px #000;
 	pointer-events: none;
 	animation: bossMet 2300ms cubic-bezier(0.23, 1, 0.32, 1) both;
-}
-
-.bossMet::after {
-	content: "";
-	display: block;
-	width: min(46vw, 560px);
-	height: 2px;
-	margin: 10px auto 0;
-	background: linear-gradient(90deg, transparent, #d9a441, transparent);
-	animation: bossMetRule 1100ms cubic-bezier(0.23, 1, 0.32, 1) 150ms both;
 }
 
 @keyframes bossMet {
@@ -1372,15 +1362,8 @@ textarea {
 	}
 }
 
-@keyframes bossMetRule {
-	from {
-		transform: scaleX(0);
-	}
-}
-
 @media (prefers-reduced-motion: reduce) {
-	.bossMet,
-	.bossMet::after {
+	.bossMet {
 		animation: none;
 	}
 }
@@ -2169,13 +2152,77 @@ textarea {
 	background-color: rgb(12 9 16 / 0.32);
 }
 
-/* The captain's portrait, its bars tucked in behind it. */
+/* The captain's portrait in its dial, its bars run out from behind it. */
 .vitals {
 	position: absolute;
 	left: 20px;
 	top: 16px;
 	display: flex;
 	align-items: center;
+}
+
+/* The minimap's rim, a size down. */
+.hudMedal {
+	position: relative;
+	z-index: 2;
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: 100px;
+	height: 100px;
+	border: 2px solid #161c2e;
+	border-radius: 50%;
+	background: radial-gradient(circle at 50% 35%, #7b6a5c, #4a3c3e);
+	box-shadow: inset 0 0 0 3px #c8a876, inset 0 2px 0 3px #efe1ab, inset 0 0 0 5px #161c2e;
+}
+
+.hudMedal .hudFace {
+	grid-area: 1 / 1;
+	transition: clip-path 450ms ease-in-out;
+	width: 116px;
+	height: 116px;
+	margin: -10px;
+	filter: none;
+}
+
+.hudMedal:has(.spiritRing) .hudFace {
+	width: 100px;
+	height: 100px;
+}
+
+/* What the embers spent leave of the portrait. */
+.hudMedal .hudFace.cold {
+	filter: grayscale(1) brightness(0.42);
+}
+
+.spiritRing {
+	position: absolute;
+	inset: 5px;
+	fill: none;
+}
+
+.spiritRing circle {
+	stroke-width: 7;
+	transition: stroke-dasharray 160ms ease-out;
+}
+
+.spiritRing .spiritBed {
+	stroke: #161c2e;
+	stroke-width: 10;
+}
+
+.spiritRing .spiritFill {
+	stroke: #4f9fd0; /* own colour: spirit, blue beside the red and the green */
+}
+
+.spiritRing .spiritShine {
+	stroke: #a8dcf0; /* own colour: spirit's lit edge */
+	stroke-width: 2;
+}
+
+/* Full: the last ember is ready. */
+.spiritRing.full .spiritFill {
+	stroke: #7fd0f5; /* own colour: spirit at its brightest */
 }
 
 /* The pack's portraits stand in the middle of a wide empty square. */
@@ -2191,7 +2238,30 @@ textarea {
 .vitalBars {
 	display: grid;
 	justify-items: start;
-	gap: 2px;
+	margin-left: -35px;
+}
+
+/* Stamina hangs from the health bar's own rim, so the two read as one piece. */
+.vitals .hudBar.hp {
+	position: relative;
+	z-index: 1;
+}
+
+.vitals .hudBar.stamina {
+	margin-top: -4px;
+}
+
+/* Both run in under the dial; their channels open at its edge, so no health hides behind it. */
+.vitals .hudBar {
+	box-sizing: content-box;
+}
+
+.vitals .hudBar.hp > span {
+	border-left-width: 22px;
+}
+
+.vitals .hudBar.stamina > span {
+	border-left-width: 29px;
 }
 
 /* The pack's small bar, drawn in its own colours: ink, a cream and wood rim, ink, a dark channel; corners a step cut. */
@@ -2221,7 +2291,7 @@ textarea {
 }
 
 .hudBar.stamina > span {
-	height: 11px;
+	height: 10px;
 }
 
 .hudBar i,
@@ -2254,31 +2324,6 @@ textarea {
 	to {
 		filter: brightness(1.5);
 	}
-}
-
-.embers {
-	display: flex;
-	align-items: center;
-	height: 28px;
-	padding-left: 10px;
-	color: var(--onPicked);
-	font: 900 18px/1 var(--display), serif;
-	-webkit-text-stroke: 4px var(--outline);
-	paint-order: stroke fill;
-}
-
-.embers > span {
-	width: 26px;
-	height: 12px;
-	margin-right: 4px;
-	border: 2px solid var(--outline);
-	border-radius: 6px;
-	background: linear-gradient(#ffe08a 25%, #ff9a34 25% 75%, #bc4924 0); /* own colour: lit ember, in the HUD bars' three steps */
-}
-
-.embers .spent {
-	background: var(--bark);
-	box-shadow: inset 0 2px var(--brown);
 }
 
 /* A major boss: the name in the display face over a long thin bar, low and centred. */

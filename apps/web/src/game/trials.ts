@@ -1,4 +1,4 @@
-// The boss playtest at /boss: its hero, made fresh for each fight, and the bosses this browser has beaten there.
+// The boss playtest at /boss: its hero, made fresh for each fight.
 
 import { ITEMS, NO_LEVELS, TRIALS, type ItemName } from "@greyfall/engine";
 
@@ -21,20 +21,4 @@ export function readyTrial(trial: Trial): void {
   const bought = GOODS.filter((g) => (spent += ITEMS[g].cost) <= gold);
   const save = { prologue: 1, moves: Number.MAX_SAFE_INTEGER, sackOpened: 1, levels, bought: ["Drowned Locket", ...bought], worn: { charms: ["Drowned Locket"] }, flags: ["embersGiven"] };
   for (const [key, value] of Object.entries(save)) storage.setItem(`greyfall.${key}`, JSON.stringify(value));
-}
-
-const BEATEN = "greyfall.trials";
-
-export function beaten(): Set<string> {
-  try {
-    return new Set(JSON.parse(localStorage.getItem(BEATEN) ?? "[]") as string[]);
-  } catch {
-    return new Set();
-  }
-}
-
-export function beat(kind: string): void {
-  try {
-    localStorage.setItem(BEATEN, JSON.stringify([...beaten().add(kind)]));
-  } catch {}
 }

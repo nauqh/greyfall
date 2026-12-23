@@ -139,8 +139,8 @@ export function KeyHints({ keys, className, onKey, live }: { keys: string; class
         const [k = "", ...rest] = part.split(" ");
         const said = rest.join(" ");
         const words = `: ${said.charAt(0).toUpperCase()}${said.slice(1)}`;
-        const caps = k.split("/").map((c) => (
-          <kbd key={c} className={c.length > 1 ? "keyCap wide" : "keyCap"}>
+        const caps = k.split("/").map((c, i) => (
+          <kbd key={i} className={c.length > 1 ? "keyCap wide" : "keyCap"}>
             {c}
           </kbd>
         ));

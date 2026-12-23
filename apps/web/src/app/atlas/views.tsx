@@ -2,7 +2,7 @@
 
 import { clearJourney, journeyStorage } from "../../shared/journey";
 import { CloudSync } from "./CloudSync";
-import { AREAS, BEASTS, cavernDepth, EPILOGUE, GIFTS, NO_LEVELS, heading, heroLevel, taskOn, type AreaId, type Levels, type Voice } from "@greyfall/engine";
+import { AREAS, BEASTS, cavernDepth, EPILOGUE, GIFTS, NO_LEVELS, SPIRIT, heading, heroLevel, taskOn, type AreaId, type Levels, type Voice } from "@greyfall/engine";
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
@@ -11,6 +11,7 @@ import { Veil, useVeilExit } from "../../game/Veil";
 import { foldDone } from "../Fold";
 import { sackItem } from "../../game/goods";
 import { readyTrial, trialOf, type Trial } from "../../game/trials";
+import { Chooser } from "../boss/Chooser";
 import { AVATARS, packUrl } from "../../game/art";
 import { GameCanvas } from "../../game/GameCanvas";
 import { usePad } from "../../game/pad";
@@ -84,6 +85,8 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
   /** The boss playtest: which fight, or its hub, is on; and whether its boss has just fallen. */
   const [trial, setTrial] = useState(firstTrial);
   const [won, setWon] = useState(false);
+  /** The foe first shown in a sanctuary of the playtest, while its chooser is open over the hub. */
+  const [choosing, setChoosing] = useState<Trial | null>(null);
   // The name up out of the dark: the area's as you arrive, a quarter's as you walk into it.
   // `gold`: the scene's own word (a bonfire lit, a boss fallen, a thing gained), not a place.
   const [reveal, setReveal] = useState<{ text: string; gold?: boolean } | null>(null);
@@ -234,6 +237,7 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
     setSay(null);
     setMenu(null);
     setBoard(null);
+    setChoosing(null);
     setNear(null);
     setTravel({ ...d, phase: "hold" });
     if (trial) {
@@ -344,6 +348,7 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
     onBand: setBand,
     onMenu: setMenu,
     onBoard: setBoard,
+    onChoose: setChoosing,
     onSack: setSack,
     onDev: setDevState,
     // The scene rests in place: no dark, only the camera drawing in on the fire.
@@ -474,7 +479,7 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
     window.addEventListener("keydown", key, true);
     return () => window.removeEventListener("keydown", key, true);
   }, [warn, wipe, won]);
-  const busy = !!(atlas || fire || say || menu || board || died || warn || wipe || won || travel || picking || prologue || intro);
+  const busy = !!(atlas || fire || say || menu || board || died || warn || wipe || won || choosing || travel || picking || prologue || intro);
   usePad(busy || drawer);
   useEffect(() => {
     if (!devRoute) return;
@@ -698,8 +703,32 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
             </div>
           </div>
         )}
-        {trial === "hub" && sceneUp && !drawer && !travel && !near && (
-          <KeyHints className="keySlip trialKeys" keys="WASD move   K attack   L strong attack   O guard   Space dash   R burn an ember" live />
+        {choosing && (
+          <Chooser
+            first={choosing}
+            onFight={(foe) => {
+              if (travel) return;
+              api.current?.sit(false);
+              toTrial(foe);
+            }}
+            onBack={() => {
+              if (travel) return;
+              api.current?.sit(false);
+              setChoosing(null);
+            }}
+          />
+        )}
+        {trial === "hub" && sceneUp && !drawer && !travel && !near && !choosing && (
+          <dl className="trialKeys" hidden={!hud}>
+            {TRIAL_KEYS.map(([key, act]) => (
+              <div key={key}>
+                <dt>{act}</dt>
+                <dd>
+                  <kbd className={key.length > 1 ? "keyCap wide" : "keyCap"}>{key}</kbd>
+                </dd>
+              </div>
+            ))}
+          </dl>
         )}
         {wipe && (
           <div className="dropWarn" role="alertdialog" aria-modal="true" aria-labelledby="wipeText">
@@ -717,29 +746,16 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
           </div>
         )}
         {/* Off under any menu, as Dark Souls clears the screen for one; H hides it the rest of the time. */}
-        <div className={intro ? "worldHud worldHudIntro" : arrive ? "worldHud worldHudArrive" : "worldHud"} hidden={!hud || drawer || !!firePanel || !!shopPanel || !!boardPanel || !!mapPanel}>
+        <div className={intro ? "worldHud worldHudIntro" : arrive ? "worldHud worldHudArrive" : "worldHud"} hidden={!hud || drawer || !!choosing || !!firePanel || !!shopPanel || !!boardPanel || !!mapPanel}>
           {vitals && (
-            // After Dark Souls 1: health over stamina, the health bar as long as the captain's health is deep, a paler trail
-            // lingering where a blow took it; under them the embers, dark once spent.
+            // Health over stamina in one frame, after Dark Souls 1, as long as each is deep, a paler trail lingering where a
+            // blow took it; the portrait in a dial that answers the minimap's, the spirit a ring round it. After
+            // Black Myth: Wukong's gourd, the portrait is the embers: its colour drains from the top as they are spent.
             <div className={vitals.hp <= vitals.max / 4 ? "vitals low" : "vitals"} aria-label={`Health ${vitals.hp} of ${vitals.max}, stamina ${vitals.stamina}, ${flasks?.n ?? 0} embers`}>
-              <img className="hudFace" src={faceUrl("warrior")} alt="" />
+              <Medal spirit={vitals.spirit} embers={flasks && flasks.most > 0 ? Math.min(1, flasks.n / flasks.most) : 1} />
               <span className="vitalBars">
                 <HudBar kind="hp" now={vitals.hp} max={vitals.max} width={vitals.max * 2.4} />
                 <HudBar kind="stamina" now={vitals.stamina} max={vitals.staminaMax} width={vitals.staminaMax * 1.9} />
-                {flasks && Math.max(flasks.n, flasks.most) > 0 && (
-                  <span className="embers" title="Embers">
-                    {Math.max(flasks.n, flasks.most) > 8 ? (
-                      <>
-                        <span className={flasks.n ? undefined : "spent"} />
-                        {flasks.n}
-                      </>
-                    ) : (
-                      Array.from({ length: Math.max(flasks.n, flasks.most) }, (_, i) => (
-                        <span key={i} className={i < flasks.n ? undefined : "spent"} />
-                      ))
-                    )}
-                  </span>
-                )}
               </span>
             </div>
           )}
@@ -924,9 +940,31 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
 
 const idle = (): void => {};
 
+const TRIAL_KEYS = [["WASD", "Move"], ["K", "Attack"], ["L", "Strong attack, hold to charge"], ["O", "Parry, hold to guard"], ["Space", "Dash"], ["U", "Ember Wave"], ["I", "Last Ember"], ["R", "Burn an ember"], ["C", "Combos"]] as const;
+
 /** The pack's blue portraits, by number; `PORTRAIT` in autoPlan has them too, but brings Phaser, which no server can load. */
 const FACE = { warrior: 1, lancer: 2, archer: 3, monk: 4 } as const;
 const faceUrl = (kind: keyof typeof FACE): string => packUrl(`${AVATARS.file}0${FACE[kind]}.png`);
+
+/** The captain's portrait in the minimap's own rim, its spirit a ring inside that, alight once full; `embers` is the
+ *  share of them left, the portrait in colour that far up and cold above. */
+function Medal({ spirit, embers }: { spirit?: number; embers: number }) {
+  return (
+    <span className="hudMedal" {...(spirit !== undefined && { role: "meter", "aria-label": "Spirit", "aria-valuenow": spirit, "aria-valuemin": 0, "aria-valuemax": SPIRIT.max })}>
+      <img className="hudFace cold" src={faceUrl("warrior")} alt="" />
+      {/* The figure stands between 12% and 81% down its square. */}
+      <img className="hudFace" src={faceUrl("warrior")} alt="" style={{ clipPath: `inset(${embers >= 1 ? 0 : 81 - 69 * embers}% 0 0)` }} />
+      {spirit !== undefined && (
+        <svg className={spirit >= SPIRIT.max ? "spiritRing full" : "spiritRing"} viewBox="0 0 100 100" aria-hidden>
+          <circle className="spiritBed" cx="50" cy="50" r="45" />
+          {["spiritFill", "spiritShine"].map((c) => (
+            <circle key={c} className={c} cx="50" cy="50" r="45" pathLength={SPIRIT.max} strokeDasharray={`${spirit} ${SPIRIT.max * 2}`} transform="rotate(-90 50 50)" />
+          ))}
+        </svg>
+      )}
+    </span>
+  );
+}
 
 /** A bar in the pack's wooden frame; what a blow took lingers pale, then drains. `label` names one that stands alone. */
 function HudBar({ kind, now, max, width, label }: { kind: "hp" | "stamina" | "stagger"; now: number; max: number; width?: number; label?: string }) {

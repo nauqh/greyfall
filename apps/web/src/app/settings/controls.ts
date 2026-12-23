@@ -20,7 +20,9 @@ export const CONTROLS: Mode[] = [
         binds: [
           { action: "Attack", keys: ["K"] },
           { action: "Parry, hold to guard", keys: ["O"] },
-          { action: "Strong attack", keys: ["L"] },
+          { action: "Strong attack, hold to charge", keys: ["L"] },
+          { action: "Ember Wave", keys: ["U"] },
+          { action: "Last Ember (a full spirit ring)", keys: ["I"] },
           { action: "Running slash (at a sprint)", keys: ["K"] },
           { action: "Rising cut (just after a dash)", keys: ["K"] },
           { action: "Shield bash (on guard)", keys: ["K"] },
@@ -32,6 +34,7 @@ export const CONTROLS: Mode[] = [
         binds: [
           { action: "Interact, talk, rest, read", keys: ["E"] },
           { action: "Open the sack", keys: ["Tab"] },
+          { action: "Open the combos", keys: ["C"] },
           { action: "Show or hide the HUD", keys: ["H"] },
           { action: "Pause and settings", keys: ["Esc"] },
         ],

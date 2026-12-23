@@ -9,6 +9,7 @@ export const TIPS: { keys?: string[]; text: string }[] = [
   { text: "Gold you carry stays where you fall. Fall again before you reach it, and it is gone." },
   { text: "Every level brings a point, spent at a fire." },
   { keys: ["L"], text: "A strong attack. Slow, and dear in stamina, but a blow taken does not stop it. Some hides turn anything less." },
+  { keys: ["C"], text: "Every cut the blade knows, and what each one runs on into. The blue ring round your likeness pays for the rarer ones." },
   { keys: ["O"], text: "Press as a blow lands to parry, hold to guard. Pressed too often, it only guards." },
   { text: "A blow taken whole cuts your swing short. For a breath after, nothing else lands. Get clear." },
   { keys: ["Space"], text: "Tap to dash through a blow, or step back from it standing still. Keep it held to run on." },

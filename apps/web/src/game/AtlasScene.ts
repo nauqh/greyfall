@@ -1,5 +1,5 @@
 import { journeyStorage } from "../shared/journey";
-import { beat, beaten, trialOf, type Trial } from "./trials";
+import { type Trial } from "./trials";
 // The Atlas: Aurum in three tiers, drawn with the war map's
 // autotiler and dressed area by area. Each tier renders to its own camera and
 // shows alone: the sky over its cloud bank, the Surface on the sea, the
@@ -34,6 +34,7 @@ import {
   MAPPED_AREAS,
   areaMap,
   playMap,
+  SANCTUARIES,
   provingGround,
   mapCell,
   savedCell,
@@ -79,6 +80,12 @@ import {
   mayEngage,
   STAMINA,
   PARRY,
+  SKILLS,
+  SPIRIT,
+  CHARGE,
+  chargeLevel,
+  skillFor,
+  type Skill,
   SLIP,
   slips,
   COUNTER,
@@ -88,6 +95,7 @@ import {
   recover,
   spend,
   canReach,
+  clearLine,
   clearShot,
   TALK_RANGE,
   canStep,
@@ -164,7 +172,8 @@ import * as Phaser from "phaser";
 
 import { BUILDINGS, DECOR, packUrl } from "./art";
 import { DPR, startGame } from "./boot";
-import { contact, release } from "./bossEffects";
+import { contact, release, shatter, slash } from "./bossEffects";
+import { POSES, RAISE, RUN_ON } from "./heroPoses";
 import { drawCaverns } from "./cavernArt";
 import { drawSunhold, plank } from "./sunholdArt";
 import { skyLandmark } from "./skyLandmarks";
@@ -320,8 +329,8 @@ export interface AtlasHooks {
   trial?: Trial;
   /** Dev: this crossing was played from the panel, which comes back once it is over. */
   tour?: boolean;
-  /** The hero's health and embers carried across a crossing; a rest or a reload starts whole. */
-  carry?: { hp: number; flasks: number; band: number[] };
+  /** The hero's health, embers and spirit carried across a crossing; a rest or a reload starts whole. */
+  carry?: { hp: number; flasks: number; spirit: number; band: number[] };
   /** Dev mode: the tools, on the dev route only. */
   dev?: boolean;
   /** Dev mode: the free camera was on when the last area was left, so this one opens in it too. */
@@ -346,6 +355,8 @@ export interface AtlasHooks {
   onMenu?: (menu: MenuView | null) => void;
   /** The Lane House notices, or null when they close. */
   onBoard?: (board: BoardView | null) => void;
+  /** E in a sanctuary of the boss playtest: its foes shown, this one first. */
+  onChoose?: (foe: Trial) => void;
   /** The goods bought and kept, and the captain's numbers with them: the sack. */
   onSack?: (sack: SackView) => void;
   /** What E would do where the captain stands, other than swing: talk, or rest at a bonfire; `more` when W/S switch among several. */
@@ -475,6 +486,8 @@ export interface Vitals {
   max: number;
   stamina: number;
   staminaMax: number;
+  /** Spirit for the skills. */
+  spirit: number;
   /** The compass: the bearing to the tracked task's way on, in degrees clockwise from up the screen, to the nearest 5. */
   way?: number;
   /** The minimap: the area drawn `px` pixels a tile, its size in tiles, its bonfires and ways out, where the captain
@@ -565,9 +578,17 @@ const PROP: Record<string, Sheet> = {
 };
 
 /** A solid's base in world pixels, as the hero's feet meet it. */
+/** The mark cut in each of the Proving Ground's stones and the light in it: a crown, a tower, a tree, a skull. */
+const RUNE: Record<(typeof SANCTUARIES)[number]["name"], { colour: number; cut: readonly string[] }> = {
+  "The High Halls": { colour: 0xffd860, cut: ["..#..", "#.#.#", "#####", "#####", ".....", "#####"] },
+  Highward: { colour: 0x8fd0ff, cut: ["#.#.#", "#####", ".###.", ".###.", ".#.#.", "##.##"] },
+  "The Wilds": { colour: 0xd0f070, cut: ["..#..", ".###.", "#####", ".###.", "#####", "..#.."] },
+  "The Underneath": { colour: 0xd49cff, cut: [".###.", "#####", "#.#.#", "#####", ".###.", ".#.#."] },
+};
+
 /** Something E does on the ground besides swing. */
 type FogEntry = NonNullable<ReturnType<typeof fogEntry>>;
-type ETarget = { trial: Trial; name: string } | { folk: Folk } | { fire: Cell } | { note: Note } | { board: true } | { exit: Exit } | { fog: FogEntry } | { lock: string } | { unbar: Lock } | { horn: Lock } | { loot: Pile };
+type ETarget = { hall: (typeof SANCTUARIES)[number] } | { folk: Folk } | { fire: Cell } | { note: Note } | { board: true } | { exit: Exit } | { fog: FogEntry } | { lock: string } | { unbar: Lock } | { horn: Lock } | { loot: Pile };
 
 interface Box {
   x0: number;
@@ -897,6 +918,8 @@ const HERO_ART = { attack: heroSheet("Attack1"), attack2: heroSheet("Attack2"), 
 const STRONG = { frames: [[HERO_ART.attack2.key, 0], [HERO_ART.attack2.key, 1], [HERO_ART.attack.key, 0], [HERO_ART.attack.key, 1], [HERO_ART.attack.key, 2], [HERO_ART.attack.key, 3]] as [string, number][], hit: 4 };
 /** A combo's third swing: the rising cut run on into the overhead one, landing on the third frame as a plain swing does. */
 const FINISHER: [string, number][] = [[HERO_ART.attack2.key, 2], [HERO_ART.attack2.key, 3], [HERO_ART.attack.key, 2], [HERO_ART.attack.key, 3]];
+/** The skills' fire. */
+const EMBER = 0xff9a4c;
 /** A note teaching R, left off the ground while there is no ember to burn. */
 const HEAL_NOTE = /^R:/;
 /** The Monk's healing swirl, green for a monk's mending and tinted amber for an ember burned. */
@@ -1372,7 +1395,7 @@ export class AtlasScene extends Phaser.Scene {
   private exitBars: { exit: Exit; rail: Phaser.GameObjects.Image[] }[] = [];
   /** Emberwood torchlight follows the goblin. */
   private torchGlows: { s: Phaser.GameObjects.Sprite; glow: Phaser.GameObjects.Image }[] = [];
-  /** What no one walks through: buildings, heaps, fence posts, and the rocks and stumps standing in open ground. */
+  /** What no one walks through: buildings, heaps, fence posts, and the boulders and trees standing in open ground. */
   private solid = new Set<string>();
   /** The area drawn small for the minimap, as an image url. */
   private chart: { url: string; marks: ChartMark[] } | undefined;
@@ -1392,10 +1415,18 @@ export class AtlasScene extends Phaser.Scene {
   /** F held: the hero stands behind its shield. */
   private guarding = false;
   /** A blow pressed before the last swing was through: it goes the moment it can, not never. */
-  private queued: false | "swing" | "strong" | "bash" = false;
+  private queued: false | "emberwave" | "lastEmber" | "swing" | "swingStrong" | "strong" | "bash" = false;
   /** Whether the hero ran this frame, and a running slash's lunge: until when, and which way. */
   private sprinting = false;
-  private lunge = { until: 0, dx: 0, dy: 0 };
+  private lunge = { until: 0, dx: 0, dy: 0, speed: 0 };
+  /** Spirit for L's skills; until when a parry or a slip leaves the skybreaker open, and until when a skill earns none. */
+  private spirit = 0;
+  private openUntil = 0;
+  private skillUntil = 0;
+  /** L is down; a strong attack held back: since when, when the blade is up, how far on, and its light. Until when the next fills quicker. */
+  private strongDown = false;
+  private charge: { from: number; up: number; level: 0 | 1 | 2; quick: boolean; glow: Phaser.GameObjects.Image } | null = null;
+  private flowUntil = 0;
   /** The hero's place in its three-swing combo. */
   private combo = 0;
   private spawn: Cell = { col: 0, row: 0 };
@@ -1541,6 +1572,10 @@ export class AtlasScene extends Phaser.Scene {
     this.rollAsked = -1e9;
     this.tail = { from: 0, until: 0 };
     this.mercyUntil = 0;
+    this.openUntil = this.skillUntil = this.flowUntil = 0;
+    this.strongDown = false;
+    this.charge = null;
+    this.spirit = this.hooks.trial ? SPIRIT.max : (this.hooks.carry?.spirit ?? 0);
     this.roll = { until: 0, safe: 0, dx: 0, dy: 0, speed: 0, trail: 0, back: false, slipped: false };
     this.slipUntil = this.counterUntil = 0;
     this.guardBroken = 0;
@@ -1679,6 +1714,7 @@ export class AtlasScene extends Phaser.Scene {
     for (const n of [3, 4]) sheet(`stump${n}`, { file: `Terrain/Resources/Wood/Trees/Stump ${n}.png`, frame: 192, frameH: 256, anchor: 0 });
     BIG_TREE.forEach((t, i) => sheet(`bigTree${i}`, t));
     sheet("fire", FIRE);
+    if (!this.textures.exists("blast")) sheet("blast", { file: "Particle FX/Explosion_01.png", frame: 192, anchor: 0 });
     sheet("kindle", { file: "Particle FX/Fire_03.png", frame: 64, anchor: 0.9 });
     if (!this.textures.exists("log")) this.load.image("log", packUrl("Terrain/Resources/Wood/Wood Resource/Wood Resource.png"));
     this.load.spritesheet("fence", packUrl(FENCE), { frameWidth: 64, frameHeight: 64 });
@@ -1819,7 +1855,10 @@ export class AtlasScene extends Phaser.Scene {
         if (e.repeat) return;
         this.attack(this.time.now);
       });
-      k?.on("keydown-L", (e: KeyboardEvent) => !e.repeat && this.heavy(this.time.now));
+      k?.on("keydown-U", (e: KeyboardEvent) => !e.repeat && this.cast("emberwave", this.time.now));
+      k?.on("keydown-I", (e: KeyboardEvent) => !e.repeat && this.cast("lastEmber", this.time.now));
+      k?.on("keydown-L", (e: KeyboardEvent) => !e.repeat && ((this.strongDown = true), this.heavy(this.time.now)));
+      k?.on("keyup-L", () => (this.strongDown = false));
       k?.on("keydown-O", (e: KeyboardEvent) => (!e.repeat && this.parry(this.time.now), (this.shieldUp = true)));
       k?.on("keyup-O", () => (this.shieldUp = false));
       for (const [n, w] of this.folkHere()) this.addFolk(n, w);
@@ -1850,7 +1889,7 @@ export class AtlasScene extends Phaser.Scene {
         this.flyTo(this.centre(id), 24);
       },
       travel: (to, from, arrive, trial = this.hooks.trial) => {
-        const carry = arrive === "rest" || !this.hero ? undefined : { hp: this.hero.hp, flasks: this.flasks, band: this.band.map((c) => (c.dead ? 0 : c.hp)) };
+        const carry = arrive === "rest" || !this.hero ? undefined : { hp: this.hero.hp, flasks: this.flasks, spirit: this.spirit, band: this.band.map((c) => (c.dead ? 0 : c.hp)) };
         this.scene.restart({ ...this.hooks, area: to, from, arrive, carry, trial, free: this.free, tour: this.tour });
       },
       warm: (to) => (this.plunge?.(), (this.plunge = null), void areaMap(to)),
@@ -1948,11 +1987,17 @@ export class AtlasScene extends Phaser.Scene {
     if (this.hooks.tour) {
       const over = this.time.addEvent({ delay: 1000, loop: true, callback: () => !this.gone && (over.remove(), this.setFree(true)) });
     }
-    // The playtest's boss waits until the page's cover is off it, or its opening is half missed.
+    // The playtest opens on its boss: the camera is on it before the page's cover lifts, and its entrance plays as it does.
+    const star = this.trialRoom && this.foes.find((f) => f.kind === this.hooks.trial && !this.met.has(f.kind));
     if (this.trialRoom) this.gone = this.crossingFog = true;
+    if (star) this.active.stopFollow().centerOn(star.s.x, star.s.y - star.lift * 0.4);
     const opened = (): void => {
       this.hooks.opened?.();
-      if (this.trialRoom) this.time.delayedCall(1200, () => (this.gone = this.crossingFog = false));
+      if (!this.trialRoom) return;
+      this.crossingFog = false;
+      // A crossing's cover is only starting to lift now; a first load's is already off.
+      if (star) return this.meet(star, this.hooks.arrive ? 450 : 60);
+      this.gone = false;
     };
     // A crossing's own cover is the page's, and the bonfire map fades in on its own; only a first arrival opens on the veil.
     if (this.hooks.arrive || !this.hooks.area) this.time.delayedCall(0, opened);
@@ -3007,6 +3052,8 @@ export class AtlasScene extends Phaser.Scene {
 
   /** Plays a sheet's loop, unless it is already playing: a body stepping cell to cell keeps its stride. */
   private play(s: Phaser.GameObjects.Sprite, key: string): void {
+    // A swing's own return to idle comes due after a held L has already taken over from it.
+    if (this.charge && s === this.hero!.s && key === this.hero!.idle) return;
     if (s.anims.currentAnim?.key === `${key}_loop` && s.anims.isPlaying) return;
     if (this.anims.exists(`${key}_loop`)) s.play(`${key}_loop`);
     else s.setTexture(key, 0);
@@ -3119,7 +3166,11 @@ export class AtlasScene extends Phaser.Scene {
     const bane = from === this.hero && foe && !open ? baneOf(worn(), remembered(BOUGHT)) : undefined;
     const oiled = !!foe && bites(bane, foe.kind);
     if (oiled) attack = Math.round(attack * (1 + bane!.share));
-    if (riposte || slipped) attack = Math.round(attack * (riposte ? PARRY.riposte : SLIP.blow));
+    if (riposte || slipped) {
+      const more = Math.round(attack * (riposte ? PARRY.riposte : SLIP.blow));
+      // A skill or a charge gains no more from an opening than a strong attack does, or one blow ends a boss.
+      attack = Math.max(attack, Math.min(more, Math.round(heavyBlow(this.gear.attack) * PARRY.riposte)));
+    }
     const shield = foe && kit?.shield && !open && !(kit.rage?.bare && foe.turned)
       ? kit.shield(attack, this.facing(to, from), now < (foe.open ?? 0), heavy) : undefined;
     const whole = shield?.damage ?? (blocked ? throughGuard(attack) : attack);
@@ -3158,6 +3209,7 @@ export class AtlasScene extends Phaser.Scene {
       to.busy = Math.max(to.busy, now + HERO.flinch * 1000);
       this.play(to.s, to.idle);
     }
+    if (from === this.hero && foe && !open && now >= this.skillUntil) this.inspire(SPIRIT.hit);
     // Burns count for no stagger: it is earned blade in hand.
     if (to.hp > 0 && !open && kit?.stagger && this.isBoss(foe!)) {
       const weight = shield?.guarded ? shield.pressure : pressure;
@@ -3270,10 +3322,9 @@ export class AtlasScene extends Phaser.Scene {
   private eTargets(): ETarget[] {
     const at = this.hero!.at;
     if (this.hooks.trial) {
-      // A row further from below, where the last two stand up on their terrace.
-      const near = this.hooks.trial === "hub" ? this.local!.bosses.find((b) => tileDistance(b, { col: at.col, row: at.row - (at.row > b.row ? 1 : 0) }) <= 3) : undefined;
-      const kind = near && this.local!.dwellers.find((d) => tileDistance(d, near) === 0)?.kind;
-      return near && kind ? [{ trial: kind as Trial, name: near.name }] : [];
+      if (this.hooks.trial !== "hub") return [];
+      const hall = SANCTUARIES.find((s) => tileDistance(s.stone, at) <= 2);
+      return hall ? [{ hall }] : [];
     }
     const all: ETarget[] = [];
     const folk = this.folk.filter((f) => f.near && !f.leading).sort((a, b) => tileDistance(a.at, at) - tileDistance(b.at, at))[0];
@@ -3312,7 +3363,7 @@ export class AtlasScene extends Phaser.Scene {
 
   /** What the prompt says E does. */
   private eWord(t: ETarget): string {
-    return "trial" in t ? `Fight ${t.name.replace(/^The /, "the ")}` : "folk" in t ? "Talk" : "fire" in t ? (this.unlit.has(this.fireKey(t.fire)) ? "Light the bonfire" : "Rest at the bonfire") : "note" in t ? "Read" : "board" in t ? "Enter the Lane House" : "fog" in t ? "Traverse the fog" : "lock" in t ? t.lock : "unbar" in t ? `Unbar the ${t.unbar.name}` : "horn" in t ? t.horn.lever!.verb : "loot" in t ? `Pick up ${t.loot.item ?? t.loot.loot}` : this.exitWord(t.exit);
+    return "hall" in t ? "Rest at the stone" : "folk" in t ? "Talk" : "fire" in t ? (this.unlit.has(this.fireKey(t.fire)) ? "Light the bonfire" : "Rest at the bonfire") : "note" in t ? "Read" : "board" in t ? "Enter the Lane House" : "fog" in t ? "Traverse the fog" : "lock" in t ? t.lock : "unbar" in t ? `Unbar the ${t.unbar.name}` : "horn" in t ? t.horn.lever!.verb : "loot" in t ? `Pick up ${t.loot.item ?? t.loot.loot}` : this.exitWord(t.exit);
   }
 
   /** Gold on the ground at a cell: a nugget that pops out, or the glowing heap left at a death. */
@@ -4309,9 +4360,10 @@ export class AtlasScene extends Phaser.Scene {
   private dodge(time: number): void {
     const hero = this.hero!;
     if (!this.playing || hero.dead || this.gone || this.menu || this.board || this.talk || !canAct(this.stamina)) return void (this.rollAsked = -1e9);
-    const tail = !this.swingHit && hero.busy === this.tail.until && time >= this.tail.from;
+    const tail = !!this.charge || this.inTail(time);
     if (time < this.roll.until || (time < hero.busy && !tail)) return;
     this.rollAsked = -1e9;
+    this.unbrace();
     let [dx, dy] = this.keyDir();
     const next = hero.way[0];
     if (!dx && !dy && next) [dx, dy] = [next.x - hero.s.x, next.y - hero.s.y];
@@ -4335,6 +4387,11 @@ export class AtlasScene extends Phaser.Scene {
     if (slipped) this.slip(time);
   }
 
+  /** Whether a K swing's blow has landed or missed and only its follow-through holds the hero. */
+  private inTail(time: number): boolean {
+    return !this.swingHit && this.hero!.busy === this.tail.until && time >= this.tail.from;
+  }
+
   /** Whether `f`'s blow is about to land where the hero stands. A missile, a charge or a wave reaches the hero later, so
    *  it is slipped in `hurt`, passing through the roll. */
   private landing(f: Foe, time: number): boolean {
@@ -4351,6 +4408,7 @@ export class AtlasScene extends Phaser.Scene {
     if (this.roll.slipped) return;
     this.roll.slipped = true;
     this.slipUntil = time + SLIP.open * 1000;
+    this.inspire(SPIRIT.slip, true);
     this.stamina = Math.min(this.gear.stamina, this.stamina + this.gear.roll);
     const { s, lift } = this.hero!;
     play(UNSHEATHE, 0.5);
@@ -4368,6 +4426,7 @@ export class AtlasScene extends Phaser.Scene {
     if (this.crossingFog) return;
     const hero = this.hero!;
     if (time - this.rollAsked < ROLL.buffer) this.dodge(time);
+    if (this.charge) this.hold(time);
     if (this.mercyUntil) {
       const spared = time < this.mercyUntil && !hero.dead;
       hero.s.setAlpha(spared && Math.floor(time / 80) % 2 ? 0.5 : 1);
@@ -4389,7 +4448,7 @@ export class AtlasScene extends Phaser.Scene {
     } else if (this.guarding) {
       // Behind the shield it stands its ground, once any swing is through, the shield kept to the nearest monster.
       hero.way = [];
-      if (this.queued === "strong" && time < this.counterUntil) this.heavy(time);
+      if (this.queued === "strong" && time < Math.max(this.counterUntil, this.openUntil)) this.heavy(time);
       else if (this.queued !== "bash") this.queued = false;
       else if (time >= hero.busy && time >= hero.next) this.attack(time);
       if (time >= hero.busy) {
@@ -4408,7 +4467,13 @@ export class AtlasScene extends Phaser.Scene {
         this.spentAt = time;
       }
       // A press made during a swing is kept, and swings the moment the hero is ready.
-      if (this.queued && time >= hero.busy && time >= hero.next) this.queued === "strong" ? this.heavy(time) : this.attack(time);
+      if (this.queued === "strong") this.heavy(time);
+      else if (this.queued === "emberwave" || this.queued === "lastEmber") this.cast(this.queued, time);
+      else if (this.queued && time >= hero.busy && time >= hero.next) {
+        const strong = this.queued === "swingStrong";
+        this.attack(time);
+        if (strong) this.queued = "strong";
+      }
       const [x0, y0] = [hero.s.x, hero.s.y];
       const steering = afoot && this.steer(dt);
       if (steering) {
@@ -4416,7 +4481,7 @@ export class AtlasScene extends Phaser.Scene {
       } else if (time < hero.busy) {
         // Mid-swing: it holds still, but for a running slash.
         if (time < this.lunge.until) {
-          this.slide(this.lunge.dx, this.lunge.dy, (STRIKES.slash.lunge * CELL * dt) / (STRIKES.slash.hit * 1000), false);
+          this.slide(this.lunge.dx, this.lunge.dy, (this.lunge.speed * dt) / 1000, false);
           if (time - this.roll.trail > 45) (this.roll.trail = time), this.echo();
         }
       } else this.advance(hero, dt);
@@ -4424,6 +4489,8 @@ export class AtlasScene extends Phaser.Scene {
       if (this.stepped >= 1.1 * CELL) (this.stepped = 0, play(STEP, 0.6));
     }
     this.stamina = recover(this.stamina, dt / 1000, (time - this.spentAt) / 1000, this.guarding, this.gear.stamina, this.gear.weight);
+    // Nothing to strike in the practice's hub, so spirit comes back by itself there.
+    if (this.hooks.trial === "hub") this.spirit = Math.min(SPIRIT.max, this.spirit + (SPIRIT.max * dt) / 2500);
     this.lead(time, dt);
     this.burn(time);
     this.drain(time, dt);
@@ -4636,6 +4703,7 @@ export class AtlasScene extends Phaser.Scene {
       this.play(f.s, f.idle);
     }
     hero.busy = Math.min(hero.busy, time + 120);
+    this.inspire(SPIRIT.parry, true);
     play(CLASH, 0.9);
     this.active.shake(120, 0.006);
     hero.s.setTintFill(0xfff0b0);
@@ -4744,13 +4812,13 @@ export class AtlasScene extends Phaser.Scene {
 
   /** A boss met for the first time, after the Souls games: the bars come in and the camera leaves the captain for it,
    *  the room dark round it while it makes its own entrance. Then its cry, with its name under it, and the fight opens.
-   *  A sleeping one is only looked on. Nothing strikes or is hurt meanwhile. */
-  private meet(f: Foe): void {
+   *  A sleeping one is only looked on. Nothing strikes or is hurt meanwhile. `pan` is the ms the camera takes to it. */
+  private meet(f: Foe, pan = 1100): void {
     this.met.add(f.kind);
     if (!this.staged) remember(MET, this.met);
     const hero = this.hero!;
     const show = f.asleep ? undefined : ENTRANCE[f.kind];
-    const [pan, enter, hold, back] = [1100, show?.ms ?? 0, 2300, 1000];
+    const [enter, hold, back] = [show?.ms ?? 0, 2300, 1000];
     const end = this.time.now + pan + enter + hold + back;
     this.cinema = true;
     this.gone = true;
@@ -4814,9 +4882,10 @@ export class AtlasScene extends Phaser.Scene {
   }
 
   /** What a boss's cry throws out, on the ground behind it or up into the air. */
-  private burst(f: Foe, how: Burst, colour: number): void {
+  private burst(f: Body, how: Burst, colour: number): void {
     const { x, y } = f.s;
-    const ground = DEPTH.fx - 1.5;
+    // At a boss's entrance it lies over the dark; else on the ground, under everyone's feet.
+    const ground = this.cinema ? DEPTH.fx - 1.5 : DEPTH.unit - 1;
     const glow = this.add.image(x, y, "glow").setBlendMode(Phaser.BlendModes.ADD).setTint(colour).setScale(2.4, 1.1).setAlpha(0.6).setDepth(ground);
     this.tweens.add({ targets: glow, alpha: 0, duration: 1400, ease: "Sine.easeIn", onComplete: () => glow.destroy() });
     const between = Phaser.Math.FloatBetween;
@@ -4828,25 +4897,7 @@ export class AtlasScene extends Phaser.Scene {
       return g;
     };
     if (how === "cracks") {
-      // The ground splits away from it, lit from under.
-      const splits = Array.from({ length: 9 }, (_, i) => {
-        let a = ((i + between(0.1, 0.9)) / 9) * Math.PI * 2;
-        // From round its feet, not one point, or they read as roots.
-        let [px, py] = [x + Math.cos(a) * 0.7 * CELL, y + Math.sin(a) * 0.35 * CELL];
-        return Array.from({ length: 8 }, () => {
-          a += between(-0.5, 0.5);
-          const step = between(0.35, 0.75) * CELL;
-          const from = { x: px, y: py };
-          px += Math.cos(a) * step;
-          py += Math.sin(a) * step * 0.55;
-          return { from, to: { x: px, y: py } };
-        });
-      });
-      drawn(380, 1300, (g, t) => {
-        for (const [ink, wide] of [[0x120c0c, 13], [colour, 6], [0xfff2d0, 2]] as const)
-          for (const legs of splits)
-            legs.slice(0, Math.ceil(t * legs.length)).forEach(({ from, to }, i) => g.lineStyle(Math.max(1, wide * (1 - i / legs.length)), ink, 0.95).lineBetween(from.x, from.y, to.x, to.y));
-      });
+      shatter(this, x, y, colour, ground);
     } else if (how === "web") {
       // Flung out over the floor, strand by strand.
       const spokes = Array.from({ length: 13 }, (_, i) => ({ a: ((i + between(-0.25, 0.25)) / 13) * Math.PI * 2, far: between(4, 6.5) * CELL }));
@@ -5498,11 +5549,11 @@ export class AtlasScene extends Phaser.Scene {
   }
 
   /** A burst on a cell: the pack's explosion, played once. */
-  private blast(at: Cell, tint: number): void {
+  private blast(at: Cell, tint: number, scale = 0.5): void {
     if (!this.textures.exists("blast")) return;
     if (!this.anims.exists("blast_once")) this.anims.create({ key: "blast_once", frames: this.anims.generateFrameNumbers("blast"), frameRate: 16, repeat: 0 });
     const y = (at.row + 0.5) * CELL;
-    const s = this.add.sprite((at.col + 0.5) * CELL, y, "blast").setScale(0.5).setDepth(DEPTH.fx).setTint(tint);
+    const s = this.add.sprite((at.col + 0.5) * CELL, y, "blast").setScale(scale).setDepth(DEPTH.fx).setTint(tint);
     s.play("blast_once").once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => s.destroy());
   }
 
@@ -5550,7 +5601,6 @@ export class AtlasScene extends Phaser.Scene {
     // A beat for the body to go down before the word comes up.
     this.herald("Enemy fell", 1500);
     if (flask) this.herald("Ember gained");
-    if (this.hooks.trial) beat(kind);
     if (kind === "warlord" || this.hooks.trial) this.time.delayedCall(6000, () => !this.hero?.dead && this.hooks.onEnding?.());
   }
 
@@ -5697,6 +5747,7 @@ export class AtlasScene extends Phaser.Scene {
       o.depth >= DEPTH.unit && o.blendMode === Phaser.BlendModes.NORMAL && o.texture.key !== "fire",
     ) : [];
     for (const s of scenery) if (this.textures.exists(`${s.texture.key}Cavern`)) s.setTexture(`${s.texture.key}Cavern`);
+    if (this.hooks.trial === "hub") this.lightStones();
     for (const f of tier.fires) this.bonfire(f, !!this.local && !this.hooks.trial && !remembered(KINDLED).has(this.fireKey(f)), true);
     // A walker goes round a building as round a fence: never through its walls, though into a cave. A house's or a mine's
     // art spans half of each tile beside its own and the row behind, wider than its footprint: a walker keeps off it all.
@@ -5883,7 +5934,7 @@ export class AtlasScene extends Phaser.Scene {
             // Underground the shores are close: only in open water, or it lies over the bank or up a wall. The grotto's are set by hand.
             const open = [-1, 0, 1].every((dr) => [-1, 0, 1].every((dc) => at(c + dc, r + dr) === "~"));
             const grotto = r > 38 && r < 60 && c < 60;
-            if (tier.base !== "rock" || (open && !grotto)) decor("waterRock", x * CELL, y * CELL);
+            if ((tier.base !== "rock" && this.hooks.trial !== "hub") || (open && !grotto)) decor("waterRock", x * CELL, y * CELL);
           }
           continue;
         }
@@ -6020,11 +6071,8 @@ export class AtlasScene extends Phaser.Scene {
           else if (roll < chance * 0.6 && tier.base !== "rock") decor("bush", x, y, 0.75);
           // No stone against higher ground's edge, where it reads as stuck to it.
           else if (tier.base !== "rock" && !clearOfHigher(c, r)) continue;
-          // A rock stands in the way; where it would choke a pass, only a pebble, walked over.
-          else if (roomy(c, r)) {
-            const rock = decor("rock", x, y, 1);
-            block(c, r, rock, rock.texture.key);
-          } else decor("rock", x, y, PEBBLE);
+          // Walked over either way; in a tight pass only a pebble, so it does not read as shut.
+          else decor("rock", x, y, roomy(c, r) ? 1 : PEBBLE);
         }
       }
     }
@@ -6474,27 +6522,38 @@ export class AtlasScene extends Phaser.Scene {
     return made;
   }
 
-  /** A boss stood on the Proving Ground, its name under it: once beaten, grey and still as a statue. */
-  private keeper(d: Dweller, s: Phaser.GameObjects.Sprite): void {
-    const done = beaten().has(d.kind);
-    if (done) {
-      s.anims.pause();
-      s.preFX?.addColorMatrix().grayscale(1);
-    } else if (BEAST[d.kind]?.tint) s.setTint(BEAST[d.kind]!.tint!);
-    const name = this.local!.bosses.find((b) => tileDistance(b, d) === 0)!.name;
-    const line = (dy: number, text: string, size: number, color: string): void =>
-      void this.add
-        .text(s.x, s.y + dy, text, { fontFamily: FONT, fontSize: `${size}px`, fontStyle: "bold", color, stroke: "#1c2634", strokeThickness: 5 })
-        .setOrigin(0.5, 0)
-        .setDepth(DEPTH.fx);
-    line(14, name, 22, done ? "#c4c8d0" : "#f2d48a");
-    line(40, done ? "Beaten" : `Level ${trialOf(d.kind)!.level}`, 16, "#e8e2d0");
+  /** The Proving Ground's stones: a rune cut in each face, lit in its land's colour, its light on the grass and
+   *  motes off it, between two small stones with a ring of pebbles laid before them. */
+  private lightStones(): void {
+    const size = 6;
+    for (const { name, stone } of SANCTUARIES) {
+      const { colour, cut } = RUNE[name];
+      const [x, y] = [(stone.col + 0.5) * CELL, (stone.row + 1.45) * CELL];
+      const depth = standing((stone.row + 2) * CELL) - 1;
+      for (const [dx, dy, k] of [[-0.85, 0.5, 0.9], [0.85, 0.5, 0.9], [-1.4, 1, 0.4], [-0.85, 1.4, 0.4], [0, 1.55, 0.4], [0.85, 1.4, 0.4], [1.4, 1, 0.4]] as const)
+        addDecor(this, "rock", x + dx * CELL, y + dy * CELL, k, `stone${name}${dx}`);
+      // Under the rune, whose colour it would wash out.
+      const glow = this.add.image(x, y, "glow").setBlendMode(Phaser.BlendModes.ADD).setTint(colour).setAlpha(0.3).setScale(1.1).setDepth(depth);
+      this.tweens.add({ targets: glow, alpha: 0.5, duration: 1700, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+      const rune = this.add.graphics().setDepth(depth);
+      cut.forEach((line, r) => [...line].forEach((ch, c) => {
+        if (ch !== "#") return;
+        const [px, py] = [x + (c - 2.5) * size, y + (r - 3) * size];
+        rune.fillStyle(0x16202c).fillRect(px - size / 2, py - size / 2, size * 2, size * 2);
+      }));
+      const lit = this.add.graphics().setDepth(depth);
+      cut.forEach((line, r) => [...line].forEach((ch, c) => ch === "#" && lit.fillStyle(colour).fillRect(x + (c - 2.5) * size, y + (r - 3) * size, size, size)));
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) continue;
+      for (let i = 0; i < 6; i++) {
+        const mote = this.add.rectangle(x + (i - 2.5) * 15, y + 14, 4, 4, colour).setDepth(depth).setAlpha(0);
+        this.tweens.add({ targets: mote, y: y - 70 - (i % 3) * 14, alpha: { from: 0.9, to: 0 }, duration: 2300 + i * 170, delay: i * 420, repeat: -1 });
+      }
+    }
   }
 
   /** Creatures and knights, idle at their spot or walking their beat. */
   private addDweller(d: Dweller, posts: ReadonlySet<string>, towers: readonly Tower[]): void {
-    const shown = this.hooks.trial === "hub" && this.local!.bosses.some((b) => tileDistance(b, d) === 0);
-    if (this.local && FOES[d.kind] && !shown) {
+    if (this.local && FOES[d.kind]) {
       if (!this.slain(d)) this.addFoe(d);
       return;
     }
@@ -6512,7 +6571,6 @@ export class AtlasScene extends Phaser.Scene {
     const s = this.add.sprite(x, y - (d.perch ?? 0) * CELL, look.idle.key).setOrigin(0.5, look.anchor).setScale(look.scale).setDepth(look.swim ? DEPTH.foam + 2 : standing(y));
     s.setFlipX(d.flip ?? Math.random() < 0.3);
     this.loop(s, look.idle.key);
-    if (shown) this.keeper(d, s);
     if (look.fly) {
       // Hover: bob, and drift about the spot.
       this.tweens.add({ targets: s, y: y - 70, duration: 1100 + Math.random() * 600, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
@@ -7076,7 +7134,15 @@ export class AtlasScene extends Phaser.Scene {
     if (!this.playing) return;
     const t = this.eTarget();
     if (!t || repeat) return;
-    if ("trial" in t) return this.hooks.onExit?.({ to: trialOf(t.trial)!.area, trial: t.trial, name: "", kind: "rest", dir: "down", x: 0.5, y: 0.5 });
+    if ("hall" in t) {
+      // Rested at as a bonfire is: still, the camera drawn in, till `sit(false)`.
+      const { hero } = this;
+      this.gone = true;
+      hero!.way = [];
+      this.play(hero!.s, hero!.idle);
+      this.closeUp({ x: (t.hall.stone.col + 0.5) * CELL, y: (t.hall.stone.row + 1) * CELL }, undefined, { x: hero!.s.x, y: hero!.s.y, near: 1.5 });
+      return this.hooks.onChoose?.(t.hall.foes[0]);
+    }
     if ("fire" in t) return this.unlit.has(this.fireKey(t.fire)) ? this.kindle(t.fire) : this.rest(t.fire);
     if ("note" in t) return this.readClue(t.note), this.read(t.note);
     if ("board" in t) return this.openBoard();
@@ -7147,7 +7213,7 @@ export class AtlasScene extends Phaser.Scene {
       if (!dx && !dy) dx = hero.s.flipX ? -1 : 1;
       foe = this.aim(this.gear.reach, { tiles: STRIKES.slash.lunge, dx, dy });
       if (foe) [dx, dy] = [foe.s.x - hero.s.x, foe.s.y - hero.s.y];
-      this.lunge = { until: time + hit * 1000, dx, dy };
+      this.lunge = { until: time + hit * 1000, dx, dy, speed: (STRIKES.slash.lunge * CELL) / hit };
     }
     this.combo = 0;
     this.stamina = spend(this.stamina, Math.round(swingCost(worn(), owned()) * stamina));
@@ -7181,8 +7247,18 @@ export class AtlasScene extends Phaser.Scene {
    *  the weight, breaking a poised wind-up. The hero lunges into it as it lands. Committed once begun. */
   private heavy(time: number): void {
     const hero = this.hero!;
-    if (!this.playing || hero.dead || this.gone || this.menu || this.board || this.talk || (this.guarding && time >= this.counterUntil)) return void (this.queued = false);
+    if (!this.playing || hero.dead || this.gone || this.menu || this.board || this.talk || (this.guarding && time >= Math.max(this.counterUntil, this.openUntil))) return void (this.queued = false);
     if (!canAct(this.stamina)) return void (this.queued = false);
+    // Pressed behind a K still waiting its turn, it follows that K rather than taking its place.
+    if (this.queued === "swing" || this.queued === "swingStrong") return void (this.queued = "swingStrong");
+    const opened = time < this.openUntil;
+    const swings = (time - hero.next) / 1000 <= HERO.combo ? this.combo : 0;
+    const skill = opened || time >= this.counterUntil ? skillFor(swings, opened, this.spirit) : undefined;
+    // A skill flows straight out of the swing before it, once that has landed.
+    if (skill && (time >= hero.busy || this.inTail(time))) return (this.queued = false), this.perform(skill, time);
+    if (swings === 3) this.flowUntil = time + CHARGE.flow * 1000;
+    // Held behind a cut, L draws the blade up out of its follow-through, already charging, with no wind-up in between.
+    if (swings && this.strongDown && this.inTail(time)) return (this.queued = false), (this.combo = 0), this.brace(time, true);
     if (time < hero.busy || time < hero.next) return void (this.queued = "strong");
     this.queued = false;
     this.combo = 0;
@@ -7200,7 +7276,14 @@ export class AtlasScene extends Phaser.Scene {
     if (foe && Math.abs(foe.s.x - hero.s.x) > 4) hero.s.setFlipX(foe.s.x < hero.s.x);
     hero.s.play({ key: "hero_strong", frameRate: rate });
     hero.s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => !hero.dead && this.play(hero.s, hero.idle));
-    this.time.delayedCall(lands * 1000, () => {
+    // Still held with the blade at its height, it is kept there and charges.
+    if (!counter)
+      this.time.delayedCall(lands * 1000 - 120, () => {
+        if (!this.strongDown || hero.dead || this.gone) return;
+        landing.remove();
+        this.brace(this.time.now);
+      });
+    const landing = this.time.delayedCall(lands * 1000, () => {
       if (hero.dead) return;
       play(SWING[2]!, 0.8);
       this.tweens.add({ targets: hero.s, x: hero.s.x + (hero.s.flipX ? -1 : 1) * 0.2 * CELL, duration: 80, yoyo: true, hold: 60 });
@@ -7212,6 +7295,395 @@ export class AtlasScene extends Phaser.Scene {
       this.hurt(hero, foe, heavyBlow(this.gear.attack), false, true, counter ? COUNTER.stagger : undefined);
       this.active.shake(120, 0.004);
       if (!foe.dead && !BOSSES.has(foe.kind)) this.knockBack(foe, this.time.now);
+    });
+  }
+
+  /** Spirit earned; a parry or a slip opens the skybreaker too. */
+  private inspire(n: number, opens = false): void {
+    this.spirit = Math.min(SPIRIT.max, this.spirit + n);
+    if (opens) this.openUntil = this.time.now + SPIRIT.open * 1000;
+  }
+
+  /** One of `SKILLS`, posed by `POSES`: committed and armoured till it lands, as L is. */
+  private perform(skill: Exclude<Skill, "lastEmber">, time: number): void {
+    const hero = this.hero!;
+    const { blow, cost, hit, rest, tiles, stagger } = SKILLS[skill];
+    const { reach } = this.gear;
+    this.combo = this.counterUntil = this.openUntil = 0;
+    this.spirit -= cost;
+    this.stamina = spend(this.stamina, heavyCost(swingCost(worn(), owned())));
+    this.spentAt = time;
+    this.armoured = time + hit * 1000;
+    hero.way = [];
+    hero.busy = hero.next = this.skillUntil = time + (hit + rest) * 1000;
+    let [dx, dy] = this.keyDir();
+    if (!dx && !dy) dx = hero.s.flipX ? -1 : 1;
+    const foe = skill === "emberwave" ? this.aim(SKILLS.emberwave.length) : (this.aim(reach) ?? this.aim(reach, { tiles, dx, dy }));
+    if (foe) [dx, dy] = [foe.s.x - hero.s.x, foe.s.y - hero.s.y];
+    if (Math.abs(dx) > (foe ? 4 : 0)) hero.s.setFlipX(dx < 0);
+    const flip = hero.s.flipX;
+    const at = (s: number, act: () => void): void => void this.time.delayedCall(s * 1000, () => !hero.dead && act());
+    hero.s.anims.stop();
+    for (const [s, sheet, frame, about] of POSES[skill]) at(s, () => {
+        hero.s.setTexture(HERO_ART[sheet].key, frame).setFlipX(about ? !flip : flip);
+        // In front of a foe it stands level with, or a boss hides the cut.
+        for (const f of this.foes) if (!f.dead && Math.abs(f.s.y - hero.s.y) < 0.5 * CELL) hero.s.setDepth(Math.max(hero.s.depth, f.s.depth + 1));
+      });
+    at(hit + rest, () => {
+      hero.s.setDepth(standing(hero.s.y));
+      // Another act has already taken over from the last pose.
+      if (hero.s.anims.isPlaying || this.charge) return;
+      this.play(hero.s, hero.idle);
+      this.flowUntil = this.time.now + CHARGE.flow * 1000;
+    });
+    // L held on through a skill runs into a quick charge.
+    at(hit + rest - RUN_ON, () => {
+      if (!this.strongDown || this.gone || hero.s.anims.isPlaying) return;
+      this.flowUntil = this.time.now + 1;
+      this.brace(this.time.now, true);
+    });
+    this.echo(hero.s, 0x8fd0f0, 0.8);
+    // On to the foe, stopping against it: the lunge once it has crouched, the skybreaker while it is in the air.
+    const off = 0.12;
+    if (tiles)
+      at(off, () => {
+        this.lunge = { until: time + hit * 1000, dx, dy, speed: (tiles * CELL) / (hit - off) };
+        this.dust(hero.at, 5, 0.8);
+        play(DASH, 0.5);
+      });
+    if (skill === "skybreaker") at(off, () => (this.vault((hit - off) * 1000, 120), this.push(1.14, (hit - off) * 1000)));
+    if (skill === "emberwave") return at(hit, () => this.fireLine(dx, dy, Math.round(this.gear.attack * blow), stagger));
+    const cut = (last: boolean): void => {
+      play(SWING[2]!, 0.8);
+      const near = this.foes.filter((f) => !f.dead && canReach(reach, f.stats) && tileDistance(f.at, hero.at) <= reach && Math.hypot(f.s.x - hero.s.x, f.s.y - hero.s.y) <= (reach + 0.6) * CELL && (reach === 1 || clearShot(hero.at, f.at, this.blocks)));
+      const one = near.includes(foe!) ? foe! : this.aim(reach);
+      const struck = skill === "whirl" ? near : one ? [one] : [];
+      if (!struck.length) this.toll(this.time.now);
+      for (const f of struck) {
+        this.lastHit = f;
+        this.hurt(hero, f, Math.round(this.gear.attack * blow), false, true, stagger);
+        if (last && !f.dead && !BOSSES.has(f.kind)) this.knockBack(f, this.time.now);
+      }
+    };
+    if (skill === "lunge")
+      at(hit, () => {
+        slash(this, hero.s.x + (flip ? -1 : 1) * 0.7 * CELL, hero.s.y - hero.lift * 0.5, Math.atan2(dy, dx) - (flip ? -0.35 : 0.35), 150, EMBER);
+        this.push(1.08, 90);
+      });
+    at(hit, () => cut(skill !== "whirl"));
+    if (skill === "whirl")
+      at(hit + 0.12, () => {
+        this.dust(hero.at, 8, 1.2);
+        this.fireRing(1.35, 12);
+        this.push(1.08, 90);
+        cut(true);
+      });
+    if (skill === "skybreaker")
+      at(hit, () => {
+        play(TROLL_LAND, 0.8, 1.2);
+        this.dust(hero.at, 10, 1.6);
+        this.shock(hero.s.x, hero.s.y);
+        this.burst(hero, "cracks", EMBER);
+        this.blast({ col: hero.at.col + (flip ? -1 : 1), row: hero.at.row }, 0xffffff, 1);
+        this.active.shake(300, 0.012);
+        this.tweens.add({ targets: hero.s, scaleY: hero.s.scaleY * 0.88, duration: 70, yoyo: true, ease: "Quad.easeOut" });
+      });
+  }
+
+  /** L held: the blade kept overhead, gathering embers; `raise`d there first when it comes straight out of another act. */
+  private brace(time: number, raise = false): void {
+    const hero = this.hero!;
+    if (this.charge || !canAct(this.stamina)) return;
+    hero.way = [];
+    hero.busy = Infinity;
+    hero.s.anims.stop();
+    if (!raise) hero.s.setTexture(HERO_ART.attack.key, 1);
+    const glow = this.add.image(hero.s.x, hero.s.y, "glow").setBlendMode(Phaser.BlendModes.ADD).setTint(EMBER).setScale(0.05).setDepth(DEPTH.fx);
+    const c = (this.charge = { from: time, up: raise ? time + RAISE.at(-1)![0] * 1000 : time, level: 0, quick: time < this.flowUntil, glow });
+    if (raise) {
+      this.stamina = spend(this.stamina, heavyCost(swingCost(worn(), owned())));
+      // The first pose is the follow-through the blade is already in, whichever cut it was.
+      for (const [sec, sheet, frame] of RAISE.slice(1)) this.time.delayedCall(sec * 1000, () => this.charge === c && hero.s.setTexture(HERO_ART[sheet].key, frame));
+      this.time.delayedCall(40, () => this.charge === c && time + 80 > this.time.now && hero.s.setFrame(3));
+    }
+    play(CRACKLE, 0.5);
+    if (!this.free) this.active.zoomTo(this.playZoom() * 1.12, 1100, "Sine.easeOut", true);
+  }
+
+  /** A charge let go of, struck or not: the hero is its own again. */
+  private unbrace(): void {
+    if (!this.charge) return;
+    this.charge.glow.destroy();
+    this.charge = null;
+    this.hero!.busy = this.time.now;
+    this.armoured = 0;
+    if (!this.free && !this.cinema) this.active.zoomTo(this.playZoom(), 260, "Sine.easeInOut", true);
+  }
+
+  /** A charge, once a frame: armoured while it fills, a flare at each level, struck as L comes up or at the last. */
+  private hold(time: number): void {
+    const hero = this.hero!;
+    const c = this.charge!;
+    if (hero.dead || this.gone || this.menu || this.board || this.talk) {
+      this.unbrace();
+      if (!hero.dead) this.play(hero.s, hero.idle);
+      return;
+    }
+    const held = (time - c.from) / 1000;
+    const tip = { x: hero.s.x + (hero.s.flipX ? -0.25 : 0.25) * CELL, y: hero.s.y - hero.lift * 1.05 };
+    this.armoured = time + 200;
+    this.spentAt = time;
+    // Its light waits for the blade.
+    c.glow.setVisible(time >= c.up).setPosition(tip.x, tip.y).setScale(0.12 + 0.2 * c.level + 0.03 * Math.sin(time / 45));
+    if (Math.random() < 0.25 + 0.2 * c.level) {
+      const a = Math.random() * Math.PI * 2;
+      const p = this.add.circle(tip.x + Math.cos(a) * 1.5 * CELL, tip.y + Math.sin(a) * CELL, Phaser.Math.Between(2, 4), Math.random() < 0.3 ? 0xfff0b0 : EMBER).setAlpha(0).setDepth(DEPTH.fx);
+      this.tweens.add({ targets: p, ...tip, alpha: 1, duration: 240, ease: "Quad.easeIn", onComplete: () => p.destroy() });
+    }
+    const level = chargeLevel(held, c.quick);
+    if (level > c.level) {
+      c.level = level;
+      this.echo(hero.s, level === 2 ? 0xfff0b0 : EMBER, 0.9);
+      this.dust(hero.at, 4 + 3 * level, 0.6 + 0.4 * level);
+      if (level === 2) this.fireRing(0.8, 7);
+      play(LIT, 0.4 + 0.2 * level, 0.9 + 0.2 * level);
+      this.active.shake(90, 0.003 * level);
+    }
+    if (time >= c.up && (!this.strongDown || held >= CHARGE.most)) this.unleash(time);
+  }
+
+  /** The charged blow: a step in and down, the heavier the longer it was held; the next charge follows on quicker. */
+  private unleash(time: number): void {
+    const hero = this.hero!;
+    const { level } = this.charge!;
+    this.unbrace();
+    const reach = this.gear.reach + (level === 2 ? 1 : 0);
+    const foe = this.aim(reach);
+    const lands = 120;
+    if (foe && Math.abs(foe.s.x - hero.s.x) > 4) hero.s.setFlipX(foe.s.x < hero.s.x);
+    const side = hero.s.flipX ? -1 : 1;
+    const [dx, dy] = foe ? [foe.s.x - hero.s.x, foe.s.y - hero.s.y] : [side, 0];
+    if (level) this.lunge = { until: time + lands, dx, dy, speed: (0.8 * CELL * 1000) / lands };
+    this.armoured = time + lands;
+    this.spentAt = time;
+    hero.busy = hero.next = time + lands + 330;
+    this.time.delayedCall(lands, () => {
+      if (hero.dead || this.gone) return;
+      hero.s.setTexture(HERO_ART.attack.key, 2);
+      play(SWING[2]!, 0.9, 1 - 0.1 * level);
+      if (level) {
+        slash(this, hero.s.x + side * 0.7 * CELL, hero.s.y - hero.lift * 0.4, side * 0.9, 90 + 50 * level, EMBER);
+        this.push(1.05 + 0.04 * level, 80);
+      }
+      if (level === 2) {
+        const c = { col: hero.at.col + side, row: hero.at.row };
+        play(TROLL_LAND, 0.8, 1.1);
+        this.shock(hero.s.x + side * 0.8 * CELL, hero.s.y);
+        this.blast(c, 0xffffff, 1);
+        this.dust(c, 10, 1.6);
+      }
+      this.active.shake(120 + 90 * level, 0.004 * (1 + level));
+      this.flowUntil = this.time.now + CHARGE.flow * 1000;
+      if (!foe) return this.toll(this.time.now);
+      if (foe.dead || Math.hypot(foe.s.x - hero.s.x, foe.s.y - hero.s.y) > (reach + 0.6) * CELL) return;
+      this.lastHit = foe;
+      this.hurt(hero, foe, Math.round(heavyBlow(this.gear.attack) * CHARGE.blow[level]), false, true, CHARGE.stagger[level]);
+      this.inspire(CHARGE.spirit[level]);
+      if (!foe.dead && !BOSSES.has(foe.kind)) this.knockBack(foe, this.time.now);
+    });
+    this.time.delayedCall(lands + 110, () => !hero.dead && !hero.s.anims.isPlaying && !this.charge && hero.s.setTexture(HERO_ART.attack.key, 3));
+    this.time.delayedCall(lands + 330 - RUN_ON * 1000, () => this.strongDown && !hero.dead && !this.gone && !hero.s.anims.isPlaying && this.brace(this.time.now, true));
+    this.time.delayedCall(lands + 330, () => !hero.dead && !this.gone && !this.charge && !hero.s.anims.isPlaying && this.play(hero.s, hero.idle));
+  }
+
+  /** The camera pushed in `k` times over `ms`, then let back. */
+  private push(k: number, ms: number): void {
+    if (this.free || this.cinema) return;
+    const cam = this.active;
+    cam.zoomTo(this.playZoom() * k, ms, "Quad.easeOut", true);
+    this.time.delayedCall(ms + 60, () => !this.free && !this.cinema && !this.charge && cam.zoomTo(this.playZoom(), 320, "Sine.easeInOut", true));
+  }
+
+  /** Fire up out of the ground at a spot: the bonfire's own kindling, and its light. */
+  private flare(x: number, y: number, scale: number): void {
+    if (!this.anims.exists("kindle_once")) this.anims.create({ key: "kindle_once", frames: this.anims.generateFrameNumbers("kindle"), frameRate: 9, repeat: 0 });
+    const s = this.add.sprite(x, y, "kindle").setOrigin(0.5, 0.9).setScale(scale).setDepth(this.cinema ? DEPTH.fx : standing(y) + 1);
+    s.play({ key: "kindle_once", frameRate: 18 }).once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => s.destroy());
+    const glow = this.add.image(x, y, "glow").setBlendMode(Phaser.BlendModes.ADD).setTint(EMBER).setScale(0.35 * scale, 0.2 * scale).setAlpha(0.7).setDepth(DEPTH.unit - 1);
+    this.tweens.add({ targets: glow, alpha: 0, duration: 600, onComplete: () => glow.destroy() });
+  }
+
+  /** Fire in a ring `r` tiles round the captain, `n` tongues of it. */
+  private fireRing(r: number, n: number): void {
+    const { x, y } = this.hero!.s;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2;
+      this.flare(x + Math.cos(a) * r * CELL, y + Math.sin(a) * r * 0.6 * CELL, 1.3);
+    }
+  }
+
+  /** The ember wave: fire run along the ground from the captain, stopped by a wall, burning each foe it passes once. */
+  private fireLine(dx: number, dy: number, attack: number, stagger: number): void {
+    const hero = this.hero!;
+    const { x, y } = hero.s;
+    const len = Math.hypot(dx, dy);
+    const [ux, uy] = [dx / len, dy / len];
+    const hit = new Set<Foe>();
+    let stopped = false;
+    play(SWING[2]!, 0.8);
+    play(LIT, 0.6);
+    this.push(1.06, 120);
+    this.active.shake(260, 0.004);
+    for (let k = 1; k <= SKILLS.emberwave.length; k++)
+      this.time.delayedCall(k * 55, () => {
+        const [px, py] = [x + ux * k * CELL, y + uy * k * CELL];
+        const c = { col: Math.floor(px / CELL), row: Math.round(py / CELL - 0.75) };
+        stopped ||= !isWalkable(c.col, c.row) || this.shut(c);
+        if (stopped || hero.dead) return;
+        this.flare(px, py, 1.5 + k * 0.25);
+        this.dust(c, 3, 0.7);
+        for (const f of this.foes)
+          if (!f.dead && !hit.has(f) && Math.hypot(f.s.x - px, f.s.y - py) < CELL) (hit.add(f), (this.lastHit = f), this.hurt(hero, f, attack, false, true, stagger));
+      });
+  }
+
+  /** U or I: a skill with a key of its own, kept if pressed mid-swing as L is. */
+  private cast(skill: "emberwave" | "lastEmber", time: number): void {
+    const hero = this.hero!;
+    if (!this.playing || hero.dead || this.gone || this.menu || this.board || this.talk || !canAct(this.stamina)) return void (this.queued = false);
+    if (this.spirit < SKILLS[skill].cost) {
+      this.queued = false;
+      play(ERROR);
+      return this.float(hero.s.x, hero.s.y - hero.lift - 30, "Not enough spirit", "#a8dcf0");
+    }
+    if (time < hero.busy && !this.inTail(time)) return void (this.queued = skill);
+    this.queued = false;
+    if (skill === "lastEmber") this.lastEmber(time);
+    else this.perform(skill, time);
+  }
+
+  /** The last ember: the room goes dark and embers gather on the blade held overhead; the captain is through the foe from
+   *  side to side, a cut each way, then up, and down on it with all of that at once. As at a boss's entrance the fight
+   *  stands still meanwhile, so nothing lands on either till the last blow. */
+  private lastEmber(time: number): void {
+    const hero = this.hero!;
+    const { s } = hero;
+    const { blow, hit, rest, stagger, length } = SKILLS.lastEmber;
+    const foe = this.aim(length);
+    const home = { x: s.x, y: s.y };
+    const way = foe ? (foe.s.x < s.x ? -1 : 1) : s.flipX ? -1 : 1;
+    const mark = foe?.s ?? { x: s.x + way * 1.6 * CELL, y: s.y };
+    const chest = (foe?.lift ?? hero.lift) * 0.5;
+    const at = (sec: number, act: () => void): void => void this.time.delayedCall(sec * 1000, act);
+    const pose = (sheet: string, frame: number, flip = way < 0): void => void s.setTexture(sheet, frame).setFlipX(flip);
+    this.spirit = 0;
+    this.stamina = spend(this.stamina, heavyCost(swingCost(worn(), owned())));
+    this.combo = this.counterUntil = this.openUntil = this.mercyUntil = 0;
+    this.cinema = this.gone = this.crossingFog = true;
+    Object.assign(hero, { way: [], busy: time + (hit + rest) * 1000, next: time + (hit + rest) * 1000 });
+    this.spentAt = this.skillUntil = hero.busy;
+    for (const f of this.foes) Object.assign(f, { windup: null, way: [], busy: Math.max(f.busy, time + hit * 1000 + 300) });
+    this.hooks.onCinema?.(true);
+
+    // The gathering.
+    const cam = this.active;
+    const zoom = this.playZoom();
+    cam.stopFollow();
+    cam.pan((home.x + mark.x) / 2, (home.y + mark.y) / 2 - chest, 500, "Sine.easeInOut", true);
+    cam.zoomTo(zoom * 1.35, 700, "Sine.easeInOut", true);
+    const dark = this.add.rectangle(home.x, home.y, 80 * CELL, 80 * CELL, 0x05070c).setAlpha(0).setDepth(DEPTH.fx - 2);
+    this.tweens.add({ targets: dark, alpha: 0.72, duration: 350 });
+    s.anims.stop();
+    s.setAlpha(1).setAngle(0).setDepth(DEPTH.fx);
+    foe?.s.setDepth(DEPTH.fx - 1);
+    pose(HERO_ART.attack.key, 1);
+    play(UNSHEATHE, 0.8);
+    play(CRACKLE, 0.8);
+    const tip = { x: home.x + way * 0.25 * CELL, y: home.y - hero.lift * 1.05 };
+    const glow = this.add.image(tip.x, tip.y, "glow").setBlendMode(Phaser.BlendModes.ADD).setTint(EMBER).setScale(0.1).setDepth(DEPTH.fx + 1);
+    this.tweens.add({ targets: glow, scale: 0.9, duration: 700, ease: "Quad.easeIn", onComplete: () => glow.destroy() });
+    this.time.addEvent({
+      delay: 22,
+      repeat: 24,
+      callback: () => {
+        const a = Math.random() * Math.PI * 2;
+        const p = this.add.circle(tip.x + Math.cos(a) * 3.4 * CELL, tip.y + Math.sin(a) * 2.4 * CELL, Phaser.Math.Between(3, 6), Math.random() < 0.3 ? 0xfff0b0 : EMBER).setAlpha(0).setDepth(DEPTH.fx + 1);
+        this.tweens.add({ targets: p, ...tip, alpha: 1, duration: 260, ease: "Quad.easeIn", onComplete: () => p.destroy() });
+      },
+    });
+
+    // The storm: the falling cut from one side, the rising one from the other.
+    const rows = [0.1, -0.35, 0.3, -0.15, 0.4, -0.3, 0.15, 0];
+    rows.forEach((dy, i) =>
+      at(0.75 + i * 0.105, () => {
+        const side = i % 2 ? -way : way;
+        this.echo(s, EMBER, 0.85);
+        s.setPosition(mark.x + side * 0.95 * CELL, mark.y + dy * CELL);
+        pose(i % 2 ? HERO_ART.attack2.key : HERO_ART.attack.key, 2, side > 0);
+        slash(this, mark.x, mark.y - chest, (i % 2 ? -1 : 1) * (0.25 + (i % 3) * 0.3), 190, i % 2 ? 0xfff0b0 : EMBER);
+        this.sparks(mark.x, mark.y - chest, side, 7, EMBER);
+        play(SWING[i % 3]!, 0.7, 1 + i * 0.05);
+        if (foe) play(HIT, 0.35);
+        cam.shake(70, 0.005);
+        if (foe && !foe.dead) foe.s.setTintFill(0xffd9a0), at(0.05, () => untint(foe.s));
+      }),
+    );
+
+    // Up, beside the foe if there is ground to land on.
+    at(1.65, () => {
+      this.echo(s, EMBER, 0.85);
+      const by = foe && { col: foe.at.col - way, row: foe.at.row };
+      if (by && !this.shut(by) && clearLine(hero.at, by) && !this.foes.some((f) => !f.dead && f.at.col === by.col && f.at.row === by.row)) {
+        hero.at = by;
+        s.setPosition((by.col + 0.5) * CELL, (by.row + 0.75) * CELL);
+      } else s.setPosition(home.x, home.y);
+      pose(HERO_ART.attack.key, 1);
+      this.vault((hit - 1.65) * 1000, 170);
+      play(DASH, 0.8, 0.8);
+      cam.zoomTo(zoom * 1.5, 420, "Quad.easeOut", true);
+    });
+
+    // Down: the fight goes on from here, and this blow is all of it.
+    at(hit, () => {
+      pose(HERO_ART.attack.key, 2);
+      this.cinema = this.gone = this.crossingFog = false;
+      this.hooks.onCinema?.(false);
+      this.tweens.add({ targets: dark, alpha: 0, duration: 130, onComplete: () => dark.destroy() });
+      s.setDepth(Math.max(standing(s.y), foe ? standing(foe.s.y) + 1 : 0));
+      if (foe && !foe.dead) foe.s.setDepth(standing(foe.s.y));
+      cam.flash(130, 255, 225, 170);
+      cam.zoomTo(zoom, 700, "Sine.easeInOut", true);
+      if (!this.free) cam.startFollow(s, true, 0.15, 0.15);
+      play(TROLL_SLAM, 1);
+      play(TROLL_LAND, 1);
+      this.shock(s.x, s.y);
+      this.burst(hero, "cracks", EMBER);
+      this.fireRing(1.9, 16);
+      this.dust(hero.at, 14, 2.6);
+      for (const [c, r, d] of [[0, 0, 0], [-1, -1, 90], [1, 1, 160]] as const) at(d / 1000, () => this.blast({ col: Math.floor(mark.x / CELL) + c, row: Math.round(mark.y / CELL - 0.75) + r }, 0xffffff, c ? 0.9 : 1.6));
+      if (foe && !foe.dead) (this.lastHit = foe), this.hurt(hero, foe, Math.round(this.gear.attack * blow), false, true, stagger);
+      cam.shake(480, 0.018);
+    });
+    at(hit + 0.14, () => !hero.dead && pose(HERO_ART.attack.key, 3));
+    at(hit + rest, () => !hero.dead && !this.gone && (this.play(s, hero.idle), s.setDepth(standing(s.y))));
+  }
+
+  /** The captain off the ground for `ms`, as in the leap into a boat. Only drawn higher, by its origin, so its feet stay
+   *  where blows are measured; its shadow is left under it. */
+  private vault(ms: number, high: number): void {
+    const { s } = this.hero!;
+    const y = s.originY;
+    const shade = this.add.ellipse(s.x, s.y, 58, 18, 0x101820, 0.35).setDepth(s.depth - 1);
+    this.tweens.addCounter({
+      from: 0,
+      to: 1,
+      duration: ms,
+      onUpdate: (tw) => {
+        const k = tw.getValue() ?? 1;
+        s.setOrigin(s.originX, y + (Math.sin(Math.PI * Math.sqrt(k)) * high) / s.height);
+        shade.setPosition(s.x, s.y).setScale(1 - 0.35 * Math.sin(Math.PI * k));
+      },
+      onComplete: () => (s.setOrigin(s.originX, y), shade.destroy()),
     });
   }
 
@@ -7613,7 +8085,7 @@ export class AtlasScene extends Phaser.Scene {
       // The HUD's bars, a few times a second and only when they change.
       if (time - this.vitalsAt > 80) {
         this.vitalsAt = time;
-        const v: Vitals = { hp: this.hero.hp, max: this.hero.max, stamina: Math.round(this.stamina), staminaMax: this.gear.stamina, saves };
+        const v: Vitals = { hp: this.hero.hp, max: this.hero.max, stamina: Math.round(this.stamina), staminaMax: this.gear.stamina, saves, spirit: Math.round(this.spirit) };
         const goal = this.wayGoal();
         if (goal) v.way = (Math.round(Phaser.Math.RadToDeg(Math.atan2((goal.col + 0.5) * CELL - this.hero.s.x, -((goal.row + 0.5) * CELL - this.hero.s.y))) / 5) * 5 + 360) % 360;
         const { x, y } = this.hero.s;
@@ -7633,7 +8105,7 @@ export class AtlasScene extends Phaser.Scene {
             row: Math.round((2 * this.hero.s.y) / CELL) / 2 + CHART_PAD,
             ...(goal && { goal: { col: goal.col + CHART_PAD, row: goal.row + CHART_PAD } }),
           };
-        const key = `${v.hp},${v.max},${v.stamina},${v.staminaMax},${v.way},${v.saves},${v.chart?.url.length},${v.chart?.col},${v.chart?.row},${v.chart?.heading},${this.unlit.size},${goal?.col},${goal?.row}`;
+        const key = `${v.hp},${v.max},${v.stamina},${v.staminaMax},${v.spirit},${v.way},${v.saves},${v.chart?.url.length},${v.chart?.col},${v.chart?.row},${v.chart?.heading},${this.unlit.size},${goal?.col},${goal?.row}`;
         if (key !== this.vitalsKey) {
           this.vitalsKey = key;
           this.hooks.onVitals?.(v);

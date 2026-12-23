@@ -1,0 +1,55 @@
+/* Rested at a standing stone: the picked foe's illustration over the whole screen, the bonfire's panel on it. It comes in
+   once the camera has drawn near the stone. */
+.chooser {
+	position: absolute;
+	inset: 0;
+	z-index: 5;
+	overflow: hidden;
+	background: var(--outline);
+	animation: foeIn 500ms 350ms ease-out both;
+}
+
+.foeArt {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: 68% 100%;
+	image-rendering: pixelated;
+	animation: foeIn 420ms ease-out both;
+}
+
+/* What is said of the foe keeps the height of the longest, so the list never moves as the pick does. */
+.foeAbout {
+	min-height: 132px;
+	font-size: 16px;
+	line-height: 1.45;
+	text-wrap: pretty;
+}
+
+.foeAbout p {
+	margin: 0 0 8px;
+}
+
+.foeAbout p + p {
+	font-weight: 500;
+}
+
+.bonfirePanel.foePanel {
+	height: auto;
+	min-height: 0;
+}
+
+@keyframes foeIn {
+	from {
+		opacity: 0;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.chooser,
+	.foeArt {
+		animation: none;
+	}
+}

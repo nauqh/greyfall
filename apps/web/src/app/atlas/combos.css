@@ -1,0 +1,64 @@
+/* The combos: the bestiary's page, with the keys at each row's end and the captain at work in the middle. */
+@media (min-width: 960px) {
+	.packBody.combos {
+		grid-template-columns: clamp(330px, 27vw, 420px) minmax(0, 1fr) clamp(260px, 22vw, 380px);
+	}
+}
+
+/* Close set, so a 800px screen shows every one. */
+.combos .beastList {
+	gap: 6px;
+	padding-block: 10px;
+}
+
+.combos .beastList h3 {
+	margin-bottom: 2px;
+	padding-block: 4px 2px;
+}
+
+.combos .beastRow {
+	min-height: 31px;
+	padding-block: 2px;
+}
+
+.comboKeys,
+.comboKeys > span {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+}
+
+.comboKeys small {
+	font: 700 14px/1 var(--book), serif;
+	color: var(--mute);
+}
+
+.comboStage {
+	max-width: 100%;
+	max-height: 100%;
+	object-fit: contain;
+	image-rendering: pixelated;
+}
+
+/* The picked one's keys, large, each risen and bright while its act is on. */
+.combos .beastMiddle > .comboKeys {
+	zoom: 1.5;
+	gap: 8px;
+}
+
+.combos .beastMiddle > .comboKeys .keyCap {
+	transition: translate 80ms ease-out, filter 80ms ease-out;
+}
+
+.combos .beastMiddle > .comboKeys .lit .keyCap {
+	translate: 0 2px;
+	filter: brightness(1.35) saturate(1.2) drop-shadow(0 0 5px #ff9a4c); /* own colour: the skills' ember, as the field draws it */
+}
+
+.beastPage .comboNote {
+	padding-top: 12px;
+	border-top: 1px solid var(--goldLine);
+	font-size: 15px;
+	line-height: 1.45;
+	color: var(--mute);
+}

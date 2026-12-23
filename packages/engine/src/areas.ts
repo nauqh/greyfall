@@ -6551,76 +6551,116 @@ function highward(): AreaMap {
   return { ...gallery, roads: [], streets: false };
 }
 
-/** The boss playtest's ten fights, easiest first: the map each is fought on, the level and gold `pnpm paper` brings to it,
- *  and where it stands on the Proving Ground. */
+/** The boss playtest's ten fights, easiest first: the map each is fought on, the level and gold `pnpm paper` brings to it. */
 export const TRIALS = [
-  { kind: "troll", area: "landing", level: 2, gold: 0, at: { col: 19, row: 38 } },
-  { kind: "rampartBull", area: "burg", level: 3, gold: 548, at: { col: 37, row: 38 } },
-  { kind: "stoneWarden", area: "burg", level: 5, gold: 900, at: { col: 19, row: 31 } },
-  { kind: "minotaur", area: "emberwood", level: 8, gold: 1327, at: { col: 37, row: 31 } },
-  { kind: "oldBamboo", area: "crags", level: 12, gold: 3401, at: { col: 19, row: 24 } },
-  { kind: "barrowKing", area: "landing", level: 14, gold: 4620, at: { col: 37, row: 24 } },
-  { kind: "weaver", area: "landing", level: 16, gold: 5866, at: { col: 19, row: 17 } },
-  { kind: "shellBelow", area: "landing", level: 17, gold: 7536, at: { col: 37, row: 17 } },
-  { kind: "sunSentinel", area: "steps", level: 17, gold: 8458, at: { col: 22, row: 9 } },
-  { kind: "warlord", area: "greyfall", level: 19, gold: 10093, at: { col: 34, row: 9 } },
-] as const satisfies readonly { kind: string; area: AreaId; level: number; gold: number; at: Cell }[];
+  { kind: "troll", area: "landing", level: 2, gold: 0 },
+  { kind: "rampartBull", area: "burg", level: 3, gold: 548 },
+  { kind: "stoneWarden", area: "burg", level: 5, gold: 900 },
+  { kind: "minotaur", area: "emberwood", level: 8, gold: 1327 },
+  { kind: "oldBamboo", area: "crags", level: 12, gold: 3401 },
+  { kind: "barrowKing", area: "landing", level: 14, gold: 4620 },
+  { kind: "weaver", area: "landing", level: 16, gold: 5866 },
+  { kind: "shellBelow", area: "landing", level: 17, gold: 7536 },
+  { kind: "sunSentinel", area: "steps", level: 17, gold: 8458 },
+  { kind: "warlord", area: "greyfall", level: 19, gold: 10093 },
+] as const satisfies readonly { kind: string; area: AreaId; level: number; gold: number }[];
 
-/**
- * The Proving Ground: the boss playtest's hub, on no road of the world. Up from the south shore a street runs past the
- * bosses in pairs, each on an islet of its own over a bridge, harder the further in, to the last two on the terrace.
- */
+/** The Proving Ground's four standing stones, rested at to choose a foe: a land's foes at each. */
+export const SANCTUARIES = [
+  { name: "The High Halls", stone: { col: 15, row: 7 }, foes: ["sunSentinel", "warlord"] },
+  { name: "Highward", stone: { col: 26, row: 7 }, foes: ["rampartBull", "stoneWarden"] },
+  { name: "The Wilds", stone: { col: 5, row: 13 }, foes: ["minotaur", "oldBamboo"] },
+  { name: "The Underneath", stone: { col: 29, row: 20 }, foes: ["troll", "barrowKing", "weaver", "shellBelow"] },
+] as const satisfies readonly { name: string; stone: Cell; foes: readonly (typeof TRIALS)[number]["kind"][] }[];
+
+/** The Proving Ground, after the title's island: a blank is sea. The fire's green is its middle; the High Halls stand on
+ *  the summit over Highward's terrace, the Wilds' wood lies down the west stair, and the Underneath in a pit walled all
+ *  round, its cave in the double cliff to the north. */
+const PROVING = [
+  "",
+  "",
+  "             55555",
+  "            5555555",
+  "           555555555  44444",
+  "           555555555444444444",
+  "           55     55444444444",
+  "       ^^^^55  5  55444444544",
+  "      ^^^^^454444455)44444444^^",
+  "      ^^^^^444444444444444444^^^^",
+  "    ##^^^^{44444444444^^44444}^^^",
+  "   ####^^^^^^^^4444^^^^^444^^^^^^",
+  "  ######^^^^^^^^^^^^^^^^^^^^^^^^^",
+  "  ###^##^^^^^^^^^^^^^#^^^^^^^^^^^",
+  "  ######^^^^^^^^^^^^^###^^^^^^####",
+  "  #####[^^^^^^^^^^^^^]########.###",
+  "   #########^^^^^#########.....###",
+  "   #######################.....####",
+  "   .##..##################......###",
+  "   .....##################>.....###",
+  "   ....<###############......#..###",
+  "   .........####....###.........###",
+  "    ................#####.......##",
+  "      .............    ##.......##",
+  "        ....    ...      ########",
+  "                         #####",
+  "",
+  "",
+  "",
+];
+
+/** The boss playtest's hub, on no road of the world. */
 export function provingGround(): AreaMap {
-  const t = tierBuilder("surface", makeRng("area:proving"), { cols: 56, rows: 50 });
+  const t = tierBuilder("surface", makeRng("area:proving"), { cols: 38, rows: 29 });
   const { prop, who } = t;
-  for (const [r, rx, ry] of [[44, 7, 4], [38, 4, 5], [31, 3, 5], [24, 4, 5], [17, 4, 5], [10, 16, 5]] as const) t.blob("peak", 28, r, rx, ry);
-  const planks: AreaMap["decks"] = [];
-  for (const { at: { col, row } } of TRIALS.slice(0, 8)) {
-    const side = Math.sign(col - 28);
-    t.blob("peak", col + side * (row % 2 ? 2 : 1), row, 4, 3);
-    t.bridge({ col: 28 + side * 3, row }, { col: col - side * 2, row }, 2);
-    t.road([28, row], [col - side * 2, row]);
-  }
-  stamp(t, [
-    "....###############....",
-    ".#####################.",
-    ".#####################.",
-    ".#####################.",
-    "<#####################>",
-    "...#######...#######...",
-  ], 17, 5);
-  t.road([28, 46], [28, 12]);
-  t.road([17, 12], [39, 12]);
-  for (const c of [17, 39]) t.road([c, 12], [c, 10]);
-  for (const row of [14, 21, 28, 35]) for (const c of [25, 31]) prop("sconce", c, row);
-  for (const c of [12, 44]) t.grove(c, 11, 2.4, 2.4, 1);
-  for (const [art, c, r] of [
-    ["bones", 16, 40], ["rock", 15, 37], ["logPile", 40, 39], ["skullSpike", 41, 37],
-    ["rock", 14, 31], ["rock", 16, 33], ["skullSpike", 42, 31], ["bones", 41, 33],
-    ["stump", 15, 24], ["woodPile", 16, 26], ["bones", 40, 26], ["skullSpike", 41, 23],
-    ["deadTree", 14, 17], ["bones", 15, 19], ["bush", 42, 17], ["rock", 41, 19],
-  ] as const) prop(art, c, r, { fixed: true });
-  prop("tower", 19, 7, { color: "yellow", fixed: true });
-  prop("tower", 37, 7, { color: "black", fixed: true });
-  t.fires.push({ col: 31, row: 43, name: "The Proving Ground" });
-  const names = ["Cinder Troll", "The Rampart Boar", "The Stone Warden", "The Ember Bull", "Old Bamboo", "The Barrow King", "The Weaver", "The Shell Below", "The Sun Sentinel", "The Grey Warlord"];
-  const scale: Partial<Record<string, number>> = { weaver: 2.2, shellBelow: 1.3 };
-  TRIALS.forEach(({ kind, at }, i) => {
-    who(kind, at.col, at.row, { scale: scale[kind], flip: at.col > 28 });
-    t.bosses.push({ name: names[i]!, area: "peak", ...at });
-  });
-  const own = (i: number, palette: number[], dress: AreaId): District => ({ name: names[i]!, at: TRIALS[i]!.at, palette, dress, decor: 0.5 });
+  const pin = (art: string, col: number, row: number, more: Parameters<typeof prop>[3] = {}) => {
+    // A tree is drawn from its tile's corner: set it in the middle, short of the next tile.
+    const mid = art === "tree" ? 0.45 : 0;
+    prop(art, col + mid, row + mid, { fixed: true, ...more });
+  };
+  const blue = { color: "blue" } as const;
+  PROVING.forEach((line, row) => [...line].forEach((ch, col) => ch !== " " && t.ground("peak", col, row, 1, 1)));
+  PROVING.forEach((line, row) => [...line].forEach((ch, col) => ch !== " " && stamp(t, [ch], col, row)));
+  t.fires.push({ col: 13, row: 14, name: "The Proving Ground" });
+  // The High Halls: the Warlord's black keep between the Sentinel's gold towers, gold laid at the stone.
+  pin("castle", 15, 3, { color: "black" });
+  for (const c of [12, 18]) pin("tower", c, 5, { color: "yellow" });
+  for (const [c, n] of [[13.4, 5], [16.6, 6]] as const) pin(`ore${n}`, c, 8.4);
+  // Highward: the garrison's barracks and tower, its guns either side of the stone.
+  pin("barracks", 25, 5, blue);
+  pin("tower", 21, 6, blue);
+  pin("cannonSide", 24, 8, { flip: true });
+  pin("cannonSide", 28, 8);
+  who("lancer", 22, 9, blue);
+  pin("monastery", 8, 8, blue);
+  // The Wilds: a wood close round its clearing, open to the stair.
+  for (const [c, r] of [[4, 10], [5, 11], [3, 11], [6, 12], [2, 12], [3, 13], [2, 14], [7, 13], [2, 15], [3, 16], [3, 17], [4, 17], [5, 18], [4, 18]] as const) pin("tree", c, r);
+  for (const c of [4.2, 6.4]) pin("bush", c, 14.6);
+  // The Underneath: the way in, its flames, and the dead about the stone. The cave is cut in the
+  // two cliffs stacked there; it and the mine stand down on the floor at their cliff's foot, not halfway up it.
+  pin("cave", 27.5, 16.3);
+  for (const [c, r] of [[24, 20], [30, 15]] as const) pin("sconce", c, r);
+  for (const c of [27, 31]) pin("hornTotem", c, 22);
+  for (const [c, r] of [[24, 21], [28, 23], [30, 23]] as const) pin("bones", c, r);
+  pin("skullSpike", 23, 21);
+  pin("skullSpike", 26, 23);
+  pin("deadTree", 33, 19);
+  // The green under the fire, its mine and houses, and the beach.
+  pin("goldMine", 18, 16.4);
+  pin("house1", 10, 18, blue);
+  pin("house3", 15, 20, blue);
+  for (const [c, r] of [[20, 20], [30, 8], [32, 12], [6, 9]] as const) pin("tree", c, r);
+  pin("fishHut", 14, 25);
+  prop("boat", 20, 25);
+  who("monk", 11, 14, blue);
+  who("pawn", 13, 19, blue);
+  for (const [c, r] of [[4, 21], [6, 22]] as const) who("sheep", c, r);
+  const entry = { col: 13, row: 16 };
   const districts: District[] = [
-    { name: "The Proving Ground", at: { col: 28, row: 44 }, palette: [3], dress: "harbour", decor: 0.4, box: { x: 22, y: 11, w: 13, h: 38 } },
-    own(0, [5], "barrowmoor"), own(1, [3], "greyfall"), own(2, [2], "barrowmoor"), own(3, [4], "greyfall"), own(4, [2], "crags"),
-    own(5, [5], "barrowmoor"), own(6, [5], "deeps"), own(7, [4], "hollow"), own(8, [1], "gilded"), own(9, [5], "greyfall"),
+    { name: "The Proving Ground", at: entry, palette: [5, 3, 2, 1, 1], dress: "harbour", decor: 0, trees: 0 },
+    { name: "The Underneath", at: { col: 28, row: 22 }, levels: [1], palette: [4], dress: "barrowmoor", decor: 0, trees: 0, box: { x: 23, y: 15, w: 9, h: 9 } },
   ];
-  const tier = t.finish({}, [{ col: 28, row: 45 }]);
-  // The span between each islet and the street is boards, wherever the water runs above or below it.
-  for (const { at: { row } } of TRIALS.slice(0, 8)) for (const c of [23, 24, 32, 33]) for (const r of [row - 1, row]) {
-    if (tier.island.rows[r]![c] === ".") planks.push({ col: c, row: r, planks: "east" });
-  }
-  return { ...tier, streets: true, area: "peak", entry: { col: 28, row: 45 }, exits: [], districts, districtAt: districtGrid(tier, districts, t), decks: planks };
+  const tier = t.finish({}, [entry]);
+  return { ...tier, area: "peak", entry, exits: [], districts, districtAt: districtGrid(tier, districts, t), decks: [] };
 }
 
 const BUILT: Partial<Record<AreaId, () => AreaMap>> = { harbour, emberwood, crags, greyfall, gilded, steps, undercroft, deeps, hollow, barrowmoor, fen, saltreach, landing, burg: highward, ring, barrow, web, shellisle, throne, peak, sunhall };

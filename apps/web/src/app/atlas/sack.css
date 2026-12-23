@@ -17,16 +17,51 @@
 	cursor: pointer;
 }
 
-/* Until the sack is first opened: up for a few seconds, gone a while, and back, for as long as it takes. */
+/* The practice's keys, after Khazan: a bare column down the left edge under the bars, each key before its act. */
 .trialKeys {
 	position: absolute;
-	left: 50%;
-	bottom: 36px;
+	left: 24px;
+	top: 136px;
 	z-index: 4;
-	translate: -50% 0;
+	display: grid;
+	gap: 7px;
+	margin: 0;
+	color: var(--onPicked);
+	font: 700 16px/1 var(--book), serif;
+	-webkit-text-stroke: 4px var(--outline);
+	paint-order: stroke fill;
 	pointer-events: none;
 }
 
+.trialKeys[hidden] {
+	display: none;
+}
+
+.trialKeys > div {
+	display: flex;
+	flex-direction: row-reverse;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 10px;
+}
+
+/* One column for the keys, so their middles line up whatever their width. */
+.trialKeys dd {
+	display: grid;
+	justify-items: center;
+	width: 58px;
+	margin: 0;
+	-webkit-text-stroke: 0;
+}
+
+/* No room for it on a short screen. */
+@media (max-height: 480px) {
+	.trialKeys {
+		display: none;
+	}
+}
+
+/* Until the sack is first opened: up for a few seconds, gone a while, and back, for as long as it takes. */
 .sackNudge {
 	position: absolute;
 	right: 24px;

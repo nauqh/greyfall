@@ -216,3 +216,54 @@ once and is never hit twice for one mistake. Ours did neither.
   which needs a jump.
 - Driven in the running game against a set-up foe, not played through. The
   numbers to retune first are `HERO.mercy` and the roll's cost at a sprint.
+
+## Skills on L, after Khazan
+
+Dec 23, 2026, tried in the `/boss` practice; in the journey too from Dec 24.
+No new button: what came before L picks the move
+(`skillFor`), and `SKILLS` and `SPIRIT` hold the numbers. Without the spirit,
+L is the strong attack.
+
+| Input | Skill | Best at |
+| --- | --- | --- |
+| K, L | Rising lunge | Reach: up to 2.4 tiles on, 2.2x |
+| K, K, L | Whirl | Groups: 1.3x twice, all round |
+| Parry or evade, then L within 1.5 s | Skybreaker | Bosses: 2.5x and 5 toward a stagger |
+
+- Spirit is a blue ring round the portrait. In the journey it starts empty, is
+  earned blow by blow, is carried between areas and is lost at a rest or a
+  death; in the practice it is full as a fight opens and refills in the hub: 8 a blow, 30 a parry, 25 an evade; a
+  skill earns none. The old L bar went because full always meant press. This
+  one is shared, so spending it on one move is not having it for another.
+- A skill cuts the K before it as soon as that has landed (0.2 s), rather than
+  wait out its 0.65 s, so the cut runs into the glide. K, K, L tapped fast
+  keeps all three presses.
+- Every pose is a frame of the pack's two attack sheets (`POSES`). They draw a
+  falling arc, a rising one and the blade overhead, never a thrust, so the
+  lunge ends in a cut. The falling arc before and the rising one mirrored
+  behind close into the whirl's ring. The leap is the boat's, its shadow left
+  on the ground.
+- Driven in the running game against a set-up Troll, not played through. The
+  numbers to retune first are the three costs.
+
+### The charge, U and I
+
+Dec 24, 2026. How to play them: the Combos page of
+the field menu (C), its numbers read from `SKILLS` and `CHARGE`.
+
+- **From Khazan's greatsword:** a swift attack runs into a charged one (Savage
+  Momentum, Mortal Blow), and a charge comes quicker after a finisher or
+  another charge (Overwhelm, Heavy Pressure). Read from search summaries of
+  [Pro Game Guides](https://progameguides.com/the-first-berserker-khazan/the-first-berserker-khazan-best-greatsword-build/)
+  and [Game Rant](https://gamerant.com/first-berserker-khazan-best-skills-greatswords-ranked/);
+  the pages would not load, so the timings are ours.
+- **L held** stops at the top of its own wind-up and charges (`CHARGE`), so a
+  tap is no slower than before. Armoured, and dropped by a dash.
+- **Out of a cut, a skill or another charge** it skips that wind-up: the blade
+  is drawn from its follow-through round and overhead (`RAISE`, 0.33 s),
+  charging all the while. Before, K K K then L held took 1.1 s to show a charge.
+- **Last Ember** holds the fight still as a boss's entrance does (`cinema`,
+  `crossingFog`): its cuts are only drawn, and the last blow carries it all.
+- **An opening's 2.5x is capped** at a strong attack's 5x for skills and
+  charges. Uncapped, a full charge did 10x and Last Ember 17.5x, more than the
+  Troll's whole health.

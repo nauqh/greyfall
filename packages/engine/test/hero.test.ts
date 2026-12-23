@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { AREA_WEIGHT, weighed, BOSS_KITS, bossAim, vary, FOES, GIFTS, HERO, LENT, ITEMS, LOOT, lootDrop, NPCS, LEVEL_UP, NO_LEVELS, SOFT_CAP, savedLevels, heroLevel, swingWait, HEAVY, heavyBlow, heavyCost, heavyWait, STRIKES, strikeFor, titleOf, type Levels, kit, levelXp, xpLevel, xpAt, killXp, onOffer, NOTHING_WORN, toggleWorn, wearIfFree, WEIGHT, STAMINA, swingCost, PARRY, parries, SLIP, slips, COUNTER, PACE, breaksWindup, block, canAct, recover, spend, clearLine, clearShot, comboStep, drink, findPath, canReach, foeIntent, routeToward, smoothPath, struck, throughGuard, useIsland } from "../src/index.ts";
+import { AREA_WEIGHT, weighed, BOSS_KITS, bossAim, vary, FOES, GIFTS, HERO, LENT, ITEMS, LOOT, lootDrop, NPCS, LEVEL_UP, NO_LEVELS, SOFT_CAP, savedLevels, heroLevel, swingWait, HEAVY, heavyBlow, heavyCost, heavyWait, STRIKES, strikeFor, SPIRIT, SKILLS, skillFor, CHARGE, chargeLevel, titleOf, type Levels, kit, levelXp, xpLevel, xpAt, killXp, onOffer, NOTHING_WORN, toggleWorn, wearIfFree, WEIGHT, STAMINA, swingCost, PARRY, parries, SLIP, slips, COUNTER, PACE, breaksWindup, block, canAct, recover, spend, clearLine, clearShot, comboStep, drink, findPath, canReach, foeIntent, routeToward, smoothPath, struck, throughGuard, useIsland } from "../src/index.ts";
 
 const goblin = FOES.torch!;
 const home = { col: 10, row: 10 };
@@ -453,6 +453,35 @@ it("calls every weapon a sword, under the key a save knows it by", () => {
 it("keeps a flier out of a sword's reach, not a longer arm's", () => {
   expect(canReach(kit(new Set()).reach, FOES.bat!)).toBe(false);
   expect(canReach(2, FOES.bat!)).toBe(true);
+});
+
+describe("L's skills", () => {
+  it("picks by what came before, and falls back to the strong attack without the spirit", () => {
+    expect(skillFor(1, false, SPIRIT.max)).toBe("lunge");
+    expect(skillFor(2, false, SPIRIT.max)).toBe("whirl");
+    expect(skillFor(2, true, SPIRIT.max)).toBe("skybreaker");
+    for (const swings of [0, 3]) expect(skillFor(swings, false, SPIRIT.max)).toBeUndefined();
+    expect(skillFor(1, false, SKILLS.lunge.cost)).toBe("lunge");
+    expect(skillFor(1, false, SKILLS.lunge.cost - 1)).toBeUndefined();
+  });
+
+  it("charges by the hold, faster on the back of a finisher or another charge", () => {
+    const [one, two] = CHARGE.at;
+    expect([0, one - 0.01, one, two - 0.01, two].map((s) => chargeLevel(s, false))).toEqual([0, 0, 1, 1, 2]);
+    expect(chargeLevel(two / CHARGE.quick + 0.01, true)).toBe(2);
+    expect(CHARGE.most).toBeGreaterThan(two);
+  });
+
+  it("keeps each best at one thing", () => {
+    const { lunge, whirl, skybreaker, emberwave, lastEmber } = SKILLS;
+    expect(emberwave.length).toBeGreaterThan(lunge.tiles);
+    expect(lastEmber.cost).toBe(SPIRIT.max);
+    // Better than the bar spent on two skybreakers, or it is never worth the wait.
+    expect(lastEmber.blow).toBeGreaterThan(2 * skybreaker.blow);
+    expect(lunge.tiles).toBeGreaterThan(Math.max(whirl.tiles, skybreaker.tiles));
+    expect(skybreaker.stagger).toBeGreaterThan(Math.max(COUNTER.stagger, lunge.stagger, 2 * whirl.stagger));
+    expect(Math.min(SPIRIT.parry, SPIRIT.slip)).toBeGreaterThan(2 * SPIRIT.hit);
+  });
 });
 
 describe("trade goods", () => {

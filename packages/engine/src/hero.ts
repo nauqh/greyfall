@@ -745,6 +745,42 @@ export function strikeFor(guarding: boolean, sprinting: boolean, sinceRoll: numb
   return sinceRoll >= 0 && sinceRoll <= STRIKES.rise.after ? "rise" : undefined;
 }
 
+/** Spirit, after Khazan: earned by a blow landed, faster by a parry or a slip, and spent on L's skills. A parry or a slip
+ *  leaves `open` seconds for the skybreaker. */
+export const SPIRIT = { max: 100, hit: 8, parry: 30, slip: 25, open: 1.5 } as const;
+
+/**
+ * L's skills, by what came before it: `lunge` after one swing closes on a foe, `whirl` after two cuts all round twice,
+ * `skybreaker` off a parry or a slip counts most toward a stagger. `blow` is a share of a swing's, for each cut; `cost` is
+ * spirit; it lands `hit` s in, up to `tiles` on, and holds the hero `rest` s after. Two have keys of their own: `emberwave`
+ * runs fire `length` tiles along the ground, and `lastEmber` spends the whole bar on one foe within `length`.
+ */
+export const SKILLS = {
+  lunge: { blow: 2.2, cost: 30, hit: 0.36, rest: 0.35, tiles: 2.4, stagger: 2 },
+  whirl: { blow: 1.3, cost: 40, hit: 0.24, rest: 0.5, tiles: 0, stagger: 1 },
+  skybreaker: { blow: 2.5, cost: 50, hit: 0.6, rest: 0.4, tiles: 1.2, stagger: 5 },
+  emberwave: { blow: 2, cost: 40, hit: 0.3, rest: 0.35, tiles: 0, stagger: 2, length: 5 },
+  lastEmber: { blow: 7, cost: 100, hit: 2.15, rest: 0.55, tiles: 0, stagger: 8, length: 4 },
+} as const;
+export type Skill = keyof typeof SKILLS;
+
+/** L held, after Khazan's greatsword: `at` seconds of holding reach each level past a plain strong attack, whose blow and
+ *  stagger these are shares and counts of; it falls by itself at `most`. Right after a finisher or another charge it
+ *  fills `quick` times as fast, for `flow` seconds. `spirit` is what each level earns over a plain blow's. */
+export const CHARGE = { at: [0.35, 0.95], most: 2.2, quick: 1.7, flow: 1.5, blow: [1, 1.4, 2], stagger: [2, 3, 5], spirit: [0, 7, 17] } as const;
+
+/** The level a charge `held` seconds has reached: 0, 1 or 2. */
+export function chargeLevel(held: number, quick: boolean): 0 | 1 | 2 {
+  const t = held * (quick ? CHARGE.quick : 1);
+  return t >= CHARGE.at[1] ? 2 : t >= CHARGE.at[0] ? 1 : 0;
+}
+
+/** The skill L makes after `swings` of the combo, or `opened` by a parry or a slip; none without the spirit for it. */
+export function skillFor(swings: number, opened: boolean, spirit: number): "lunge" | "whirl" | "skybreaker" | undefined {
+  const skill = opened ? "skybreaker" : swings === 1 ? "lunge" : swings === 2 ? "whirl" : undefined;
+  return skill && spirit >= SKILLS[skill].cost ? skill : undefined;
+}
+
 /** Whether a blow `since` seconds after the parry's press is caught. */
 export function parries(since: number, window: number = PARRY.window): boolean {
   return window > 0 && since >= 0 && since <= window;
