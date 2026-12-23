@@ -129,6 +129,8 @@ export interface Voice {
   letter: number;
   stop: number;
   comma: number;
+  /** The hum each page opens on: which recorded voice, and how fast it plays, so how high. */
+  hum?: readonly ["low" | "high", number];
 }
 
 export interface Npc {
@@ -307,7 +309,7 @@ export const NPCS: readonly Npc[] = [
     kind: "pawn",
     greet: "Come in off the sand.",
     part: "Mind the dark, then.",
-    voice: { letter: 42, stop: 560, comma: 240 },
+    voice: { letter: 42, stop: 560, comma: 240, hum: ["low", 0.85] },
     talks: [
       {
         id: "first",
@@ -357,7 +359,7 @@ export const NPCS: readonly Npc[] = [
     greet: "Mind the sparks, love.",
     greets: ["Back already? Let's see what you've done to it.", "I've heard about you up in the Ward. Come in, love.", "I put some good iron aside for you. I'll let you have it cheap."],
     part: "Come back with gold, y' hear?",
-    voice: { letter: 26, stop: 300, comma: 130 },
+    voice: { letter: 26, stop: 300, comma: 130, hum: ["high", 0.8] },
     talks: [
       {
         id: "first",
@@ -378,7 +380,7 @@ export const NPCS: readonly Npc[] = [
     kind: "lancer",
     greet: "Halt. Who's your sergeant?",
     part: "Dismissed.",
-    voice: { letter: 30, stop: 480, comma: 140 },
+    voice: { letter: 30, stop: 480, comma: 140, hum: ["low", 0.92] },
     talks: [
       {
         id: "first",
@@ -442,7 +444,7 @@ export const NPCS: readonly Npc[] = [
     kind: "archer",
     greet: "Oh! Not in front of the targets!",
     part: "Keep your head down!",
-    voice: { letter: 22, stop: 260, comma: 120 },
+    voice: { letter: 22, stop: 260, comma: 120, hum: ["high", 1.05] },
     talks: [
       {
         id: "first",
@@ -489,7 +491,7 @@ export const NPCS: readonly Npc[] = [
     kind: "lancer",
     greet: "Stand where I can see you.",
     part: "As you were.",
-    voice: { letter: 32, stop: 460, comma: 180 },
+    voice: { letter: 32, stop: 460, comma: 180, hum: ["low", 0.88] },
     talks: [
       {
         id: "first",
@@ -548,7 +550,7 @@ export const NPCS: readonly Npc[] = [
     color: "purple",
     greet: "Peace. Walk on the needles, not the twigs.",
     part: "Go softly, Tidewashed.",
-    voice: { letter: 40, stop: 540, comma: 230 },
+    voice: { letter: 40, stop: 540, comma: 230, hum: ["low", 1] },
     talks: [
       {
         id: "first",
@@ -597,7 +599,7 @@ export const NPCS: readonly Npc[] = [
     kind: "pawn",
     greet: "Mind the well's lip.",
     part: "...Right. Off you go.",
-    voice: { letter: 30, stop: 420, comma: 220 },
+    voice: { letter: 30, stop: 420, comma: 220, hum: ["low", 1.2] },
     talks: [
       {
         id: "first",
@@ -711,7 +713,7 @@ export const NPCS: readonly Npc[] = [
     },
     greet: "Well, well. Come in, friend.",
     part: "Keep a hand on that purse till you're clear of camp.",
-    voice: { letter: 22, stop: 260, comma: 100 },
+    voice: { letter: 22, stop: 260, comma: 100, hum: ["low", 1.12] },
     talks: [
       {
         id: "first",
@@ -732,7 +734,7 @@ export const NPCS: readonly Npc[] = [
     kind: "monk",
     greet: "Peace on thee, child.",
     part: "May the Hearth keep thee.",
-    voice: { letter: 46, stop: 600, comma: 260 },
+    voice: { letter: 46, stop: 600, comma: 260, hum: ["high", 0.78] },
     talks: [
       {
         id: "first",
@@ -833,7 +835,7 @@ export const NPCS: readonly Npc[] = [
     color: "purple",
     greet: "...Mother?",
     part: "Don't go far...",
-    voice: { letter: 46, stop: 640, comma: 280 },
+    voice: { letter: 46, stop: 640, comma: 280, hum: ["high", 0.95] },
     talks: [
       {
         id: "first",
@@ -870,7 +872,7 @@ export const NPCS: readonly Npc[] = [
     flip: true,
     greet: "Back from the gate, you.",
     part: "Back to the wall, then.",
-    voice: { letter: 30, stop: 420, comma: 170 },
+    voice: { letter: 30, stop: 420, comma: 170, hum: ["low", 0.96] },
     talks: [
       {
         id: "first",
@@ -918,7 +920,7 @@ export const NPCS: readonly Npc[] = [
     kind: "pawn",
     greet: "Shh!",
     part: "Don't tell them I'm here!",
-    voice: { letter: 20, stop: 220, comma: 100 },
+    voice: { letter: 20, stop: 220, comma: 100, hum: ["high", 1.3] },
     talks: [
       {
         id: "first",
@@ -988,7 +990,7 @@ export const NPCS: readonly Npc[] = [
     color: "black",
     greet: "Not one step down. Not one.",
     part: "Count's not done!",
-    voice: { letter: 26, stop: 500, comma: 130 },
+    voice: { letter: 26, stop: 500, comma: 130, hum: ["low", 0.94] },
     talks: [
       {
         id: "first",
@@ -1059,7 +1061,7 @@ export const NPCS: readonly Npc[] = [
     color: "black",
     greet: "Quick, shut the door!",
     part: "The door, please.",
-    voice: { letter: 30, stop: 400, comma: 160 },
+    voice: { letter: 30, stop: 400, comma: 160, hum: ["low", 1.15] },
     talks: [
       {
         id: "first",
@@ -1172,7 +1174,7 @@ export const NPCS: readonly Npc[] = [
     kind: "warrior",
     greet: "Look up.",
     part: "I'll stay here a little longer.",
-    voice: { letter: 36, stop: 500, comma: 200 },
+    voice: { letter: 36, stop: 500, comma: 200, hum: ["low", 0.9] },
     talks: [
       {
         id: "first",
@@ -1295,7 +1297,7 @@ export const NPCS: readonly Npc[] = [
     greet: "Come see what I've got, dearie.",
     greets: ["Back for another look, dearie?", "I've heard good things of thee in the Burg, dearie.", "For thee I'll open the bottom drawer. A little off the price, too."],
     part: "Mind where you keep that purse, dearie.",
-    voice: { letter: 28, stop: 360, comma: 150 },
+    voice: { letter: 28, stop: 360, comma: 150, hum: ["high", 0.88] },
     talks: [
       {
         id: "first",
@@ -1317,7 +1319,7 @@ export const NPCS: readonly Npc[] = [
     kind: "lancer",
     greet: "Come and sit where I can see you.",
     part: "Mind the bridges.",
-    voice: { letter: 32, stop: 420, comma: 180 },
+    voice: { letter: 32, stop: 420, comma: 180, hum: ["low", 1.05] },
     talks: [
       {
         id: "first",
@@ -1356,7 +1358,7 @@ export const NPCS: readonly Npc[] = [
     flip: true,
     greet: "Ahh. Thou'rt come.",
     part: "Ring true, child.",
-    voice: { letter: 40, stop: 540, comma: 220 },
+    voice: { letter: 40, stop: 540, comma: 220, hum: ["low", 0.82] },
     talks: [
       {
         id: "first",
@@ -1410,7 +1412,7 @@ export const NPCS: readonly Npc[] = [
     // Silent until spoken to.
     greet: "",
     part: "",
-    voice: { letter: 34, stop: 480, comma: 200 },
+    voice: { letter: 34, stop: 480, comma: 200, hum: ["low", 1.02] },
     talks: [
       {
         id: "first",
@@ -1466,7 +1468,7 @@ export const NPCS: readonly Npc[] = [
     greet: "Mind the fuses.",
     greets: ["Back again? Feet on the rock, please.", "Town says you're useful. You can come a bit closer.", "Gnome prices for you. Tinker Town owes you that much."],
     part: "Mind where you step on the way out.",
-    voice: { letter: 22, stop: 320, comma: 110 },
+    voice: { letter: 22, stop: 320, comma: 110, hum: ["low", 1.5] },
     talks: [
       {
         id: "first",
@@ -1487,7 +1489,7 @@ export const NPCS: readonly Npc[] = [
     kind: "gnome",
     greet: "Wick?",
     part: "If you see him...",
-    voice: { letter: 34, stop: 520, comma: 200 },
+    voice: { letter: 34, stop: 520, comma: 200, hum: ["high", 1.15] },
     talks: [
       {
         id: "first",
@@ -1564,7 +1566,7 @@ export const NPCS: readonly Npc[] = [
     color: "yellow",
     greet: "Mind the scale.",
     part: "Weigh twice, then.",
-    voice: { letter: 36, stop: 460, comma: 200 },
+    voice: { letter: 36, stop: 460, comma: 200, hum: ["high", 0.92] },
     talks: [
       {
         id: "first",

@@ -27,7 +27,7 @@ import { QuestMap } from "./QuestMap";
 import { trackedQuest, useQuestNotes } from "./Quests";
 import { StatIcon } from "./statIcons";
 import { LandBanner, TravelMap, TravelPane, type Fire } from "./TravelMap";
-import { ARRIVE, CLICK, ERROR, loop, play, SACK } from "../sound";
+import { ARRIVE, CLICK, ERROR, HUM, loop, play, SACK } from "../sound";
 
 
 /** The HUD shown or hidden with the H key, remembered on this browser. */
@@ -952,6 +952,13 @@ function Talk({
       skip.current = null;
     };
   }, [done, skip, text]);
+  useEffect(() => {
+    if (!voice.hum) return;
+    const [who, rate] = voice.hum;
+    // Deferred so React's development double mount hums once.
+    const t = setTimeout(() => play(HUM[who], 0.5, rate));
+    return () => clearTimeout(t);
+  }, [voice]);
   const words = (
     <>
       <span className="talkSay" aria-live="polite">

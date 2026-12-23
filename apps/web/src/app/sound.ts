@@ -41,6 +41,7 @@ export const TROLL_CHARGE = sfx("troll/charge");
 export const TROLL_ROCK = sfx("troll/rock");
 export const TROLL_DAZED = sfx("troll/dazed");
 export const TROLL_STEP = sfx("troll/step");
+export const HUM = { low: set("voice/low", 4), high: set("voice/high", 6) };
 export const BOSS_MUSIC = sfx("music/boss");
 export const LANDING_MUSIC = "/audio/music/ocean.mp3";
 
@@ -95,8 +96,8 @@ export function setLevel(ch: Channel, v: number): void {
 const sounds = new Map<string, HTMLAudioElement>();
 let pressed = -Infinity;
 
-/** Plays `src`, or one of a set at random so repeats do not drone. */
-export function play(src: string | readonly string[], volume = 1): void {
+/** Plays `src`, or one of a set at random so repeats do not drone; `rate` quickens it and raises its pitch together. */
+export function play(src: string | readonly string[], volume = 1, rate = 1): void {
   const one = typeof src === "string" ? src : src[Math.floor(Math.random() * src.length)]!;
   let a = sounds.get(one);
   if (!a) {
@@ -104,6 +105,8 @@ export function play(src: string | readonly string[], volume = 1): void {
     route(a, channel(one));
   }
   a.volume = volume;
+  a.preservesPitch = false;
+  a.playbackRate = rate;
   a.currentTime = 0;
   void a.play().catch(() => {});
 }

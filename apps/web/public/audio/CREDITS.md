@@ -44,6 +44,15 @@ Free for personal and commercial use; credit not required.
 | `ui/error.ogg` | Interface Sounds | `error_004` |
 | `ui/confirm.ogg` | Interface Sounds | `confirmation_002` |
 
+## Freesound, CC0 (freesound.org)
+
+Free for personal and commercial use; credit not required. Cut from the site's preview files, one hum each, and brightened for small speakers and levelled to about -14 dB RMS.
+
+| File | By | Source |
+|---|---|---|
+| `voice/low-1.ogg` to `voice/low-4.ogg` | randbsoundbites | [Hmm, huh, ooh...](https://freesound.org/s/792272/) |
+| `voice/high-1.ogg` to `voice/high-6.ogg` | sterferny | [hmms.wav](https://freesound.org/s/337082/) |
+
 ## DRAGON-STUDIO on Pixabay
 
 Pixabay Content License: free for commercial use, no attribution required; not to be redistributed as standalone
