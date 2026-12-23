@@ -92,6 +92,13 @@ the brown bar, with `--onPickedNote` on the second line. `pnpm --filter @greyfal
 test` (`scripts/check-colours.mjs`) enforces this and the text contrast; a
 colour that is truly the screen's own carries an `/* own colour: why */` note.
 
+## Messages
+
+What is said over the world has no box: a talk, the E prompt and the toast are the map labels' outlined lettering. A talk
+stands on a shade that fades up from the foot of the screen, its lines balanced, its E a key cap. Only a note is on
+paper: the kit's scroll, unrolled at the left, as tall as its words. They grow on a large screen by `zoom`
+(`globals.css`), in smaller steps than the title.
+
 ## Keys
 
 - **Every key on screen is a `.keyCap`** (`globals.css`): the blue

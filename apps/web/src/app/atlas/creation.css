@@ -311,7 +311,6 @@
 	justify-content: center;
 	font: 700 calc(16 * var(--u)) var(--display), serif;
 	color: var(--cream);
-	text-shadow: 0 0.12em 0 var(--brown);
 }
 
 .creation button.keyHint {

@@ -584,9 +584,8 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
           {boardPanel && <Board board={boardPanel} onHover={(i) => api.current?.hover(i)} onChoose={(i) => api.current?.choose(i)} />}
         </div>
         {slip && (!say || say.note) ? (
-          // A note on the ground: its words on a square slip held up at the left.
+          // A note on the ground: its words on a scroll at the left.
           <button key={slip.text} type="button" className={noteOut ? "noteRead noteOut" : "noteRead"} onClick={() => api.current?.next()} aria-live="polite">
-            <span className="notePin" aria-hidden />
             <span className="noteText">{noteKeys(slip.text)}</span>
           </button>
         ) : say ? (

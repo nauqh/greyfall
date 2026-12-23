@@ -269,12 +269,12 @@ textarea {
 }
 
 /* The sprite's own paper behind its slices: off the pixel grid they part, and the world showed through as thin lines. */
-:is(.titleMenu, .menuScroll, .noteRead)::before,
-.noteRead::after,
+.titleMenu::before,
+.menuScroll::before,
 .keySlip::before,
 .keySlip::after {
 	/* Out to where the sprite turns solid: 16 of its 32px at the sides, 24 at the head and foot. */
-	--behind: calc(100% - var(--bw, 32px)) calc(100% - var(--bw, 32px) * 1.5);
+	--behind: calc(100% - var(--bw)) calc(100% - var(--bw) * 1.5);
 	background: linear-gradient(#eee1c6 0 0) center / var(--behind) no-repeat border-box; /* own colour: paper.png's */
 }
 
@@ -448,13 +448,17 @@ textarea {
 	z-index: 4;
 	top: 32px;
 	left: 50%;
+	width: max-content;
+	max-width: calc(100% - 32px);
 	margin: 0;
+	transform: translateX(-50%);
 	color: #fdfaf0;
 	font: 800 22px var(--display), serif;
 	letter-spacing: 0.04em;
 	-webkit-text-stroke: 5px var(--outline);
 	paint-order: stroke fill;
-	white-space: nowrap;
+	text-align: center;
+	text-wrap: balance;
 	pointer-events: none;
 	animation: menuToast 2200ms ease-out both;
 }
@@ -1743,7 +1747,27 @@ textarea {
 	opacity: 0;
 }
 
-/* A talk, after the Souls games: no box, the words at the foot of the screen in the map labels' outline, the name above. */
+/* A large screen: the messages over the world grow too, in smaller steps than the title, as the HUD beside them does not. */
+@media (min-width: 1900px) and (min-height: 900px) {
+	:is(.talk, .talkPrompt, .noteRead, .sackNudge, .menuToast) {
+		zoom: 1.25;
+	}
+}
+
+@media (min-width: 2500px) and (min-height: 1250px) {
+	:is(.talk, .talkPrompt, .noteRead, .sackNudge, .menuToast) {
+		zoom: 1.5;
+	}
+}
+
+@media (min-width: 3800px) and (min-height: 1900px) {
+	:is(.talk, .talkPrompt, .noteRead, .sackNudge, .menuToast) {
+		zoom: 2;
+	}
+}
+
+/* A talk, after the Souls games: no box, the words at the foot of the screen in the map labels' outline, over a shade that
+   fades up into the world. */
 .talk {
 	position: absolute;
 	left: 0;
@@ -1754,9 +1778,9 @@ textarea {
 	flex-direction: column;
 	align-items: center;
 	gap: 10px;
-	padding: 64px 16px 36px;
+	padding: 72px 16px 32px;
 	border: 0;
-	background: none;
+	background: linear-gradient(transparent, rgb(8 10 16 / 0.3) 40%, rgb(8 10 16 / 0.6));
 	color: #fdfaf0;
 	text-align: center;
 	cursor: pointer;
@@ -1767,9 +1791,10 @@ textarea {
 	max-width: 760px;
 	font-family: var(--book), serif;
 	font-size: clamp(18px, 2.2vw, 24px);
-	font-weight: 800;
+	font-weight: 700;
 	line-height: 1.45;
-	-webkit-text-stroke: 6px var(--outline);
+	text-wrap: balance;
+	-webkit-text-stroke: 4px var(--outline);
 	paint-order: stroke fill;
 	animation: talkText 420ms cubic-bezier(0.23, 1, 0.32, 1) both;
 }
@@ -1846,16 +1871,6 @@ textarea {
 	paint-order: stroke fill;
 }
 
-.talkNext {
-	font-size: 12px;
-	font-weight: 700;
-	letter-spacing: 0.12em;
-	text-transform: uppercase;
-	color: #fdfaf0;
-	-webkit-text-stroke: 4px var(--outline);
-	paint-order: stroke fill;
-}
-
 @keyframes talkText {
 	from {
 		opacity: 0;
@@ -1899,7 +1914,8 @@ textarea {
 }
 
 /* Every key on screen, the field's E prompt first: the pack's tiny blue button, stretched at the sides for a named key. */
-.keyCap {
+.keyCap,
+.talkNext {
 	display: inline-grid;
 	place-items: center;
 	box-sizing: border-box;
@@ -1939,71 +1955,42 @@ textarea {
 	margin-right: -1px;
 }
 
-/* A note on the ground, read: a square slip of bare paper, its ink edge taken off, pinned up at the left. */
+/* A note on the ground, read: unrolled at the left on the kit's scroll, as creation's sheet is, as tall as its words. The
+   art stands well inside its box: the flat starts 72px in and 62px down, and ends 56px short of the right and 60px of the foot. */
 .noteRead {
 	position: absolute;
-	left: 32px;
+	left: 0;
 	top: 50%;
 	z-index: 5;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	justify-content: center;
-	width: min(280px, calc(100% - 32px));
-	aspect-ratio: 1;
-	padding: 44px;
-	transform: translateY(-50%) rotate(-2deg);
+	display: grid;
+	place-items: center;
+	box-sizing: border-box;
+	width: min(384px, 100%);
+	min-height: 256px;
+	padding: 82px 76px 84px;
+	transform: translateY(-50%);
 	border: 0;
-	isolation: isolate;
-	background: none;
+	border-image: url("/tiny-swords/ui/banner.png") 128 fill / 128px round;
+	image-rendering: pixelated;
+	/* own colour: banner.png's, behind where its slices meet, as the papers above; the second is the band out to both edges. */
+	--flat: linear-gradient(#dcdca5 0 0);
+	background:
+		var(--flat) 68px 72px / calc(100% - 124px) calc(100% - 136px) no-repeat,
+		var(--flat) 32px 112px / calc(100% - 80px) calc(100% - 224px) no-repeat;
 	filter: drop-shadow(0 10px 14px rgb(30 20 10 / 0.45));
-	color: var(--bark);
+	color: var(--brown);
 	text-align: center;
 	cursor: pointer;
 	font: inherit;
 	animation: noteRead 320ms cubic-bezier(0.23, 1, 0.32, 1) both;
 }
 
-.noteRead::before,
-.noteRead::after {
-	content: "";
-	position: absolute;
-	inset: 0;
-	z-index: -1;
-	border-image: url("/tiny-swords/ui/paperBare.png") 32 fill / 32px stretch;
-	image-rendering: pixelated;
-	filter: sepia(0.35) saturate(1.2) brightness(0.96);
-}
-
-/* The sprite's top edge carries a light rule; the plain bottom edge, flipped, stands in for it. */
-.noteRead::before {
-	clip-path: inset(32px 0 0 0);
-}
-
-.noteRead::after {
-	transform: scaleY(-1);
-	/* 2px over the other half, as the key slip's. */
-	clip-path: inset(calc(100% - 34px) 0 0 0);
-}
-
-/* The pin that holds the slip up, as on a notice board. */
-.notePin {
-	position: absolute;
-	top: 14px;
-	left: 50%;
-	width: 18px;
-	height: 18px;
-	translate: -50% 0;
-	border-radius: 50%;
-	background: radial-gradient(circle at 35% 30%, var(--onPicked) 0 2px, var(--bad) 4px, var(--brown) 100%);
-	box-shadow: 3px 4px 3px rgb(30 20 10 / 0.45);
-}
-
 .noteText {
 	font-family: var(--book), serif;
 	font-weight: 700;
-	font-size: clamp(16px, 2vw, 19px);
-	line-height: 1.45;
+	font-size: 20px;
+	line-height: 1.4;
+	text-wrap: pretty;
 }
 
 /* Centred on the words, so a mouse cap sits level with a letter cap. */
@@ -2014,7 +2001,7 @@ textarea {
 @keyframes noteRead {
 	from {
 		opacity: 0;
-		transform: translate(-12px, -50%) rotate(-4deg);
+		transform: translate(-12px, -50%);
 	}
 }
 
@@ -2026,7 +2013,7 @@ textarea {
 @keyframes noteOut {
 	to {
 		opacity: 0;
-		transform: translate(-12px, -50%) rotate(-4deg);
+		transform: translate(-12px, -50%);
 	}
 }
 
