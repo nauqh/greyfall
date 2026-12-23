@@ -58,7 +58,7 @@ export function kills(): Record<string, number> {
   }
 }
 
-function Avatar({ kind, size }: { kind: string; size: number }) {
+export function Avatar({ kind, size }: { kind: string; size: number }) {
   const a = AVATAR[kind];
   return (
     <span className={`beastAvatar${a?.startsWith("UI") ? " knight" : ""}`} style={{ width: size, height: size }}>

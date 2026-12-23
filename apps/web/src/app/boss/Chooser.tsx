@@ -4,15 +4,16 @@ import { BEASTS, LORE, SANCTUARIES } from "@greyfall/engine";
 import { useEffect, useRef, useState } from "react";
 
 import type { Trial } from "../../game/trials";
+import { Avatar } from "../atlas/Bestiary";
 import { KeyHints, SidePanel, useCursor } from "../atlas/SidePanel";
-import { H, W, paint, warmScene } from "./illustration";
+import { paint, warmScene } from "./illustration";
 import "../atlas/rest.css";
 import "./chooser.css";
 
 function Illustration({ kind }: { kind: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => paint(ref.current!, kind, window.matchMedia("(prefers-reduced-motion: reduce)").matches), [kind]);
-  return <canvas ref={ref} width={W} height={H} className="foeArt" role="img" aria-label={BEASTS[kind]!.name} />;
+  return <canvas ref={ref} className="foeArt" role="img" aria-label={BEASTS[kind]!.name} />;
 }
 
 /** Rested at a standing stone: its foes in the bonfire's list, the one picked shown in its own land behind it. */
@@ -43,13 +44,14 @@ export function Chooser({ first, onFight, onBack }: { first: Trial; onFight: (fo
         <SidePanel
           kicker="Standing stone"
           name={hall.name}
+          badge={<Avatar key={foe} kind={foe} size={72} />}
           options={hall.foes.map((f) => ({ label: BEASTS[f]!.name }))}
           pick={pick}
           onPick={setPick}
           onChoose={(i) => onFight(hall.foes[i]!)}
           cursor={useCursor(pick)}
           className="bonfirePanel foePanel"
-          foot={<KeyHints className="panelKeys" keys="W/S pick   E fight   Esc back" onKey={{ E: () => onFight(foe), Esc: onBack }} />}
+          foot={<KeyHints className="panelKeys" keys="W/S navigate   E select   Q back" onKey={{ E: () => onFight(foe), Q: onBack }} />}
         >
           <div className="foeAbout" key={foe} aria-live="polite">
             <p>{BEASTS[foe]!.about}</p>
