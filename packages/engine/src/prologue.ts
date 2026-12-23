@@ -5,31 +5,36 @@
 export const PROLOGUE = {
   screens: [
     [
-      "Aurum lies far to the north, yet in the days of the old kings its springs ran warm all winter. Even the gold they dug from the hills kept its warmth, no matter how many hands it passed through.",
-      "The old kings wore a crown of that same gold. When the last king died without an heir, his crown was broken into five pieces, one for each of the five lords of Aurum.",
+      "Aurum, a land of moors and sea crags with gold in its hills, lies far to the north. Yet it was warm once. Its springs steamed all winter, and the gold its miners brought up stayed warm through every hand that held it. The old folk called that warmth the Hearth.",
+      "The old kings let no one dig deeper than a grave, for fear of disturbing it. When a king died he was buried at that very depth, so that he would lie warm.",
     ],
     [
-      "One piece came here to Lanternport, and another went to Highward, the castle on the hill above us. Every evening its bell called our fathers home from the watch.",
-      "We children knew the roll by heart. One little girl could tell by the way the sergeant drew breath when her father's name was coming, and she'd answer for him.",
+      "The last king left no heir, so his five lords broke the crown between them and each took a piece home. Lanternport had one, by the sea. Highward, on the hill above, had another. The rest went to Stiltwater, to Kingsrest and to the Citadel in the east.",
+      "The lord of the Citadel dug more gold than all the others. He sent it up to the gnome-kings, who roofed Sunhold with it, their city in the sky.",
     ],
     [
-      "Then the Grey came out of the east. First it took the colour from folk's faces, then their names. One evening the girl answered as she always had, and her father walked past her without a word.",
+      "Then, in the Cold Year, the Grey came out of the east. It took the colour from people's faces, and then their names, and still they kept walking, toward any fire they could see.",
+      "Nobody remembers what the lord of the Citadel was called. He wears a crown of his own making, and folk call him the Grey Warlord. Highward sent forty spears across the moor against him, and one man came home. Sunhold shut its gates.",
     ],
     [
-      "In the three winters since the bell fell silent, not a ship has come into port. Still we light the harbour lantern every night.",
-      "Last night the fire in our square went out. This morning the tide washed you into the caves beneath Lanternport, half drowned and still warm.",
+      "Highward's bell used to ring at dusk, and in the square at Lanternport the sergeant would read out the names of the watch. One girl always shouted for her father before he could open his mouth.",
+      "One evening the bell did not ring. The sergeant read the names all the same. The girl shouted for her father, and they all stood and waited for him to answer.",
+    ],
+    [
+      "That was three winters ago. No ship has come in since. Every night Lanternport still lights the lantern on its harbour wall.",
+      "Last night the fire in the square went out for the first time. This morning the tide left a stranger in the caves below the town, half drowned, and warm as the gold used to be.",
     ],
   ],
   /** Each land's name in its colour: the art's blue for Lanternport and Highward, then gold, salt-sea, barrow
-   *  violet and Grey, each dark enough for 5:1 on the paper. */
+   *  violet and Grey, each dark enough for 5:1 on the pack's paper. */
   lands: {
-    Aurum: "#94561a",
-    Lanternport: "#2f5f9a",
-    Highward: "#3c5a85",
-    Stiltwater: "#1f6b69",
-    Kingsrest: "#5c5a8a",
-    Citadel: "#55585f",
-    Sunhold: "#7a5e0a",
+    Aurum: "#7f4310",
+    Lanternport: "#1f4f8c",
+    Highward: "#2c4a78",
+    Stiltwater: "#0f5856",
+    Kingsrest: "#5a3a8c",
+    Citadel: "#43464d",
+    Sunhold: "#6a4c00",
   } as Record<string, string>,
   title: "GREYFALL",
   subtitle: "Ashen Crown",

@@ -362,8 +362,9 @@ Every term, with what to avoid, is in [GLOSSARY.md](../../GLOSSARY.md).
 2. **Does the Shell Below wake?** Settled 2026-11-21: it is a beast grown
    on the warmth; the Pilgrims think it the Hearth's keeper. Whether it ever
    wakes for them is still open.
-3. **The prologue.** Settled 2026-11-24, rewritten 2026-11-25: five screens
-   from the old kings to the harbour lantern. The first ship in four
+3. **The prologue.** Settled 2026-11-24, rewritten 2026-12-23: five screens
+   from the old kings to the harbour lantern. It sets the Old Law beside the
+   Citadel's digging and leaves the player to join them. The first ship in four
    winters answers that light in the epilogue. Both are told in
    Lanternport's voice and kept to its column of Who knows what. The text
    lives only in `packages/engine/src/prologue.ts`; the subtitle
