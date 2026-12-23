@@ -5638,6 +5638,23 @@ function saltreach(): AreaMap {
   return { ...tier, area: "saltreach", entry: { col: 86, row: 14 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks };
 }
 
+/** The sea past the grotto's gate, where its daylight comes in from. */
+export const SEA_MOUTH: Cell = { col: 33, row: 52 };
+/** The grotto the boat drifted into, drawn by hand, every other tile of its box rock: a crescent beach round the tide's
+ *  basin, and south between two jaws of rock, near enough to show from where a new game wakes, the open sea. */
+const GROTTO = {
+  x: [19, 49], y: [39, 58],
+  tiles: [
+    ...spans(".", 39, [[29, 39], [27, 40], [26, 41], [25, 42], [25, 42], [24, 43], [24, 43], [25, 42]]),
+    ...spans("~", 45, [[31, 34], [29, 37], [27, 40], [30, 36], [31, 36], [27, 41], [23, 45], [21, 47], [20, 48], [19, 49], [19, 48], [20, 47], [22, 29], [24, 27]]),
+    ...spans("~", 57, [[33, 40], [35, 38]]),
+  ],
+} as const;
+const grotto = (put: (c: number, r: number, ch: string) => void): void => {
+  const at = new Map(GROTTO.tiles.map(([c, r, ch]) => [`${c},${r}`, ch]));
+  for (let r = GROTTO.y[0]; r <= GROTTO.y[1]; r++) for (let c = GROTTO.x[0]; c <= GROTTO.x[1]; c++) put(c, r, at.get(`${c},${r}`) ?? "%");
+};
+
 function landing(): AreaMap {
   const rng = makeRng("area:landing");
   const t = tierBuilder("below", rng, { cols: 80, rows: 50 });
@@ -5673,14 +5690,14 @@ function landing(): AreaMap {
     [[51, 28], [54, 30], [58, 29], [62, 28]],
   ] as const) burrow(t, l, way, 1.6);
   erode(t, l);
-  // The tide's pool along the grotto's foot, and the gallery's flood in its middle, to be fought round.
-  for (const [cx, cy, rx, ry] of [[30, 46, 4.5, 1.8], [37, 47, 5, 2.4], [43, 28, 2.6, 1.6], [46, 29, 2, 1.4]] as const) lake(t, cx, cy, rx, ry);
-  // The sea the boat drifted in on: the pool runs on south through the map's frame, no rock shutting it.
-  // Its walls carried straight down to the sea: a slant leaves lone faces of rock standing in the water.
-  for (let r = 44; r < 49; r++) for (let c = 25; c <= 41; c++) if (t.at(c, r) === "%") r === 44 ? t.ground(l, c, r, 1, 1) : t.pond(c, r, 1, 1);
-  t.pillar(42, 45, 1, 4);
-  const last = t.grid.length - 1;
-  t.grid[last]!.forEach((_, c) => t.grid[last - 1]![c] === "~" && (t.grid[last]![c] = "~"));
+  // The gallery's flood in its middle, to be fought round.
+  for (const [cx, cy, rx, ry] of [[43, 28, 2.6, 1.6], [46, 29, 2, 1.4]] as const) lake(t, cx, cy, rx, ry);
+  grotto((c, r, ch) => {
+    if (r >= t.grid.length) return;
+    if (ch === ".") return t.ground(l, c, r, 1, 1);
+    t.grid[r]![c] = ch;
+    t.area[r]![c] = -1;
+  });
   // The Ring Gate: the antechamber opens east into a cut tunnel running on off the map, straight into the Ring's own.
   tunnel(t, [[69, 28], [78, 28]]);
   openEdge(t, 79, 28);
@@ -5688,14 +5705,14 @@ function landing(): AreaMap {
   for (const [c, r] of [[30, 36], [34, 33], [13, 27], [23, 28], [22, 34], [16, 21], [22, 17], [26, 10], [17, 15], [34, 10], [48, 14], [57, 7], [42, 17], [46, 20], [36, 26], [50, 25], [37, 31], [46, 32], [56, 31], [63, 25], [70, 25], [63, 30], [74, 26]] as const) prop("sconce", c, r);
 
   // The grotto: the boat that drifted in, and fires left burning by whoever washed in before, up on the dry rock out
-  // of the tide's reach. Rocks out in the water, and a fall of rock off the north wall.
-  prop("boat", 33, 46);
+  // of the tide's reach. Rocks in the basin's corners, clear of the boat's way in, and a fall of rock off the north wall.
+  prop("boat", 32, 46, { fixed: true });
+  prop("woodPile", 27, 42, { fixed: true });
   for (const [c, r] of [[29, 41], [39, 42]] as const) prop("flame", c, r);
   for (const [c, r, scale] of [
-    [28.5, 46.9, 1], [34.8, 47.6, 0.7],
-    [37.6, 47.3, 0.8], [38.5, 46.8, 1.6], [39.3, 46.6, 1], [40.5, 47.4, 0.55],
+    [28.4, 47.6, 1], [29.4, 47.75, 0.6], [38.6, 47.6, 1.2], [39.7, 47.75, 0.7],
   ] as const) prop("waterRock", c, r, { scale, fixed: true });
-  for (const [c, r, scale] of [[36.3, 40.6, 0.9], [37.1, 40.8, 0.5]] as const) prop("rock", c, r, { scale, fixed: true });
+  for (const [c, r, scale] of [[39.3, 40.7, 0.9], [40.4, 41.4, 0.5]] as const) prop("rock", c, r, { scale, fixed: true });
   // Fish crowd to the gallery's warm flood.
   who("bombFish", 43, 28, { to: { col: 46, row: 29 } });
   // The goblins' chamber: one goblin, to learn the swing on, at its fire and the driftwood it burns.
@@ -5733,7 +5750,7 @@ function landing(): AreaMap {
   const exits: AreaExit[] = [{ to: "ring", name: "Ring Gate", kind: "open", at: { col: 78, row: 28 } }];
   // Unnamed: no room's name shows walking in, and the fire goes by the Landing's own.
   const districts: District[] = [
-    { name: "", at: { col: 34, row: 42 }, palette: [5], dress: "saltreach", decor: 0.3 },
+    { name: "", at: { col: 34, row: 42 }, palette: [5], dress: "saltreach", decor: 0 },
     { name: "", at: { col: 17, row: 30 }, palette: [5], dress: "undercroft", decor: 0.4 },
     { name: "", at: { col: 21, row: 12 }, palette: [5], dress: "undercroft", decor: 0.4 },
     { name: "", at: { col: 44, row: 11 }, palette: [5], dress: "saltreach", decor: 0.8 },
@@ -5772,6 +5789,8 @@ function ring(): AreaMap {
   // The Hearth's water, warm, come up at the rim: a charge ends at it as at rock.
   for (const [c, r, rx, ry] of [[33, 13, 3, 1.8], [17, 26, 2.6, 1.8], [35, 26, 2.4, 1.6]] as const) pool(t, c, r, rx, ry);
   rubble(t, rng, 26, 20, 13, 10, 7);
+  // Dry floor behind the rock at (31,15), or it stands with its back in the pool.
+  t.ground("ring", 30, 14, 3, 1);
   // The drowned who washed in before.
   for (const [c, r] of [[16, 17], [19, 14], [29, 12], [36, 16], [34, 23], [19, 27]] as const) prop("sconce", c, r);
   for (const [c, r] of [[16, 24], [17, 25], [33, 14]] as const) prop("skullSpike", c, r);
@@ -5795,7 +5814,8 @@ function ring(): AreaMap {
     { to: "undercroft", name: "Salt Drain", kind: "open", at: { col: 42, row: 28 }, shut: "saltDrainOpen" },
   ];
   const districts: District[] = [
-    { name: "The Bull's Ring", at: { col: 26, row: 20 }, palette: [5], dress: "barrowmoor", decor: 0.6 },
+    // No loose stones: the only rocks on this floor are the ones that stop a charge.
+    { name: "The Bull's Ring", at: { col: 26, row: 20 }, palette: [5], dress: "barrowmoor", decor: 0 },
     { name: "The Sea Channel", at: { col: 46, row: 20 }, palette: [5], dress: "undercroft", decor: 0.5, box: { x: 40, y: 17, w: 12, h: 7 } },
     { name: "The Cave Tunnel", at: { col: 6, row: 20 }, palette: [5], dress: "undercroft", decor: 0.5, box: { x: 0, y: 17, w: 12, h: 7 } },
   ];
@@ -6823,9 +6843,6 @@ function underneath(): AreaMap {
 
   // Only cut through rock, leaving the authored floors, shores and stairs untouched at either end.
   const t = tierBuilder("below", makeRng("underneath"), { cols: floor[0]!.length, rows: floor.length });
-  // The tide pool used to end at the edge of the Landing's map.
-  lake(t, 31, 49, 7, 4);
-  lake(t, 37, 50, 4, 5);
   // Behind the grate a tidal pool gives way to the town's squared masonry.
   t.ground("ring", 121, 36, 3, 12);
   chamber(t, "ring", 119, 49, 9, 6);
@@ -6928,7 +6945,10 @@ function underneath(): AreaMap {
     ["waterRock", 132, 236], ["waterRock", 140, 238],
   ] as const) m.props.push({ art, col, row });
   for (const [col, row] of [[152, 42], [168, 42], [159, 53], [161, 53], [137, 57], [139, 57],
-    [216, 95], [222, 95], [217, 106], [222, 106], [162, 203], [182, 203], [162, 213], [182, 213]] as const)
+    [216, 95], [222, 95], [217, 106], [222, 106], [162, 203], [182, 203], [162, 213], [182, 213],
+    // The long halls and the Weaver's nave, too dark to read a foe in.
+    [184, 63], [197, 63], [188, 70], [204, 84], [214, 86], [197, 197], [196, 202], [238, 121], [247, 122],
+    [247, 221], [261, 221], [243, 229], [264, 229]] as const)
     m.props.push({ art: "sconce", col, row });
   for (const row of [93, 99, 105]) for (const col of [210, 229]) {
     m.props.push({ art: "bones", col, row }, { art: "skullSpike", col, row: row - 1 });
@@ -6982,7 +7002,7 @@ function underneath(): AreaMap {
         quarter[y]![x] = quarter[r]![c]!;
         if (dy !== -1 && rng.next() < 0.08) {
           for (let j = 0; j < 3; j++) m.props.push({
-            art: "rock", col: x + 0.2 + rng.next() * 0.65, row: y + 0.5 + rng.next() * 0.45,
+            art: "rock", col: x + 0.3 + rng.next() * 0.4, row: y + 0.5 + rng.next() * 0.2,
             scale: j === 0 ? 0.6 : 0.25 + rng.next() * 0.2,
           });
         }
@@ -7086,6 +7106,14 @@ function underneath(): AreaMap {
   ] as const) flood(col, row, width);
   // The old mine at the seam of the two maps lost its west wall recess to the lake's rim.
   for (const row of [161, 162, 163]) for (const col of [220, 221]) cutRock(col, row, 223, 163);
+  // The grotto goes down after the wear, which would notch its beach into teeth.
+  const beach = quarter[44]![35]!;
+  grotto((c, r, ch) => {
+    floor[r]![c] = ch;
+    owner[r]![c] = ch === "." ? AREA_CODE[AREAS.findIndex((a) => a.id === "landing")]! : "-";
+    quarter[r]![c] = ch === "." ? beach : "-";
+  });
+  m.props.push(...([[28.5, 52, 1.6], [27.4, 52.4, 0.8], [39.5, 51.7, 1.1], [42, 53, 0.7]] as const).map(([col, row, scale]) => ({ art: "waterRock", col, row, scale })));
   // Corner-only joins draw as two cliffs touching. Cut back the weaker tip, favouring lone cover.
   const support = (x: number, y: number) =>
     [floor[y]![x - 1], floor[y]![x + 1], floor[y - 1]?.[x], floor[y + 1]?.[x]].filter((v) => v === "%").length;
@@ -7107,7 +7135,134 @@ function underneath(): AreaMap {
     }
   } while (cut);
   trim(false);
-  m.props = m.props.filter((p) => p.art !== "rock" || floor[Math.floor(p.row)]?.[Math.floor(p.col)] !== "%");
+  // The wear leaves the shores in one-tile teeth, and a shore of teeth reads as a comb: each is widened to two or three
+  // where its bank allows, then notches still one wide are filled and spits go under.
+  const [boxX, boxY] = [GROTTO.x, GROTTO.y];
+  const still = new Set([...m.props, ...m.dwellers, ...m.fires, ...m.bosses, ...m.notes!.map((n) => n.at), ...barred].map((p) => `${Math.floor(p.col)},${Math.floor(p.row)}`));
+  // No fish on dry land: one set down there goes to the nearest water, and a beat stops at the bank.
+  m.dwellers = m.dwellers.map((d) => {
+    if (d.kind !== "bombFish") return d;
+    const near = (at: Cell): Cell => {
+      let best = at, far = Infinity;
+      for (let r = at.row - 6; r <= at.row + 6; r++) for (let c = at.col - 6; c <= at.col + 6; c++) {
+        const k = Math.hypot(c - at.col, r - at.row);
+        if (k < far && [-1, 0, 1].every((i) => floor[r]?.[c + i] === "~" && floor[r + i]?.[c] === "~")) [best, far] = [{ col: c, row: r }, k];
+      }
+      return best;
+    };
+    const from = floor[d.row]?.[d.col] === "~" ? { col: d.col, row: d.row } : near(d);
+    if (!d.to) return { ...d, ...from };
+    let to: Cell = from;
+    const n = Math.max(Math.abs(d.to.col - from.col), Math.abs(d.to.row - from.row));
+    for (let i = 1; i <= n; i++) {
+      const at = { col: Math.round(from.col + ((d.to.col - from.col) * i) / n), row: Math.round(from.row + ((d.to.row - from.row) * i) / n) };
+      if (floor[at.row]?.[at.col] !== "~") break;
+      to = at;
+    }
+    return { ...d, ...from, to };
+  });
+  // A fish keeps the water it swims, a tile round its beat.
+  const swum = new Set(m.dwellers.filter((d) => d.kind === "bombFish").flatMap((d) => {
+    const to = d.to ?? d;
+    const n = Math.max(Math.abs(to.col - d.col), Math.abs(to.row - d.row), 1);
+    return Array.from({ length: n + 1 }, (_, i) => [Math.round(d.col + ((to.col - d.col) * i) / n), Math.round(d.row + ((to.row - d.row) * i) / n)] as const);
+  }).flatMap(([c, r]) => [-1, 0, 1].flatMap((dy) => [-1, 0, 1].map((dx) => `${c + dx},${r + dy}`))));
+  const tooth = (x: number, y: number, ch: string, other: string): boolean =>
+    floor[y]![x] === ch && !still.has(`${x},${y}`) && !(x >= boxX[0] && x <= boxX[1] && y >= boxY[0] && y <= boxY[1]) &&
+    [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]].filter(([c, r]) => floor[r!]![c!] === other).length >= 3;
+  const each = (visit: (x: number, y: number) => void): void => {
+    for (let y = 1; y < floor.length - 1; y++) for (let x = 1; x < floor[y]!.length - 1; x++) visit(x, y);
+  };
+  for (const [ch, other] of [[".", "~"], ["~", "."]] as const) {
+    const teeth: [number, number][] = [];
+    each((x, y) => tooth(x, y, ch, other) && teeth.push([x, y]));
+    for (const [x, y] of teeth) {
+      const base = ([[0, -1], [0, 1], [-1, 0], [1, 0]] as const).find(([dx, dy]) => floor[y + dy]![x + dx] === ch);
+      if (!base || !tooth(x, y, ch, other)) continue;
+      const [dx, dy] = base;
+      for (const [c, r] of [[x + dy, y + dx], [x - dy, y - dx]] as const) {
+        if (floor[r]![c] !== other || still.has(`${c},${r}`) || swum.has(`${c},${r}`) || floor[r + dy]![c + dx] !== ch) continue;
+        // Water never eats a bank less than three deep: a path runs along it.
+        if (ch === ".") cutRock(c, r, x, y);
+        else if ([1, 2, 3].every((k) => [-1, 0, 1].every((j) => floor[r - dy * k + dx * j]?.[c - dx * k + dy * j] === "."))) flood(c, r, 1);
+      }
+    }
+  }
+  const settle = (): void => {
+    for (let worn = true; worn;) {
+      worn = false;
+      each((x, y) => {
+        if (!tooth(x, y, "~", ".") || swum.has(`${x},${y}`)) return;
+        const [c, r] = [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]].find(([c, r]) => floor[r!]![c!] === ".")!;
+        cutRock(x, y, c!, r!);
+        worn = true;
+      });
+      each((x, y) => {
+        if (!tooth(x, y, ".", "~")) return;
+        flood(x, y, 1);
+        worn = true;
+      });
+    }
+  };
+  settle();
+  // What that leaves running straight for six tiles bellies out near the middle, two deep on the longest.
+  for (const [ax, ay] of [[1, 0], [0, 1]] as const) for (const side of [-1, 1]) {
+    const bank = (x: number, y: number): boolean => floor[y]?.[x] === "." && floor[y + ax * side]?.[x + ay * side] === "~";
+    const runs: [number, number, number][] = [];
+    each((x, y) => {
+      if (!bank(x, y) || bank(x - ax, y - ay)) return;
+      let n = 1;
+      while (bank(x + ax * n, y + ay * n)) n++;
+      if (n >= 6) runs.push([x, y, n]);
+    });
+    for (const [x, y, n] of runs) {
+      const wide = Math.floor(n / 3) + (n % 3 === 2 ? 1 : 0), mid = Math.floor((n - wide) / 2);
+      let from = mid;
+      const cells = (deep: number, trim: number) => Array.from({ length: wide - 2 * trim }, (_, i) => [x + ax * (from + trim + i) + ay * side * deep, y + ay * (from + trim + i) + ax * side * deep] as const);
+      const all = (ch: string, deep: number): boolean => cells(deep, 0).every(([c, r]) => floor[r]?.[c] === ch && !still.has(`${c},${r}`) && !swum.has(`${c},${r}`) && !(x >= boxX[0] && x <= boxX[1] && y >= boxY[0] - 1 && y <= boxY[1]));
+      const fits = (ch: string, deep: readonly number[]): boolean =>
+        [0, -1, 1, -2, 2, -3, 3].some((d) => (from = mid + d) >= 1 && from + wide < n && deep.every((k) => all(ch, k)));
+      const long = n >= 9 && wide >= 4;
+      // A spit into the water or, where that is narrow, a bay into the bank; two tiles or more kept past either.
+      if (fits("~", [1, 2, 3])) {
+        for (const [c, r] of cells(1, 0)) cutRock(c, r, x, y);
+        if (long && all("~", 4)) for (const [c, r] of cells(2, 1)) cutRock(c, r, x, y);
+      } else if (fits(".", [0, -1, -2])) {
+        for (const [c, r] of cells(0, 0)) flood(c, r, 1);
+        if (long && all(".", -3)) for (const [c, r] of cells(-1, 1)) flood(c, r, 1);
+      }
+    }
+  }
+  settle();
+  // Two shores too shallow for that to bend: the Shell Isle's north bank and the North Shore's middle.
+  for (const [col, row, width] of [[163, 243, 2], [173, 186, 3], [173, 185, 2]] as const) flood(col, row, width);
+  // Pockets the wear left sealed in the rock, seen as scraps of wall out in the dark: rock again.
+  const open = new Set([`${m.entry.col},${m.entry.row}`]);
+  for (const at of open) {
+    const [x, y] = at.split(",").map(Number) as [number, number];
+    for (const [c, r] of [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]] as const) if ((floor[r]?.[c] ?? "%") !== "%") open.add(`${c},${r}`);
+  }
+  each((x, y) => {
+    if (floor[y]![x] === "%" || open.has(`${x},${y}`)) return;
+    floor[y]![x] = "%";
+    owner[y]![x] = quarter[y]![x] = "-";
+  });
+  // A note in the rock, or under a wall and so on its drawn face, goes to the nearest clear floor.
+  m.notes = m.notes!.map((n) => {
+    const clear = (c: number, r: number): boolean => floor[r]?.[c] === "." && floor[r - 1]?.[c] !== "%";
+    if (clear(n.at.col, n.at.row)) return n;
+    const near = [-3, -2, -1, 0, 1, 2, 3].flatMap((dy) => [-3, -2, -1, 0, 1, 2, 3].map((dx) => ({ dx, dy })))
+      .filter(({ dx, dy }) => clear(n.at.col + dx, n.at.row + dy)).sort((a, b) => Math.hypot(a.dx, a.dy) - Math.hypot(b.dx, b.dy))[0];
+    return near ? { ...n, at: { col: n.at.col + near.dx, row: n.at.row + near.dy } } : n;
+  });
+  // A boat is three tiles long: one with an end on the bank is pushed off it.
+  m.props = m.props.map((p) => {
+    const afloat = (col: number): boolean => [-1, 0, 1].every((d) => floor[Math.floor(p.row)]?.[Math.floor(col) + d] === "~");
+    const off = p.art === "boat" ? [0, 1, -1].find((d) => afloat(p.col + d)) : 0;
+    return off ? { ...p, col: p.col + off } : p;
+  });
+  // A wall's face is drawn over the row at its foot, so a rock there would hang on it.
+  m.props = m.props.filter((p) => p.art !== "rock" || [0, 1].every((up) => floor[Math.floor(p.row) - up]?.[Math.floor(p.col)] !== "%"));
   return finish();
 }
 

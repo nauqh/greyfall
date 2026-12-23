@@ -104,6 +104,20 @@ export function prepareTerrain(scene: Phaser.Scene): void {
     tex.refresh();
   }
 
+  // Loose rock in the caverns' own grey, for their light to colour: the pack's is teal on any floor.
+  for (const { key } of DECOR.rock) {
+    if (!scene.textures.exists(key) || scene.textures.exists(`${key}Cavern`)) continue;
+    const src = scene.textures.get(key).getSourceImage() as HTMLImageElement;
+    const grey = scene.textures.createCanvas(`${key}Cavern`, src.width, src.height)!;
+    const ctx = grey.getContext();
+    ctx.drawImage(src, 0, 0);
+    const pixels = ctx.getImageData(0, 0, src.width, src.height);
+    const p = pixels.data;
+    for (let i = 0; i < p.length; i += 4) p[i] = p[i + 1] = p[i + 2] = (p[i]! + p[i + 1]! + p[i + 2]!) * 0.37;
+    ctx.putImageData(pixels, 0, 0);
+    grey.refresh();
+  }
+
   // A neutral mineral base lets the cavern lighting colour the ground instead of tinting grass.
   if (scene.textures.exists("tilesetC5") && !scene.textures.exists("cavernStone")) {
     const src = scene.textures.get("tilesetC5").getSourceImage() as HTMLImageElement;

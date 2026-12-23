@@ -484,7 +484,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
             .then(({ startAtlas }) => startAtlas(el, hooks));
         }}
       >
-        <div className={firePanel || shopPanel || boardPanel ? "fieldShade dim" : "fieldShade"} data-tier={AREAS.find((a) => a.id === area)?.tier} aria-hidden="true" />
+        <div className={`fieldShade${firePanel || shopPanel || boardPanel ? " dim" : ""}${firePanel ? " fireShade" : ""}`} data-tier={AREAS.find((a) => a.id === area)?.tier} aria-hidden="true" />
         {/* A boss met: black bars in from the top and bottom, as in a film. */}
         <div className={`cinema${cinema ? " on" : ""}`} aria-hidden="true" />
         {reveal && (

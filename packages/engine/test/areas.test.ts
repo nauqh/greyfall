@@ -303,6 +303,36 @@ it("never joins rock walls only at a corner", () => {
   expect(corners).toEqual([]);
 });
 
+it("lays the caverns' loose rocks on open floor and the water's in water, none up a wall's face", () => {
+  const m = playMap("landing");
+  const tile = (col: number, row: number) => m.island.rows[Math.floor(row)]?.[Math.floor(col)];
+  const stray = m.props.filter((p) =>
+    (p.art === "rock" && (tile(p.col, p.row) !== "." || tile(p.col, p.row - 1) === "%")) ||
+    (p.art === "waterRock" && tile(p.col, p.row) !== "~"));
+  expect(stray).toEqual([]);
+  expect(m.notes!.filter(({ at }) => tile(at.col, at.row) !== "." || tile(at.col, at.row - 1) === "%").map((n) => n.at)).toEqual([]);
+  expect(m.props.filter((p) => p.art === "boat" && [-1, 0, 1].some((d) => tile(p.col + d, p.row) !== "~")).map((p) => [p.col, p.row])).toEqual([]);
+});
+
+it("keeps the caverns' fish in the water, start to end of their beats", () => {
+  const { island: { rows }, dwellers } = playMap("landing");
+  const fish = dwellers.filter((d) => d.kind === "bombFish");
+  expect(fish.length).toBeGreaterThan(0);
+  expect(fish.flatMap((d) => [{ col: d.col, row: d.row }, d.to ?? d]).filter((c) => rows[c.row]?.[c.col] !== "~")).toEqual([]);
+});
+
+it("leaves no one-tile teeth along the caverns' shores", () => {
+  const { island: { rows }, props } = playMap("landing");
+  const held = new Set(props.map((p) => `${Math.floor(p.col)},${Math.floor(p.row)}`));
+  const teeth: string[] = [];
+  rows.forEach((line, y) => [...line].forEach((ch, x) => {
+    const other = ch === "." ? "~" : ch === "~" ? "." : null;
+    if (!other || held.has(`${x},${y}`)) return;
+    if ([line[x - 1], line[x + 1], rows[y - 1]?.[x], rows[y + 1]?.[x]].filter((s) => s === other).length >= 3) teeth.push(`${x},${y}`);
+  }));
+  expect(teeth).toEqual([]);
+});
+
 it("keeps the Ring's lone rocks for the troll's charge to break on", () => {
   const rows = playMap("ring").island.rows;
   for (const [col, row] of [[31, 15], [37, 18], [19, 22], [23, 26], [21, 27], [30, 25]] as const) {

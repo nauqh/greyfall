@@ -10,6 +10,7 @@ import { BEAST, EP } from "./beasts";
 import {
   AREAS,
   DESCENTS,
+  SEA_MOUTH,
   AREA_CODE,
   ATTRIBUTES,
   COMPANIONS,
@@ -1213,19 +1214,20 @@ const npcLook = (n: Npc): Dweller => ({ kind: n.kind, col: n.at.col, row: n.at.r
 /**
  * Each underground map lit its own way: the rock's own dark, how much the open floor shows unlit, the colour its
  * lights cast. The Undercroft is torchlit masonry, the Deeps the darkest and lit ghost-green, the Hollow the
- * brightest, a vast cave in pale blue where the gold glows far.
+ * brightest, a vast cave in pale blue where the gold glows far. `fire` is the colour of the ground by a flame, where a
+ * cold `glow` would turn the flame's own light green.
  */
-const UNDER: Partial<Record<AreaId, { rock: number; ambient: number; glow: number; gold: number }>> = {
-  undercroft: { rock: 0x19202a, ambient: 0.38, glow: 0xadc4dd, gold: 4 },
-  deeps: { rock: 0x0e1214, ambient: 0.33, glow: 0x76d6b0, gold: 4 },
-  hollow: { rock: 0x16202e, ambient: 0.31, glow: 0x78bcff, gold: 8 },
-  shellisle: { rock: 0x100f21, ambient: 0.32, glow: 0xd8adff, gold: 6 },
-  barrow: { rock: 0x1b1521, ambient: 0.47, glow: 0xe1b8dc, gold: 4 },
-  web: { rock: 0x181520, ambient: 0.38, glow: 0xb69cde, gold: 4 },
-  // The tutorial's sea cave: dark, in plain cool light, no warm cast; the torches show the way.
-  landing: { rock: 0x1e2226, ambient: 0.46, glow: 0x91d4e0, gold: 4 },
+const UNDER: Partial<Record<AreaId, { rock: number; ambient: number; glow: number; gold: number; fire: number }>> = {
+  undercroft: { rock: 0x19202a, ambient: 0.46, glow: 0xadc4dd, gold: 4, fire: 0xffd0a0 },
+  deeps: { rock: 0x0e1214, ambient: 0.38, glow: 0x76d6b0, gold: 4, fire: 0xffd2a6 },
+  hollow: { rock: 0x16202e, ambient: 0.34, glow: 0x78bcff, gold: 8, fire: 0xffd0a0 },
+  shellisle: { rock: 0x100f21, ambient: 0.32, glow: 0xd8adff, gold: 6, fire: 0xffc8a0 },
+  barrow: { rock: 0x1b1521, ambient: 0.55, glow: 0xe1b8dc, gold: 4, fire: 0xffcaa0 },
+  web: { rock: 0x181520, ambient: 0.48, glow: 0xb69cde, gold: 4, fire: 0xffc8a0 },
+  // The tutorial's sea cave: dark, in cool sea-grey light, and warm only by the torches that show the way.
+  landing: { rock: 0x182029, ambient: 0.4, glow: 0x98bdd0, gold: 4, fire: 0xffc890 },
   // The Ring at its end is a fight, so its floor is lit through: a dark centre hid the troll's warnings.
-  ring: { rock: 0x1e2226, ambient: 0.75, glow: 0xffca86, gold: 4 },
+  ring: { rock: 0x1e2226, ambient: 0.75, glow: 0xffca86, gold: 4, fire: 0xffca86 },
 };
 
 type Exit = AreaMap["exits"][number];
@@ -1389,6 +1391,8 @@ export class AtlasScene extends Phaser.Scene {
   /** The tiles under what a missile cannot pass, as "col,row". */
   private cover = new Set<string>();
   private readonly blocks = (c: Cell): boolean => this.cover.has(`${c.col},${c.row}`) || isForest(c.col, c.row);
+  /** The captain stepping to their seat by a bonfire. */
+  private settling: Phaser.Tweens.Tween | null = null;
   /** Resting or dead: the page is darkening and nothing more is done here. */
   private gone = false;
   private crossingFog = false;
@@ -3053,7 +3057,21 @@ export class AtlasScene extends Phaser.Scene {
     return true;
   }
 
-  /** Sat by the bonfire last rested at, after the Souls games: still, turned to the fire, the camera drawn in close. */
+  /** Where the captain sits by a fire: level with it on its nearer open side, or null with neither open or in easy reach. */
+  private seat(fire: Cell): { x: number; y: number } | null {
+    const { x: hx, y: hy } = this.hero!.s;
+    const others = [...this.walkers, ...[...this.folk, ...this.foes, ...this.band].map((b) => b.s)];
+    return [-1, 1]
+      .filter((side) => {
+        const c = { col: fire.col + side, row: fire.row };
+        return canStep(fire, c) && !this.shut(c);
+      })
+      .map((side) => ({ x: (fire.col + 0.5 + side * 1.25) * CELL, y: (fire.row + 0.75) * CELL }))
+      .filter((p) => Math.hypot(p.x - hx, p.y - hy) < 2 * CELL && !others.some((s) => Math.hypot(p.x - s.x, p.y - s.y) < 0.8 * CELL))
+      .sort((a, b) => Math.hypot(a.x - hx, a.y - hy) - Math.hypot(b.x - hx, b.y - hy))[0] ?? null;
+  }
+
+  /** Sat by the bonfire last rested at, after the Souls games: still, beside the fire and turned to it, the camera drawn in close. */
   private sit(on: boolean): string | null {
     const hero = this.hero;
     if (!hero || !this.local) return null;
@@ -3063,26 +3081,34 @@ export class AtlasScene extends Phaser.Scene {
     this.crackle = on ? loop(CRACKLE, 0.7) : null;
     const rest = restPoint();
     const fire = rest ? mapCell(rest.area, rest) : hero.at;
-    if (on) hero.s.setFlipX((fire.col + 0.5) * CELL < hero.s.x);
     this.play(hero.s, hero.idle);
+    this.settling?.remove();
+    this.settling = null;
+    const seat = on ? this.seat(fire) : null;
+    const { x, y } = seat ?? hero.s;
+    if (on) hero.s.setFlipX((fire.col + 0.5) * CELL < x);
+    if (seat) {
+      hero.at = { col: Math.floor(x / CELL), row: fire.row };
+      this.settling = this.tweens.add({ targets: hero.s, x, y, duration: 450, ease: "Sine.easeInOut", onUpdate: () => hero.s.setDepth(standing(hero.s.y)) });
+    }
     // The pair framed, the captain's middle and the flames', not the feet.
-    this.closeUp(on ? { x: (hero.s.x + (fire.col + 0.5) * CELL) / 2, y: (hero.s.y - hero.lift / 2 + (fire.row + 0.5) * CELL) / 2 } : null);
+    this.closeUp(on ? { x: (x + (fire.col + 0.5) * CELL) / 2, y: (y - hero.lift / 2 + (fire.row + 0.5) * CELL) / 2 } : null, undefined, { x, y, near: 1.5 });
     return fireName(this.local, fire) || null;
   }
 
   /**
    * The camera in close, for a rest or a merchant: a whole-number zoom so the pixel art lands crisp, `at` in the middle of
-   * what the side panel on the left leaves clear. The folk step out of the shot, all but `keep`.
+   * what the side panel on the left leaves clear. The folk step out of the shot, all but `keep`. `from` is where the
+   * captain will stand in it, and how near it draws in.
    */
-  private closeUp(at: { x: number; y: number } | null, keep?: Folk): void {
+  private closeUp(at: { x: number; y: number } | null, keep?: Folk, from: { x: number; y: number; near?: number } = this.hero!.s): void {
     const cam = this.active;
-    const hero = this.hero!;
     const base = this.playZoom();
-    const zoom = at ? Math.ceil(base * 2.2) : base;
+    const zoom = at ? Math.ceil(base * (from.near ?? 2.2)) : base;
     cam.zoomTo(zoom, 900, "Sine.easeInOut", true);
     // The rest panel takes the left 40%: the shot sits at 70% across.
     const shift = at && cam.width > 640 ? (cam.width * 0.2) / zoom : 0;
-    this.easeOffset(at ? hero.s.x - at.x + shift : 0, at ? hero.s.y - at.y : 0, 900);
+    this.easeOffset(at ? from.x - at.x + shift : 0, at ? from.y - at.y : 0, 900);
     for (const f of this.folk) {
       const out = !!at && f !== keep;
       if (out) f.bubble?.destroy();
@@ -3204,8 +3230,8 @@ export class AtlasScene extends Phaser.Scene {
     // The swirl rises from the ground round the feet, in front of the hero.
     const fx = this.add.sprite(x, y + 14, HEAL_FX.key).setOrigin(0.5, 0.72).setDepth(standing(y) + 1).setTint(0xffa050);
     fx.play(`${HEAL_FX.key}_once`).once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => fx.destroy());
-    hero.s.setTint(0xffc078);
-    this.time.delayedCall(300, () => hero.s.clearTint());
+    hero.s.setTint(0xffc078).setData("held", true);
+    this.time.delayedCall(300, () => untint(hero.s.setData("held", false)));
     this.time.delayedCall(250, () => this.float(x, y - hero.lift - 10, `+${d.hp - was}`, "#ffc078"));
   }
 
@@ -4955,6 +4981,7 @@ export class AtlasScene extends Phaser.Scene {
       const edge = shade ? this.textures.getPixel(80, 80, `tilesetC${shade[0]?.[0] ?? 4}`, "__BASE")?.color : undefined;
       this.add.rectangle(W / 2, H / 2, W + 2 * P, H + 2 * P, edge ?? CAVE_WATER).setDepth(DEPTH.water);
       if (edge !== undefined) this.add.rectangle(W / 2, H / 2, W, H, CAVE_WATER).setDepth(DEPTH.water);
+      this.seaLight();
     }
     const sceneryStart = this.children.list.length;
     this.dress(tier, roads, ground);
@@ -4967,6 +4994,7 @@ export class AtlasScene extends Phaser.Scene {
       (o instanceof Phaser.GameObjects.Sprite || o instanceof Phaser.GameObjects.Image) &&
       o.depth >= DEPTH.unit && o.blendMode === Phaser.BlendModes.NORMAL && o.texture.key !== "fire",
     ) : [];
+    for (const s of scenery) if (this.textures.exists(`${s.texture.key}Cavern`)) s.setTexture(`${s.texture.key}Cavern`);
     for (const f of tier.fires) this.bonfire(f, !!this.local && !remembered(KINDLED).has(this.fireKey(f)), true);
     // A walker goes round a building as round a fence: never through its walls, though into a cave. A house's or a mine's
     // art spans half of each tile beside its own and the row behind, wider than its footprint: a walker keeps off it all.
@@ -4989,6 +5017,22 @@ export class AtlasScene extends Phaser.Scene {
     // A still cave lake barely laps: no surf glowing brighter than the lit floor.
     if (cavern) for (const o of made) if (o instanceof Phaser.GameObjects.Sprite && o.texture.key === "foam") o.setAlpha(0.35);
     return made;
+  }
+
+  /** Day on the open sea outside the landing's grotto, thinning to the cave's dark water inside its gate. */
+  private seaLight(): void {
+    const R = 9;
+    if (!this.textures.exists("seaLight")) {
+      const t = this.textures.createCanvas("seaLight", 256, 256)!;
+      const g = t.context.createRadialGradient(128, 128, 0, 128, 128, 128);
+      g.addColorStop(0, "rgba(134, 196, 200, 1)");
+      g.addColorStop(0.4, "rgba(104, 166, 176, 0.8)");
+      g.addColorStop(1, "rgba(70, 84, 92, 0)");
+      t.context.fillStyle = g;
+      t.context.fillRect(0, 0, 256, 256);
+      t.refresh();
+    }
+    this.add.image((SEA_MOUTH.col + 0.5) * CELL, (SEA_MOUTH.row + 0.5) * CELL, "seaLight").setDisplaySize(2.6 * R * CELL, 2 * R * CELL).setDepth(DEPTH.water);
   }
 
   /** In the sky: open blue, and a bank of cloud under the isles. */
@@ -5132,7 +5176,13 @@ export class AtlasScene extends Phaser.Scene {
           if (tier.base === "sky") continue;
           let coast = false;
           for (let d = -2; d <= 2; d++) coast ||= isLand(c + d, r) || isLand(c, r + d);
-          if (coast && r01() < (c < 30 && tier.base === "sea" ? 0.1 : 0.05) && !boats.some((p) => tileDistance(p, { col: c, row: r }) <= 2)) decor("waterRock", (c + r01()) * CELL, (r + r01()) * CELL);
+          if (coast && r01() < (c < 30 && tier.base === "sea" ? 0.1 : 0.05) && !boats.some((p) => tileDistance(p, { col: c, row: r }) <= 2)) {
+            const [x, y] = [c + r01(), r + r01()];
+            // Underground the shores are close: only in open water, or it lies over the bank or up a wall. The grotto's are set by hand.
+            const open = [-1, 0, 1].every((dr) => [-1, 0, 1].every((dc) => at(c + dc, r + dr) === "~"));
+            const grotto = r > 38 && r < 60 && c < 60;
+            if (tier.base !== "rock" || (open && !grotto)) decor("waterRock", x * CELL, y * CELL);
+          }
           continue;
         }
         if (isForest(c, r)) {
@@ -5939,7 +5989,7 @@ export class AtlasScene extends Phaser.Scene {
     }
     // Underground in an area's own map, the dark is the point: ground is near black but in pools of light
     // round its fires, its ways out, and the gold glowing in the rock.
-    const under = this.local && tier.base === "rock" ? (UNDER[this.local.area] ?? { rock: ROCK_MOOD, ambient: 0.22, glow: AREAS.find((a) => a.id === this.local!.area)!.mood, gold: 4 }) : null;
+    const under = this.local && tier.base === "rock" ? (UNDER[this.local.area] ?? { rock: ROCK_MOOD, ambient: 0.22, glow: AREAS.find((a) => a.id === this.local!.area)!.mood, gold: 4, fire: 0xffc890 }) : null;
     const lights = this.local && under
       ? [
           ...tier.fires.map((f) => ({ c: f.col, r: f.row, reach: 9 })),
@@ -5964,24 +6014,29 @@ export class AtlasScene extends Phaser.Scene {
       const mix = (shift: number) => Math.round(((m >> shift) & 255) + (((to >> shift) & 255) - ((m >> shift) & 255)) * k);
       return k > 0 ? (mix(16) << 16) | (mix(8) << 8) | mix(0) : m;
     };
-    // A bonfire once lit shows the ground round it in its own colours; cold, it keeps the map's dim cast.
+    // A bonfire once lit warms the ground round it as a torch does; cold, it keeps the map's dim cast.
     let kindled: Cell[] = [];
-    const clear = (c: number, r: number): number => Math.max(0, ...kindled.map((f) => Math.min(1, 1.6 * (1 - Math.hypot(c - f.col, r - f.row) / 9))));
+    const flames = tier.props.filter((p) => p.art === "sconce" || p.art === "flame");
+    const heat = (c: number, r: number): number => Math.max(0, ...[...flames, ...kindled].map((f) => 1 - Math.hypot(c - f.col, r - f.row) / 6));
+    // Daylight in at the grotto's gate, wider than it is deep.
+    const sea = (c: number, r: number): number => Phaser.Math.Clamp(1.5 * (1 - Math.hypot((c - SEA_MOUTH.col) / 1.6, r - SEA_MOUTH.row) / 9), 0, 1);
     const regionAt = (c: number, r: number) => AREAS[AREA_CODE.indexOf(tier.areaAt[r]?.[c] ?? "-")];
     const tone = (c: number, r: number): number => {
       const region = regionAt(c, r);
-      const palette = this.local && tier.base === "rock" && region ? UNDER[region.id] ?? { rock: ROCK_MOOD, ambient: 0.22, glow: region.mood } : under;
+      const palette: (typeof UNDER)[AreaId] | null = this.local && tier.base === "rock" && region ? UNDER[region.id] ?? { rock: ROCK_MOOD, ambient: 0.22, glow: region.mood, gold: 4, fire: 0xffc890 } : under;
       if (tier.base === "rock" && (rows[r]?.[c] ?? "%") === "%") return palette?.rock ?? ROCK_MOOD;
       if (lights && palette) {
         // Open water has no area of its own: it shows a little more than the floor, so a lake reads as water in the dark.
         const k = Math.min(1, palette.ambient + (!region ? 0.08 : 0) + lit(c, r) * 1.1);
-        const day = clear(c, r);
+        const day = sea(c, r);
+        const warm = heat(c, r) ** 2;
+        const cast = (shift: number) => Phaser.Math.Linear((palette.glow >> shift) & 255, (palette.fire >> shift) & 255, warm);
         // Feather the meeting of two caverns, without spreading torchlight through rock.
         const nearby = tier.base === "rock" && region
           ? [regionAt(c - 2, r), regionAt(c + 2, r), regionAt(c, r - 2), regionAt(c, r + 2)]
           : [];
         const mix = (shift: number) => {
-          const g = ((palette.rock >> shift) & 255) + (((palette.glow >> shift) & 255) - ((palette.rock >> shift) & 255)) * k;
+          const g = ((palette.rock >> shift) & 255) + (cast(shift) - ((palette.rock >> shift) & 255)) * k;
           let light = g;
           for (const other of nearby) {
             if (!other || other === region) continue;
@@ -6041,14 +6096,20 @@ export class AtlasScene extends Phaser.Scene {
     if (this.local && tier.base === "rock") {
       // Sample the floor as actors move, leaving combat flashes and boss colours alone.
       const shade = (s: Phaser.GameObjects.Sprite) => {
-        if (!s.active || s.tintFill) return;
-        const k = ((Math.floor(s.y / CELL) + pad) * w + Math.floor(s.x / CELL) + pad) * 4;
-        const tint = Phaser.Display.Color.GetColor(
-          153 + img.data[k]! * 0.4, 153 + img.data[k + 1]! * 0.4, 153 + img.data[k + 2]! * 0.4,
-        );
-        if (s.tintTopLeft !== tint) s.setTint(tint);
+        if (!s.active || s.tintFill || s.getData("held")) return;
+        // Blended between tiles as the floor's own light is, so a walk into the dark dims without steps.
+        const x = s.x / CELL - 0.5, y = s.y / CELL - 0.5;
+        const [c, r] = [Math.floor(x), Math.floor(y)];
+        const at = (col: number, row: number, i: number) => img.data[((row + pad) * w + col + pad) * 4 + i]!;
+        const mix = Phaser.Math.Linear;
+        const channel = (i: number) => Math.round(80 + 0.68 * mix(mix(at(c, r, i), at(c + 1, r, i), x - c), mix(at(c, r + 1, i), at(c + 1, r + 1, i), x - c), y - r));
+        const tint = Phaser.Display.Color.GetColor(channel(0), channel(1), channel(2));
+        // Kept as its own colour, so a hit flash fades back to this and not to daylight.
+        if (s.tintTopLeft !== tint) s.setTint(tint).setData("tint", tint);
       };
       this.time.addEvent({ delay: 100, loop: true, callback: () => {
+        if (this.hero) shade(this.hero.s);
+        for (const c of this.band) if (!c.dead) shade(c.s);
         for (const s of this.walkers) shade(s);
         for (const { s } of this.folk) shade(s);
         for (const f of this.foes) if (!f.dead && !this.isBoss(f) && !BEAST[f.kind]?.tint) shade(f.s);

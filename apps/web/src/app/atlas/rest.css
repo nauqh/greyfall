@@ -32,14 +32,6 @@
 	height: min(600px, calc(100vh - 96px));
 }
 
-/* The top held where the rest and travel panes start, so level up, shorter, ends higher instead of jumping. */
-@media (min-width: 641px) {
-	.sideDock.fireDock {
-		justify-content: flex-start;
-		padding-top: max(16px, calc((100vh - min(600px, 100vh - 96px)) / 2));
-	}
-}
-
 /* The map's pane, out of its corner and into the bonfire's dock. */
 .sideDock .landPanel.bonfirePanel {
 	position: relative;
@@ -99,6 +91,31 @@
 
 .bonfirePanel .panelOption.picked .panelOptionNote {
 	color: var(--onPickedNote);
+}
+
+/* A rest darkens round the fire, never over it. The camera sets the fire at 70% across, or mid-screen on a phone, where
+   AtlasScene's closeUp makes no room for the panel. */
+.fieldShade.dim.fireShade {
+	background: none;
+}
+
+.fieldShade::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	opacity: 0;
+	background: radial-gradient(circle at 70% 50%, rgb(255 160 70 / 0.1), rgb(24 12 14 / 0) 26vmax, rgb(9 8 15 / 0.72) 58vmax);
+	transition: opacity 900ms ease-in-out;
+}
+
+.fieldShade.fireShade::after {
+	opacity: 1;
+}
+
+@media (max-width: 640px) {
+	.fieldShade::after {
+		background-image: radial-gradient(circle at 50% 50%, rgb(255 160 70 / 0.1), rgb(24 12 14 / 0) 40vmin, rgb(9 8 15 / 0.72) 90vmin);
+	}
 }
 
 /* The dock slides in once as the hero sits; a screen changed inside it (travel, level up, back) only fades, at once,

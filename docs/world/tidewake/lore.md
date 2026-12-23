@@ -31,7 +31,7 @@ someone it took, warm and breathing, with no name to give.
 
 | Place | What was done there | What is left doing it |
 | --- | --- | --- |
-| The grotto | Lanternport's fishers kept a boat for the catch. | The tide's pool, fish crowding to its warm water, fires left by whoever washed in. |
+| The grotto | Lanternport's fishers kept a boat for the catch. | The tide's pool, open to the sea through a gate of rock to the south, their boat drifted in on it, fires left by whoever washed in. |
 | The goblins' rooms | Dry rock. | A few goblins run from the Cut. |
 | The castaway's camp | Nobody's, before the castaways. | Hollis at the first fire. |
 | The flooded gallery | Dry, before the warm water ran in. | Goblins round the pool, fish in it. |
