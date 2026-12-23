@@ -1,4 +1,4 @@
-/* The islet in the sheet's window; everything in art pixels times `--k`. */
+/* The islet in the sea; everything in art pixels times `--k`. */
 .crView {
 	position: absolute;
 	inset: 0;
@@ -19,6 +19,30 @@
 	width: calc(var(--w) * 1px * var(--k));
 	height: calc(var(--h) * 1px * var(--k));
 	image-rendering: pixelated;
+}
+
+/* The captain's name on the blue ribbon over the islet, as the field menu has it. */
+.crCalled {
+	--h: calc(76 * var(--u));
+	position: absolute;
+	left: calc(var(--x) * 1px * var(--k));
+	top: calc(54px * var(--k));
+	translate: -50% -100%;
+	display: grid;
+	place-items: center;
+	min-width: calc(var(--h) * 3.2);
+	height: var(--h);
+	margin: 0;
+	padding-bottom: calc(var(--h) * 0.1);
+	border: solid transparent;
+	border-width: 0 calc(var(--h) * 0.7);
+	border-image: url("/tiny-swords/ui/ribbonBlue.png") 0 128 fill / 0 var(--h) stretch;
+	image-rendering: pixelated;
+	font: 900 calc(22 * var(--u)) var(--display), serif;
+	white-space: nowrap;
+	color: var(--cream);
+	-webkit-text-stroke: 0.18em var(--stroke);
+	paint-order: stroke fill;
 }
 
 /* A thing on the islet or in the sea, its foot on its spot. */
@@ -51,6 +75,11 @@
 	background: var(--sheet) no-repeat 0 0 / calc(var(--frames) * var(--frame) * var(--k)) calc(var(--frame) * var(--k));
 	image-rendering: pixelated;
 	animation: crFrames calc(var(--frames) * 110ms) steps(var(--frames)) infinite;
+}
+
+.crFigure.off {
+	visibility: hidden;
+	animation: none;
 }
 
 .crFigure.once {

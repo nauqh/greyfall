@@ -9,7 +9,7 @@ export const MENU: readonly Entry[] = [
 
 export function journeyMenu(saved: boolean): readonly Entry[] {
   return [
-    { action: "new", label: "New Game", hint: "Choose a name, a class and a gift." },
+    { action: "new", label: "New Game", hint: "Choose a gift and a name." },
     { href: "/load", label: "Load Game", hint: "Sign in to load a saved journey." },
     { href: "/atlas/landing", label: "Continue", disabled: !saved, hint: saved ? "Return to your last bonfire." : "No journey to continue on this device." },
   ];

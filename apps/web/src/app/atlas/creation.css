@@ -1,73 +1,83 @@
-/* A new game's creation laid out as Dark Souls 1's Create Character, on one sheet of the pack's paper across the screen:
-   the steps and numbers down the left, the choices on a slip over the middle, the class on show at the right. Fixed to
-   the screen, never scrolled. Every piece at 1x or exactly half, as nearest-neighbour at any other scale breaks the art's lines. */
+/* A new game's creation: one sheet of the pack's paper at the left with the step's question and choices, the
+   captain's islet in the open sea beside it. Laid out for 1280x720 in units of `--u`, which grows with the screen; the
+   art grows by `--art` in whole steps, as nearest-neighbour at any other scale breaks its lines. */
 .creation {
+	--u: clamp(0.85px, min(100vw / 1280, 100vh / 720), 3px);
+	--art: 1;
+	/* The goods' pictures step up sooner than the paper: they stand in a cloth that grows with `--u`. */
+	--icon: 1;
+	--row: calc(60 * var(--u));
 	--ink: var(--brown);
 	--stroke: var(--brown);
-	--row: 32px;
-	/* Dark Souls 1 sets each field and choice in its own small box. Lines opaque (docs/ui/menus.md), so seams never darken. */
-	--cell: 1px solid var(--frame);
-	--cellFill: rgb(110 76 36 / 0.08);
-	/* Dark Souls 1's panel frame: a thin square line, a fainter one just inside it, the panel a shade darker. */
-	--box: 2px solid var(--ink);
-	--frameIn: 1px solid var(--frame);
-	--frameFill: rgb(110 76 36 / 0.07);
+	/* The ribbon grows with its words, so they always stand on its flat. */
+	--ribbon: calc(104 * var(--u));
+	--sheetEnd: calc(568 * var(--u));
 	display: block;
 	overflow: hidden;
 	background: var(--sea);
 	color: var(--bark);
-	font: 400 15px var(--book), serif;
+	font: 400 calc(16 * var(--u)) var(--book), serif;
 }
 
-/* The overlay catches the pointer, so nothing under it is clicked; on it only the rows and the name answer. The cursor
-   hides at rest with the stage's (views.tsx). */
+@media (min-width: 1660px) and (min-height: 900px) {
+	.creation {
+		--icon: 2;
+		--row: calc(68 * var(--u));
+	}
+}
+
+@media (min-width: 2300px) and (min-height: 1400px) {
+	.creation {
+		--art: 2;
+		--row: calc(60 * var(--u));
+	}
+}
+
+@media (min-width: 3600px) and (min-height: 1950px) {
+	.creation {
+		--art: 3;
+		--icon: 4;
+	}
+}
+
+/* The overlay catches the pointer, so nothing under it is clicked; on it only the rows, the name and the keys answer. The
+   cursor hides at rest with the stage's (views.tsx). */
 .creation * {
 	pointer-events: none;
 }
 
-.creation :is(.crOption, .crName input) {
+.creation :is(.crOption, .crName input, button.keyHint) {
 	pointer-events: auto;
 }
 
-/* The scroll at 1x, its 128px corners drawn over the padding: the paper starts 28px in and 60px down, ends 44px short
-   of the right, and its curls run along the foot 17px up. Placed so the paper stands 48px off the left and 80px off the
-   top, room for the ribbon above it, and runs to the right edge and near the foot, the keys on it. */
+/* The scroll, its 128px corners drawn over the padding: the paper starts 28px in and 60px down, ends 44px short of the
+   right and 60px short of the foot, over its curls. Placed by its four edges alone, since the fold (Fold.tsx) grows it by them. */
 .crSheet {
+	--gap: max(10 * var(--u), (100% - 600 * var(--u)) / 2);
 	position: absolute;
 	z-index: 200;
-	inset: 20px 20px 64px;
-	display: grid;
-	/* The window ends level with the ledger; only the slip runs on down the sheet. */
-	grid-template: "ledger list scene" auto ". list ." minmax(0, 1fr) / 280px minmax(0, 1fr) minmax(0, 1.3fr);
-	align-items: start;
-	gap: 0 32px;
-	padding: 132px 72px 64px 76px;
-	border-image: url("/tiny-swords/ui/banner.png") 128 fill / 128px round;
+	inset: var(--gap) calc(100% - var(--sheetEnd)) calc(var(--gap) + 34 * var(--u)) calc(20 * var(--u));
+	display: flex;
+	flex-direction: column;
+	gap: calc(14 * var(--u));
+	padding: calc(var(--ribbon) + 10 * var(--u)) calc(44px * var(--art) + 28 * var(--u)) calc(62px * var(--art) + 10 * var(--u)) calc(28px * var(--art) + 42 * var(--u));
+	border-image: url("/tiny-swords/ui/banner.png") 128 fill / calc(128px * var(--art)) round;
 	image-rendering: pixelated;
 }
 
-/* The paper and its ribbon stand at once, where the title's morph left them. The three panes come in on it one after
-   another, toward the middle: the ledger from the left, the slip up, the window from the right; the keys last. */
-.crSheet > :not(.crHead) {
-	--from: 0 0;
+/* The paper and its ribbon stand at once, where the title's morph left them. What is on it comes up after, then the islet
+   from the right; the keys last. */
+.crSheet > :not(.crHead),
+.creation > .crScene {
+	--from: 0 28px;
 	animation: crPaneIn 350ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.crSheet > .crLedger {
-	--from: -32px 0;
-}
-
-.crSheet > .crList {
-	--from: 0 28px;
-	animation-delay: 60ms;
-}
-
-.crSheet > .crScene {
-	--from: 32px 0;
+.creation > .crScene {
+	--from: 48px 0;
 	animation-delay: 150ms;
 }
 
-/* Fade only: its translate centres it. */
 .crSheet > .crFoot {
 	animation: prologueIn 120ms ease-out 480ms both;
 }
@@ -116,22 +126,18 @@
 }
 
 /* Until the paper is half grown the panes wait. */
-.crWait .crSheet > :not(.crHead) {
+.crWait :is(.crSheet > :not(.crHead), .crScene) {
 	opacity: 0;
 	animation: none;
 }
 
-/* Going back to the title: the panes leave the way they came, the window first, before the paper folds up. */
-.crLeaving .crSheet > :not(.crHead) {
+/* Going back to the title: the panes leave the way they came, the islet first, before the paper folds up. */
+.crLeaving :is(.crSheet > :not(.crHead), .crScene) {
 	animation: crPaneOut 320ms cubic-bezier(0.55, 0, 1, 0.45) both;
 }
 
 .crLeaving .crSheet > .crList {
 	animation-delay: 70ms;
-}
-
-.crLeaving .crSheet > .crLedger {
-	animation-delay: 140ms;
 }
 
 .crLeaving .crSheet > .crFoot {
@@ -145,156 +151,68 @@
 	}
 }
 
-/* The step on the blue ribbon at 1x, hung over the sheet's top left corner. */
+/* The step's question on the blue ribbon, hung over the sheet's top left corner. The flat starts three
+   quarters into the art's ends, and the words 20 units further in. */
 .crHead {
 	position: absolute;
-	top: -2px;
-	left: 4px;
+	top: 0;
+	left: calc(4px * var(--art));
 	display: flex;
 	align-items: center;
-	height: 128px;
+	height: var(--ribbon);
 	margin: 0;
-	padding: 0 12px 6px;
+	padding-bottom: calc(var(--ribbon) * 0.05);
 	border: solid transparent;
-	border-width: 0 128px;
-	border-image: url("/tiny-swords/ui/ribbonBlue.png") 0 128 fill / 0 128px stretch;
-	font: 900 28px var(--display), serif;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
+	border-width: 0 calc(var(--ribbon) * 0.75 + 20 * var(--u));
+	border-image: url("/tiny-swords/ui/ribbonBlue.png") 0 128 fill / 0 var(--ribbon) stretch;
+	font: 900 calc(23 * var(--u)) var(--display), serif;
 	white-space: nowrap;
 	color: var(--cream);
-	-webkit-text-stroke: 5px var(--stroke);
+	-webkit-text-stroke: 0.18em var(--stroke);
 	paint-order: stroke fill;
-	text-shadow: 0 3px 0 var(--stroke);
+	text-shadow: 0 0.1em 0 var(--stroke);
 }
 
 .crHead.turn {
 	animation: prologueIn 400ms ease-out both;
 }
 
-/* The left column as Dark Souls 1 keeps it: the steps over the numbers, each in an inked frame. */
-.crLedger {
-	grid-area: ledger;
-	display: flex;
-	flex-direction: column;
-	gap: 16px;
-	color: var(--ink);
-}
-
-.crFields,
-.crRows {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
-	gap: 3px;
-	margin: 0;
-	padding: 8px;
-	border: var(--box);
-	outline: var(--frameIn);
-	outline-offset: -6px;
-	background: var(--frameFill);
-	list-style: none;
-}
-
-/* A step and what it holds, each in its box; the step being chosen lit. */
-.crFields li {
-	display: grid;
-	grid-template-columns: 64px minmax(0, 1fr);
-	gap: 3px;
-	height: var(--row);
-}
-
-.crFields span,
-.crFields b {
-	display: flex;
-	align-items: center;
-	padding: 0 4px;
-	border: var(--cell);
-	background: var(--cellFill);
-}
-
-.crFields b {
-	display: block;
-	text-align: center;
-}
-
-/* The step being chosen in the settings' rust, so it reads as where you are, not as a second cursor. */
-.crFields li.on b {
-	background: color-mix(in srgb, var(--rust) 25%, transparent);
-}
-
-.crFields span {
-	font: 700 11px var(--display), serif;
-	letter-spacing: 0.1em;
-	text-transform: uppercase;
-	color: var(--mute);
-}
-
-.crFields b {
-	min-width: 0;
-	overflow: hidden;
-	font: 700 16px / calc(var(--row) - 2px) var(--display), serif;
-	white-space: nowrap;
-	text-overflow: ellipsis;
-}
-
-/* The choices on a slip laid over the middle of the sheet, as Dark Souls 1's scroll
-   does; its top level with the ledger's, each choice boxed, what the cursor is on boxed at the foot. Kept inside the screen; the focused row scrolls into view. */
+/* The step's choices, then what the cursor is on. Scrolls only on a screen too short for it. */
 .crList {
-	--row: 46px;
-	grid-area: list;
-	align-self: start;
+	flex: 1;
 	display: flex;
 	flex-direction: column;
-	gap: 12px;
-	max-height: calc(100% + 18px);
-	/* The paper's art stands 18px in from its box. */
-	margin-top: -18px;
-	padding: 34px 34px 32px;
-	border-image: url("/tiny-swords/ui/paper.png") 32 fill / 28px stretch;
-	filter: drop-shadow(0 10px 16px rgb(60 40 20 / 0.35));
+	gap: calc(14 * var(--u));
+	min-height: 0;
 	overflow-y: auto;
 	scrollbar-width: none;
-}
-
-/* What the cursor is on, at the slip's foot in its box, in a fixed four lines so nothing above it moves. */
-.crAbout {
-	flex: none;
-	min-height: 5.6em;
-	margin: 0;
-	padding: 8px 12px;
-	border: var(--cell);
-	background: var(--cellFill);
-	font: italic 400 clamp(16px, 1.1vw, 19px) / 1.4 var(--book), serif;
-	color: var(--bark);
-	text-wrap: pretty;
-	animation: prologueIn 300ms ease-out both;
 }
 
 .crOptions {
 	display: flex;
 	flex-direction: column;
-	gap: 3px;
+	gap: calc(4 * var(--u));
 }
 
-/* A boxed choice. */
-.crOption {
+.crOption,
+.crKept {
+	flex: none;
 	display: flex;
 	align-items: center;
-	gap: 10px;
+	gap: calc(14 * var(--u));
 	width: 100%;
 	height: var(--row);
-	padding: 0 10px;
-	border: var(--cell);
-	background: var(--cellFill);
-	color: var(--mute);
+	padding: 0 calc(12 * var(--u)) 0 calc(4 * var(--u));
+	border: 0;
+	background: none;
+	color: var(--bark);
 	font: inherit;
 	text-align: left;
 	outline: none;
 }
 
-/* The cursor's box as the bonfire lists pick a row (.panelOption.picked): dark brown, cream ink. */
+/* The cursor's row as the bonfire lists pick one (.panelOption.picked). */
 .crOption:focus {
-	border-color: var(--brown);
 	background: var(--brown);
 	color: var(--onPicked);
 }
@@ -303,154 +221,152 @@
 	color: var(--onPickedNote);
 }
 
-.crOption .panelOptionNote {
-	font-size: 14px;
+/* A good's picture on the kit's slot cloth. */
+.crSlot {
+	flex: none;
+	display: grid;
+	place-items: center;
+	width: calc(52 * var(--u));
+	aspect-ratio: 1;
+	background: url("/tiny-swords/ui/bannerSlots.png") center / 106%;
+	image-rendering: pixelated;
 }
+
+.crSlot > span {
+	scale: var(--icon);
+}
+
+.creation .panelOptionText {
+	gap: calc(2 * var(--u));
+}
+
 .creation .panelOptionName {
 	overflow: hidden;
+	font: 800 calc(18 * var(--u)) / 1.15 var(--display), serif;
+	letter-spacing: 0;
+	text-transform: none;
 	white-space: nowrap;
 	text-overflow: ellipsis;
 }
 
-.creation .panelOptionName {
-	font: 700 16px / 1.15 var(--display), serif;
-	letter-spacing: 0.02em;
-	text-transform: none;
-}
-
 .creation .panelOptionNote {
-	font: 400 16px / 1.2 var(--book), serif;
+	font: 400 calc(16 * var(--u)) / 1.2 var(--book), serif;
 	color: var(--bark);
 }
 
-/* A class's face: 88 art px drawn at half, its cut edges faded out so no crop shows a hard line. */
-/* The window onto the shore, in the sheet's ink line only, as tall as the ledger. */
-.crScene {
-	grid-area: scene;
-	align-self: stretch;
-	position: relative;
-	overflow: hidden;
-	border: var(--box);
-	box-shadow: inset 0 0 24px rgb(0 0 0 / 0.35);
-	background: var(--sea);
+/* What the cursor is on. */
+.crAbout {
+	margin: 0;
+	padding-left: calc(4 * var(--u));
+	font: italic 400 calc(17 * var(--u)) / 1.4 var(--book), serif;
+	color: var(--bark);
+	text-wrap: pretty;
+	animation: prologueIn 300ms ease-out both;
 }
 
-/* The name straight on the paper, outlined so it stands off it. */
 .crName {
 	display: grid;
-	gap: 10px;
+	gap: calc(8 * var(--u));
 }
 
 .crName input {
 	width: 100%;
-	padding: 4px 0;
-	border: none;
+	padding: calc(4 * var(--u)) calc(4 * var(--u));
+	border: 0;
+	border-bottom: calc(2 * var(--u)) solid var(--ink);
+	border-radius: 0;
 	background: none;
 	outline: none;
-	color: var(--cream);
-	/* Sized so 16 wide letters fit unscrolled; the indent and line height keep the outline inside the field, which clips at its text. */
-	font: 900 18px / 1.6 var(--display), serif;
-	letter-spacing: 0;
-	text-indent: 4px;
-	text-align: left;
-	-webkit-text-stroke: 4px var(--stroke);
-	paint-order: stroke fill;
-	caret-color: var(--ink);
+	color: var(--ink);
+	/* Sixteen wide letters fit unscrolled. */
+	font: 900 calc(24 * var(--u)) / 1.5 var(--display), serif;
+	caret-color: var(--rust);
 }
 
 .crName input::placeholder {
-	color: rgb(107 87 64 / 0.6);
-	-webkit-text-stroke: 0;
+	color: var(--mute);
+	opacity: 0.7;
 }
 
-.crRows li {
-	display: grid;
-	grid-template-columns: auto minmax(0, 1fr) auto;
-	align-items: center;
-	gap: 10px;
-	height: var(--row);
-	padding: 0 6px;
-	font: 700 14px var(--display), serif;
+.crName > .panelOptionNote {
+	padding: 0 calc(4 * var(--u));
 }
 
-.crRows b {
-	font: 900 16px var(--display), serif;
-	font-variant-numeric: lining-nums tabular-nums;
+.crKept {
+	margin-top: calc(10 * var(--u));
 }
 
-/* The keys on the sheet, under the columns and clear of the scroll's curls, in the page's ink. */
-/* The keys under the board, centred on the sea, cream on a hard brown shadow as the title's name, so they read on it. */
-.crFoot {
-	position: absolute;
-	left: 50%;
-	bottom: -34px;
-	translate: -50% 0;
-	display: flex;
-}
-
+/* The keys under the board, on the sea in the cream the ribbons are lettered in. */
+.crFoot,
 .crKeys {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 6px 22px;
+	align-items: center;
+	gap: calc(6 * var(--u)) calc(18 * var(--u));
+}
+
+.crFoot {
+	position: absolute;
+	inset: calc(100% + 4 * var(--u)) 0 auto;
+	justify-content: center;
+	font: 700 calc(16 * var(--u)) var(--display), serif;
 	color: var(--cream);
-	text-shadow: 0 2px 0 var(--brown);
-	font: 700 15px var(--display), serif;
+	text-shadow: 0 0.12em 0 var(--brown);
 }
 
-/* A short screen: the rows and numbers close up so the sheet still fits. */
-@media (max-height: 700px) {
-	.crSheet {
-		padding-bottom: 56px;
+.creation button.keyHint {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+}
+
+.creation .keyCap {
+	min-width: calc(26 * var(--u));
+	height: calc(26 * var(--u));
+	padding: 0.08em 0.46em 0.38em;
+	font-size: calc(13 * var(--u));
+}
+
+/* The open sea beside the sheet. */
+.crScene {
+	position: absolute;
+	inset: 0 0 0 var(--sheetEnd);
+}
+
+/* An upright screen: the islet over the sheet. */
+@media (max-aspect-ratio: 1/1) {
+	.creation {
+		--u: clamp(0.85px, min(100vw / 580, 100vh / 1200), 3px);
 	}
 
-	.crList {
-		--row: 42px;
+	.crScene {
+		inset: 0 0 calc(590 * var(--u));
+	}
+
+	.crSheet {
+		inset: calc(100% - 630 * var(--u)) calc(8 * var(--u)) calc(40 * var(--u));
 	}
 }
 
-/* Too narrow for the islet at 2x: the list takes the room back. */
-@media (max-width: 1400px) {
+/* A phone: only the choices. */
+@media (max-aspect-ratio: 1/1) and (max-width: 520px) {
 	.crSheet {
-		grid-template-columns: 280px minmax(0, 1fr) minmax(0, 1fr);
-	}
-}
-
-@media (max-width: 1100px) {
-	.crSheet {
-		grid-template-columns: 210px minmax(0, 1fr) minmax(0, 0.8fr);
-		gap: 0 20px;
-	}
-}
-
-/* A phone: the window up top, only the choices under it. */
-@media (max-width: 760px) {
-	.crSheet {
-		inset: 8px -20px 48px;
-		grid-template: "scene" 30vh "list" minmax(0, 1fr) / minmax(0, 1fr);
-		gap: 16px;
-	}
-
-	.crLedger {
-		display: none;
+		right: -20px;
+		left: -8px;
+		padding-inline: 46px 60px;
 	}
 
 	.crHead {
-		font-size: 22px;
-	}
-
-	.crFoot {
-		bottom: -28px;
+		top: 10px;
+		border-width: 0 calc(var(--ribbon) * 0.75 + 8px);
+		font-size: 18px;
 	}
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.creation .crSheet > *,
-	.crHead,
-	.crAbout {
+	.creation :is(.crSheet > *, .crHead, .crAbout, .crScene) {
 		animation: none;
 	}
-}
-
-.crOption[aria-disabled="true"] {
-	opacity: 0.5;
 }

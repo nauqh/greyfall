@@ -11,6 +11,9 @@ import { MENU, TITLE_KEYS } from "./menu";
 import "./atlas/prologue.css";
 import "./atlas/creation.css";
 
+/** Creation's first question, already on the ribbon as the paper unfolds. */
+export const FIRST_ASK = "What did the sea leave you?";
+
 type Fold = {
   /** "open" grows the title's menu into the sheet; "close" folds the sheet into a copy of the menu, on creation's page. */
   dir: "open" | "close";
@@ -168,7 +171,7 @@ export function FoldLayer() {
     <div ref={layer} className="prologue creation crMorph" aria-hidden="true">
       <div ref={sheet} className="crSheet">
         <h1 ref={head} className="crHead">
-          Class
+          {FIRST_ASK}
         </h1>
       </div>
       {f.dir === "close" && (

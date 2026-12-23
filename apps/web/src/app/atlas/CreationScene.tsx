@@ -23,21 +23,21 @@ const IDLE_MS = 2600;
 const TILE = 64;
 
 /** The islet in 64px tiles, `.` sea and `g` grass, with a ring of sea for its foam. */
-const MAP = ["......", ".gggg.", ".gggg.", ".gggg.", "......"];
+const MAP = [".......", "..gggg.", ".ggggg.", ".gggg..", "......."];
 /** Where the captain's feet are on the islet, in art px from its map's top left: midway across, toward the front. */
-const HERO = { x: 192, y: 214 };
-/** The art px box the window must show whole: the islet, its foam, and the boat. */
-const VIEW = { x: 192, y: 178, w: 312, h: 244 };
+const HERO = { x: 224, y: 206 };
+/** The art px box that must show whole: the captain's name, the islet, its foam, and the boat. */
+const VIEW = { x: 224, y: 150, w: 352, h: 300 };
 
 /** What is on the islet and in the shallows: each one's sheet, its square frame and count, the row its foot is on, and
  *  where that foot stands in art px on the map, `half` drawn at half size. The boat it came in lies beached on the front
  *  corner, small beside the captain. */
 const PROPS: { sheet: string; frame: number; frames: number; foot: number; x: number; y: number; half?: boolean }[] = [
-  { sheet: "Terrain/Decorations/Bushes/Bushe3.png", frame: 128, frames: 8, foot: 84, x: 108, y: 108 },
-  { sheet: "Terrain/Decorations/Bushes/Bushe1.png", frame: 128, frames: 8, foot: 79, x: 282, y: 100 },
-  { sheet: "Resources/Sheep/HappySheep_Idle.png", frame: 128, frames: 8, foot: 86, x: 284, y: 170 },
-  { sheet: "Terrain/Decorations/Rocks in the Water/Water Rocks_01.png", frame: 64, frames: 16, foot: 48, x: 318, y: 292 },
-  { sheet: "Enemy Pack/Extra/Boat/Boat_Idle.png", frame: 256, frames: 8, foot: 170, x: 84, y: 288, half: true },
+  { sheet: "Terrain/Decorations/Bushes/Bushe3.png", frame: 128, frames: 8, foot: 84, x: 170, y: 112 },
+  { sheet: "Terrain/Decorations/Bushes/Bushe1.png", frame: 128, frames: 8, foot: 79, x: 346, y: 104 },
+  { sheet: "Resources/Sheep/HappySheep_Idle.png", frame: 128, frames: 8, foot: 86, x: 334, y: 168 },
+  { sheet: "Terrain/Decorations/Rocks in the Water/Water Rocks_01.png", frame: 64, frames: 16, foot: 48, x: 366, y: 268 },
+  { sheet: "Enemy Pack/Extra/Boat/Boat_Idle.png", frame: 256, frames: 8, foot: 170, x: 92, y: 288, half: true },
 ];
 
 const isLand = (r: number, c: number) => (MAP[r]?.[c] ?? ".") !== ".";
@@ -66,10 +66,10 @@ function drawIsle(g: CanvasRenderingContext2D, tiles: HTMLImageElement, foam: HT
   }
 }
 
-/** The window on the creation sheet: a small islet in the sea, the boat beached on its corner, and the captain on show in
- *  its middle, idling and now and then showing its moves, the gift at its feet. Everything at one whole scale, as large
- *  as the window lets the islet stand whole. */
-export function CreationScene({ gift }: { gift?: SackItem }) {
+/** Beside the creation sheet: a small islet in the open sea, the boat beached on its corner, and the captain in its middle
+ *  under its name, idling and now and then showing its moves, the gift at its feet. Everything at one whole scale, as
+ *  large as the room beside the sheet lets it stand whole. */
+export function CreationScene({ gift, name }: { gift?: SackItem; name: string }) {
   const view = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
   const k = zoom(Math.min(size.w / VIEW.w, size.h / VIEW.h));
@@ -123,13 +123,19 @@ export function CreationScene({ gift }: { gift?: SackItem }) {
               style={{ "--x": d.x, "--y": d.y, zIndex: d.y, "--sheet": `url("${packUrl(d.sheet)}")`, "--frames": d.frames, "--frame": `${d.half ? d.frame / 2 : d.frame}px`, "--foot": `${d.half ? d.foot / 2 : d.foot}px` } as React.CSSProperties}
             />
           ))}
+          <p className="crCalled" style={{ "--x": VIEW.x } as React.CSSProperties}>
+            {name}
+          </p>
           <div className="crStand" style={{ "--x": HERO.x, "--y": HERO.y, zIndex: HERO.y } as React.CSSProperties}>
-            <span
-              key={beat}
-              className={`crFigure${beat % 2 ? " once" : ""}${beat === 0 ? " enter" : ""}`}
-              style={{ "--sheet": `url("${packUrl(move.sheet)}")`, "--frames": move.frames, "--frame": `${CAPTAIN.frame}px`, "--feet": `${CAPTAIN.feet}px` } as React.CSSProperties}
-              onAnimationEnd={(e) => e.animationName === "crFrames" && beat % 2 && setBeat((b) => b + 1)}
-            />
+            {/* Every sheet stays mounted: one swapped in is fetched again as its move starts, and the captain blinks out. */}
+            {[CAPTAIN, ...MOVES].map((m) => (
+              <span
+                key={m.sheet}
+                className={`crFigure${m !== move ? " off" : beat % 2 ? " once" : beat === 0 ? " enter" : ""}`}
+                style={{ "--sheet": `url("${packUrl(m.sheet)}")`, "--frames": m.frames, "--frame": `${CAPTAIN.frame}px`, "--feet": `${CAPTAIN.feet}px` } as React.CSSProperties}
+                onAnimationEnd={(e) => e.animationName === "crFrames" && beat % 2 && setBeat((b) => b + 1)}
+              />
+            ))}
             {gift && (
               <span key={gift.label} className="crGift">
                 <ItemIcon icon={gift.icon} size={Math.round(32 * k)} />
