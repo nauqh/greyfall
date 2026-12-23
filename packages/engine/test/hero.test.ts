@@ -132,6 +132,11 @@ describe("stamina", () => {
     expect(parries(0, FOES.imp!.parry)).toBe(false);
   });
 
+  it("spares a struck hero long enough to dash clear, but not into the same foe's next blow", () => {
+    expect(HERO.mercy).toBeGreaterThan(HERO.flinch + 0.2);
+    for (const foe of Object.values(FOES)) expect(HERO.mercy).toBeLessThan(foe!.every);
+  });
+
   it("lets a plain hit break a wind-up only before it commits", () => {
     const w = FOES.torch!.windup;
     expect(breaksWindup(0, w)).toBe(true);

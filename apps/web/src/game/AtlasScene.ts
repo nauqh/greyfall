@@ -853,10 +853,10 @@ function chart(local: AreaMap, ground: (tileset: number) => string): HTMLCanvasE
   }
   return canvas;
 }
-/** Space, after Dark Souls on a keyboard: a tap rolls (or backsteps, standing still), held while moving it sprints. */
-const TAP = 250;
+/** Space, after Hollow Knight: the press rolls (or backsteps, standing still), kept held it runs on into a sprint. A press
+ *  the hero is too busy for is kept `buffer` ms. */
 // Untouchable only `safe` ms into it, as Dark Souls' i-frames: a heavy load's longer roll ends open.
-const ROLL = { tiles: 2.2, ms: 320, safe: 240, back: { tiles: 1.1, ms: 220 }, recover: 200 } as const;
+const ROLL = { tiles: 2.2, ms: 320, safe: 240, back: { tiles: 1.1, ms: 220 }, recover: 200, buffer: 250 } as const;
 /** Milliseconds a staggered boss reels, open. */
 const REEL = 2000;
 /** How far above its feet a flyer hangs, as a share of its frame. */
@@ -1331,8 +1331,14 @@ export class AtlasScene extends Phaser.Scene {
   private stamina: number = STAMINA.max;
   /** When stamina was last spent: it comes back only after a pause. */
   private spentAt = -1e9;
-  /** When Space went down, -1 when it is up: a tap rolls, a hold sprints. */
-  private spaceAt = -1;
+  /** Space is down: past the roll, a sprint. */
+  private spaceDown = false;
+  /** When a roll was asked for and not yet made. */
+  private rollAsked = -1e9;
+  /** A swing's tail, its blow landed or missed: a roll may cut it short. */
+  private tail = { from: 0, until: 0 };
+  /** Until when a hero just struck cannot be struck again; 0 once that has worn off. */
+  private mercyUntil = 0;
   /** A roll under way: until when it moves, until when nothing can hurt, which way, how fast, and when it last left an echo. */
   private roll = { until: 0, safe: 0, dx: 0, dy: 0, speed: 0, trail: 0, back: false, slipped: false };
   /** Until when a blow slipped makes the next one land harder. */
@@ -1531,7 +1537,10 @@ export class AtlasScene extends Phaser.Scene {
     this.guarding = false;
     this.queued = false;
     this.spentAt = -1e9;
-    this.spaceAt = -1;
+    this.spaceDown = false;
+    this.rollAsked = -1e9;
+    this.tail = { from: 0, until: 0 };
+    this.mercyUntil = 0;
     this.roll = { until: 0, safe: 0, dx: 0, dy: 0, speed: 0, trail: 0, back: false, slipped: false };
     this.slipUntil = this.counterUntil = 0;
     this.guardBroken = 0;
@@ -1792,11 +1801,8 @@ export class AtlasScene extends Phaser.Scene {
       k?.on("keydown-THREE", () => this.command("hold"));
       for (const [key, d, across] of [["W", -1, false], ["UP", -1, false], ["A", -1, true], ["LEFT", -1, true], ["S", 1, false], ["DOWN", 1, false], ["D", 1, true], ["RIGHT", 1, true]] as const) k?.on(`keydown-${key}`, (e: KeyboardEvent) => this.movePick(d, across, e.repeat));
       k?.on("keydown-ESC", () => this.back());
-      k?.on("keydown-SPACE", (e: KeyboardEvent) => !e.repeat && (this.spaceAt = this.time.now));
-      k?.on("keyup-SPACE", () => {
-        if (this.spaceAt >= 0 && this.time.now - this.spaceAt < TAP) this.dodge(this.time.now);
-        this.spaceAt = -1;
-      });
+      k?.on("keydown-SPACE", (e: KeyboardEvent) => !e.repeat && ((this.spaceDown = true), (this.rollAsked = this.time.now), this.dodge(this.time.now)));
+      k?.on("keyup-SPACE", () => (this.spaceDown = false));
       // The gold left at the last death waits where it fell, glowing, until it is picked up or the captain dies again.
       const lost = stored<Lost | null>(LOST, null);
       if (lost && this.onMap(lost.area)) this.dropGold(mapCell(lost.area, lost), lost.gold, { lost: true });
@@ -3068,6 +3074,7 @@ export class AtlasScene extends Phaser.Scene {
     if (this.crossingFog && (to === this.hero || this.band.includes(to as Companion))) return;
     // Mid-roll nothing lands, as in Dark Souls.
     if (to === this.hero && now < this.roll.safe) return void (!open && this.slip(now));
+    if (to === this.hero && !open && now < this.mercyUntil) return;
     if (to === this.hero && (this.devGod || this.staged)) return;
     let blocked = !open && to === this.hero && this.guarding && this.facing(to, from);
     if (blocked) {
@@ -3141,12 +3148,13 @@ export class AtlasScene extends Phaser.Scene {
       if (!blocked && to !== this.hero) this.tweens.add({ targets: to.s, x: to.s.x + away * 0.12 * CELL, duration: 70, yoyo: true, ease: "Quad.easeOut" });
       if (to === this.hero && !blocked) this.active.shake(140, 0.005);
     }
+    if (to === this.hero && !blocked && !open) this.mercyUntil = now + HERO.mercy * 1000;
     // A blow taken whole stops the captain's swing short, unless a strong attack is winding up.
     if (to === this.hero && !blocked && !open && to.hp > 0 && now >= this.armoured) {
       this.swingHit?.remove();
       this.swingHit = null;
       this.queued = false;
-      this.lunge.until = 0;
+      this.lunge.until = this.tail.until = 0;
       to.busy = Math.max(to.busy, now + HERO.flinch * 1000);
       this.play(to.s, to.idle);
     }
@@ -4267,9 +4275,9 @@ export class AtlasScene extends Phaser.Scene {
     // A prop or a rock stops the feet at its art's base, not at its tile's edge; feet already in one can always step out.
     const hit = (b: Box, x: number, y: number): boolean => x + FEET.w > b.x0 && x - FEET.w < b.x1 && y + FEET.down > b.y0 && y - FEET.up < b.y1;
     let { x, y } = hero.s;
-    // Everyone afoot stands as solid as a prop, but the hero's own band, who would hem them in.
+    // Everyone afoot stands as solid as a prop, but the hero's own band, who would hem them in, and a foe rolled through.
     const feet = (s: Phaser.GameObjects.Sprite): Box => ({ x0: s.x - 0.3 * CELL, x1: s.x + 0.3 * CELL, y0: s.y - 12, y1: s.y });
-    const others = [...this.walkers, ...this.folk.map((f) => f.s), ...this.foes.filter((f) => !f.dead).map((f) => f.s)].filter((s) => s.active).map(feet);
+    const others = [...this.walkers, ...this.folk.map((f) => f.s), ...(this.time.now < this.roll.until ? [] : this.foes.filter((f) => !f.dead).map((f) => f.s))].filter((s) => s.active).map(feet);
     const clear = (nx: number, ny: number): boolean => ![...this.bases, ...others].some((b) => hit(b, nx, ny) && !hit(b, x, y));
     const canX = !!dx && open(x + Math.sign(dx) * ahead + dx * step, y) && clear(x + dx * step, y);
     const canY = !!dy && open(x, y + Math.sign(dy) * ahead + dy * step) && clear(x, y + dy * step);
@@ -4296,10 +4304,14 @@ export class AtlasScene extends Phaser.Scene {
     if (face && Math.abs(fx) > 0.01) hero.s.setFlipX(fx < 0);
   }
 
-  /** A tap of Space: a roll the way the hero walks, or a backstep standing still; nothing lands on it while it lasts. */
+  /** Space pressed: a roll the way the hero walks, or a backstep standing still, out of a swing's tail too. Pressed a
+   *  little early it is kept, and `fight` asks again. */
   private dodge(time: number): void {
     const hero = this.hero!;
-    if (!this.playing || hero.dead || this.gone || this.menu || this.board || this.talk || time < hero.busy || time < this.roll.until || !canAct(this.stamina)) return;
+    if (!this.playing || hero.dead || this.gone || this.menu || this.board || this.talk || !canAct(this.stamina)) return void (this.rollAsked = -1e9);
+    const tail = !this.swingHit && hero.busy === this.tail.until && time >= this.tail.from;
+    if (time < this.roll.until || (time < hero.busy && !tail)) return;
+    this.rollAsked = -1e9;
     let [dx, dy] = this.keyDir();
     const next = hero.way[0];
     if (!dx && !dy && next) [dx, dy] = [next.x - hero.s.x, next.y - hero.s.y];
@@ -4317,6 +4329,9 @@ export class AtlasScene extends Phaser.Scene {
     Object.assign(hero, { way: [], busy: time + ms + ROLL.recover });
     if (!back) hero.s.setFlipX(dx < 0);
     this.play(hero.s, hero.move ?? hero.idle);
+    // Ghostly for just as long as nothing lands, so a roll through a foe reads as one.
+    hero.s.setAlpha(0.55);
+    this.time.delayedCall(this.roll.safe - time, () => hero.s.setAlpha(1));
     if (slipped) this.slip(time);
   }
 
@@ -4344,7 +4359,7 @@ export class AtlasScene extends Phaser.Scene {
   }
 
   private echo(s = this.hero!.s, tint = 0xdfe8ff, alpha = 0.45): void {
-    const g = this.add.image(s.x, s.y, s.texture.key, s.frame.name).setOrigin(s.originX, s.originY).setFlipX(s.flipX).setScale(s.scaleX, s.scaleY).setDepth(s.depth - 1).setTintFill(tint).setAlpha(alpha);
+    const g = this.add.image(s.x, s.y, s.texture.key, s.frame.name).setOrigin(s.originX, s.originY).setFlipX(s.flipX).setAngle(s.angle).setScale(s.scaleX, s.scaleY).setDepth(s.depth - 1).setTintFill(tint).setAlpha(alpha);
     this.tweens.add({ targets: g, alpha: 0, duration: 260, onComplete: () => g.destroy() });
   }
 
@@ -4352,11 +4367,20 @@ export class AtlasScene extends Phaser.Scene {
   private fight(time: number, dt: number): void {
     if (this.crossingFog) return;
     const hero = this.hero!;
+    if (time - this.rollAsked < ROLL.buffer) this.dodge(time);
+    if (this.mercyUntil) {
+      const spared = time < this.mercyUntil && !hero.dead;
+      hero.s.setAlpha(spared && Math.floor(time / 80) % 2 ? 0.5 : 1);
+      if (!spared) this.mercyUntil = 0;
+    }
     const rolling = time < this.roll.until;
+    // A roll's recovery holds back the next act, not the feet.
+    const afoot = time >= hero.busy || hero.busy === this.roll.until + ROLL.recover;
     if (!hero.dead) hero.s.setAngle(0);
     this.sprinting = false;
     this.guarding = !rolling && !hero.dead && !this.gone && this.playing && this.shieldUp && time >= this.guardBroken && time >= this.armoured;
     if (rolling) {
+      hero.s.setAngle(this.roll.dx * 14);
       this.slide(this.roll.dx, this.roll.dy, (this.roll.speed * dt) / 1000, !this.roll.back);
       if (time - this.roll.trail > 45) {
         this.roll.trail = time;
@@ -4374,9 +4398,9 @@ export class AtlasScene extends Phaser.Scene {
         this.play(hero.s, HERO_ART.guard.key);
       }
     } else if (!hero.dead && !this.gone) {
-      // Space held past a tap, while moving: a sprint, for as long as the stamina lasts.
+      // Space still held past the roll, while moving: a sprint, for as long as the stamina lasts.
       const [kx, ky] = this.keyDir();
-      const sprinting = this.sprinting = this.spaceAt >= 0 && time - this.spaceAt >= TAP && !!(kx || ky || hero.way.length > 0) && canAct(this.stamina) && time >= hero.busy;
+      const sprinting = this.sprinting = this.spaceDown && !!(kx || ky || hero.way.length > 0) && canAct(this.stamina) && afoot;
       const web = this.embers.find((e) => e.snare && e.at.col === hero.at.col && e.at.row === hero.at.row);
       hero.speed = HERO.speed * (sprinting ? HERO.sprint : 1) * (web?.snare ?? 1);
       if (sprinting) {
@@ -4386,7 +4410,7 @@ export class AtlasScene extends Phaser.Scene {
       // A press made during a swing is kept, and swings the moment the hero is ready.
       if (this.queued && time >= hero.busy && time >= hero.next) this.queued === "strong" ? this.heavy(time) : this.attack(time);
       const [x0, y0] = [hero.s.x, hero.s.y];
-      const steering = time >= hero.busy && this.steer(dt);
+      const steering = afoot && this.steer(dt);
       if (steering) {
         // Walked by the keys this frame.
       } else if (time < hero.busy) {
@@ -7096,8 +7120,9 @@ export class AtlasScene extends Phaser.Scene {
     const anim = step === 2 ? HERO_ART.attack2.key : step === 3 ? "hero_finisher" : HERO_ART.attack.key;
     this.swing(hero, foe, swingWait(step, this.gear.swing), time, anim, true);
     play(SWING[step - 1]!, 0.5);
-    // Committed until the swing is through: no roll out of it.
+    // Committed until the blow has landed; a roll may cut the rest.
     hero.busy = time + (HERO.hit + 0.25) * 1000;
+    this.tail = { from: time + HERO.hit * 1000, until: hero.busy };
     if (!foe) return this.toll(time);
     this.lastHit = foe;
     // The blow lands partway through the swing, if the mark is still in reach.
@@ -7130,6 +7155,7 @@ export class AtlasScene extends Phaser.Scene {
     hero.way = [];
     hero.next = time + HERO.every * wait * this.gear.swing * 1000;
     hero.busy = time + (hit + 0.25) * 1000;
+    this.tail = { from: time + hit * 1000, until: hero.busy };
     if (foe && Math.abs(foe.s.x - hero.s.x) > 4) hero.s.setFlipX(foe.s.x < hero.s.x);
     // Each sheet's third frame is its blow.
     const art = { slash: HERO_ART.attack, rise: HERO_ART.attack2, bash: HERO_ART.parry }[move];

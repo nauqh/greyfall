@@ -196,3 +196,23 @@ moment, `STRIKES` holds the numbers.
   Greatsword (`titleOf`), numbers unchanged. Their keys stay, for saves.
 - Driven in the running game against a set-up foe, not played through. The
   numbers to retune first are the bash's 1.2x stamina and `rise.after`.
+
+## The dash and the hit, after Hollow Knight
+
+Dec 23, 2026. Hollow Knight's fights feel fair because the Knight answers at
+once and is never hit twice for one mistake. Ours did neither.
+
+| Hollow Knight | Ours before | Now |
+| --- | --- | --- |
+| The dash goes on the press; in [Silksong](https://hollowknight.wiki/w/Sprint) holding it runs on | Space rolled on release, up to 0.25 s late, so a tap could be told from a hold | Space rolls on the press, held it sprints. Every sprint opens with a roll and its 22 stamina |
+| A swing never roots the Knight | A roll pressed mid-swing was dropped, the captain held 0.45 s | The press is kept 0.25 s (`ROLL.buffer`), and a roll cuts a K swing's tail once its blow has landed (0.2 s) |
+| The dash runs into a walk | 0.2 s rooted after a roll | The feet are free; the next act still waits out `ROLL.recover` |
+| A hit leaves the Knight [untouchable a while](https://hollowknight.wiki.fextralife.com/Stalwart+Shell) | Nothing: two foes or a string could chain hits through the flinch | `HERO.mercy`, 0.7 s, the captain blinking. Burns still hurt |
+| The [Shade Cloak](https://hollowknight.wiki/w/Shade_Cloak) dashes through foes | Foes stopped a roll like a wall | A roll passes through them, so it can get behind a boss. The captain leans into it, ghostly while nothing can land |
+
+- Kept: L is committed to the end, that is its price. The flinch, the roll's
+  length, i-frames and cost are as they were.
+- Left out: healing off hits (soul), for the reason rally was, and the pogo,
+  which needs a jump.
+- Driven in the running game against a set-up foe, not played through. The
+  numbers to retune first are `HERO.mercy` and the roll's cost at a sprint.
