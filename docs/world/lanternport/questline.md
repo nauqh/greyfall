@@ -8,54 +8,61 @@ Greets you: *"Come in off the sand."* Walked away from: *"Mind the dark, then."*
 
 ### Home: Lanternport, the Lower Town, on the pier where the boat comes in (65, 62)
 
-- **first** (heard to the end, he walks you to the fire and has you light it, if it is cold; lit, it gives his embers, **embersGiven**)
-  1. Ahh, come up by the fire. You're leaving a trail of seawater all the way up the pier. Tidewashed, eh?
-  2. Ferrow. I keep the fire here. Three winters I've sat up with it. Last night I put my feet up on the stool.
-  3. Well, come and help me light it again. I'll give you a few embers to carry. Burn one to stop the bleeding.
+- **first** (heard to the end, he walks you to the fire and has you light it; lit, it gives his embers, **embersGiven**)
+  1. Ahh, another one off the beach. You're soaked through. Tidewashed, are you?
+  2. I'm Ferrow. I've minded the fire here three winters, and last night I fell asleep and let it go out.
+  3. Give me a hand lighting it, will you? My fingers are no good in the cold. You can have some embers off it. Press one on a cut and it stops the bleeding.
 - **shore**
-  1. The last Tidewashed sat here all night drying his boots. By morning they were stiff as boards.
-  2. He went east in his stocking feet. They always go east.
-  3. Leave yours here if you like. I'll keep them well back from the coals.
+  1. The last Tidewashed we had sat here drying his boots. He put them too near the coals, and in the morning he couldn't get them on.
+  2. So he went east in his stocking feet. I told him to wait a day. They always go east.
 - **bull** (once, after meeting, when **bullWon**)
-  1. Ahh, the troll in the Ring got you, did he?
-  2. You're well out of it. That boat only comes the one way.
-  3. You can stop watching for it now.
+  1. Ahh, so you met the troll in the Ring.
+  2. Well, he can't follow you here. That boat only comes the one way.
 - **goal** (once, after meeting, when **crownTold**)
-  1. Old Bede's got you fetching his crown, has he? The Grey Gate's east, past the moor.
-  2. You'll need both keys. Kingsrest buried one with their king under the barrows.
-  3. We threw ours down the Old Well. They say it caught in the Weaver's web.
+  1. Old Bede's sent you after the crown, has he? You'll want the Grey Gate. It's east, past the moor.
+  2. There are two locks on it. Kingsrest put one key in the barrows with their king. We threw the other down the Old Well.
+  3. They say it's caught in the Weaver's web. I've not been down to look, and I don't know anybody who has.
 - **castle**
-  1. When the Burg went grey, the steward barred the Keep and ran for the wood. He took the Ember Key with him.
-  2. They say a bull ate him, belt and all. I'd look there for the key.
+  1. The Keep's barred. The steward did it the night the Burg went grey, and then he ran for the wood with the Ember Key on his belt.
+  2. A bull got him, from what I heard. If you want that key, I'd start with the bull.
 - **well**
-  1. If you're thirsty, don't draw from the Old Well.
-  2. I used to drink from it myself. The water's cold enough to hurt your teeth now. That's the Grey.
+  1. Don't drink from the Old Well. I did all my life, and now it's so cold it makes my teeth ache.
+  2. That's the Grey getting in. If you're thirsty, knock at a door. Somebody will have rainwater.
 - **roads**
-  1. Go by the gates, the well or the lift and you'll come back here sooner or later.
-  2. I got as far as the gate myself one morning. Came back to show the lad how to bank the fire. That was two winters ago.
+  1. You can get back here from most places, by the gates or the well or the lift. Sit down when you do. You'll want more embers.
+  2. I've not been past the gate myself in two winters. There's a lad who helps with the fire, but he will put wet wood on it.
 - **rest**
-  1. Take the stool. I've kept it dry for you.
+  1. Sit down if you like. The stool's dry.
 - **died** (once, after meeting, when **died**)
-  1. Easy now. You're back at the fire.
-  2. I laid a hand on you before dawn and you were stone cold. Took till morning for the fire to bring you round.
+  1. Easy, you're by the fire. You've been lying there since last night.
+  2. I put a hand on you before dawn and you were stone cold. I went to find a blanket to cover you with, and when I came back you were breathing.
 - **key** (once, after meeting, when **trollKey**)
-  1. Ahh, I can feel the heat off that key from here.
-  2. Set it down a bit, will you? Away from the kindling.
+  1. Ahh, that's the Ember Key you've got. I can feel it from here.
+  2. Keep it away from the kindling, will you? I've had trouble enough with this fire.
 - **warlord** (once, after meeting, when **warlordDead**)
-  1. So the Warlord's dead, they're saying. Hm.
-  2. I sat out in the wind off the moor this morning. Got halfway through my breakfast before I thought to fetch my coat.
+  1. Hm. They're saying the Warlord's dead.
+  2. It is warmer. I went out for wood this morning without my coat, and I was halfway back before I noticed.
 - **ansel** (once, after meeting, when **anselRoused**)
-  1. Ansel's come down off his wall. First time in years I've seen that stretch of rampart bare.
-  2. I used to give him a wave when I got the fire going. Did it this morning out of habit.
+  1. Ansel's left his wall. I looked up this morning and there was nobody there.
+  2. I'd got used to waving at him. I hope he knows what he's about.
 - **lid** (once, after **bede.web**, when **weaverDead**)
-  1. Aye. I helped get the lid on the well. You could see our piece shining right through the cracks.
-  2. First night in weeks the taken passed the houses by. We all slept. I didn't think to ask who lived below.
+  1. Aye, I helped put the lid on that well. Our piece of the crown was down there, still shining. You could see it between the boards.
+  2. The taken went past our doors that night, and we were glad of it. Nobody asked about the folk living below. I didn't either.
 - **east** (once, after meeting, when **greyfallReached**)
-  1. You went east, and you came back on your own two feet.
-  2. Here, let me have those boots. I'll dry them slowly this time.
+  1. You've been to Greyfall and back. I didn't think I'd see you again.
+  2. Get those boots off and I'll dry them. I'll keep them well back from the coals this time.
 - **gone** (once, after meeting, when **anselAhead**)
-  1. I've been watching the moor road for Ansel. It's too dark to see now.
-  2. They always go east.
+  1. I keep looking up the moor road for Ansel. He's been gone a good while now.
+  2. He never came by to say he was off. They always go east.
+
+### By the square's fire (46, 57), once **embersGiven**
+
+All of the above but the first, and, if you lit the fire before meeting him:
+
+- **first**
+  1. Ahh, so it was you who lit the fire. I thought the lad had done it.
+  2. I'm Ferrow. I'm meant to be minding it. Three winters I've kept it in, and last night I fell asleep and let it go out.
+  3. You'll have some embers off it already. Press one on a cut and it stops the bleeding. When you run out, come back and sit down a while.
 
 ## Wren
 

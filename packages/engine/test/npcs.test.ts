@@ -107,6 +107,16 @@ describe("the questline", () => {
     expect(whereabouts(npc("penny"), flags("pennyFollows", "greyfallReached", "warlordDead"))?.talks[0]?.id).toBe("free");
   });
 
+  it("has Ferrow ask for help with a cold fire only, and keeps him by it once lit", () => {
+    const asked = nextTalk(ferrow, new Set(), flags());
+    const lit = nextTalk(ferrow, new Set(), flags("embersGiven"));
+    expect([asked.id, asked.lights]).toEqual(["first", true]);
+    expect([lit.id, lit.lights]).toEqual(["first", undefined]);
+    const fire = areaMap("harbour").fires[0]!;
+    const at = whereabouts(ferrow, flags("embersGiven"))!.at;
+    expect(Math.max(Math.abs(at.col - fire.col), Math.abs(at.row - fire.row))).toBe(3);
+  });
+
   it("asks for every flag a station names", () => {
     expect(whereabouts(npc("watchman"), flags("hornedKey"))?.area).toBe("harbour");
     expect(whereabouts(npc("watchman"), flags("watchmanOut"))?.area).toBe("barrowmoor");

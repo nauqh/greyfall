@@ -1357,7 +1357,7 @@ export class AtlasScene extends Phaser.Scene {
   private cinema = false;
   /** MET, read once an area is entered. */
   private met = new Set<string>();
-  private talk: { folk: Folk; lines: readonly string[]; key: string; sets?: WorldFlag; gives?: ItemName; throws?: ItemName; lights?: boolean; page: number; deeds?: readonly Deed[]; pick: number } | null = null;
+  private talk: { folk: Folk; lines: readonly string[]; key: string; sets?: WorldFlag; gives?: ItemName; throws?: ItemName; page: number; deeds?: readonly Deed[]; pick: number } | null = null;
   /** The flags as the area was entered: who stands where, and what they say, holds until the captain leaves and comes back. */
   private seen = new Set<WorldFlag>();
   private nearName: string | null = null;
@@ -2842,7 +2842,7 @@ export class AtlasScene extends Phaser.Scene {
   private eTargets(): ETarget[] {
     const at = this.hero!.at;
     const all: ETarget[] = [];
-    const folk = this.folk.filter((f) => f.near).sort((a, b) => tileDistance(a.at, at) - tileDistance(b.at, at))[0];
+    const folk = this.folk.filter((f) => f.near && !f.leading).sort((a, b) => tileDistance(a.at, at) - tileDistance(b.at, at))[0];
     if (folk && tileDistance(folk.at, at) <= 1) all.push({ folk });
     const fire = this.fireNear();
     if (fire) all.push({ fire });
@@ -5512,6 +5512,8 @@ export class AtlasScene extends Phaser.Scene {
   /** Ferrow's embers, off the Harbour's fire just lit: carried full, and the note on R set down beside it. */
   private giveEmbers(): void {
     this.flag("embersGiven");
+    // Known at once, not on the next entry: Ferrow, met after, never asks for a fire already lit.
+    this.seen.add("embersGiven");
     this.flasks = maxFlasks();
     this.hooks.onFlasks?.(this.flasks, maxFlasks());
     this.herald("Embers gained", 1500);
@@ -6160,14 +6162,18 @@ export class AtlasScene extends Phaser.Scene {
     this.folk.push({ npc: n, at: w.at, s, near: false, bubble: null, tag });
   }
 
-  /** One of the folk walks the captain to this area's cold bonfire, keeping beside them, has them light it and walks back. */
+  /** Heard out, they lead to the cold fire; cut short by a reload or a way out, they set off again when next met. */
+  private toLead(f: Folk): boolean {
+    return !this.flags.has("embersGiven") && !this.talk && f.npc.talks.some((t) => t.lights && this.heard.has(talkKey(f.npc, t)));
+  }
+
+  /** One of the folk walks the captain to this area's cold bonfire, has them light it and goes to where they stand from then on. */
   private guide(f: Folk): void {
     const fire = this.local!.fires.find((c) => this.unlit.has(this.fireKey(c)));
     const taken = (c: Cell): boolean => this.shut(c) || this.folk.some((o) => o !== f && o.at.col === c.col && o.at.row === c.row);
     const there = fire && findRoute(f.at, (c) => tileDistance(c, fire) === 1, taken);
     if (!fire || !there) return;
     const look = this.look(npcLook(f.npc));
-    const home = f.at;
     f.leading = true;
     const pose = (key: string): void => void (f.s.anims.currentAnim?.key !== `${key}_loop` && this.loop(f.s, key));
     const walk = (way: Cell[], done: () => void, wait: boolean): void => {
@@ -6176,8 +6182,9 @@ export class AtlasScene extends Phaser.Scene {
         pose(look.idle.key);
         return done();
       }
-      // Walking with the captain: a step ahead at most, waiting whenever they fall behind.
-      if (wait && tileDistance(f.at, this.hero!.at) > 2) {
+      // Walking with the captain: a step ahead at most, waiting whenever they fall behind, not when they run on.
+      const captain = this.hero!.at;
+      if (wait && tileDistance(f.at, captain) > 2 && tileDistance(captain, fire) > tileDistance(f.at, fire)) {
         pose(look.idle.key);
         this.time.delayedCall(300, () => walk(way, done, wait));
         return;
@@ -6213,14 +6220,16 @@ export class AtlasScene extends Phaser.Scene {
         callback: () => {
           if (this.unlit.has(this.fireKey(fire))) {
             if (this.time.now - told > 7000 && tileDistance(this.hero!.at, fire) <= 3) {
-              this.callOut(f, "Put your hand to it. It'll catch.");
+              this.callOut(f, "Go on, you light it. My hands are no good.");
               told = this.time.now;
             }
             return;
           }
           ask.remove();
-          this.callOut(f, "There. Now it's yours, and a few embers off it.");
-          this.time.delayedCall(2500, () => walk(findRoute(f.at, (c) => c.col === home.col && c.row === home.row, taken) ?? [], () => (f.leading = false), false));
+          this.callOut(f, "There we are. Take some embers with you.");
+          const w = whereabouts(f.npc, this.flags)!;
+          const post = mapCell(w.area, w.at);
+          this.time.delayedCall(2500, () => walk(findRoute(f.at, (c) => sameCell(c, post), taken) ?? [], () => (f.leading = false), false));
         },
       });
     }, true);
@@ -6413,7 +6422,7 @@ export class AtlasScene extends Phaser.Scene {
 
   private talkTo(f: Folk): void {
     const hero = this.hero!;
-    if (!this.free && tileDistance(f.at, hero.at) > TALK_RANGE) return;
+    if (f.leading || (!this.free && tileDistance(f.at, hero.at) > TALK_RANGE)) return;
     hero.way = [];
     f.bubble?.destroy();
     f.bubble = null;
@@ -6424,7 +6433,7 @@ export class AtlasScene extends Phaser.Scene {
     const done = chosenDeed(t, this.flags);
     this.talk = done
       ? { folk: f, lines: done.lines, key: talkKey(f.npc, t), page: 0, pick: 0 }
-      : { folk: f, lines: t.lines, key: talkKey(f.npc, t), sets: t.sets, gives: t.gives, throws: t.throws, lights: t.lights, page: 0, deeds: t.deeds, pick: 0 };
+      : { folk: f, lines: t.lines, key: talkKey(f.npc, t), sets: t.sets, gives: t.gives, throws: t.throws, page: 0, deeds: t.deeds, pick: 0 };
     this.say();
   }
 
@@ -6465,7 +6474,7 @@ export class AtlasScene extends Phaser.Scene {
     play(CONFIRM);
     this.flag(deed.sets);
     if (first && t.gives) this.gain(t.gives);
-    Object.assign(t, { lines: deed.lines, page: 0, deeds: undefined, sets: undefined, gives: undefined, throws: undefined, lights: undefined });
+    Object.assign(t, { lines: deed.lines, page: 0, deeds: undefined, sets: undefined, gives: undefined, throws: undefined });
     this.say();
   }
 
@@ -6494,7 +6503,6 @@ export class AtlasScene extends Phaser.Scene {
       if (thrown) this.throwDown(t.folk, thrown);
       this.talk = null;
       this.say();
-      if (first && t.lights) return this.guide(t.folk);
       // Talked out, a merchant's menu comes back, as in the Souls games; not over a good just thrown, to be gone for.
       if (!thrown && (this.walker(t.folk.npc) || t.folk.npc.shop) && this.folk.includes(t.folk)) this.openMenu(t.folk);
       return;
@@ -6509,6 +6517,10 @@ export class AtlasScene extends Phaser.Scene {
       if (f.leading) continue;
       const d = tileDistance(f.at, hero.at);
       if (d <= TALK_RANGE && !hero.dead) {
+        if (this.toLead(f)) {
+          this.guide(f);
+          if (f.leading) continue;
+        }
         if (!f.near && this.talk?.folk !== f) this.callOut(f, this.greetOf(f.npc));
         f.near = true;
         f.s.setFlipX(hero.s.x < f.s.x);

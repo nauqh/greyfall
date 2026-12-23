@@ -625,7 +625,7 @@ The full lines and stations are in [docs/world/](docs/world/README.md), each lan
 | Sergeant Corwin | the Barrow King dead | Kingsrest, Barrow Field, digging out his forty | Watchman heard out: finds the fortieth and gives the Forty's Banner. Otherwise: stops at thirty-nine |
 | The Moor Watchman | his remark on the open Moor Gate | Kingsrest, Gibbet Hill, watching the lights | Lies dead in Barrow Field once the King is dead, the fortieth of Corwin's spears |
 | Wren | the Ember Key | Emberwood, at Smoke Bluff's foot | Stays, shooting; remarks on Penny gone |
-| Old Ferrow | | | Stays; walks you to the cold fire, and remarks on the folk's news |
+| Old Ferrow | the Harbour's fire lit | Lanternport, beside the fire | Walks you to the cold fire and stays by it, and remarks on the folk's news |
 | Brenna, Mags, Jory, Nim | | | Merchants: one talk each, never move; their stock is what the questlines turn up |
 | Hale | | | Stays at his post in the Burg |
 

@@ -68,7 +68,7 @@ After Dark Souls, the wanderer never speaks. After The Witcher, a few talks end 
 | Wren | the Ember Key | Emberwood, at Smoke Bluff's foot | Stays, shooting; remarks on Penny gone |
 | Dunn of the Gate Watch | the Ember Gate opened from the wood | Emberwood, the Palisade, at the gate | Finds the steward's note, and stands the gate he barred on him |
 | Brother Fenn | | | Stays in Old Pines; points the way to the Drawn Plank and the East Bridge |
-| Old Ferrow | | | Stays; walks you to the cold fire, and remarks on the folk's news; tells of the Grey Gate once Bede has spoken |
+| Old Ferrow | the Harbour's fire lit | Lanternport, beside the fire | Walks you to the cold fire and stays by it, and remarks on the folk's news; tells of the Grey Gate once Bede has spoken |
 | Bede the Sexton | | | Stays by the Keep's fire; names the crown's pieces, and remarks on each one taken |
 | Brenna, Mags, Jory, Nim | | | Merchants: one talk each, never move; their stock is what the questlines turn up |
 | Hale | | | Stays at his post in the Burg |

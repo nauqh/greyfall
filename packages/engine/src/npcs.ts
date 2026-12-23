@@ -186,6 +186,118 @@ const wrenPenny: Talk = {
   ],
 };
 
+// Said on the pier until the fire is lit, and beside it from then on.
+const ferrowTalks: readonly Talk[] = [
+  {
+    id: "shore",
+    lines: [
+      "The last Tidewashed we had sat here drying his boots. He put them too near the coals, and in the morning he couldn't get them on.",
+      "So he went east in his stocking feet. I told him to wait a day. They always go east.",
+    ],
+  },
+  {
+    id: "bull",
+    when: "bullWon",
+    lines: [
+      "Ahh, so you met the troll in the Ring.",
+      "Well, he can't follow you here. That boat only comes the one way.",
+    ],
+  },
+  {
+    id: "goal",
+    when: "crownTold",
+    lines: [
+      "Old Bede's sent you after the crown, has he? You'll want the Grey Gate. It's east, past the moor.",
+      "There are two locks on it. Kingsrest put one key in the barrows with their king. We threw the other down the Old Well.",
+      "They say it's caught in the Weaver's web. I've not been down to look, and I don't know anybody who has.",
+    ],
+  },
+  {
+    id: "castle",
+    lines: [
+      "The Keep's barred. The steward did it the night the Burg went grey, and then he ran for the wood with the Ember Key on his belt.",
+      "A bull got him, from what I heard. If you want that key, I'd start with the bull.",
+    ],
+  },
+  {
+    id: "well",
+    lines: [
+      "Don't drink from the Old Well. I did all my life, and now it's so cold it makes my teeth ache.",
+      "That's the Grey getting in. If you're thirsty, knock at a door. Somebody will have rainwater.",
+    ],
+  },
+  {
+    id: "roads",
+    lines: [
+      "You can get back here from most places, by the gates or the well or the lift. Sit down when you do. You'll want more embers.",
+      "I've not been past the gate myself in two winters. There's a lad who helps with the fire, but he will put wet wood on it.",
+    ],
+  },
+  {
+    id: "rest",
+    lines: [
+      "Sit down if you like. The stool's dry.",
+    ],
+  },
+  {
+    id: "died",
+    when: "died",
+    lines: [
+      "Easy, you're by the fire. You've been lying there since last night.",
+      "I put a hand on you before dawn and you were stone cold. I went to find a blanket to cover you with, and when I came back you were breathing.",
+    ],
+  },
+  {
+    id: "key",
+    when: "trollKey",
+    lines: [
+      "Ahh, that's the Ember Key you've got. I can feel it from here.",
+      "Keep it away from the kindling, will you? I've had trouble enough with this fire.",
+    ],
+  },
+  {
+    id: "warlord",
+    when: "warlordDead",
+    lines: [
+      "Hm. They're saying the Warlord's dead.",
+      "It is warmer. I went out for wood this morning without my coat, and I was halfway back before I noticed.",
+    ],
+  },
+  {
+    id: "ansel",
+    when: "anselRoused",
+    lines: [
+      "Ansel's left his wall. I looked up this morning and there was nobody there.",
+      "I'd got used to waving at him. I hope he knows what he's about.",
+    ],
+  },
+  {
+    id: "lid",
+    when: "weaverDead",
+    afterTalk: "bede.web",
+    lines: [
+      "Aye, I helped put the lid on that well. Our piece of the crown was down there, still shining. You could see it between the boards.",
+      "The taken went past our doors that night, and we were glad of it. Nobody asked about the folk living below. I didn't either.",
+    ],
+  },
+  {
+    id: "east",
+    when: "greyfallReached",
+    lines: [
+      "You've been to Greyfall and back. I didn't think I'd see you again.",
+      "Get those boots off and I'll dry them. I'll keep them well back from the coals this time.",
+    ],
+  },
+  {
+    id: "gone",
+    when: "anselAhead",
+    lines: [
+      "I keep looking up the moor road for Ansel. He's been gone a good while now.",
+      "He never came by to say he was off. They always go east.",
+    ],
+  },
+];
+
 export const NPCS: readonly Npc[] = [
   {
     id: "ferrow",
@@ -200,88 +312,30 @@ export const NPCS: readonly Npc[] = [
       {
         id: "first",
         lines: [
-          "Ahh, come up by the fire. You're leaving a trail of seawater all the way up the pier. Tidewashed, eh?",
-          "Ferrow. I keep the fire here. Three winters I've sat up with it. Last night I put my feet up on the stool.",
-          "Well, come and help me light it again. I'll give you a few embers to carry. Burn one to stop the bleeding.",
+          "Ahh, another one off the beach. You're soaked through. Tidewashed, are you?",
+          "I'm Ferrow. I've minded the fire here three winters, and last night I fell asleep and let it go out.",
+          "Give me a hand lighting it, will you? My fingers are no good in the cold. You can have some embers off it. Press one on a cut and it stops the bleeding.",
         ],
         lights: true,
       },
+      ...ferrowTalks,
+    ],
+    later: [
       {
-        id: "shore",
-        lines: [
-          "The last Tidewashed sat here all night drying his boots. By morning they were stiff as boards.",
-          "He went east in his stocking feet. They always go east.",
-          "Leave yours here if you like. I'll keep them well back from the coals.",
+        when: ["embersGiven"],
+        area: "harbour",
+        at: { col: 46, row: 57 },
+        talks: [
+          {
+            id: "first",
+            lines: [
+              "Ahh, so it was you who lit the fire. I thought the lad had done it.",
+              "I'm Ferrow. I'm meant to be minding it. Three winters I've kept it in, and last night I fell asleep and let it go out.",
+              "You'll have some embers off it already. Press one on a cut and it stops the bleeding. When you run out, come back and sit down a while.",
+            ],
+          },
+          ...ferrowTalks,
         ],
-      },
-      {
-        id: "bull",
-        when: "bullWon",
-        lines: [
-          "Ahh, the troll in the Ring got you, did he?",
-          "You're well out of it. That boat only comes the one way.",
-          "You can stop watching for it now.",
-        ],
-      },
-      {
-        id: "goal",
-        when: "crownTold",
-        lines: [
-          "Old Bede's got you fetching his crown, has he? The Grey Gate's east, past the moor.",
-          "You'll need both keys. Kingsrest buried one with their king under the barrows.",
-          "We threw ours down the Old Well. They say it caught in the Weaver's web.",
-        ],
-      },
-      {
-        id: "castle",
-        lines: [
-          "When the Burg went grey, the steward barred the Keep and ran for the wood. He took the Ember Key with him.",
-          "They say a bull ate him, belt and all. I'd look there for the key.",
-        ],
-      },
-      {
-        id: "well",
-        lines: ["If you're thirsty, don't draw from the Old Well.", "I used to drink from it myself. The water's cold enough to hurt your teeth now. That's the Grey."],
-      },
-      {
-        id: "roads",
-        lines: ["Go by the gates, the well or the lift and you'll come back here sooner or later.", "I got as far as the gate myself one morning. Came back to show the lad how to bank the fire. That was two winters ago."],
-      },
-      { id: "rest", lines: ["Take the stool. I've kept it dry for you."] },
-      {
-        id: "died",
-        when: "died",
-        lines: ["Easy now. You're back at the fire.", "I laid a hand on you before dawn and you were stone cold. Took till morning for the fire to bring you round."],
-      },
-      {
-        id: "key",
-        when: "trollKey",
-        lines: ["Ahh, I can feel the heat off that key from here.", "Set it down a bit, will you? Away from the kindling."],
-      },
-      {
-        id: "warlord",
-        when: "warlordDead",
-        lines: ["So the Warlord's dead, they're saying. Hm.", "I sat out in the wind off the moor this morning. Got halfway through my breakfast before I thought to fetch my coat."],
-      },
-      {
-        id: "ansel",
-        when: "anselRoused",
-        lines: ["Ansel's come down off his wall. First time in years I've seen that stretch of rampart bare.", "I used to give him a wave when I got the fire going. Did it this morning out of habit."],
-      },
-      {
-        id: "lid",
-        when: "weaverDead",
-        afterTalk: "bede.web",
-        lines: [
-          "Aye. I helped get the lid on the well. You could see our piece shining right through the cracks.",
-          "First night in weeks the taken passed the houses by. We all slept. I didn't think to ask who lived below.",
-        ],
-      },
-      { id: "east", when: "greyfallReached", lines: ["You went east, and you came back on your own two feet.", "Here, let me have those boots. I'll dry them slowly this time."] },
-      {
-        id: "gone",
-        when: "anselAhead",
-        lines: ["I've been watching the moor road for Ansel. It's too dark to see now.", "They always go east."],
       },
     ],
   },
