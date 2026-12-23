@@ -25,6 +25,7 @@ const SOURCES = [
   "game/terrain.ts",
   "game/ui.ts",
   "app/page.tsx",
+  "app/atlas/ProloguePlate.tsx",
 ];
 
 const die = (msg) => {

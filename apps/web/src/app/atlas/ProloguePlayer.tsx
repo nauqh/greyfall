@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { PROLOGUE } from "@greyfall/engine";
 
 import { packUrl } from "../../game/art";
+import { PLATES, ProloguePlate } from "./ProloguePlate";
+import { Tide } from "./Tide";
 import "./prologue.css";
 
 const HOLD_KEYS = [" ", "Enter", "Escape"];
@@ -27,10 +29,11 @@ const inked = (p: string) =>
 /** Pieces of surf along the page's foot, enough to span the widest screen at 128px each. */
 const SURF = Array.from({ length: 24 }, (_, i) => i);
 
-/** The opening cutscene, after Dark Souls 1: narration on paper, then the title, then the game. */
+/** The opening cutscene, after Dark Souls 1: narration on a sheet over a picture for each screen, then the tide over it, the title come up in the water,
+ *  and the water drained away onto the game. */
 /** `wait`: held on bare paper, deaf to keys, while the creation screen still fades out over it. `ready`: the game
- *  behind has drawn; a prologue skipped sooner holds its last page till then, so the sea never washes it off onto the
- *  game's loading clouds. */
+ *  behind has drawn; a prologue skipped sooner holds under the water till then, so it never drains onto the game's
+ *  loading clouds. */
 /** `story`: the epilogue plays on the same paper. */
 export function Prologue({ story = PROLOGUE, wait = false, ready = true, onReveal, onDone }: { story?: { screens: readonly (readonly string[])[]; title: string; subtitle?: string }; wait?: boolean; ready?: boolean; onReveal: () => void; onDone: () => void }) {
   const { screens, title, subtitle } = story;
@@ -40,6 +43,8 @@ export function Prologue({ story = PROLOGUE, wait = false, ready = true, onRevea
   /** How many of the screen's paragraphs are up; the screen fades out once all are, and have been read. */
   const [shown, setShown] = useState(0);
   const [leaving, setLeaving] = useState(false);
+  /** The tide is over the whole screen, and the paper under it gone. */
+  const [covered, setCovered] = useState(false);
   const downAt = useRef(0);
   const screen = screens[b];
   const opening = story === PROLOGUE;
@@ -70,8 +75,8 @@ export function Prologue({ story = PROLOGUE, wait = false, ready = true, onRevea
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [b, shown, leaving, end, wait]);
 
-  // The paper starts to lift: the game behind it begins its opening shot.
-  const washed = end && ready;
+  // The paper starts to lift, or the water to drain: the game behind it begins its opening shot.
+  const washed = end && ready && (covered || !opening);
   useEffect(() => {
     if (washed) onReveal();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -105,27 +110,42 @@ export function Prologue({ story = PROLOGUE, wait = false, ready = true, onRevea
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [b, shown, end, wait]);
 
+  const page = Math.min(b, screens.length - 1);
+  const words = screen && (
+    <div key={b} className={`prologueText${leaving ? " prologueLeaving" : ""}`} aria-live="polite">
+      {/* All laid out from the start, so the screen does not shift as each comes up. */}
+      {screen.map((p, i) => (
+        <p key={i} className={i < shown ? undefined : "prologueHidden"}>
+          {inked(p)}
+        </p>
+      ))}
+    </div>
+  );
+
   return (
     <div
-      className={`prologue ${opening ? "prologueOpening" : "prologueStory"}${washed ? " prologueEnd" : ""}`}
+      className={`prologue ${opening ? "prologueOpening" : `prologueStory${washed ? " prologueEnd" : ""}`}${covered ? " prologueUnder" : ""}`}
       role="dialog"
       aria-label={opening ? "Prologue" : "Epilogue"}
       onClick={next}
-      onAnimationEnd={(e) => e.target === e.currentTarget && e.animationName !== "prologueIn" && washed && onDone()}
+      onAnimationEnd={(e) => e.target === e.currentTarget && washed && onDone()}
     >
-      {screen ? (
-        <div key={b} className={`prologueText${leaving ? " prologueLeaving" : ""}`} aria-live="polite">
-          {/* All laid out from the start, so the screen does not shift as each comes up. */}
-          {screen.map((p, i) => (
-            <p key={i} className={i < shown ? undefined : "prologueHidden"}>
-              {inked(p)}
-            </p>
-          ))}
-        </div>
-      ) : (
-        <div className="prologueTitle" onAnimationEnd={(e) => e.target === e.currentTarget && setEnd(true)}>
-          <h1>{title}</h1>
-          {subtitle && <p>{subtitle}</p>}
+      {opening && !covered && (
+        <>
+          {/* The one before stays under the one coming up; the one after is there to fetch its art. */}
+          {PLATES.map((p, i) => Math.abs(i - page) <= 1 && <ProloguePlate key={i} plate={p} live={i === page} />)}
+          <div className={`prologueSheet${screen ? "" : " prologueLeaving"}`}>{words}</div>
+        </>
+      )}
+      {!opening && words}
+      {opening && (end || !screen) && <Tide out={washed} onCovered={() => setCovered(true)} onGone={onDone} />}
+      {!screen && (
+        // Its fade is on a wrapper, so a title cut short never jumps to full before it goes.
+        <div className={opening && washed ? "prologueSink" : undefined}>
+          <div className="prologueTitle" onAnimationEnd={(e) => e.target === e.currentTarget && setEnd(true)}>
+            <h1>{title}</h1>
+            {subtitle && <p>{subtitle}</p>}
+          </div>
         </div>
       )}
       {!opening && (

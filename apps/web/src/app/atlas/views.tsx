@@ -193,7 +193,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
     setPicking(now.current.prologue || new URLSearchParams(window.location.search).has("create"));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  // The theme, under the prologue only: it fades out with the cutscene's black, as the Landing comes up.
+  // The theme, under the prologue only: it fades out as the tide drains and the Landing comes up.
   const theme = useRef<(() => void) | null>(null);
   useEffect(() => {
     // Not till the creation screen is gone: then up out of silence, as the first words come.
@@ -387,7 +387,8 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
       window.location.assign("/atlas/landing");
     }
   };
-  // The title gone, the black lifts close on the captain and the camera eases back; the name comes up as it settles.
+  // The title gone, the tide drains off the captain, the camera eases back, and the name comes up as it
+  // settles.
   const revealLanding = (): void => {
     try {
       journeyStorage().setItem("greyfall.prologue", "1");
@@ -403,7 +404,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
     if (!a) return landed();
     setIntro(true);
     a.pause(false);
-    a.intro(2200, 3400, landed);
+    a.intro(2700, 3200, landed);
   };
   const closeAtlas = (): void => {
     api.current?.pause(false);

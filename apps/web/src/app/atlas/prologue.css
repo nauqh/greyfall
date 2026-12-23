@@ -1,5 +1,6 @@
 /* The opening cutscene, after Dark Souls 1: brief paragraphs of narration, then the title. Told on the pack's
-   paper in brown ink, as the menu and creation are, not on black. */
+   paper in brown ink, as the menu and creation are, not on black: the opening's a sheet over a picture for each
+   screen (ProloguePlate.tsx), the epilogue's the bare page. */
 .prologue {
 	--ink: var(--brown);
 	--accent: var(--rust);
@@ -18,24 +19,107 @@
 	animation: prologueOut 1600ms ease-in both;
 }
 
-/* Let the title linger as the cave comes into view behind it. */
-.prologueOpening:has(.prologueTitle)::before {
-	content: "";
+/* The tide (Tide.tsx) comes up over the page and its last words; the title comes up in it, holds, and is gone before
+   the water drains past the hero behind it. */
+.prologueTide,
+.prologueTide canvas {
 	position: absolute;
 	inset: 0;
-	background: #101c27;
-	animation: prologueIn 800ms ease-in-out both;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+	image-rendering: pixelated;
+}
+
+.prologueUnder {
+	background: none;
+}
+
+.prologuePlate {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	visibility: hidden;
+	image-rendering: pixelated;
+}
+
+/* The one before keeps its last frame till the next is up over it. */
+.prologuePlate.live,
+.prologuePlate:has(~ .prologuePlate.live) {
+	visibility: visible;
+}
+
+.prologuePlate.live {
+	animation: prologueIn 1400ms ease-in-out both;
+}
+
+/* The pack's scroll, its 128px corners drawn over the padding as creation's is (creation.css .crSheet). As tall as the
+   longest screen needs, so it never moves from one to the next. */
+.prologueSheet {
+	--size: clamp(17px, min(2.1vw, 3.1vh), 36px);
+	position: relative;
+	align-self: start;
+	display: grid;
+	align-items: center;
+	box-sizing: border-box;
+	width: min(var(--size) * 30 + 160px, 100vw);
+	min-height: calc(var(--size) * 13.2 + 160px);
+	margin-top: max(-24px, 5vh - 60px);
+	padding: 78px 82px 86px 74px;
+	border-image: url("/tiny-swords/ui/banner.png") 128 fill / 128px round;
+	image-rendering: pixelated;
+	pointer-events: none;
+	animation: prologueIn 900ms ease-out both;
+}
+
+.prologueSheet.prologueLeaving {
+	animation: prologueOut 700ms ease-in both;
+}
+
+.prologueSheet .prologueText {
+	position: static;
+	padding: 0;
+}
+
+.prologueSheet .prologueText p {
+	width: auto;
+	font-size: var(--size);
+	line-height: 1.5;
 }
 
 .prologueOpening .prologueTitle {
-	--ink: #f6efdc;
-	--accent: #efbd77;
+	--ink: #fff4d2; /* own colour: lamplight on deep water */
+	--accent: #ffc45e; /* own colour: warm gold on deep water */
+	--edge: #07131c; /* own colour: the water, darker, round the letters */
 	color: var(--ink);
-	animation: prologueIn 2400ms 700ms ease-out both;
+	animation: prologueSurface 5600ms ease-out both;
 }
 
-.prologueOpening.prologueEnd {
-	animation: prologueOut 1600ms ease-in-out both;
+.prologueOpening .prologueTitle h1 {
+	font-size: clamp(48px, 12vw, 220px);
+	letter-spacing: 0.08em;
+	/* The last letter's spacing would push the word off centre. */
+	margin-right: -0.08em;
+	-webkit-text-stroke: 0.07em var(--edge);
+	paint-order: stroke fill;
+	text-shadow: 0 0.04em 0 var(--edge), 0 0 0.5em rgb(255 176 72 / 0.45);
+}
+
+.prologueOpening .prologueTitle p {
+	margin-top: 0.3em;
+	font-size: clamp(20px, 3.2vw, 56px);
+	-webkit-text-stroke: 0.16em var(--edge);
+	paint-order: stroke fill;
+}
+
+.prologueSink {
+	animation: prologueOut 650ms ease-in both;
+}
+
+@keyframes prologueSurface {
+	0%, 24% { opacity: 0; translate: 0 var(--from, 18px); }
+	46%, 100% { opacity: 1; translate: 0 0; }
 }
 
 /* The epilogue washes up off the shore, the surf along its foot. */
@@ -77,6 +161,10 @@
 @media (prefers-reduced-motion: reduce) {
 	.prologueStory.prologueEnd {
 		animation: prologueOut 900ms ease-in both;
+	}
+
+	.prologueOpening .prologueTitle {
+		--from: 0;
 	}
 }
 

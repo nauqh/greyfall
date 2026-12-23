@@ -146,6 +146,26 @@ export function loop(src: string, volume = 1, fadeMs = 500, riseMs = 0): () => v
   };
 }
 
+/** One wave: noise that opens up to its height and draws back, over `ms` and a tail. Made here, there being no file of water. */
+export function swell(ms: number, volume = 0.22): void {
+  // No context yet means nothing has sounded, so the page is still untouched and silent.
+  if (!ctx || ctx.state !== "running") return;
+  const [t, s] = [ctx.currentTime, ms / 1000];
+  const noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+  const data = noise.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  const from = new AudioBufferSourceNode(ctx, { buffer: noise, loop: true });
+  const tone = new BiquadFilterNode(ctx, { type: "lowpass", frequency: 180, Q: 0.4 });
+  tone.frequency.exponentialRampToValueAtTime(1500, t + s * 0.6);
+  tone.frequency.exponentialRampToValueAtTime(220, t + s * 1.5);
+  const loud = new GainNode(ctx, { gain: 0.0001 });
+  loud.gain.exponentialRampToValueAtTime(volume * busGain("sfx") + 0.0001, t + s * 0.6);
+  loud.gain.exponentialRampToValueAtTime(0.0001, t + s * 1.5);
+  from.connect(tone).connect(loud).connect(ctx.destination);
+  from.start(t);
+  from.stop(t + s * 1.5);
+}
+
 /** Marks a press, so a menu row it moves to does not tick over the click. */
 export function press(): void {
   pressed = performance.now();
