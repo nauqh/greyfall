@@ -2821,8 +2821,40 @@ textarea {
 	color: #f3ecd8;
 	text-shadow: 0 1px 0 #0b0c0f, 0 0 6px #0b0c0f, 0 0 2px #0b0c0f;
 	pointer-events: none;
-	/* The delay lets the moment that earned it land, and keeps a breath between notices told in turn. */
-	animation: questNotice 6400ms linear 700ms both;
+	/* Its parts come in one after another below; this holds them, then lets the whole go. */
+	animation: questNotice 9000ms ease-in-out both;
+}
+
+/* With no task to strike there is less to read. */
+.questNotice:not(:has(s)) {
+	animation-duration: 7200ms;
+}
+
+/* The first delay lets the moment that earned it land, and keeps a breath between notices told in turn. */
+.questNotice > * {
+	animation: questNoticePart 1000ms cubic-bezier(0.22, 1, 0.36, 1) 800ms both;
+}
+
+.questNotice > b {
+	animation-delay: 1150ms;
+}
+
+.questNotice > span {
+	animation-delay: 1600ms;
+}
+
+/* A line drawn through the words, across each row of them in turn. */
+.questNotice s,
+.compassQuest s {
+	text-decoration: none;
+	background: linear-gradient(currentColor 0 0) 0 55% / 100% 1.5px no-repeat;
+	animation: taskStruck 900ms ease-in-out 2700ms backwards;
+}
+
+@keyframes taskStruck {
+	from {
+		background-size: 0 1.5px;
+	}
 }
 
 /* The quest's land, hung beside its name as on the quest log's rows. */
@@ -2857,33 +2889,36 @@ textarea {
 	grid-column: 2;
 	font: 700 16px/1.35 var(--book), serif;
 	color: rgb(255 255 255 / 0.8);
-	text-decoration: line-through rgb(255 255 255 / 0.5);
 }
 
 @keyframes questNotice {
-	0% {
-		opacity: 0;
-		translate: -24px 0;
-		animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-	}
-	15% {
+	0%,
+	84% {
 		opacity: 1;
 		translate: 0 0;
-	}
-	80% {
-		opacity: 1;
-		translate: 0 0;
-		animation-timing-function: ease-in;
 	}
 	100% {
 		opacity: 0;
-		translate: 0 -10px;
+		translate: 0 -8px;
+	}
+}
+
+@keyframes questNoticePart {
+	from {
+		opacity: 0;
+		translate: -16px 0;
 	}
 }
 
 @media (prefers-reduced-motion: reduce) {
 	.questNotice {
 		animation-name: taskNoticeStill;
+	}
+
+	.questNotice > *,
+	.questNotice s,
+	.compassQuest s {
+		animation: none;
 	}
 }
 
@@ -2900,11 +2935,14 @@ textarea {
 .compassQuest li.done {
 	max-height: 3em;
 	overflow: hidden;
-	text-decoration: line-through;
-	animation: taskCrossed 2.8s ease-in-out forwards;
+	animation: taskCrossed 5s ease-in-out forwards;
 }
 
-/* A task just done: held struck through long enough to read, faded, then folded away so the next slides up, not jumps. */
+.compassQuest s {
+	animation-delay: 500ms;
+}
+
+/* A task just done: struck through, held long enough to read, faded, then folded away so the next slides up, not jumps. */
 @keyframes taskCrossed {
 	55% {
 		opacity: 1;
@@ -2922,12 +2960,12 @@ textarea {
 
 /* The next task waits for the last one to be struck before it comes in. */
 .compassQuest li.done ~ li.now {
-	animation: taskShown 600ms cubic-bezier(0.22, 1, 0.36, 1) 900ms both;
+	animation: taskShown 1000ms cubic-bezier(0.22, 1, 0.36, 1) 2000ms both;
 }
 
 /* A quest newly tracked eases in rather than swapping under the needle. */
 .compassQuest {
-	animation: taskShown 500ms ease-out both;
+	animation: taskShown 900ms ease-out 400ms both;
 }
 
 @keyframes taskShown {

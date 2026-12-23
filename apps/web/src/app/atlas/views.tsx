@@ -706,7 +706,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
               <LandBanner land={note.land} />
               <small>{note.head}</small>
               <b>{note.title}</b>
-              {note.task && <span>{note.task}</span>}
+              {note.task && <span><s>{note.task}</s></span>}
             </div>
           )}
           {vitals && (
@@ -776,9 +776,9 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
                   <b>{tracked.quest.title}</b>
                   <ul>
                     {tracked.quest.tasks.map((s, i) => (crossed?.quest === tracked.quest.id && crossed.task === i) || i === on ? (
-                      <li key={s.text} className={i === on ? "now" : "done"} onAnimationEnd={i === on ? undefined : () => setCrossed(null)}>
+                      <li key={s.text} className={i === on ? "now" : "done"} onAnimationEnd={i === on ? undefined : (e) => e.target === e.currentTarget && setCrossed(null)}>
                         <StatIcon stat={s.icon ?? "walk"} />
-                        <span>{s.text}</span>
+                        <span>{i === on ? s.text : <s>{s.text}</s>}</span>
                       </li>
                     ) : null)}
                   </ul>
