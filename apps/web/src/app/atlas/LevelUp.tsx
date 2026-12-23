@@ -75,7 +75,7 @@ export function LevelUp({
   const left = view.points - adding;
   const then = view.with(after);
   const cursor = useCursor(pick);
-  const standing: { label: string; icon: Stat; value: number | string }[] = [{ label: "Embers", icon: "flasks", value: view.kit.flasks }];
+  const standing: { label: string; icon: Stat; value: number | string }[] = [{ label: "Embers", icon: "heal", value: view.kit.flasks }];
   return (
     <SidePanel
       name="Level up"

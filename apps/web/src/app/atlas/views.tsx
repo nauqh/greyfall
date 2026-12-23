@@ -11,7 +11,6 @@ import { Veil, useVeilExit } from "../../game/Veil";
 import { foldDone } from "../Fold";
 import { sackItem } from "../../game/goods";
 import { AVATARS, packUrl } from "../../game/art";
-import { ItemIcon } from "./ItemIcon";
 import { GameCanvas } from "../../game/GameCanvas";
 import { usePad } from "../../game/pad";
 import { Board } from "./Board";
@@ -671,7 +670,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
         <div className={intro ? "worldHud worldHudIntro" : arrive ? "worldHud worldHudArrive" : "worldHud"} hidden={!hud || drawer || !!firePanel || !!shopPanel || !!boardPanel || !!mapPanel}>
           {vitals && (
             // After Dark Souls 1: health over stamina, the health bar as long as the captain's health is deep, a paler trail
-            // lingering where a blow took it; under them the embers, a flame each, dark once burned.
+            // lingering where a blow took it; under them the embers, dark once spent.
             <div className={vitals.hp <= vitals.max / 4 ? "vitals low" : "vitals"} aria-label={`Health ${vitals.hp} of ${vitals.max}, stamina ${vitals.stamina}, ${flasks?.n ?? 0} embers`}>
               <img className="hudFace" src={faceUrl("warrior")} alt="" />
               <span className="vitalBars">
@@ -681,13 +680,13 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
                   <span className="embers" title="Embers">
                     {Math.max(flasks.n, flasks.most) > 8 ? (
                       <>
-                        <ItemIcon icon={EMBER} size={32} />
+                        <StatIcon stat="heal" />
                         {flasks.n}
                       </>
                     ) : (
                       Array.from({ length: Math.max(flasks.n, flasks.most) }, (_, i) => (
                         <span key={i} className={i < flasks.n ? undefined : "spent"}>
-                          <ItemIcon icon={EMBER} size={32} />
+                          <StatIcon stat="heal" />
                         </span>
                       ))
                     )}
@@ -876,9 +875,6 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
 }
 
 const idle = (): void => {};
-
-/** The icon sheet's little fire. */
-const EMBER = { x: 64, y: 128 };
 
 /** The pack's blue portraits, by number; `PORTRAIT` in autoPlan has them too, but brings Phaser, which no server can load. */
 const FACE = { warrior: 1, lancer: 2, archer: 3, monk: 4 } as const;

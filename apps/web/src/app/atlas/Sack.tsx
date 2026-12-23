@@ -22,7 +22,7 @@ export const typing = (t: EventTarget | null): boolean =>
 const ICON: Record<SackView["stats"][number]["key"], Stat> = {
   hp: "hp",
   attack: "attack",
-  flasks: "flasks",
+  flasks: "heal",
   flask: "heal",
   block: "stamina",
   greed: "gold",

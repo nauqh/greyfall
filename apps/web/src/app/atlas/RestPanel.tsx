@@ -32,7 +32,7 @@ export function RestPanel({
     { label: "Health", icon: "hp", value: view.kit.hp },
     { label: "Attack", icon: "attack", value: view.kit.attack },
     { label: "Stamina", icon: "stamina", value: view.kit.stamina },
-    { label: "Embers", icon: "flasks", value: flasks },
+    { label: "Embers", icon: "heal", value: flasks },
     { label: "Gold", icon: "gold", value: view.gold, gold: true },
   ];
   return (

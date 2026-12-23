@@ -2154,8 +2154,13 @@ textarea {
 	paint-order: stroke fill;
 }
 
-.embers > span {
-	margin-right: -6px;
+.embers .statIcon {
+	display: block;
+	margin-right: 4px;
+	stroke: var(--cream);
+	stroke-width: 32px;
+	paint-order: stroke fill;
+	filter: drop-shadow(0 2px 0 var(--outline));
 }
 
 /* A burned ember: the fire gone out of it, its place kept. */
