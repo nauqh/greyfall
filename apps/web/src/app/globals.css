@@ -2215,10 +2215,8 @@ textarea {
 	bottom: 32px;
 	display: flex;
 	align-items: center;
-	gap: 10px;
-	min-width: 120px;
-	justify-content: space-between;
-	padding: 9px 16px 9px 12px;
+	gap: 8px;
+	padding: 6px 14px 6px 9px;
 	isolation: isolate;
 }
 
@@ -2228,18 +2226,19 @@ textarea {
 	inset: 3px;
 	z-index: -1;
 	border: 2px solid #161c2e;
-	background: linear-gradient(#383032 30%, #5b4848 0);
+	background: var(--brown);
 }
 
 .purse img {
-	width: 24px;
-	height: 24px;
+	width: 28px;
+	height: 28px;
+	image-rendering: pixelated;
 }
 
 .purse b {
-	font: 700 20px var(--display), serif;
-	color: #e9e2cf;
-	text-shadow: 0 1px 2px #000;
+	font: 800 20px/1 var(--display), serif;
+	font-variant-numeric: tabular-nums;
+	color: var(--onPicked);
 }
 
 

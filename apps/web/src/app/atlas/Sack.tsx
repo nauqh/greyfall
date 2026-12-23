@@ -23,7 +23,7 @@ const ICON: Record<SackView["stats"][number]["key"], Stat> = {
   hp: "hp",
   attack: "attack",
   flasks: "flasks",
-  flask: "flasks",
+  flask: "heal",
   block: "stamina",
   greed: "gold",
   stamina: "stamina",

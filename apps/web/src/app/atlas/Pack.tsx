@@ -99,7 +99,7 @@ export function Pack({ sack, gold, area, tracked, quests, game, esc, onOpen, onT
               <div className="packTabs" role="tablist" aria-label="Menu">
                 {pages.length > 1 && <kbd className="keyCap" aria-hidden>A</kbd>}
                 {pages.map((p) => (
-                  <button key={p} type="button" role="tab" aria-selected={p === view} className={`packTab${p === view ? " on" : ""}`} onMouseDown={(e) => e.preventDefault()} onClick={() => setPage(p)}>
+                  <button key={p} type="button" role="tab" aria-selected={p === view} className={`packTab${p === view ? " on" : ""}`} onMouseDown={(e) => e.preventDefault()} onClick={() => setPage(p === view ? null : p)}>
                     <svg viewBox="0 0 512 512" width={40} height={40} fill="currentColor" aria-hidden="true">
                       <path d={TAB_ICON[p]} />
                     </svg>
@@ -132,9 +132,6 @@ export function Pack({ sack, gold, area, tracked, quests, game, esc, onOpen, onT
                     <i aria-hidden style={{ "--fill": `${(sack.xp.into / sack.xp.need) * 100}%` } as CSSProperties} />
                   </span>
                 </span>
-                <button type="button" className="packClose" aria-label="Close menu" title="Close menu (Esc)" onMouseDown={(e) => e.preventDefault()} onClick={() => setPage(null)}>
-                  <span aria-hidden>×</span>
-                </button>
               </div>
             </header>
             {view === "Sack" ? <SackPage mark={TAB_ICON.Sack} sack={sack} area={area} onWear={page ? onWear : () => {}} /> : view === "Quests" ? <QuestsPage area={area} tracked={tracked} onTrack={onTrack} /> : view === "Bestiary" ? (

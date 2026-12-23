@@ -15,21 +15,20 @@ it shows.
   its brown frame and its framed sheets, as Dark Souls frames its sheet.
 - **Small caps for a side panel's heads only**: a column's head and a panel's kicker, as the Dark Souls sheets label theirs. Running text,
   key strips and rows stay in sentence case.
-- **The table** (`.packSheet` in `atlas/sack.css`): the field menu is the kit's wooden table over the dimmed world, as
-  the Lane House board is. Pages are sheets of the kit's paper (`paperBare.png`) laid on it, each as long as what is
-  written on it, the wood showing between: no frames, no hairlines between columns, no painting behind the words.
-  What stands on the bare wood (tabs, the captain, slot names, counts) is cream outlined in `--outline`.
-- **Tabs**: the pages in one row on the wood, each a mark (`TAB_ICON` in `Pack.tsx`) beside its name in sentence
-  case, the page's numbers at the row's right end, A and D key caps at its ends, the open page on a slip of paper.
+- **The field menu** (`.packSheet` in `atlas/sack.css`): beige over the castle for Sack and Settings, the writing desk
+  for Quests and the tavern for Bestiary. The sheets start on one line and end with their contents. Use `--grain`
+  over `--parchmentPane`, with `paperBare.png` for the edges only. Labels on the backdrop are dark ink.
+- **Tabs**: a mark (`TAB_ICON` in `Pack.tsx`) beside each name in sentence case, A and D key caps at the ends,
+  the page's numbers at the right. Pick the open tab like a row.
 - **Heads on a sheet** are sentence case in `--gold` over a fading rule. Slots are the kit's slot cloth
   (`bannerSlots.png`), unframed.
-- **A picked row** in a list (goods, quests, kinds, a page's buttons) is flat in the blue of the kit's buttons and key
-  caps, its words `--onPicked`: never near-black, never a double border. Its count or tag stands plain at the right.
+- **A picked row** (goods, quests, kinds, buttons) is `--brown` with `--onPicked` text and `--onPickedNote` details.
+  Alternate a faint band on stat and settings rows, without rules between them.
 - **Rows** as Dark Souls sets a setting: name right-aligned on the left, value
   on the right, no rule between rows. The picked row's name gets an ember glow
   rising to its end (`.setRow.picked dt`), never a box.
 - **Buttons** (a page's actions, `Defaults`): narrow (220px), 48px tall, text
-  centred, on the slot cloth, blue when picked.
+  centred on paper, brown when picked.
 - **Sliders** in the panel's inks (`.setRange` in `settings/settings.css`):
   rust fill to the level, faint rust past it, a paper knob. The bar spans only
   the knob centre's travel, so at 0 and 100 the knob covers the end.
@@ -51,7 +50,7 @@ sheet. The sheet is placed by its four edges only, since the title's fold (`Fold
 
 The sack, the quests, the bestiary and the settings are one screen (`atlas/Pack.tsx`, styles in
 `atlas/sack.css`), after The Witcher 3 and Kingdom Come: Deliverance II: one
-table over the whole paused world, held to 1600px in the middle; it appears in place
+backdrop per page over the paused world, the content centred at up to 1472px; it appears in place
 with a short fade, never sliding. The head's right end, after The Blood of Dawnwalker, carries the page's own count (gold, quests done,
 kinds felled) and last the level XP has reached, large, with the XP toward the next over a thin bar (`xpLevel`). The pages are named in one row across its
 head, as both games do, with the page keys A and D at its ends.
@@ -83,8 +82,8 @@ the hex. Parchment `--parchmentPane` (a pane: the sack, a shop, a side panel),
 `--parchmentNote` (a pinned note) and `--parchment` (the prologue). Paper
 `--paper` (open tab) and `--paperRaised` (options, cells). Inks `--brown`, `--bark`, `--mute` (the faintest that still reads on
 the paper). Lines `--frame`, gilt `--goldLine`, gold sums and heads `--gold`.
-`--good` and `--bad` for a rise and a fall. A side panel's picked row is `--onPicked` over
-the brown bar, its second line `--onPickedNote`; the field menu's is on the kit's blue. `pnpm --filter @greyfall/web
+`--good` and `--bad` for a rise and a fall. Side panels and the field menu share `--onPicked` over
+the brown bar, with `--onPickedNote` on the second line. `pnpm --filter @greyfall/web
 test` (`scripts/check-colours.mjs`) enforces this and the text contrast; a
 colour that is truly the screen's own carries an `/* own colour: why */` note.
 
@@ -98,8 +97,8 @@ colour that is truly the screen's own carries an `/* own colour: why */` note.
   keys. It shows them as Dark Souls 1 does, `W/S: Pick`: a colon after the
   keys and the word capitalised.
 - **A key message with no screen of its own is a `.keySlip`** (`globals.css`):
-  a `KeyHints` strip on a slip of the menu's paper, its top edge inked like the
-  rest. The title's keys and the sack nudge are one; the field's E prompt is not,
+  a `KeyHints` strip on a slip of the menu's paper. The title's slip has inked
+  edges; the sack nudge uses bare paper. The field's E prompt is not a slip,
   it keeps the map labels' outlined lettering. Place a slip by layout, not a
   `-50%` shift: off the pixel grid its thin ink blurs.
 - **Every screen's keys sit inside it**, never apart over the world, but for creation's. A panel's
@@ -108,7 +107,8 @@ colour that is truly the screen's own carries an `/* own colour: why */` note.
   Creation's stand in cream on the sea just under its
   board, the Lane House board outlines them along the wood's foot. The page
   keys (A/D) are the key caps at the tab row's ends, not repeated in the foot.
-  The field menu shows only what E does on the pick (wear, follow), under the pick's
+  Settings puts F next or R back on the sheet it turns, and the action hint on the volume sheet.
+  The sack and quests show only what E does on the pick (wear, follow), under the pick's
   own telling and pressed by mouse too, and nothing when E does nothing: no W/S or Esc there.
 - **The keys**: A/D change (the page, or the picked level), W/S move, E choose,
   Esc back or resume. A talk that ends on deeds takes the same keys over the

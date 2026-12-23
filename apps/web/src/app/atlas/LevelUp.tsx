@@ -28,7 +28,7 @@ const STATUS: { label: string; icon: Stat; of: (k: Kit) => number; words?: (n: n
   { label: "Attack", icon: "attack", of: (k) => k.attack },
   { label: "Swing speed", icon: "agility", of: (k) => Math.round(100 / k.swing), words: pct },
   { label: "Roll cost", icon: "walk", of: (k) => k.roll, lower: true },
-  { label: "Ember heal", icon: "flasks", of: (k) => k.flask },
+  { label: "Ember heal", icon: "heal", of: (k) => k.flask },
   { label: "Gold from kills", icon: "gold", of: (k) => Math.round(k.greed * 100), words: pct },
   { label: "Trade goods", icon: "luck", of: (k) => Math.round(k.find * 100), words: pct },
 ];

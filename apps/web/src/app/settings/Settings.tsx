@@ -251,14 +251,15 @@ export function SettingsPage({ game }: { game: readonly { label: string; go: () 
     return () => window.removeEventListener("keydown", onKey, true);
   }, [pick, rows, game]);
   const panes = PANES.map((names) => CONTROLS[0]!.groups.filter((g) => names.includes(g.title)));
-  const keys = [pane === 0 ? "F next" : "R back", pick < 0 ? "" : pick < VOLUMES.length ? "A/D set" : "E choose"];
   return (
     <div className="packBody settings">
       <div className="sackSheet" key={`a${pane}`}>
         <ControlsPane groups={panes[pane]!} />
+        {pane === 1 && <KeyHints className="sackKeys" keys="R back" />}
       </div>
       <div className="sackSheet" key={`b${pane}`}>
         <ControlsPane groups={panes[pane + 1]!} />
+        {pane === 0 && <KeyHints className="sackKeys" keys="F next" />}
       </div>
       <div className="sackSheet">
         <SoundPane pick={pick} onPick={setPick} />
@@ -271,8 +272,8 @@ export function SettingsPage({ game }: { game: readonly { label: string; go: () 
             </button>
           ))}
         </div>
+        {pick >= 0 && <KeyHints className="sackKeys" keys={pick < VOLUMES.length ? "A/D set" : "E choose"} />}
       </div>
-      <KeyHints className="sackKeys" keys={keys.filter(Boolean).join("   ")} />
     </div>
   );
 }
