@@ -1,4 +1,5 @@
 import { journeyStorage } from "../shared/journey";
+import { beat, beaten, trialOf, type Trial } from "./trials";
 // The Atlas: Aurum in three tiers, drawn with the war map's
 // autotiler and dressed area by area. Each tier renders to its own camera and
 // shows alone: the sky over its cloud bank, the Surface on the sea, the
@@ -33,6 +34,7 @@ import {
   MAPPED_AREAS,
   areaMap,
   playMap,
+  provingGround,
   mapCell,
   savedCell,
   districtOf,
@@ -181,7 +183,7 @@ export interface AtlasApi {
   /** Show a tier from its own height. */
   tier: (id: TierId) => void;
   /** In an area's map: rebuild the scene as another area's map, arriving at its exit back to `from`. */
-  travel: (to: AreaId, from: AreaId, arrive: Crossing) => void;
+  travel: (to: AreaId, from: AreaId, arrive: Crossing, trial?: Trial) => void;
   /** Builds an area's map ahead of a crossing, so the rebuild behind the cover finds it made. */
   warm: (to: AreaId) => void;
   /** In an area's map, in dev mode: the free camera over the whole map; off, it holds on the hero. */
@@ -299,6 +301,8 @@ export interface Departure {
   kind: Crossing;
   /** The way the traveller goes: across the screen for a walk, up or down for a ride. */
   dir: "left" | "right" | "up" | "down";
+  /** The boss playtest: the fight, or its hub, this leads to; unset, the same one again. */
+  trial?: Trial;
   /** Where the exit stands on screen, 0 to 1, for a crossing that closes in on it. */
   x: number;
   y: number;
@@ -312,6 +316,8 @@ export interface AtlasHooks {
   /** How the traveller arrived: set on a scene rebuilt by a crossing, which then opens without the veil. A rest wakes at
    *  the bonfire last rested at. */
   arrive?: Crossing;
+  /** The boss playtest: the Proving Ground, or the one boss fought. The captain is kept to its room, and E does nothing else. */
+  trial?: Trial;
   /** Dev: this crossing was played from the panel, which comes back once it is over. */
   tour?: boolean;
   /** The hero's health and embers carried across a crossing; a rest or a reload starts whole. */
@@ -354,7 +360,7 @@ export interface AtlasHooks {
   onBand?: (band: BandView) => void;
   /** A boss in the fight, by name, its health for the bar; null once there is none. */
   onBoss?: (boss: BossView | null) => void;
-  /** The Grey Warlord has fallen: the epilogue, once the body is down and the banner read. */
+  /** The Grey Warlord has fallen, or the playtest's boss: the epilogue, once the body is down and the banner read. */
   onEnding?: () => void;
   /** Rested at a bonfire, in place: the page sits the captain at it. */
   onRest?: (area: AreaId) => void;
@@ -561,7 +567,7 @@ const PROP: Record<string, Sheet> = {
 /** A solid's base in world pixels, as the hero's feet meet it. */
 /** Something E does on the ground besides swing. */
 type FogEntry = NonNullable<ReturnType<typeof fogEntry>>;
-type ETarget = { folk: Folk } | { fire: Cell } | { note: Note } | { board: true } | { exit: Exit } | { fog: FogEntry } | { lock: string } | { unbar: Lock } | { horn: Lock } | { loot: Pile };
+type ETarget = { trial: Trial; name: string } | { folk: Folk } | { fire: Cell } | { note: Note } | { board: true } | { exit: Exit } | { fog: FogEntry } | { lock: string } | { unbar: Lock } | { horn: Lock } | { loot: Pile };
 
 interface Box {
   x0: number;
@@ -1301,6 +1307,8 @@ export class AtlasScene extends Phaser.Scene {
   // `rows`: shown only while no more than that many rows are in view.
   private names: { text: Phaser.GameObjects.Text; px: number; tier: TierId; rows?: number }[] = [];
   private live: Tracked[] = [];
+  /** The room the playtest's fight is kept to. */
+  private trialRoom: District | undefined;
   /** The unlit bonfires of this area, by `area:col,row`, each with what lights it. */
   private unlit = new Map<string, () => void>();
   /** Paints the dark of this underground map again, as a bonfire in it catches. */
@@ -1478,6 +1486,7 @@ export class AtlasScene extends Phaser.Scene {
     this.hooks = data;
     // A crossing restarts this same scene as the next area: start clean.
     this.hoists = [];
+    this.trialRoom = undefined;
     this.tour = false;
     this.staged = null;
     this.plunge = null;
@@ -1586,7 +1595,7 @@ export class AtlasScene extends Phaser.Scene {
   preload(): void {
     if (this.hooks.area) {
       // One area's map stands in for every tier; only its own is built.
-      this.local = this.gated(playMap(this.hooks.area));
+      this.local = this.gated(this.hooks.trial === "hub" ? provingGround() : playMap(this.hooks.area));
       this.map = { tiers: { sky: this.local, surface: this.local, below: this.local }, areas: [...AREAS], lifts: [] };
     } else {
       const { tiers, ...m } = atlasMap();
@@ -1744,8 +1753,10 @@ export class AtlasScene extends Phaser.Scene {
       const via = stored<string>(VIA, "");
       const left = stored<string | null>(VIA_AT, null);
       const back = local.exits.find((e) => e.to === this.hooks.from && e.name === via && `${e.at.col},${e.at.row}` !== left) ?? local.exits.find((e) => e.to === this.hooks.from);
-      const at = fire ?? back?.arrive ?? back?.at ?? local.entry;
-      const open = (c: Cell): boolean => isWalkable(c.col, c.row) && !isSlope(c.col, c.row) && !(fire && c.col === fire.col && c.row === fire.row);
+      const foe = local.dwellers.find((d) => d.kind === this.hooks.trial);
+      this.trialRoom = foe && districtOf(local, Math.round(foe.col), Math.round(foe.row));
+      const at = foe ? { col: Math.round(foe.col), row: Math.round(foe.row) + (BOSS_KITS[foe.kind]?.drops ? 1 : 4) } : (fire ?? back?.arrive ?? back?.at ?? local.entry);
+      const open = (c: Cell): boolean => (!this.trialRoom || districtOf(local, c.col, c.row) === this.trialRoom) && isWalkable(c.col, c.row) && !isSlope(c.col, c.row) && !(fire && c.col === fire.col && c.row === fire.row);
       const near = open(at) ? at : (findRoute(at, open)?.at(-1) ?? local.entry);
       this.spawn = near;
       for (const p of local.props) if (COVER_ART.has(p.art)) for (const c of footprint(p)) this.cover.add(`${c.col},${c.row}`);
@@ -1755,7 +1766,7 @@ export class AtlasScene extends Phaser.Scene {
       this.chart = { url: "", marks: [...local.fires.map((f) => ({ col: f.col + CHART_PAD, row: f.row + CHART_PAD, kind: "fire" as const })), ...local.exits.map((e) => ({ col: e.at.col + CHART_PAD, row: e.at.row + CHART_PAD, kind: e === back && !rest ? "back" as const : "exit" as const }))] };
       for (const p of local.props) this.baseOf(p);
       const healing = maxFlasks() > 0;
-      this.notes = (local.notes ?? []).filter((n) => healing || !HEAL_NOTE.test(n.text));
+      this.notes = (this.hooks.trial ? [] : (local.notes ?? [])).filter((n) => healing || !HEAL_NOTE.test(n.text));
       for (const n of this.notes) this.addNote(n);
       this.clues.clear();
       this.placeContracts();
@@ -1768,6 +1779,10 @@ export class AtlasScene extends Phaser.Scene {
       this.walking().forEach((kind, i) => this.addCompanion(kind, this.hooks.carry?.band[i]));
       this.emitBand();
       this.fogGate();
+      if (foe) {
+        this.clearMist(foe.kind, 1);
+        this.fogMouths();
+      }
       this.refreshChart();
       this.lockGates();
       if (this.hooks.dev && new URLSearchParams(window.location.search).has("walls")) this.showWalls();
@@ -1828,9 +1843,9 @@ export class AtlasScene extends Phaser.Scene {
         this.show(a.tier);
         this.flyTo(this.centre(id), 24);
       },
-      travel: (to, from, arrive) => {
+      travel: (to, from, arrive, trial = this.hooks.trial) => {
         const carry = arrive === "rest" || !this.hero ? undefined : { hp: this.hero.hp, flasks: this.flasks, band: this.band.map((c) => (c.dead ? 0 : c.hp)) };
-        this.scene.restart({ ...this.hooks, area: to, from, arrive, carry, free: this.free, tour: this.tour });
+        this.scene.restart({ ...this.hooks, area: to, from, arrive, carry, trial, free: this.free, tour: this.tour });
       },
       warm: (to) => (this.plunge?.(), (this.plunge = null), void areaMap(to)),
       freeCamera: (on) => this.setFree(on),
@@ -1927,9 +1942,15 @@ export class AtlasScene extends Phaser.Scene {
     if (this.hooks.tour) {
       const over = this.time.addEvent({ delay: 1000, loop: true, callback: () => !this.gone && (over.remove(), this.setFree(true)) });
     }
+    // The playtest's boss waits until the page's cover is off it, or its opening is half missed.
+    if (this.trialRoom) this.gone = this.crossingFog = true;
+    const opened = (): void => {
+      this.hooks.opened?.();
+      if (this.trialRoom) this.time.delayedCall(1200, () => (this.gone = this.crossingFog = false));
+    };
     // A crossing's own cover is the page's, and the bonfire map fades in on its own; only a first arrival opens on the veil.
-    if (this.hooks.arrive || !this.hooks.area) this.time.delayedCall(0, () => this.hooks.opened?.());
-    else pageVeil(this, "open", () => this.hooks.opened?.(), this.active);
+    if (this.hooks.arrive || !this.hooks.area) this.time.delayedCall(0, opened);
+    else pageVeil(this, "open", opened, this.active);
   }
 
   /** Leaves through an exit: works out how the crossing feels and where it stands on screen, and asks the page. */
@@ -2418,9 +2439,25 @@ export class AtlasScene extends Phaser.Scene {
     this.mist.delete(boss);
   }
 
+  /** Fog over every open way off the playtest's room, so its edge is seen, not walked into. */
+  private fogMouths(): void {
+    const mouths = new Map<string, Cell>();
+    this.local!.districtAt.forEach((line, row) => {
+      for (let col = 0; col < line.length; col++) {
+        if (this.shut({ col, row })) continue;
+        for (const c of stepsFrom({ col, row })) if (this.outside(c) && !this.sealed.has(`${c.col},${c.row}`) && !this.solid.has(`${c.col},${c.row}`)) mouths.set(`${c.col},${c.row}`, c);
+      }
+    });
+    if (mouths.size) this.fogVeil([...mouths.values()]);
+  }
+
+  private outside(c: Cell): boolean {
+    return !!this.trialRoom && districtOf(this.local!, c.col, c.row) !== this.trialRoom;
+  }
+
   private shut(c: Cell): boolean {
     const k = `${c.col},${c.row}`;
-    return this.sealed.has(k) || this.locked.has(k) || this.solid.has(k) || this.broken.has(k);
+    return this.outside(c) || this.sealed.has(k) || this.locked.has(k) || this.solid.has(k) || this.broken.has(k);
   }
 
   /** A gate across each locked way, until its key is carried or the captain has come through from the far side. */
@@ -3224,6 +3261,12 @@ export class AtlasScene extends Phaser.Scene {
    *  Someone near but not beside only when nothing else is in reach. */
   private eTargets(): ETarget[] {
     const at = this.hero!.at;
+    if (this.hooks.trial) {
+      // A row further from below, where the last two stand up on their terrace.
+      const near = this.hooks.trial === "hub" ? this.local!.bosses.find((b) => tileDistance(b, { col: at.col, row: at.row - (at.row > b.row ? 1 : 0) }) <= 3) : undefined;
+      const kind = near && this.local!.dwellers.find((d) => tileDistance(d, near) === 0)?.kind;
+      return near && kind ? [{ trial: kind as Trial, name: near.name }] : [];
+    }
     const all: ETarget[] = [];
     const folk = this.folk.filter((f) => f.near && !f.leading).sort((a, b) => tileDistance(a.at, at) - tileDistance(b.at, at))[0];
     if (folk && tileDistance(folk.at, at) <= 1) all.push({ folk });
@@ -3261,7 +3304,7 @@ export class AtlasScene extends Phaser.Scene {
 
   /** What the prompt says E does. */
   private eWord(t: ETarget): string {
-    return "folk" in t ? "Talk" : "fire" in t ? (this.unlit.has(this.fireKey(t.fire)) ? "Light the bonfire" : "Rest at the bonfire") : "note" in t ? "Read" : "board" in t ? "Enter the Lane House" : "fog" in t ? "Traverse the fog" : "lock" in t ? t.lock : "unbar" in t ? `Unbar the ${t.unbar.name}` : "horn" in t ? t.horn.lever!.verb : "loot" in t ? `Pick up ${t.loot.item ?? t.loot.loot}` : this.exitWord(t.exit);
+    return "trial" in t ? `Fight ${t.name.replace(/^The /, "the ")}` : "folk" in t ? "Talk" : "fire" in t ? (this.unlit.has(this.fireKey(t.fire)) ? "Light the bonfire" : "Rest at the bonfire") : "note" in t ? "Read" : "board" in t ? "Enter the Lane House" : "fog" in t ? "Traverse the fog" : "lock" in t ? t.lock : "unbar" in t ? `Unbar the ${t.unbar.name}` : "horn" in t ? t.horn.lever!.verb : "loot" in t ? `Pick up ${t.loot.item ?? t.loot.loot}` : this.exitWord(t.exit);
   }
 
   /** Gold on the ground at a cell: a nugget that pops out, or the glowing heap left at a death. */
@@ -4219,7 +4262,7 @@ export class AtlasScene extends Phaser.Scene {
     const open = (x: number, y: number, mx = 0, my = 0): boolean => {
       const to = cellAt(x, y);
       const k = `${to.col},${to.row}`;
-      return (to.col === hero.at.col && to.row === hero.at.row) || ((canStep(hero.at, to) || climbsStair(hero.at, to, mx, my)) && (this.boxed.has(k) ? !this.sealed.has(k) && !this.locked.has(k) && !this.broken.has(k) : !this.shut(to)));
+      return (to.col === hero.at.col && to.row === hero.at.row) || ((canStep(hero.at, to) || climbsStair(hero.at, to, mx, my)) && (this.boxed.has(k) ? !this.outside(to) && !this.sealed.has(k) && !this.locked.has(k) && !this.broken.has(k) : !this.shut(to)));
     };
     // A prop or a rock stops the feet at its art's base, not at its tile's edge; feet already in one can always step out.
     const hit = (b: Box, x: number, y: number): boolean => x + FEET.w > b.x0 && x - FEET.w < b.x1 && y + FEET.down > b.y0 && y - FEET.up < b.y1;
@@ -5483,7 +5526,8 @@ export class AtlasScene extends Phaser.Scene {
     // A beat for the body to go down before the word comes up.
     this.herald("Enemy fell", 1500);
     if (flask) this.herald("Ember gained");
-    if (kind === "warlord") this.time.delayedCall(6000, () => this.hooks.onEnding?.());
+    if (this.hooks.trial) beat(kind);
+    if (kind === "warlord" || this.hooks.trial) this.time.delayedCall(6000, () => !this.hero?.dead && this.hooks.onEnding?.());
   }
 
   /** A word on the banner, `after` ms on at the soonest, and after any still showing: the banner holds 4.2 s. */
@@ -5629,7 +5673,7 @@ export class AtlasScene extends Phaser.Scene {
       o.depth >= DEPTH.unit && o.blendMode === Phaser.BlendModes.NORMAL && o.texture.key !== "fire",
     ) : [];
     for (const s of scenery) if (this.textures.exists(`${s.texture.key}Cavern`)) s.setTexture(`${s.texture.key}Cavern`);
-    for (const f of tier.fires) this.bonfire(f, !!this.local && !remembered(KINDLED).has(this.fireKey(f)), true);
+    for (const f of tier.fires) this.bonfire(f, !!this.local && !this.hooks.trial && !remembered(KINDLED).has(this.fireKey(f)), true);
     // A walker goes round a building as round a fence: never through its walls, though into a cave. A house's or a mine's
     // art spans half of each tile beside its own and the row behind, wider than its footprint: a walker keeps off it all.
     const posts = solidCells({ props: tier.props.filter((p) => COVER_ART.has(p.art) && p.art !== "cave"), fences: tier.fences });
@@ -6406,9 +6450,27 @@ export class AtlasScene extends Phaser.Scene {
     return made;
   }
 
+  /** A boss stood on the Proving Ground, its name under it: once beaten, grey and still as a statue. */
+  private keeper(d: Dweller, s: Phaser.GameObjects.Sprite): void {
+    const done = beaten().has(d.kind);
+    if (done) {
+      s.anims.pause();
+      s.preFX?.addColorMatrix().grayscale(1);
+    } else if (BEAST[d.kind]?.tint) s.setTint(BEAST[d.kind]!.tint!);
+    const name = this.local!.bosses.find((b) => tileDistance(b, d) === 0)!.name;
+    const line = (dy: number, text: string, size: number, color: string): void =>
+      void this.add
+        .text(s.x, s.y + dy, text, { fontFamily: FONT, fontSize: `${size}px`, fontStyle: "bold", color, stroke: "#1c2634", strokeThickness: 5 })
+        .setOrigin(0.5, 0)
+        .setDepth(DEPTH.fx);
+    line(14, name, 22, done ? "#c4c8d0" : "#f2d48a");
+    line(40, done ? "Beaten" : `Level ${trialOf(d.kind)!.level}`, 16, "#e8e2d0");
+  }
+
   /** Creatures and knights, idle at their spot or walking their beat. */
   private addDweller(d: Dweller, posts: ReadonlySet<string>, towers: readonly Tower[]): void {
-    if (this.local && FOES[d.kind]) {
+    const shown = this.hooks.trial === "hub" && this.local!.bosses.some((b) => tileDistance(b, d) === 0);
+    if (this.local && FOES[d.kind] && !shown) {
       if (!this.slain(d)) this.addFoe(d);
       return;
     }
@@ -6426,6 +6488,7 @@ export class AtlasScene extends Phaser.Scene {
     const s = this.add.sprite(x, y - (d.perch ?? 0) * CELL, look.idle.key).setOrigin(0.5, look.anchor).setScale(look.scale).setDepth(look.swim ? DEPTH.foam + 2 : standing(y));
     s.setFlipX(d.flip ?? Math.random() < 0.3);
     this.loop(s, look.idle.key);
+    if (shown) this.keeper(d, s);
     if (look.fly) {
       // Hover: bob, and drift about the spot.
       this.tweens.add({ targets: s, y: y - 70, duration: 1100 + Math.random() * 600, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
@@ -6989,6 +7052,7 @@ export class AtlasScene extends Phaser.Scene {
     if (!this.playing) return;
     const t = this.eTarget();
     if (!t || repeat) return;
+    if ("trial" in t) return this.hooks.onExit?.({ to: trialOf(t.trial)!.area, trial: t.trial, name: "", kind: "rest", dir: "down", x: 0.5, y: 0.5 });
     if ("fire" in t) return this.unlit.has(this.fireKey(t.fire)) ? this.kindle(t.fire) : this.rest(t.fire);
     if ("note" in t) return this.readClue(t.note), this.read(t.note);
     if ("board" in t) return this.openBoard();

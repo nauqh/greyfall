@@ -18,6 +18,15 @@
 }
 
 /* Until the sack is first opened: up for a few seconds, gone a while, and back, for as long as it takes. */
+.trialKeys {
+	position: absolute;
+	left: 50%;
+	bottom: 36px;
+	z-index: 4;
+	translate: -50% 0;
+	pointer-events: none;
+}
+
 .sackNudge {
 	position: absolute;
 	right: 24px;

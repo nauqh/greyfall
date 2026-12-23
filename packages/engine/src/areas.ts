@@ -6551,6 +6551,78 @@ function highward(): AreaMap {
   return { ...gallery, roads: [], streets: false };
 }
 
+/** The boss playtest's ten fights, easiest first: the map each is fought on, the level and gold `pnpm paper` brings to it,
+ *  and where it stands on the Proving Ground. */
+export const TRIALS = [
+  { kind: "troll", area: "landing", level: 2, gold: 0, at: { col: 19, row: 38 } },
+  { kind: "rampartBull", area: "burg", level: 3, gold: 548, at: { col: 37, row: 38 } },
+  { kind: "stoneWarden", area: "burg", level: 5, gold: 900, at: { col: 19, row: 31 } },
+  { kind: "minotaur", area: "emberwood", level: 8, gold: 1327, at: { col: 37, row: 31 } },
+  { kind: "oldBamboo", area: "crags", level: 12, gold: 3401, at: { col: 19, row: 24 } },
+  { kind: "barrowKing", area: "landing", level: 14, gold: 4620, at: { col: 37, row: 24 } },
+  { kind: "weaver", area: "landing", level: 16, gold: 5866, at: { col: 19, row: 17 } },
+  { kind: "shellBelow", area: "landing", level: 17, gold: 7536, at: { col: 37, row: 17 } },
+  { kind: "sunSentinel", area: "steps", level: 17, gold: 8458, at: { col: 22, row: 9 } },
+  { kind: "warlord", area: "greyfall", level: 19, gold: 10093, at: { col: 34, row: 9 } },
+] as const satisfies readonly { kind: string; area: AreaId; level: number; gold: number; at: Cell }[];
+
+/**
+ * The Proving Ground: the boss playtest's hub, on no road of the world. Up from the south shore a street runs past the
+ * bosses in pairs, each on an islet of its own over a bridge, harder the further in, to the last two on the terrace.
+ */
+export function provingGround(): AreaMap {
+  const t = tierBuilder("surface", makeRng("area:proving"), { cols: 56, rows: 50 });
+  const { prop, who } = t;
+  for (const [r, rx, ry] of [[44, 7, 4], [38, 4, 5], [31, 3, 5], [24, 4, 5], [17, 4, 5], [10, 16, 5]] as const) t.blob("peak", 28, r, rx, ry);
+  const planks: AreaMap["decks"] = [];
+  for (const { at: { col, row } } of TRIALS.slice(0, 8)) {
+    const side = Math.sign(col - 28);
+    t.blob("peak", col + side * (row % 2 ? 2 : 1), row, 4, 3);
+    t.bridge({ col: 28 + side * 3, row }, { col: col - side * 2, row }, 2);
+    t.road([28, row], [col - side * 2, row]);
+  }
+  stamp(t, [
+    "....###############....",
+    ".#####################.",
+    ".#####################.",
+    ".#####################.",
+    "<#####################>",
+    "...#######...#######...",
+  ], 17, 5);
+  t.road([28, 46], [28, 12]);
+  t.road([17, 12], [39, 12]);
+  for (const c of [17, 39]) t.road([c, 12], [c, 10]);
+  for (const row of [14, 21, 28, 35]) for (const c of [25, 31]) prop("sconce", c, row);
+  for (const c of [12, 44]) t.grove(c, 11, 2.4, 2.4, 1);
+  for (const [art, c, r] of [
+    ["bones", 16, 40], ["rock", 15, 37], ["logPile", 40, 39], ["skullSpike", 41, 37],
+    ["rock", 14, 31], ["rock", 16, 33], ["skullSpike", 42, 31], ["bones", 41, 33],
+    ["stump", 15, 24], ["woodPile", 16, 26], ["bones", 40, 26], ["skullSpike", 41, 23],
+    ["deadTree", 14, 17], ["bones", 15, 19], ["bush", 42, 17], ["rock", 41, 19],
+  ] as const) prop(art, c, r, { fixed: true });
+  prop("tower", 19, 7, { color: "yellow", fixed: true });
+  prop("tower", 37, 7, { color: "black", fixed: true });
+  t.fires.push({ col: 31, row: 43, name: "The Proving Ground" });
+  const names = ["Cinder Troll", "The Rampart Boar", "The Stone Warden", "The Ember Bull", "Old Bamboo", "The Barrow King", "The Weaver", "The Shell Below", "The Sun Sentinel", "The Grey Warlord"];
+  const scale: Partial<Record<string, number>> = { weaver: 2.2, shellBelow: 1.3 };
+  TRIALS.forEach(({ kind, at }, i) => {
+    who(kind, at.col, at.row, { scale: scale[kind], flip: at.col > 28 });
+    t.bosses.push({ name: names[i]!, area: "peak", ...at });
+  });
+  const own = (i: number, palette: number[], dress: AreaId): District => ({ name: names[i]!, at: TRIALS[i]!.at, palette, dress, decor: 0.5 });
+  const districts: District[] = [
+    { name: "The Proving Ground", at: { col: 28, row: 44 }, palette: [3], dress: "harbour", decor: 0.4, box: { x: 22, y: 11, w: 13, h: 38 } },
+    own(0, [5], "barrowmoor"), own(1, [3], "greyfall"), own(2, [2], "barrowmoor"), own(3, [4], "greyfall"), own(4, [2], "crags"),
+    own(5, [5], "barrowmoor"), own(6, [5], "deeps"), own(7, [4], "hollow"), own(8, [1], "gilded"), own(9, [5], "greyfall"),
+  ];
+  const tier = t.finish({}, [{ col: 28, row: 45 }]);
+  // The span between each islet and the street is boards, wherever the water runs above or below it.
+  for (const { at: { row } } of TRIALS.slice(0, 8)) for (const c of [23, 24, 32, 33]) for (const r of [row - 1, row]) {
+    if (tier.island.rows[r]![c] === ".") planks.push({ col: c, row: r, planks: "east" });
+  }
+  return { ...tier, streets: true, area: "peak", entry: { col: 28, row: 45 }, exits: [], districts, districtAt: districtGrid(tier, districts, t), decks: planks };
+}
+
 const BUILT: Partial<Record<AreaId, () => AreaMap>> = { harbour, emberwood, crags, greyfall, gilded, steps, undercroft, deeps, hollow, barrowmoor, fen, saltreach, landing, burg: highward, ring, barrow, web, shellisle, throne, peak, sunhall };
 
 /** The areas that have a map of their own so far. */

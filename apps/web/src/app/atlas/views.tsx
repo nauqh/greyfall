@@ -2,7 +2,7 @@
 
 import { clearJourney, journeyStorage } from "../../shared/journey";
 import { CloudSync } from "./CloudSync";
-import { AREAS, cavernDepth, EPILOGUE, GIFTS, NO_LEVELS, heading, heroLevel, taskOn, type AreaId, type Levels, type Voice } from "@greyfall/engine";
+import { AREAS, BEASTS, cavernDepth, EPILOGUE, GIFTS, NO_LEVELS, heading, heroLevel, taskOn, type AreaId, type Levels, type Voice } from "@greyfall/engine";
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
@@ -10,6 +10,7 @@ import type { AtlasApi, AtlasHooks, BandView, BoardView, BossView, Departure, De
 import { Veil, useVeilExit } from "../../game/Veil";
 import { foldDone } from "../Fold";
 import { sackItem } from "../../game/goods";
+import { readyTrial, trialOf, type Trial } from "../../game/trials";
 import { AVATARS, packUrl } from "../../game/art";
 import { GameCanvas } from "../../game/GameCanvas";
 import { usePad } from "../../game/pad";
@@ -72,12 +73,17 @@ function markWarned(name: string): void {
 }
 
 
+const trialPath = (trial: Trial): string => (trial === "hub" ? "/boss" : `/boss?fight=${trial}`);
+
 /** One area's own map, the camera kept inside it; its exits cross to the next without leaving the page. */
-export function AreaView({ area: first, devRoute = false }: { area: AreaId; devRoute?: boolean }) {
+export function AreaView({ area: first, devRoute = false, trial: firstTrial }: { area: AreaId; devRoute?: boolean; trial?: Trial }) {
   const router = useRouter();
   const exit = useVeilExit();
   const base = devRoute ? "/atlas/dev" : "/atlas";
   const [area, setArea] = useState(first);
+  /** The boss playtest: which fight, or its hub, is on; and whether its boss has just fallen. */
+  const [trial, setTrial] = useState(firstTrial);
+  const [won, setWon] = useState(false);
   // The name up out of the dark: the area's as you arrive, a quarter's as you walk into it.
   // `gold`: the scene's own word (a bonfire lit, a boss fallen, a thing gained), not a place.
   const [reveal, setReveal] = useState<{ text: string; gold?: boolean } | null>(null);
@@ -156,7 +162,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   }, []);
   const api = useRef<AtlasApi | null>(null);
   // Read fresh each render: the HUD redraws often enough to catch a quest done. Told to the scene again on each crossing.
-  const tracked = vitals ? trackedQuest(trackSaved) : null;
+  const tracked = vitals && !trial ? trackedQuest(trackSaved) : null;
   const heads = tracked ? heading(tracked) : null;
   // Under the minimap only the task it is on shows; one just done stays a moment, struck through, then goes.
   const on = tracked ? taskOn(tracked.tasks) : -1;
@@ -168,7 +174,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
     wasOn.current = { quest: tracked?.quest.id, on };
   }, [tracked?.quest.id, on]);
   useEffect(() => api.current?.track(heads), [heads, area, !!vitals]);
-  const [note, noted] = useQuestNotes(!!vitals);
+  const [note, noted] = useQuestNotes(!!vitals && !trial);
   // The needle's turn kept unwrapped, so crossing north turns it the short way round, not back through south.
   const needle = useRef(0);
   if (vitals?.way !== undefined) needle.current += ((((vitals.way - needle.current) % 360) + 540) % 360) - 180;
@@ -184,7 +190,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   // The goal shows on the minimap once it lies inside the dial, short of the rim; until then the rim's arrow points it.
   const goalDistance = chart?.goal ? Math.hypot(chart.goal.col + 0.5 - chart.col, chart.goal.row + 0.5 - chart.row) * chart.px : Infinity;
   const goalNear = goalDistance < 70;
-  const now = useRef({ area: first, cameFrom: undefined as AreaId | undefined, quiet: false, travelling: false, prologue: false, screen: undefined as "level" | "travel" | undefined });
+  const now = useRef({ area: first, trial: firstTrial, cameFrom: undefined as AreaId | undefined, quiet: false, travelling: false, prologue: false, screen: undefined as "level" | "travel" | undefined });
   // Before the first paint: a new game from the title lands on the sheet it morphed into, never on the loader.
   useLayoutEffect(() => {
     try {
@@ -230,8 +236,15 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
     setBoard(null);
     setNear(null);
     setTravel({ ...d, phase: "hold" });
-    window.history.pushState(null, "", rest ? `${base}/${d.to}` : `${base}/${d.to}?from=${from}`);
-    api.current?.travel(d.to, from, d.kind);
+    if (trial) {
+      if (d.trial) {
+        readyTrial(d.trial);
+        setTrial((now.current.trial = d.trial));
+      }
+      setWon(false);
+      window.history.replaceState(null, "", trialPath(now.current.trial!));
+    } else window.history.pushState(null, "", rest ? `${base}/${d.to}` : `${base}/${d.to}?from=${from}`);
+    api.current?.travel(d.to, from, d.kind, d.trial);
   };
   // Through the crossing: the name of where they are.
   const landed = (): void => {
@@ -286,11 +299,13 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   // The name mounts two painted frames after the map is in view, so its clock never runs while the first frames are still drawing.
   const announce = (): void => {
     const area = now.current.area;
+    if (now.current.trial) return void (now.current.trial === "hub" && requestAnimationFrame(() => requestAnimationFrame(() => setReveal({ text: "The Proving Ground" }))));
     const name = AREAS.find((a) => a.id === area)?.name;
     if (!now.current.quiet && name) requestAnimationFrame(() => requestAnimationFrame(() => setReveal({ text: name })));
   };
   const hooks = useRef<AtlasHooks>({
     area: first,
+    trial: firstTrial,
     onExit: (d) => {
       if (now.current.travelling) return;
       if (d.kind === "fall" && !warned(d.name)) setWarn(d);
@@ -299,6 +314,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
     onArea: () => {},
     onRegion: (id) => {
       if (id === now.current.area || now.current.travelling) return;
+      if (now.current.trial) return setArea(id);
       const announceRegion = cavernDepth(id) === undefined || cavernDepth(id) !== cavernDepth(now.current.area);
       now.current.area = id;
       setArea(id);
@@ -324,7 +340,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
     onVitals: setVitals,
     onGold: setGold,
     onBoss: setBoss,
-    onEnding: () => setEnding(true),
+    onEnding: () => (now.current.trial ? setWon(true) : setEnding(true)),
     onBand: setBand,
     onMenu: setMenu,
     onBoard: setBoard,
@@ -341,7 +357,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
     onDeath: (to) => {
       if (now.current.travelling) return;
       setReveal(null);
-      setDied(to);
+      setDied(now.current.trial ? now.current.area : to);
     },
     onHerald: (text) => !now.current.travelling && setReveal({ text, gold: true }),
     onCinema: (on, name) => setCinema(on ? { name } : null),
@@ -428,14 +444,22 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fire, atlas]);
   // The way out, at the foot of the field menu's settings.
-  const gameMenu = [
-    { label: "Leave to the title", go: () => exit.leave(() => router.push("/")) },
-    { label: "New game", go: () => newGame(false) },
-  ];
+  // The playtest's go by a full load, so its throwaway save never meets the visitor's own.
+  const load = (path: string) => () => exit.leave(() => window.location.assign(path));
+  const gameMenu = trial
+    ? [
+        ...(trial === "hub" ? [] : [{ label: "To the Proving Ground", go: load("/boss") }, { label: "Start the fight again", go: load(trialPath(trial)) }]),
+        { label: "Leave to the title", go: load("/") },
+      ]
+    : [
+        { label: "Leave to the title", go: () => exit.leave(() => router.push("/")) },
+        { label: "New game", go: () => newGame(false) },
+      ];
+  const toTrial = (to: Trial): void => depart({ to: trialOf(to)?.area ?? "peak", trial: to, name: "", kind: "rest", dir: "down", x: 0.5, y: 0.5 });
   // A paper card's yes or no, by key, the mouse hidden: A/D picks, E chooses, Esc says no. Caught first, so the
   // captain does not walk or act behind it.
   useEffect(() => {
-    if (!warn && !wipe) return;
+    if (!warn && !wipe && !won) return;
     const key = (e: KeyboardEvent): void => {
       const k = e.key.toLowerCase();
       const buttons = [...document.querySelectorAll<HTMLButtonElement>(".dropWarnActions button")];
@@ -449,8 +473,8 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
     };
     window.addEventListener("keydown", key, true);
     return () => window.removeEventListener("keydown", key, true);
-  }, [warn, wipe]);
-  const busy = !!(atlas || fire || say || menu || board || died || warn || wipe || travel || picking || prologue || intro);
+  }, [warn, wipe, won]);
+  const busy = !!(atlas || fire || say || menu || board || died || warn || wipe || won || travel || picking || prologue || intro);
   usePad(busy || drawer);
   useEffect(() => {
     if (!devRoute) return;
@@ -471,7 +495,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
   );
   return (
     <main ref={stage} className={devView ? "stage" : "stage noMouse"}>
-      {!devRoute && <CloudSync />}
+      {!devRoute && !trial && <CloudSync />}
       <GameCanvas
         start={(el) => {
           // Arrived by a link with ?from=: the map opens at the exit back there; travelled to with ?rest=, at the bonfire.
@@ -657,6 +681,26 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
             </div>
           </div>
         )}
+        {won && trial && trial !== "hub" && !travel && (
+          <div className="dropWarn" role="alertdialog" aria-modal="true" aria-labelledby="wonText">
+            <div className="paper dropWarnCard">
+              <p id="wonText">
+                <b>{BEASTS[trial]!.name}</b> has fallen.
+              </p>
+              <div className="dropWarnActions">
+                <button className="btn small" type="button" onClick={() => toTrial(trial)}>
+                  Fight again
+                </button>
+                <button className="btn small light" type="button" autoFocus onClick={() => toTrial("hub")}>
+                  Pick another
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+        {trial === "hub" && sceneUp && !drawer && !travel && !near && (
+          <KeyHints className="keySlip trialKeys" keys="WASD move   K attack   L strong attack   O guard   Space dash   R burn an ember" live />
+        )}
         {wipe && (
           <div className="dropWarn" role="alertdialog" aria-modal="true" aria-labelledby="wipeText">
             <div className="paper dropWarnCard">
@@ -826,7 +870,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
             gold={gold ?? 0}
             area={area}
             tracked={tracked?.quest.id ?? null}
-            quests={!devView}
+            quests={!devView && !trial}
             game={gameMenu}
             esc={!busy && !questOpen}
             onWear={(item) => api.current?.wear(item)}

@@ -9,7 +9,7 @@ export function checkpoint(raw: string | null | undefined) {
   }
 }
 
-export function resumePath(storage: Storage) {
+export function resumePath(storage: Pick<Storage, "getItem">) {
   const rest = storage.getItem("greyfall.rest");
   const fire = checkpoint(rest);
   // A rest at a fire since moved is followed once the game opens.
@@ -27,7 +27,16 @@ export type Slot = { player: string; email: string; revision: number; updated: s
 
 export const ACTIVE = "greyfall.cloud";
 
+/** The boss playtest's save, gone with the page: a visitor's own journey is never read or written there. */
+const trial = new Map<string, string>();
+const trialStorage: Pick<Storage, "getItem" | "setItem" | "removeItem"> = {
+  getItem: (key) => trial.get(key) ?? null,
+  setItem: (key, value) => void trial.set(key, value),
+  removeItem: (key) => void trial.delete(key),
+};
+
 export function journeyStorage() {
+  if (location.pathname.startsWith("/boss")) return trialStorage;
   return !location.pathname.startsWith("/atlas/dev") && sessionStorage.getItem(ACTIVE) ? sessionStorage : localStorage;
 }
 
@@ -40,7 +49,7 @@ export function snapshot(storage: Storage): Snapshot {
   return data;
 }
 
-export function clearJourney(storage: Storage) {
+export function clearJourney(storage: Pick<Storage, "removeItem">) {
   for (const key of keys) storage.removeItem("greyfall." + key);
 }
 
