@@ -41,7 +41,7 @@ export const TROLL_CHARGE = sfx("troll/charge");
 export const TROLL_ROCK = sfx("troll/rock");
 export const TROLL_DAZED = sfx("troll/dazed");
 export const TROLL_STEP = sfx("troll/step");
-export const HUM = { low: set("voice/low", 4), high: set("voice/high", 6) };
+export const HUM = { low: set("voice/low", 8), high: set("voice/high", 12) };
 export const BOSS_MUSIC = sfx("music/boss");
 export const LANDING_MUSIC = "/audio/music/ocean.mp3";
 

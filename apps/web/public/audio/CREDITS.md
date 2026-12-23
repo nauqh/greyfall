@@ -46,12 +46,12 @@ Free for personal and commercial use; credit not required.
 
 ## Freesound, CC0 (freesound.org)
 
-Free for personal and commercial use; credit not required. Cut from the site's preview files, one hum each, and brightened for small speakers and levelled to about -14 dB RMS.
+Free for personal and commercial use; credit not required. Cut from the site's preview files, one hum each, and brightened for small speakers and levelled to about -14 dB RMS. `low-5` to `low-8` and `high-7` to `high-12` join two or three of the same hums, repitched, into longer murmurs.
 
 | File | By | Source |
 |---|---|---|
-| `voice/low-1.ogg` to `voice/low-4.ogg` | randbsoundbites | [Hmm, huh, ooh...](https://freesound.org/s/792272/) |
-| `voice/high-1.ogg` to `voice/high-6.ogg` | sterferny | [hmms.wav](https://freesound.org/s/337082/) |
+| `voice/low-1.ogg` to `voice/low-8.ogg` | randbsoundbites | [Hmm, huh, ooh...](https://freesound.org/s/792272/) |
+| `voice/high-1.ogg` to `voice/high-12.ogg` | sterferny | [hmms.wav](https://freesound.org/s/337082/) |
 
 ## DRAGON-STUDIO on Pixabay
 
