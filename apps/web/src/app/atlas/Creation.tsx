@@ -20,11 +20,6 @@ const STEPS = [FIRST_ASK, "What were you called?"] as const;
 
 const NAMELESS = "Nameless";
 
-/**
- * Before the prologue: a gift and a name, kept for the run. The step's question on the ribbon, its choices and what
- * the cursor is on, on one sheet at the left; the captain stands on its islet in the open sea beside
- * it. On the play keys, so it is practice.
- */
 /** Moves `el` onto `target`'s place and size, each measured from its own sheet's corner if it is on one. */
 function carry(el: Element, target: Element, sheet?: Element, targetSheet?: Element): void {
   const place = (e: Element, on?: Element) => {
@@ -35,6 +30,11 @@ function carry(el: Element, target: Element, sheet?: Element, targetSheet?: Elem
   el.animate([place(el, sheet), place(target, targetSheet)], { delay: 200, duration: 1150, easing: "cubic-bezier(0.65, 0, 0.2, 1)", fill: "both" });
 }
 
+/**
+ * Before the prologue: a gift and a name, kept for the run. The step's question on the ribbon, its choices and what
+ * the cursor is on, on one sheet at the left; the captain stands on its islet in the open sea beside
+ * it. On the play keys, so it is practice.
+ */
 export function Creation({ gifts: giftsNow, onBegin, onDone, onLeave }: { gifts: () => SackItem[]; onBegin: (gift: ItemName, name: string) => void; onDone: () => void; onLeave: () => void }) {
   const [step, setStep] = useState(0);
   const [gift, setGift] = useState<ItemName | null>(null);
