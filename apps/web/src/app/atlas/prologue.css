@@ -18,7 +18,27 @@
 	animation: prologueOut 1600ms ease-in both;
 }
 
-/* The prologue's end: the words go first, then the sea washes the page up off the shore, the surf along its foot. */
+/* Let the title linger as the cave comes into view behind it. */
+.prologueOpening:has(.prologueTitle)::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: #101c27;
+	animation: prologueIn 800ms ease-in-out both;
+}
+
+.prologueOpening .prologueTitle {
+	--ink: #f6efdc;
+	--accent: #efbd77;
+	color: var(--ink);
+	animation: prologueIn 2400ms 700ms ease-out both;
+}
+
+.prologueOpening.prologueEnd {
+	animation: prologueOut 1600ms ease-in-out both;
+}
+
+/* The epilogue washes up off the shore, the surf along its foot. */
 .prologueStory.prologueEnd {
 	animation: prologueWash 1700ms cubic-bezier(0.5, 0, 0.3, 1) 450ms both;
 }

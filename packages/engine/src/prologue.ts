@@ -5,24 +5,19 @@
 export const PROLOGUE = {
   screens: [
     [
-      "At dusk the bell of Highward used to carry clear across the water. In Lanternport they called the watch by name, and the men coming off duty handed over their keys.",
-      "The children knew the order of the names. Sometimes a child would call out for his father before the man could draw breath.",
+      "Aurum lies far to the north, yet in the days of the old kings its springs ran warm all winter. Even the gold they dug from the hills kept its warmth, no matter how many hands it passed through.",
+      "The old kings wore a crown of that same gold. When the last king died without an heir, his crown was broken into five pieces, one for each of the five lords of Aurum.",
     ],
     [
-      "In the days of the old kings of Aurum, even the water drawn in winter came up warm. A coin would keep the heat of the rock long after it passed out of a miner's hand. The old folk called the warmth beneath the land the Hearth.",
-      "The kings had one law for the digging of gold. Dig no deeper than a grave. When a king died they laid him as close to the warmth as his own law allowed.",
+      "One piece came here to Lanternport, and another went to Highward, the castle on the hill above us. Every evening its bell called our fathers home from the watch.",
+      "We children knew the roll by heart. One little girl could tell by the way the sergeant drew breath when her father's name was coming, and she'd answer for him.",
     ],
     [
-      "The last king left no heir. Five lords broke his crown between them. A piece went to Lanternport and one to Highward, one to Stiltwater on the salt, one to Kingsrest among the barrows, and one to the Citadel in the east.",
-      "The Citadel grew rich. In those years the gnomes raised Sunhold into the sky. On a clear evening the gold on its roofs caught the sun long after the lamps were lit below.",
+      "Then the Grey came out of the east. First it took the colour from folk's faces, then their names. One evening the girl answered as she always had, and her father walked past her without a word.",
     ],
     [
-      "In the Cold Year the Grey rose in the east. First the colour went out of folk, then their names. A man would stand his watch, come off at the bell and walk past his own door.",
-      "The lord of the Citadel lost his name. They call him the Grey Warlord. The western lords rode against him. Their banners came into sight once more, flying grey on his walls. Sunhold sent no aid.",
-    ],
-    [
-      "One evening the bell fell silent. For three winters now, no ship has put in at Lanternport. Still they light the lantern on the harbour wall.",
-      "This morning, for the first time in all those winters, the fire in the square was cold. In the caves below it the tide left a stranger, half drowned and warm.",
+      "In the three winters since the bell fell silent, not a ship has come into port. Still we light the harbour lantern every night.",
+      "Last night the fire in our square went out. This morning the tide washed you into the caves beneath Lanternport, half drowned and still warm.",
     ],
   ],
   /** Each land's name in its colour: the art's blue for Lanternport and Highward, then gold, salt-sea, barrow

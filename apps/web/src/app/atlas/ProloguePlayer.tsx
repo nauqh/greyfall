@@ -42,6 +42,7 @@ export function Prologue({ story = PROLOGUE, wait = false, ready = true, onRevea
   const [leaving, setLeaving] = useState(false);
   const downAt = useRef(0);
   const screen = screens[b];
+  const opening = story === PROLOGUE;
 
   const nextScreen = (): void => {
     setB(b + 1);
@@ -63,7 +64,7 @@ export function Prologue({ story = PROLOGUE, wait = false, ready = true, onRevea
     const t = leaving
       ? setTimeout(nextScreen, TAIL_MS)
       : shown < screen.length
-        ? setTimeout(() => setShown(shown + 1), shown ? readMs(screen[shown - 1]!) + PARA_MS : GAP_MS)
+        ? setTimeout(() => setShown(shown + 1), shown ? readMs(screen[shown - 1]!) + PARA_MS : opening ? 550 : GAP_MS)
         : setTimeout(() => setLeaving(true), FADE_MS + readMs(screen[shown - 1]!));
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -106,11 +107,11 @@ export function Prologue({ story = PROLOGUE, wait = false, ready = true, onRevea
 
   return (
     <div
-      className={`prologue prologueStory${washed ? " prologueEnd" : ""}`}
+      className={`prologue ${opening ? "prologueOpening" : "prologueStory"}${washed ? " prologueEnd" : ""}`}
       role="dialog"
-      aria-label={story === PROLOGUE ? "Prologue" : "Epilogue"}
+      aria-label={opening ? "Prologue" : "Epilogue"}
       onClick={next}
-      onAnimationEnd={(e) => e.target === e.currentTarget && washed && onDone()}
+      onAnimationEnd={(e) => e.target === e.currentTarget && e.animationName !== "prologueIn" && washed && onDone()}
     >
       {screen ? (
         <div key={b} className={`prologueText${leaving ? " prologueLeaving" : ""}`} aria-live="polite">
@@ -127,12 +128,13 @@ export function Prologue({ story = PROLOGUE, wait = false, ready = true, onRevea
           {subtitle && <p>{subtitle}</p>}
         </div>
       )}
-      {/* The sea's edge under the page: at the end it washes the page up off the shore. */}
-      <div className="prologueSurf" aria-hidden="true" style={{ "--foam": `url("${packUrl("Terrain/Tileset/Water Foam.png")}")` } as React.CSSProperties}>
-        {SURF.map((i) => (
-          <i key={i} />
-        ))}
-      </div>
+      {!opening && (
+        <div className="prologueSurf" aria-hidden="true" style={{ "--foam": `url("${packUrl("Terrain/Tileset/Water Foam.png")}")` } as React.CSSProperties}>
+          {SURF.map((i) => (
+            <i key={i} />
+          ))}
+        </div>
+      )}
       {hold && !end && (
         <div className="prologueSkip" aria-hidden="true">
           Hold to skip
