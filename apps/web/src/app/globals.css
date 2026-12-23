@@ -1446,31 +1446,47 @@ textarea {
 @keyframes closeIn { from { --r: 100%; } to { --r: -4%; } }
 @keyframes openOut { from { --r: -4%; } to { --r: 100%; } }
 
-/* A lift: going down, rock passes upward in the dark; going up, cloud passes downward in the light. Held as long as the map takes. */
-.travel-ride.travel-down {
-	background:
-		repeating-linear-gradient(180deg, rgb(70 60 52 / 0.7) 0 10px, rgb(40 34 30 / 0.5) 10px 22px, transparent 22px 96px),
-		linear-gradient(90deg, #1a1612 0 14%, #070a10 14% 86%, #1a1612 86%);
-	--pass: 0 -480px;
+/* A lift to the sky: the pack's clouds pass, down as it climbs and up as it sinks. Two screens of them, alike, so the
+   pass has no seam. Held as long as the map takes. */
+.travel-ride {
+	overflow: hidden;
+	background: linear-gradient(180deg, #4795a7, #9fd0cf);
 }
-.travel-ride.travel-up {
+.travel-ride::before {
+	content: "";
+	position: absolute;
+	inset: 0 0 auto;
+	height: 200vh;
 	background:
-		repeating-linear-gradient(180deg, rgb(255 255 255 / 0.85) 0 18px, rgb(255 255 255 / 0) 18px 140px),
-		linear-gradient(180deg, #8fc4ec, #e6f3ff);
-	--pass: 0 560px;
+		url("/tiny-swords/Terrain/Decorations/Clouds/Clouds_01.png") -6% 4vh,
+		url("/tiny-swords/Terrain/Decorations/Clouds/Clouds_04.png") 58% 16vh,
+		url("/tiny-swords/Terrain/Decorations/Clouds/Clouds_02.png") 96% 34vh,
+		url("/tiny-swords/Terrain/Decorations/Clouds/Clouds_06.png") 22% 48vh,
+		url("/tiny-swords/Terrain/Decorations/Clouds/Clouds_03.png") 72% 64vh,
+		url("/tiny-swords/Terrain/Decorations/Clouds/Clouds_08.png") 4% 80vh,
+		url("/tiny-swords/Terrain/Decorations/Clouds/Clouds_01.png") -6% 104vh,
+		url("/tiny-swords/Terrain/Decorations/Clouds/Clouds_04.png") 58% 116vh,
+		url("/tiny-swords/Terrain/Decorations/Clouds/Clouds_02.png") 96% 134vh,
+		url("/tiny-swords/Terrain/Decorations/Clouds/Clouds_06.png") 22% 148vh,
+		url("/tiny-swords/Terrain/Decorations/Clouds/Clouds_03.png") 72% 164vh,
+		url("/tiny-swords/Terrain/Decorations/Clouds/Clouds_08.png") 4% 180vh;
+	background-repeat: no-repeat;
+	image-rendering: pixelated;
+	animation: ridePass 2400ms linear infinite;
 }
-.travel-ride { animation: ridePass 900ms linear infinite; }
-.travel-ride.travel-cover { animation: rideIn 500ms ease-out both, ridePass 900ms linear infinite; }
-.travel-ride.travel-uncover { animation: rideOut 700ms ease-out both, ridePass 900ms linear infinite; }
+.travel-ride.travel-up::before { animation-direction: reverse; }
+.travel-ride.travel-cover { animation: rideIn 500ms ease-out both; }
+.travel-ride.travel-uncover { animation: rideOut 700ms ease-out both; }
 
-@keyframes ridePass { to { background-position: var(--pass), 0 0; } }
+@keyframes ridePass { to { transform: translateY(-100vh); } }
 @keyframes rideIn { from { opacity: 0; } }
 @keyframes rideOut { to { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
 	.travel.travel-cover { animation: rideIn 300ms ease both; }
 	.travel.travel-uncover { animation: rideOut 300ms ease both; }
-	.travel.travel-hold { animation: none; }
+	.travel.travel-hold,
+	.travel-ride::before { animation: none; }
 	.travel-fall,
 	.travel-stair { -webkit-mask-image: none; mask-image: none; }
 }

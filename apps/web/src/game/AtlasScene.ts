@@ -173,7 +173,7 @@ import { runDeath, runEnter, runFelled, runKill, runOff, runTick } from "./runlo
 import { STRAT_COLS, STRAT_ROWS, at, clearOfHigher, climbsStair, findPath, isForest, isLand, isSlope, isWalkable, level, stairLean } from "./stratMap";
 import { DEPTH, addDecor, pageVeil, loadTerrain, prepareTerrain, standing } from "./terrain";
 import { HAND } from "./ui";
-import { BLOCK, BONES, BOSS_MUSIC, CLASH, CLICK, COINS, CONFIRM, CRACKLE, DASH, ERROR, FALL, GLASS, GUARD, GUARD_BREAK, HERALD, HIT, HURT, LATCH, LEATHER, LIT, loop, ONWARD, PAGE, play, STEP, SWING, TROLL_CHARGE, TROLL_DAZED, TROLL_FALL, TROLL_GROWL, TROLL_LAND, TROLL_ROAR, TROLL_ROCK, TROLL_SLAM, TROLL_STEP, TROLL_TELL, UNSHEATHE, WHET } from "../app/sound";
+import { BLOCK, BONES, BOSS_MUSIC, CLASH, CLICK, COINS, CONFIRM, CRACKLE, DASH, ERROR, FALL, GLASS, GUARD, GUARD_BREAK, HERALD, HIT, HURT, LATCH, LEATHER, LIT, loop, ONWARD, PAGE, play, STEP, swell, SWING, TROLL_CHARGE, TROLL_DAZED, TROLL_FALL, TROLL_GROWL, TROLL_LAND, TROLL_ROAR, TROLL_ROCK, TROLL_SLAM, TROLL_STEP, TROLL_TELL, UNSHEATHE, WHET } from "../app/sound";
 
 export interface AtlasApi {
   /** Fly to an area, on its own tier. */
@@ -964,10 +964,20 @@ function companionName(kind: CompanionKind): string {
 }
 /** The goods bought, by name. */
 const BOUGHT = "greyfall.bought";
-const SWORDS = packUrl("UI Elements/UI Elements/Swords/Swords.png");
+/** The staff in a lancer's own idle frame. */
+const STAFF = { x: 114, y: 40, w: 23, h: 125 };
+/** How far over a boat's waterline the captain stands in it, px. */
+const SEAT = 26;
+/** How far over a lift's landing its winch wheel turns and its platform's ring hangs, px. */
+const WHEEL = 134;
+const RING = 95;
+/** The angle it comes to rest at. */
+const STAFF_LIES = 78;
 /** The Atlas's own sheets, not the pack's: lifts, travel gates and the fields' wheat, drawn in the pack's palette. */
 const ATLAS_ART = {
-  lift: "/art/lifts/lift.png",
+  liftFrame: "/art/lifts/frame.png",
+  liftCar: "/art/lifts/car.png",
+  liftWheel: "/art/lifts/wheel.png",
   gateClosed: "/art/gates/gate-closed.png",
   gateOpen: "/art/gates/gate-open.png",
   exitSteps: "/art/gates/steps.png",
@@ -1001,6 +1011,19 @@ interface Folk {
   tag: Phaser.GameObjects.Text;
   /** Walking the captain somewhere: not to be talked to, nor turned to face them. */
   leading?: boolean;
+}
+
+/** A lift at a way out: its platform on a rope, let into the ground at its upper end (`top`), under a winch tower but
+ *  where it hangs from the sky. `feet` is the y stood at on it. */
+interface Hoist {
+  exit: Exit;
+  top: boolean;
+  x: number;
+  feet: number;
+  car: Phaser.GameObjects.Image;
+  rope: Phaser.GameObjects.Graphics;
+  frame?: Phaser.GameObjects.Image;
+  wheel?: Phaser.GameObjects.Image;
 }
 
 /** What the captain has heard and done, kept on this browser; a blocked store only means folk repeat themselves. */
@@ -1252,7 +1275,10 @@ export class AtlasScene extends Phaser.Scene {
   /** The unlit bonfires of this area, by `area:col,row`, each with what lights it. */
   private unlit = new Map<string, () => void>();
   /** Paints the dark of this underground map again, as a bonfire in it catches. */
-  private relight: (() => void) | null = null;
+  private hoists: Hoist[] = [];
+  /** The leap into a drop, held until the page has let it go ahead. */
+  private plunge: (() => void) | null = null;
+  private relight: ((ms?: number) => void) | null = null;
   private drag: { x: number; y: number; sx: number; sy: number; moved: boolean } | null = null;
   /** In an area's own map: that map. */
   private local: AreaMap | null = null;
@@ -1419,6 +1445,8 @@ export class AtlasScene extends Phaser.Scene {
     rehome();
     this.hooks = data;
     // A crossing restarts this same scene as the next area: start clean.
+    this.hoists = [];
+    this.plunge = null;
     this.building = "surface";
     this.view = "surface";
     this.names = [];
@@ -1536,7 +1564,6 @@ export class AtlasScene extends Phaser.Scene {
     if (!this.textures.exists("note")) this.load.image("note", packUrl("ui/paper.png"));
     if (!this.textures.exists("gold")) this.load.image("gold", packUrl("Terrain/Resources/Gold/Gold Resource/Gold_Resource.png"));
     if (!this.textures.exists("icons")) this.load.spritesheet("icons", "/icons/shikashi.png", { frameWidth: 32, frameHeight: 32 });
-    if (!this.textures.exists("swords")) this.load.spritesheet("swords", SWORDS, { frameWidth: 448, frameHeight: 128 });
     const sheet = (key: string, s: Sheet): void => {
       if (this.textures.exists(key)) return;
       this.load.spritesheet(key, s.file.startsWith("/") ? s.file : packUrl(s.file), { frameWidth: s.frame, frameHeight: s.frameH ?? s.frame });
@@ -1724,7 +1751,7 @@ export class AtlasScene extends Phaser.Scene {
       // The gold left at the last death waits where it fell, glowing, until it is picked up or the captain dies again.
       const lost = stored<Lost | null>(LOST, null);
       if (lost && this.onMap(lost.area)) this.dropGold(mapCell(lost.area, lost), lost.gold, { lost: true });
-      for (const t of stored<Thrown[]>(THROWN, [])) if (this.onMap(t.area)) this.dropItem(mapCell(t.area, t), t.item);
+      for (const t of stored<Thrown[]>(THROWN, [])) if (this.onMap(t.area)) this.piles.push({ at: mapCell(t.area, t), gold: 0, item: t.item, s: this.drawStaff(mapCell(t.area, t)) });
       for (const f of FINDS) if (this.onMap(f.area) && !remembered(BOUGHT).has(f.item)) this.layFind(mapCell(f.area, f.at), f.item);
       for (const { boss } of local.arenas ?? []) {
         const at = local.bosses.find((b) => local.dwellers.some((d) => d.kind === boss && Math.abs(d.col - b.col) + Math.abs(d.row - b.row) < 2)) ?? local.bosses[0];
@@ -1750,6 +1777,11 @@ export class AtlasScene extends Phaser.Scene {
         const y = s.y;
         s.setY(y - 3 * CELL);
         this.tweens.add({ targets: s, y, duration: 650, ease: "Bounce.easeOut", onComplete: () => cam.shake(140, 0.004) });
+      } else if (this.hooks.arrive && this.hooks.arrive !== "rest" && !this.hooks.free) {
+        const hoist = this.hoists.find((l) => l.exit === back);
+        if (via === "The Boat") this.disembark();
+        else if (hoist) this.alight(hoist);
+        else if (back) this.enter(back);
       }
     } else {
       this.show("surface");
@@ -1766,7 +1798,7 @@ export class AtlasScene extends Phaser.Scene {
         const carry = arrive === "rest" || !this.hero ? undefined : { hp: this.hero.hp, flasks: this.flasks, band: this.band.map((c) => (c.dead ? 0 : c.hp)) };
         this.scene.restart({ ...this.hooks, area: to, from, arrive, carry, free: this.free });
       },
-      warm: (to) => void areaMap(to),
+      warm: (to) => (this.plunge?.(), (this.plunge = null), void areaMap(to)),
       freeCamera: (on) => this.setFree(on),
       next: () => (this.reading ? this.read(null) : this.nextPage()),
       sit: (on) => this.sit(on),
@@ -1850,14 +1882,16 @@ export class AtlasScene extends Phaser.Scene {
     // A way to another spot of this same area lands at the other end of the same name, not back on this one.
     store(VIA_AT, e.to === this.local!.area ? `${e.at.col},${e.at.row}` : null);
     if (e.opens) this.flag(e.opens as WorldFlag);
-    this.hooks.onExit?.({ to: e.to, name: e.name, ...this.crossing(e), x, y });
+    const how = this.crossing(e);
+    this.plunge = how.kind === "fall" ? () => this.leap(e) : null;
+    this.hooks.onExit?.({ to: e.to, name: e.name, ...how, x, y });
   }
 
   /** How a crossing feels: a fall or a ride between tiers, else a walk (a stair underground) out across its edge. */
   private crossing(e: Exit): { kind: Crossing; dir: Departure["dir"] } {
     const here = AREAS.find((a) => a.id === this.local!.area)!.tier;
     const there = AREAS.find((a) => a.id === e.to)!.tier;
-    if (here !== there) return { kind: e.kind === "drop" ? "fall" : "ride", dir: TIERS.indexOf(there) < TIERS.indexOf(here) ? "up" : "down" };
+    if (here !== there) return { kind: e.kind === "drop" ? "fall" : e.name === "The Boat" || e.name.includes("Lift") ? "ride" : "stair", dir: TIERS.indexOf(there) < TIERS.indexOf(here) ? "up" : "down" };
     const [dx, dy] = [e.at.col / STRAT_COLS - 0.5, e.at.row / STRAT_ROWS - 0.5];
     return { kind: here === "below" ? "stair" : "walk", dir: Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : dy < 0 ? "up" : "down" };
   }
@@ -1873,6 +1907,7 @@ export class AtlasScene extends Phaser.Scene {
       if (missing.length && e.crown) return "Too cold to go on: the crown is not whole";
       return missing.length ? `Locked: the ${missing.join(" and the ")} ${missing.length > 1 ? "open" : "opens"} it` : "Barred";
     }
+    if (e.name.includes("Lift")) return `Ride the lift ${this.hoists.find((l) => l.exit === e)?.top ? "down" : "up"}`;
     if (e.to === this.local!.area) return `Take ${e.name.replace(/^The /, "the ")}`;
     const there = AREAS.find((a) => a.id === e.to)?.name;
     return there ? `Walk on to ${there}` : "Walk on";
@@ -1883,6 +1918,9 @@ export class AtlasScene extends Phaser.Scene {
     // A lift not yet sent down from its far end can be stood on, but it goes nowhere.
     if (barred(e, this.local?.area) && e.name.includes("Lift")) return this.read({ at: e.at, text: "That contraption doesn't move." }, true);
     if (barred(e, this.local?.area)) return;
+    const hoist = this.hoists.find((l) => l.exit === e);
+    if (hoist) return this.mount(hoist);
+    if (e.name === "The Boat" && this.embark(e)) return;
     const { kind } = this.crossing(e);
     if (kind !== "walk" && kind !== "stair") return this.depart(e);
     const hero = this.hero!;
@@ -1890,12 +1928,257 @@ export class AtlasScene extends Phaser.Scene {
     hero.way = [];
     // On out past the gate the way it leads, wherever the captain stood: never back onto its tile from beyond it. A door
     // or an arch in the map's middle is gone into, up from its step.
-    const [dc, dr] = this.inward(e) ? [0, -0.6] : this.outward(e);
+    const [dc, dr] = this.goesIn(e) ? [0, -0.6] : this.outward(e);
     const [x, y] = [(e.at.col + 0.5 + 2 * dc) * CELL, (e.at.row + 0.75 + 2 * dr) * CELL];
     if (Math.abs(x - hero.s.x) > 2) hero.s.setFlipX(x < hero.s.x);
     play(ONWARD);
     this.play(hero.s, hero.move ?? hero.idle);
     this.tweens.add({ targets: hero.s, x, y, alpha: 0.1, duration: 1100, ease: "Sine.easeIn", onComplete: () => this.depart(e) });
+  }
+
+  /** Whether a way out is gone into, up from its step, and not walked off the edge: a door, an arch, a cave or a stair. */
+  private goesIn(e: Exit): boolean {
+    const tierOf = (id: AreaId) => AREAS.find((a) => a.id === id)!.tier;
+    return !!this.inward(e) || tierOf(e.to) !== tierOf(this.local!.area);
+  }
+
+  /** In by the way just come through, a few steps out of it. */
+  private enter(e: Exit): void {
+    const hero = this.hero!;
+    const { x, y } = hero.s;
+    const [dc, dr] = this.goesIn(e) ? [0, -0.8] : this.outward(e);
+    this.gone = true;
+    hero.s.setPosition(x + 1.6 * dc * CELL, y + 1.6 * dr * CELL).setAlpha(0.1);
+    if (dc) hero.s.setFlipX(dc > 0);
+    this.play(hero.s, hero.move ?? hero.idle);
+    this.tweens.add({ targets: hero.s, x, y, alpha: 1, duration: 800, ease: "Sine.easeOut", onComplete: () => (this.play(hero.s, hero.idle), (this.gone = false)) });
+  }
+
+  /** Up off the edge of a drop and down into it, smaller as they fall. */
+  private leap(e: Exit): void {
+    const hero = this.hero!;
+    if (hero.dead || tileDistance(hero.at, e.at) > 2) return;
+    this.gone = true;
+    hero.way = [];
+    this.play(hero.s, hero.idle);
+    this.hop((e.at.col + 0.5) * CELL, (e.at.row + 0.6) * CELL, 260, () =>
+      this.tweens.add({ targets: hero.s, y: hero.s.y + 16, scale: 0.15, alpha: 0, angle: 40, duration: 260, ease: "Quad.easeIn" }),
+    );
+  }
+
+  /** The lift at a way out. */
+  private addHoist(e: Exit): void {
+    const x = (e.at.col + 0.5) * CELL;
+    const feet = (e.at.row + 0.75) * CELL;
+    const top = e.name === "The Old Lift" ? e.to === "harbour" : this.crossing(e).dir === "down";
+    const depth = standing(feet - CELL / 2);
+    const towered = top || e.name === "The Old Lift";
+    if (top) {
+      const pit = this.add.graphics().setDepth(depth);
+      pit.fillStyle(0x161c2e).fillRoundedRect(x - 50, feet - 24, 100, 46, 6);
+      pit.fillStyle(0x5b4b45).fillRect(x - 46, feet - 20, 92, 9);
+      pit.fillStyle(0x0a0d16).fillRect(x - 46, feet - 11, 92, 29);
+    }
+    // One long rope, drawn a unit high and stretched to where the platform hangs; from the sky, it fades out up there.
+    const rope = this.add.graphics().setDepth(depth);
+    const faint = towered ? 1 : 0;
+    rope.fillGradientStyle(0x161c2e, 0x161c2e, 0x161c2e, 0x161c2e, faint, faint, 1, 1).fillRect(-4, 0, 8, 100);
+    rope.fillGradientStyle(0xe1dca3, 0xe1dca3, 0xbbae93, 0xbbae93, faint, faint, 1, 1).fillRect(-2, 0, 4, 100);
+    const frame = towered ? this.add.image(x, feet, "liftFrame").setOrigin(0.5, 250 / 276).setDepth(depth) : undefined;
+    const wheel = towered ? this.add.image(x, feet - WHEEL, "liftWheel").setDepth(depth + 1) : undefined;
+    const car = this.add.image(x, feet, "liftCar").setOrigin(0.5, 103 / 128).setDepth(depth + 1);
+    for (const s of [car, ...(frame && wheel ? [frame, wheel] : [])]) this.track(s);
+    const hoist: Hoist = { exit: e, top, x, feet, car, rope, frame, wheel };
+    this.hoists.push(hoist);
+    this.hang(hoist, 0);
+  }
+
+  /** A lift's platform `down` px off its landing, its rope let out to it, and whatever is under the ground out of sight. */
+  private hang({ x, feet, car, rope, frame, wheel }: Hoist, down: number, rider?: Phaser.GameObjects.Sprite): void {
+    const from = frame ? feet - WHEEL : feet + Math.min(0, down) - 14 * CELL;
+    car.setY(feet + down);
+    rope.setPosition(x, from).setScale(1, Math.max(0, feet + down - RING - from) / 100).setVisible(down < RING);
+    wheel?.setRotation(down / 20);
+    rider?.setPosition(x, feet + down);
+    for (const s of rider ? [car, rider] : [car]) {
+      if (down > 0) s.setCrop(0, 0, s.width, Math.max(0, feet + 20 - (s.y - s.displayOriginY)));
+      else s.setCrop();
+    }
+  }
+
+  /** The captain on a lift's platform, from one height to another. */
+  private haul(l: Hoist, from: number, to: number, ms: number, ease: string, done?: () => void): void {
+    const hero = this.hero!.s;
+    hero.setDepth(standing(l.feet));
+    // Going up, behind the winch tower's roof.
+    l.frame?.setDepth(standing(l.feet) + (l.top ? -CELL / 2 : 2));
+    l.wheel?.setDepth(standing(l.feet) + (l.top ? 1 - CELL / 2 : 3));
+    this.hang(l, from, hero);
+    this.tweens.addCounter({ from, to, duration: ms, ease, onUpdate: (tw) => this.hang(l, tw.getValue() ?? to, hero), onComplete: () => done?.() });
+  }
+
+  /** How far off its landing a lift is once out of sight: under the ground, up in its tower, or away up in the sky. */
+  private away(l: Hoist): number {
+    return l.top ? 190 : l.frame ? -170 : -7 * CELL;
+  }
+
+  /** Onto a lift's platform and off, the page's cover drawing in on the way. */
+  private mount(l: Hoist): void {
+    const hero = this.hero!;
+    this.gone = true;
+    hero.way = [];
+    const far = Math.hypot(l.x - hero.s.x, l.feet - hero.s.y);
+    if (Math.abs(l.x - hero.s.x) > 2) hero.s.setFlipX(l.x < hero.s.x);
+    if (far > 4) this.play(hero.s, hero.move ?? hero.idle);
+    this.tweens.add({
+      targets: hero.s,
+      x: l.x,
+      y: l.feet,
+      duration: Math.max(1, (far / CELL / hero.speed) * 1000),
+      onComplete: () => {
+        this.play(hero.s, hero.idle);
+        play(LATCH);
+        // The platform gives under their weight before the winch takes it up.
+        this.haul(l, 0, l.top ? 5 : -5, 180, "Sine.easeInOut", () =>
+          this.time.delayedCall(260, () => {
+            this.haul(l, l.top ? 5 : -5, this.away(l), l.frame ? 1900 : 2600, "Sine.easeIn");
+            this.time.delayedCall(l.frame ? 1000 : 1300, () => this.depart(l.exit));
+          }),
+        );
+      },
+    });
+  }
+
+  /** In on a lift's platform, down out of its tower or the sky, or up out of the ground. */
+  private alight(l: Hoist): void {
+    const hero = this.hero!;
+    const { x, y, depth } = hero.s;
+    this.gone = true;
+    this.haul(l, this.away(l), 0, l.frame ? 2200 : 2600, "Quad.easeOut", () => {
+      play(LATCH);
+      this.tweens.add({
+        targets: hero.s,
+        x,
+        y,
+        duration: 200,
+        onComplete: () => {
+          hero.s.setDepth(depth);
+          l.frame?.setDepth(standing(l.feet - CELL / 2));
+          l.wheel?.setDepth(standing(l.feet - CELL / 2) + 1);
+          this.gone = false;
+        },
+      });
+    });
+    this.active.startFollow(hero.s, true, 0.15, 0.15);
+  }
+
+  /** The boat moored by a cell, one off its own row counted further. */
+  private moored(by: Cell): Phaser.GameObjects.Sprite | undefined {
+    const far = (s: Phaser.GameObjects.Sprite): number => Math.abs(s.x / CELL - 0.5 - by.col) + 3 * Math.abs(s.y / CELL - 0.95 - by.row);
+    return this.children.list
+      .filter((o): o is Phaser.GameObjects.Sprite => o instanceof Phaser.GameObjects.Sprite && o.texture.key === "prop_boat")
+      .sort((a, b) => far(a) - far(b))[0];
+  }
+
+  /** The last ground on a cell's row before the water, toward `dir`. */
+  private shore(from: Cell, dir: number): number {
+    let c = from.col;
+    while (isWalkable(c + dir, from.row)) c += dir;
+    return c;
+  }
+
+  /** The captain's leap to a spot, over `ms`. */
+  private hop(x: number, y: number, ms: number, done: () => void): void {
+    const s = this.hero!.s;
+    const [x0, y0] = [s.x, s.y];
+    s.setDepth(standing(Math.max(y0, y)) + 1);
+    this.tweens.addCounter({
+      from: 0,
+      to: 1,
+      duration: ms,
+      onUpdate: (tw) => {
+        const k = tw.getValue() ?? 1;
+        s.setPosition(x0 + (x - x0) * k, y0 + (y - y0) * k - Math.sin(Math.PI * k) * 44);
+      },
+      onComplete: () => (play(STEP), done()),
+    });
+  }
+
+  /** The captain carried in a boat to `x`, a wake behind it. */
+  private sail(boat: Phaser.GameObjects.Sprite, x: number, ms: number, ease: string, done?: () => void): void {
+    const hero = this.hero!.s;
+    const dir = x < boat.x ? -1 : 1;
+    boat.setFlipX(dir < 0);
+    hero.setFlipX(dir < 0).setDepth(standing(boat.y));
+    // The boat's near side again, over the captain's feet.
+    const side = this.add.image(boat.x, boat.y, boat.texture.key, 0).setOrigin(boat.originX, boat.originY).setScale(boat.scaleX, boat.scaleY).setFlipX(boat.flipX).setCrop(0, 148, 256, 26).setDepth(standing(boat.y) + 1);
+    const ride = (): void => {
+      side.setPosition(boat.x, boat.y);
+      hero.setPosition(boat.x, boat.y - SEAT);
+      // The boat lies under the cave's light and this side over it: shaded as the captain is, less what brightens them.
+      const c = Phaser.Display.Color.IntegerToColor(hero.tintTopLeft);
+      const dim = (v: number): number => Phaser.Math.Clamp((v - 80) / 0.68, 0, 255);
+      side.setTint(Phaser.Display.Color.GetColor(dim(c.red), dim(c.green), dim(c.blue)));
+    };
+    ride();
+    swell(ms, 0.14);
+    const wake = this.time.addEvent({
+      delay: 70,
+      loop: true,
+      callback: () => {
+        const ripple = this.add.ellipse(boat.x - dir * 38, boat.y - 2, 30, 8).setStrokeStyle(3, 0xd8f2ea, 0.4).setDepth(DEPTH.foam + 1);
+        this.tweens.add({ targets: ripple, scaleX: 2.6, scaleY: 2.2, alpha: 0, duration: 1100, ease: "Quad.easeOut", onComplete: () => ripple.destroy() });
+      },
+    });
+    this.tweens.add({ targets: boat, x, duration: ms, ease, onUpdate: ride, onComplete: () => (wake.remove(), side.destroy(), done?.()) });
+  }
+
+  /** Into the boat moored by a way out and off over the water, the page's dark drawing in on the way. False with none there. */
+  private embark(e: Exit): boolean {
+    const boat = this.moored(e.at);
+    if (!boat) return false;
+    const hero = this.hero!;
+    this.gone = true;
+    hero.way = [];
+    const dir = boat.x < (e.at.col + 0.5) * CELL ? -1 : 1;
+    const [x, y] = [(this.shore(e.at, dir) + 0.5) * CELL, (e.at.row + 0.75) * CELL];
+    if (Math.abs(x - hero.s.x) > 2) hero.s.setFlipX(x < hero.s.x);
+    this.play(hero.s, hero.move ?? hero.idle);
+    this.tweens.add({
+      targets: hero.s,
+      x,
+      y,
+      duration: (Math.hypot(x - hero.s.x, y - hero.s.y) / CELL / hero.speed) * 1000,
+      onComplete: () => {
+        this.play(hero.s, hero.idle);
+        hero.s.setFlipX(dir < 0);
+        this.hop(boat.x, boat.y - SEAT, 460, () => {
+          this.sail(boat, boat.x + dir * 6 * CELL, 3600, "Sine.easeIn");
+          this.time.delayedCall(1300, () => this.depart(e));
+        });
+      },
+    });
+    return true;
+  }
+
+  /** In off the water in the boat moored by where the captain lands, which is left at the shore. */
+  private disembark(): void {
+    const hero = this.hero!;
+    const boat = this.moored(hero.at);
+    if (!boat) return;
+    const { x, y, depth } = hero.s;
+    const dir = boat.x < x ? 1 : -1;
+    const berth = (this.shore(hero.at, -dir) + 0.5 - dir * 1.4) * CELL;
+    this.gone = true;
+    boat.setX(berth - dir * 9 * CELL);
+    this.sail(boat, berth, 3800, "Quad.easeOut", () =>
+      this.hop(x, y, 480, () => {
+        hero.s.setDepth(depth);
+        this.gone = false;
+      }),
+    );
+    // Followed afresh, so the view opens on the boat and does not slide out to it.
+    this.active.startFollow(hero.s, true, 0.15, 0.15);
   }
 
   /** Each boss room's fog across its ways in, after the Souls games, while its boss lives. */
@@ -2934,13 +3217,16 @@ export class AtlasScene extends Phaser.Scene {
     this.piles.push({ at: { ...at }, gold: 0, key: kind, s, shine });
   }
 
-  /** A good on the ground, drawn as a blade: Hollis's gaff is the only one thrown so far. */
-  private dropItem(at: Cell, item: ItemName): Phaser.GameObjects.Image {
-    const [x, y] = [(at.col + 0.5) * CELL, (at.row + 0.75) * CELL];
-    // Only the hilt piece of the sheet's three-piece sword, as the gaff's own icon crops it.
-    const s = this.add.image(x, y, "swords", 0).setCrop(0, 0, 128, 128).setOrigin(64 / 448, 0.62).setScale(0.45).setDepth(standing(y) - 1);
-    this.piles.push({ at: { ...at }, gold: 0, item, s });
-    return s;
+  /** A thrown good lying on the ground: Hollis's gaff is the only one so far, the staff out of his own hand. */
+  private drawStaff(at: Cell): Phaser.GameObjects.Image {
+    const [x, y] = [(at.col + 0.5) * CELL, (at.row + 0.6) * CELL];
+    const { idle, frame } = this.look({ kind: "lancer", col: 0, row: 0, color: "blue" });
+    return this.add
+      .image(x, y, idle.key, 0)
+      .setCrop(STAFF.x, STAFF.y, STAFF.w, STAFF.h)
+      .setOrigin((STAFF.x + STAFF.w / 2) / frame, (STAFF.y + STAFF.h / 2) / frame)
+      .setAngle(STAFF_LIES)
+      .setDepth(standing(y) - 1);
   }
 
   /** A good lying where the land left it, as its own picture over a pale glow that shows from a way off. */
@@ -2953,26 +3239,55 @@ export class AtlasScene extends Phaser.Scene {
     this.piles.push({ at: { ...at }, gold: 0, item, s });
   }
 
-  /** One of the folk throws a good to land on bare ground two tiles from the captain, away from them and off any fire. */
+  /** One of the folk leans back and throws a good to land on bare ground two tiles from the captain, away from them and
+   *  off any fire or note. */
   private throwDown(f: Folk, item: ItemName): void {
     const hero = this.hero!;
     const open = (c: Cell): boolean =>
-      isWalkable(c.col, c.row) && !isSlope(c.col, c.row) && !this.solid.has(`${c.col},${c.row}`) && !this.local!.fires.some((fire) => tileDistance(fire, c) <= 1);
+      isWalkable(c.col, c.row) && !isSlope(c.col, c.row) && !this.solid.has(`${c.col},${c.row}`) && !this.local!.fires.some((fire) => tileDistance(fire, c) <= 1) && !this.notes.some((n) => tileDistance(n.at, c) <= 1);
     const ring: Cell[] = [];
     for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) if (Math.max(Math.abs(dc), Math.abs(dr)) === 2) ring.push({ col: hero.at.col + dc, row: hero.at.row + dr });
     const at = ring.filter(open).sort((a, b) => tileDistance(b, f.at) - tileDistance(a, f.at))[0] ?? hero.at;
     store(THROWN, [...stored<Thrown[]>(THROWN, []), { item, ...savedCell(this.local!, at) }]);
-    const s = this.dropItem(at, item);
-    const [x0, y0, x1, y1] = [f.s.x, f.s.y - CELL, s.x, s.y];
-    this.tweens.addCounter({
-      from: 0,
-      to: 1,
-      duration: 650,
-      ease: "Sine.easeOut",
-      onUpdate: (tw) => {
-        const k = tw.getValue() ?? 1;
-        s.setPosition(x0 + (x1 - x0) * k, y0 + (y1 - y0) * k - Math.sin(Math.PI * k) * 90).setAngle(k * 720);
-      },
+    const side = f.s.flipX ? -1 : 1;
+    const land = (s: Phaser.GameObjects.Image, y: number): void => {
+      play(CLASH, 0.35);
+      this.dust(at, 5, 0.7);
+      this.tweens.chain({
+        targets: s,
+        tweens: [
+          { y: y - 12, angle: side * (STAFF_LIES - 10), duration: 110, ease: "Quad.easeOut" },
+          { y, angle: side * STAFF_LIES, duration: 130, ease: "Quad.easeIn" },
+        ],
+        onComplete: () => this.piles.push({ at: { ...at }, gold: 0, item, s: s.setDepth(standing(y) - 1) }),
+      });
+    };
+    const loose = (): void => {
+      play(SWING);
+      const s = this.drawStaff(at);
+      const [x1, y1] = [s.x, s.y];
+      // Out of his hand where the frame drew it.
+      const x0 = f.s.x + side * (STAFF.x + STAFF.w / 2 - f.s.width / 2);
+      const y0 = f.s.y + STAFF.y + STAFF.h / 2 - f.s.displayOriginY;
+      s.setPosition(x0, y0).setAngle(0).setFlipX(f.s.flipX).setDepth(DEPTH.fx);
+      this.tweens.addCounter({
+        from: 0,
+        to: 1,
+        duration: 700,
+        onUpdate: (tw) => {
+          const k = tw.getValue() ?? 1;
+          s.setPosition(x0 + (x1 - x0) * k, y0 + (y1 - y0) * k - Math.sin(Math.PI * k) * 80).setAngle(side * k * (360 + STAFF_LIES));
+        },
+        onComplete: () => land(s, y1),
+      });
+    };
+    this.tweens.chain({
+      targets: f.s,
+      tweens: [
+        { angle: -12 * side, duration: 320, ease: "Sine.easeOut" },
+        { angle: 9 * side, duration: 120, ease: "Quad.easeIn", onComplete: loose },
+        { angle: 0, duration: 320, ease: "Sine.easeOut" },
+      ],
     });
   }
 
@@ -4841,6 +5156,7 @@ export class AtlasScene extends Phaser.Scene {
     runFelled(kind);
     this.heedStanding();
     if (this.arenaOf(kind)) this.liftFog(kind);
+    if (kind === "troll") this.relight?.(5000);
     const flask = BOSS_FLASK.has(kind);
     if (flask) {
       this.flasks += 1;
@@ -5598,13 +5914,10 @@ export class AtlasScene extends Phaser.Scene {
       // A boat crossing: the map moors the boat itself in the water beside it, so nothing more is drawn.
     } else if ((e.name === "The Sisters' Stair" && area === "burg") || (e.kind === "lift" && area === "fen")) {
       this.track(this.add.image(x, y, "exitSteps").setOrigin(0.5, 0.75).setDepth(ground));
-    } else if (e.name === "The Old Lift") {
-      // Keep the front rail on the landing, clear of the slope below it.
-      const k = area === "harbour" ? 2 / 3 : 1;
-      const feet = (e.at.row + 0.75) * CELL;
-      this.track(this.add.image(x, feet, "lift").setOrigin(0.5, (area === "harbour" ? 83 : 80) / 96).setScale(k).setDepth(standing(feet - CELL / 2)));
-    } else if (e.kind === "lift" || e.name.includes("Lift")) {
-      // The other lifts, the Throne Stair and the surface cave already have a tower, keep or cave.
+    } else if (e.name.includes("Lift")) {
+      this.addHoist(e);
+    } else if (e.kind === "lift") {
+      // The Throne Stair and the surface cave already have a keep or a cave.
       if (area === "shellisle" || area === "barrow") this.exitGate(e);
     } else if (e.name.includes("Ladder")) {
       // A ladder, from the pack's fence: one upright run of it against the wall, rails and rungs. At a watchtower's door
@@ -6021,9 +6334,12 @@ export class AtlasScene extends Phaser.Scene {
     // Daylight in at the grotto's gate, wider than it is deep.
     const sea = (c: number, r: number): number => Phaser.Math.Clamp(1.5 * (1 - Math.hypot((c - SEA_MOUTH.col) / 1.6, r - SEA_MOUTH.row) / 9), 0, 1);
     const regionAt = (c: number, r: number) => AREAS[AREA_CODE.indexOf(tier.areaAt[r]?.[c] ?? "-")];
+    // The troll down, the Ring falls quiet into the sea cave's own light.
+    let calm = false;
+    const lightOf = (id: AreaId) => UNDER[id === "ring" && calm ? "landing" : id];
     const tone = (c: number, r: number): number => {
       const region = regionAt(c, r);
-      const palette: (typeof UNDER)[AreaId] | null = this.local && tier.base === "rock" && region ? UNDER[region.id] ?? { rock: ROCK_MOOD, ambient: 0.22, glow: region.mood, gold: 4, fire: 0xffc890 } : under;
+      const palette: (typeof UNDER)[AreaId] | null = this.local && tier.base === "rock" && region ? lightOf(region.id) ?? { rock: ROCK_MOOD, ambient: 0.22, glow: region.mood, gold: 4, fire: 0xffc890 } : under;
       if (tier.base === "rock" && (rows[r]?.[c] ?? "%") === "%") return palette?.rock ?? ROCK_MOOD;
       if (lights && palette) {
         // Open water has no area of its own: it shows a little more than the floor, so a lake reads as water in the dark.
@@ -6040,7 +6356,7 @@ export class AtlasScene extends Phaser.Scene {
           let light = g;
           for (const other of nearby) {
             if (!other || other === region) continue;
-            const neighbour = UNDER[other.id];
+            const neighbour = lightOf(other.id);
             if (neighbour) light += ((((neighbour.glow >> shift) & 255) - ((palette.glow >> shift) & 255)) * k) / 5;
           }
           return Math.round(light + (255 - light) * day);
@@ -6054,7 +6370,29 @@ export class AtlasScene extends Phaser.Scene {
       const mix = (shift: number) => Math.round(((m >> shift) & 255) + (255 - ((m >> shift) & 255)) * f);
       return lean(c, r, (mix(16) << 16) | (mix(8) << 8) | mix(0));
     };
-    const paint = (): void => {
+    const texel = (p: { x: number; y: number }): number => ((Math.floor((p.y - 1) / CELL) + pad) * w + Math.floor(p.x / CELL) + pad) * 4;
+    const show = (props: typeof scenery): void => {
+      for (const prop of props) {
+        if (!prop.active) continue;
+        const k = texel(prop);
+        // Tall buildings catch more light than the ground at their doors.
+        const lift = prop.texture.key.startsWith("bld_") ? 0.55 : 0;
+        const channel = (i: number) => Phaser.Math.Linear(img.data[k + i]!, 255, lift);
+        const r = channel(0), g = channel(1), b = channel(2);
+        const top = Phaser.Display.Color.GetColor(r, g, b);
+        const foot = Phaser.Display.Color.GetColor(r * 0.78, g * 0.78, b * 0.78);
+        prop.setTint(top, top, foot, foot);
+      }
+      tex.context.putImageData(img, 0, 0);
+      tex.refresh();
+      tex.setFilter(Phaser.Textures.FilterMode.LINEAR);
+    };
+    let fade: Phaser.Tweens.Tween | null = null;
+    /** The light worked out afresh, and shown at once or over `ms`. */
+    const paint = (ms = 0): void => {
+      fade?.remove();
+      const was = ms ? img.data.slice() : null;
+      calm = remembered(SLAIN).has("troll");
       kindled = this.local && under ? tier.fires.filter((f) => remembered(KINDLED).has(this.fireKey(f))) : [];
       for (let y = 0; y < h; y++) {
         for (let x = 0; x < w; x++) {
@@ -6075,21 +6413,24 @@ export class AtlasScene extends Phaser.Scene {
           for (let j = k; j < k + 3; j++) img.data[j] = img.data[j]! * shade;
         }
       }
-      for (const prop of scenery) {
-        if (!prop.active) continue;
-        const col = Math.floor(prop.x / CELL), row = Math.floor((prop.y - 1) / CELL);
-        const k = ((row + pad) * w + col + pad) * 4;
-        // Tall buildings catch more light than the ground at their doors.
-        const lift = prop.texture.key.startsWith("bld_") ? 0.55 : 0;
-        const channel = (i: number) => Phaser.Math.Linear(img.data[k + i]!, 255, lift);
-        const r = channel(0), g = channel(1), b = channel(2);
-        const top = Phaser.Display.Color.GetColor(r, g, b);
-        const foot = Phaser.Display.Color.GetColor(r * 0.78, g * 0.78, b * 0.78);
-        prop.setTint(top, top, foot, foot);
-      }
-      tex.context.putImageData(img, 0, 0);
-      tex.refresh();
-      tex.setFilter(Phaser.Textures.FilterMode.LINEAR);
+      if (!was) return show(scenery);
+      const next = img.data.slice();
+      const turned: number[] = [];
+      next.forEach((v, i) => v !== was[i] && turned.push(i));
+      const texels = new Set(turned.map((i) => i - (i % 4)));
+      const props = scenery.filter((p) => texels.has(texel(p)));
+      img.data.set(was);
+      fade = this.tweens.addCounter({
+        from: 0,
+        to: 1,
+        duration: ms,
+        ease: "Sine.easeInOut",
+        onUpdate: (tw) => {
+          const k = tw.getValue() ?? 1;
+          for (const i of turned) img.data[i] = was[i]! + (next[i]! - was[i]!) * k;
+          show(props);
+        },
+      });
     };
     paint();
     if (this.local) this.relight = lights && under ? paint : null;
