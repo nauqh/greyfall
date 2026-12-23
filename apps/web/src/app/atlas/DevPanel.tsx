@@ -1,7 +1,7 @@
 "use client";
 
-import { AREAS, ATTRIBUTES, MAPPED_AREAS, areaMap, companionOf, mapCell, playMapId, type AreaId, type Levels } from "@greyfall/engine";
-import { useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
+import { AREAS, ATTRIBUTES, MAPPED_AREAS, areaMap, companionOf, mapCell, playMap, playMapId, savedCell, type AreaId, type AreaMap, type Levels } from "@greyfall/engine";
+import { useEffect, useState, type KeyboardEvent, type ReactNode, type RefObject } from "react";
 
 import type { AtlasApi, DevState } from "../../game/AtlasScene";
 import "./dev.css";
@@ -9,7 +9,7 @@ import "./dev.css";
 const MAP_NAMES: Partial<Record<AreaId, string>> = { saltreach: "Southern Lowlands", steps: "The Sky", landing: "The Underneath" };
 const destinations = AREAS.filter((a) => MAPPED_AREAS.includes(a.id));
 const maps = destinations.filter((a) => playMapId(a.id) === a.id);
-const TABS = ["Go", "Hero", "Screens"] as const;
+const TABS = ["Go", "Hero", "Screens", "Crossings"] as const;
 type Tab = (typeof TABS)[number];
 const TAB_KEY = "greyfall.devTab";
 export type DevScreen = "rest" | "level" | "travel" | "map" | "settings" | "create" | "prologue";
@@ -39,26 +39,32 @@ function Num({ value, min = 0, label, set }: { value: number; min?: number; labe
   );
 }
 
+/** The sections folded away, kept while the panel comes and goes: at first, those the map itself shows. */
+const folded = new Set(["Folk", "Bonfires", "Notes"]);
+
 function Section({ title, count, children }: { title: string; count?: number; children: ReactNode }) {
   return (
-    <section className="devSection">
-      <h3>
+    <details className="devSection" open={!folded.has(title)} onToggle={(e) => void (e.currentTarget.open ? folded.delete(title) : folded.add(title))}>
+      <summary>
         {title} {count !== undefined && <b>{count}</b>}
-      </h3>
+      </summary>
       {children}
-    </section>
+    </details>
   );
 }
 
-/** Dev mode's panel, in three tabs: where to go, the hero, and the screens to open. It hides with the HUD. */
+/** Dev mode's panel, in four tabs: where to go, the hero, the screens to open, and the crossings to play. It hides with the HUD. */
 export function DevPanel({
   state: s,
   api,
+  busy,
   onArea,
   onScreen,
 }: {
   state: DevState;
   api: RefObject<AtlasApi | null>;
+  /** A crossing is under way. */
+  busy: boolean;
   onArea: (to: AreaId) => void;
   onScreen: (screen: DevScreen) => void;
 }) {
@@ -94,6 +100,7 @@ export function DevPanel({
         {tab === "Go" && <Go key={playMapId(s.area)} s={s} api={api} onArea={onArea} />}
         {tab === "Hero" && <Hero s={s} set={set} />}
         {tab === "Screens" && <Screens s={s} api={api} onScreen={onScreen} />}
+        {tab === "Crossings" && <Crossings s={s} api={api} busy={busy} onArea={onArea} />}
       </div>
       <footer className="devFoot">
         <kbd>`</kbd> free camera <kbd>H</kbd> hide
@@ -138,7 +145,35 @@ function Go({ s, api, onArea }: { s: DevState; api: RefObject<AtlasApi | null>; 
           ))}
         </div>
       </Section>
-      <p className="devHint">Click to look, again to go.</p>
+      <p className="devHint">On the map: click someone to talk, a note to read it, anywhere else to stand there. In these lists: click to look, again to go.</p>
+      {spots("boss").length > 0 && (
+        <Section title="Bosses" count={spots("boss").length}>
+          {spots("boss").map((p) => {
+            const down = !!p.boss && s.slain.includes(p.boss);
+            return place(
+              `boss:${p.col},${p.row}`,
+              p.name,
+              p.col,
+              p.row,
+              down && <i className="devTag">fallen</i>,
+              p.boss && (
+                <button
+                  type="button"
+                  className="devBtn"
+                  title={down ? "Stands again, never met. The map reloads" : "Falls now, with all that follows"}
+                  onClick={() => {
+                    if (!down) return api.current?.devFell(p.boss!);
+                    api.current?.devRaise(p.boss!);
+                    onArea(current);
+                  }}
+                >
+                  {down ? "Raise" : "Fell"}
+                </button>
+              ),
+            );
+          })}
+        </Section>
+      )}
       {regions.length > 1 && (
         <Section title="On this map" count={regions.length}>
           {regions.map(({ id, name }) => {
@@ -155,28 +190,104 @@ function Go({ s, api, onArea }: { s: DevState; api: RefObject<AtlasApi | null>; 
             n.col,
             n.row,
             n.shop && <i className="devTag">shop</i>,
-            <button type="button" className="devBtn" onClick={() => api.current?.devTalk(n.id)}>
-              Talk
-            </button>,
+            <>
+              <button type="button" className="devBtn" onClick={() => api.current?.devTalk(n.id)}>
+                Talk
+              </button>
+              <button type="button" className="devBtn" title="As if never met" onClick={() => api.current?.devTalk(n.id, true)}>
+                Anew
+              </button>
+            </>,
           ),
         )}
       </Section>
       <Section title="Bonfires" count={spots("fire").length}>
         {spots("fire").map((p) => place(`fire:${p.col},${p.row}`, p.name, p.col, p.row))}
       </Section>
-      <Section title="Exits" count={s.exits.length}>
-        {s.exits.map((x) => place(`exit:${x.name}${x.col},${x.row}`, x.name, x.col, x.row, x.barred && <i className="devTag devBarred">barred</i>))}
-      </Section>
-      {spots("boss").length > 0 && (
-        <Section title="Bosses" count={spots("boss").length}>
-          {spots("boss").map((p) => place(`boss:${p.col},${p.row}`, p.name, p.col, p.row))}
-        </Section>
-      )}
       {spots("note").length > 0 && (
         <Section title="Notes" count={spots("note").length}>
           {spots("note").map((p) => place(`note:${p.col},${p.row}`, p.name, p.col, p.row))}
         </Section>
       )}
+    </>
+  );
+}
+
+const KINDS = ["Boat", "Lifts", "Caves and stairs", "Drops", "Roads, gates and ladders"] as const;
+interface Way {
+  key: string;
+  kind: (typeof KINDS)[number];
+  name: string;
+  route: string;
+  map: AreaId;
+  col: number;
+  row: number;
+}
+const landOf = (id: AreaId) => AREAS.find((a) => a.id === id)!;
+const kindOf = (from: AreaId, e: AreaMap["exits"][number]): Way["kind"] => {
+  if (e.name === "The Boat") return "Boat";
+  if (e.name.includes("Lift")) return "Lifts";
+  if (landOf(from).tier === landOf(e.to).tier) return "Roads, gates and ladders";
+  return e.kind === "drop" ? "Drops" : "Caves and stairs";
+};
+let ways: Way[] | undefined;
+/** Every way out of every map. Builds them all the first time, some 2 s. */
+const allWays = (): Way[] =>
+  (ways ??= maps.flatMap(({ id }) => {
+    const m = playMap(id);
+    return m.exits.map((e) => {
+      const from = savedCell(m, e.at).area;
+      return { key: `${id}:${e.at.col},${e.at.row}`, kind: kindOf(from, e), name: e.name, route: `${landOf(from).name} to ${landOf(e.to).name}`, map: id, ...e.at };
+    });
+  }));
+// Outlive the panel, which is gone while a crossing plays: the one waiting for its map, and the last one played.
+let waiting: Way | undefined;
+let played: string | undefined;
+
+function Crossings({ s, api, busy, onArea }: { s: DevState; api: RefObject<AtlasApi | null>; busy: boolean; onArea: (to: AreaId) => void }) {
+  const [list, setList] = useState(ways);
+  useEffect(() => {
+    // After a paint, so the wait is seen to be one.
+    const t = setTimeout(() => setList(allWays()), 50);
+    return () => clearTimeout(t);
+  }, []);
+  useEffect(() => {
+    if (list) document.querySelector(".devScreen[aria-current]")?.scrollIntoView({ block: "center" });
+  }, [list]);
+  const here = playMapId(s.area);
+  useEffect(() => {
+    if (busy || waiting?.map !== here) return;
+    const { col, row } = waiting;
+    waiting = undefined;
+    api.current?.devCross(col, row);
+  }, [busy, here, api]);
+  const go = (w: Way): void => {
+    if (busy) return;
+    played = w.key;
+    if (w.map === here) return api.current?.devCross(w.col, w.row);
+    waiting = w;
+    onArea(w.map);
+  };
+  if (!list) return <p className="devHint">Reading every map...</p>;
+  return (
+    <>
+      <p className="devHint">Click to play one, barred or not. This panel comes back after.</p>
+      {KINDS.map((kind) => {
+        // This map's own first.
+        const of = list.filter((w) => w.kind === kind).sort((a, b) => Number(b.map === here) - Number(a.map === here));
+        return (
+          <Section key={kind} title={kind} count={of.length}>
+            <div className="devScreens">
+              {of.map((w) => (
+                <button key={w.key} type="button" className="devScreen" aria-current={w.key === played || undefined} disabled={busy} onClick={() => go(w)}>
+                  {w.name}
+                  <small>{w.route}</small>
+                </button>
+              ))}
+            </div>
+          </Section>
+        );
+      })}
     </>
   );
 }

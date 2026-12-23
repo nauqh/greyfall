@@ -106,11 +106,9 @@
 	margin-left: 0;
 }
 
-.devSection h3 {
-	display: flex;
-	align-items: center;
-	gap: 6px;
+.devSection summary {
 	margin: 0 0 4px;
+	cursor: pointer;
 	color: var(--gold);
 	font-size: 11px;
 	font-weight: 800;
@@ -118,7 +116,8 @@
 	text-transform: uppercase;
 }
 
-.devSection h3 b {
+.devSection summary b {
+	margin-left: 4px;
 	padding: 0 6px;
 	border-radius: 8px;
 	background: var(--line);
@@ -154,7 +153,8 @@
 	cursor: pointer;
 }
 
-.devScreen:hover {
+.devScreen:hover,
+.devScreen[aria-current] {
 	border-color: var(--gold);
 	background: rgb(242 212 138 / 0.12);
 }
@@ -302,11 +302,6 @@
 	color: var(--gold);
 	font-size: 11px;
 	font-style: normal;
-}
-
-.devBarred {
-	background: rgb(232 143 122 / 0.15);
-	color: #e88f7a;
 }
 
 .devCheck {

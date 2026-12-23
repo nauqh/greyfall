@@ -575,6 +575,7 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
           <DevPanel
             state={devState}
             api={api}
+            busy={!!travel}
             onArea={(to) => !now.current.travelling && depart({ to, name: AREAS.find((a) => a.id === to)?.name ?? to, kind: "rest", dir: "down", x: 0.5, y: 0.5 })}
             onScreen={devScreen}
           />

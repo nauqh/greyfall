@@ -215,14 +215,21 @@ export interface AtlasApi {
   /** On the atlas: fly to a land on its own tier. */
   select: (id: AreaId | null) => void;
   devState: () => DevState;
-  /** Dev: their talk, or their menu if they have one, wherever the hero stands; the free camera flies to them. */
-  devTalk: (npcId: string) => void;
+  /** Dev: their talk, or their menu if they have one, wherever the hero stands; the free camera flies to them.
+   *  `anew`, as if never met: their talks unheard, and what they threw down taken back. */
+  devTalk: (npcId: string, anew?: boolean) => void;
+  /** Dev: a boss felled where it stands, in view, with all that follows. */
+  devFell: (kind: string) => void;
+  /** Dev: a boss made never met nor felled; it stands again once the map is next entered. */
+  devRaise: (kind: string) => void;
   /** Dev: the free camera, on, flown in on a cell at the play zoom, over `ms` (900 by default). */
   devLook: (col: number, row: number, ms?: number) => void;
   /** Dev: writes the save and the live scene. */
   devSet: (patch: DevPatch) => void;
   /** Dev: the hero set down on the open cell nearest one, in play. */
   devPut: (col: number, row: number) => void;
+  /** Dev: the way out at a cell gone through, barred or not; the free camera is back once landed. */
+  devCross: (col: number, row: number) => void;
   /** Dev: the hero rested at this area's bonfire nearest them, as E there would. */
   devRest: () => void;
   /** Dev: the hero killed where they stand. */
@@ -272,7 +279,7 @@ export interface DevState {
   npcs: DevNpc[];
   exits: DevExit[];
   /** This area's bonfires, bosses and notes. */
-  spots: { kind: "fire" | "boss" | "note"; name: string; col: number; row: number }[];
+  spots: { kind: "fire" | "boss" | "note"; name: string; col: number; row: number; /** A boss's kind. */ boss?: string }[];
   free: boolean;
   god: boolean;
   flasks: number;
@@ -302,6 +309,8 @@ export interface AtlasHooks {
   /** How the traveller arrived: set on a scene rebuilt by a crossing, which then opens without the veil. A rest wakes at
    *  the bonfire last rested at. */
   arrive?: Crossing;
+  /** Dev: this crossing was played from the panel, which comes back once it is over. */
+  tour?: boolean;
   /** The hero's health and embers carried across a crossing; a rest or a reload starts whole. */
   carry?: { hp: number; flasks: number; band: number[] };
   /** Dev mode: the tools, on the dev route only. */
@@ -1276,6 +1285,7 @@ export class AtlasScene extends Phaser.Scene {
   private unlit = new Map<string, () => void>();
   /** Paints the dark of this underground map again, as a bonfire in it catches. */
   private hoists: Hoist[] = [];
+  private tour = false;
   /** The leap into a drop, held until the page has let it go ahead. */
   private plunge: (() => void) | null = null;
   private relight: ((ms?: number) => void) | null = null;
@@ -1446,6 +1456,7 @@ export class AtlasScene extends Phaser.Scene {
     this.hooks = data;
     // A crossing restarts this same scene as the next area: start clean.
     this.hoists = [];
+    this.tour = false;
     this.plunge = null;
     this.building = "surface";
     this.view = "surface";
@@ -1796,7 +1807,7 @@ export class AtlasScene extends Phaser.Scene {
       },
       travel: (to, from, arrive) => {
         const carry = arrive === "rest" || !this.hero ? undefined : { hp: this.hero.hp, flasks: this.flasks, band: this.band.map((c) => (c.dead ? 0 : c.hp)) };
-        this.scene.restart({ ...this.hooks, area: to, from, arrive, carry, free: this.free });
+        this.scene.restart({ ...this.hooks, area: to, from, arrive, carry, free: this.free, tour: this.tour });
       },
       warm: (to) => (this.plunge?.(), (this.plunge = null), void areaMap(to)),
       freeCamera: (on) => this.setFree(on),
@@ -1842,13 +1853,33 @@ export class AtlasScene extends Phaser.Scene {
       },
       back: () => this.back(),
       devState: () => this.devState(),
-      devTalk: (id) => this.devTalk(id),
+      devTalk: (id, anew) => this.devTalk(id, anew),
+      devFell: (kind) => this.devFell(kind),
+      devRaise: (kind) => {
+        const flag = BOSS_FLAG[kind];
+        if (flag) this.flags.delete(flag);
+        remember(FLAGS, this.flags);
+        this.met.delete(kind);
+        for (const key of [SLAIN, MET, KEYS]) {
+          const kinds = remembered<string>(key);
+          kinds.delete(kind);
+          remember(key, kinds);
+        }
+      },
       devLook: (col, row, ms) => {
         if (!this.free) this.setFree(true);
         this.flyTo({ col: col + 0.5, row: row + 0.5 }, AREA_ROWS, ms);
       },
       devSet: (patch) => this.devSet(patch),
       devPut: (col, row) => this.setFree(false, { col, row }),
+      devCross: (col, row) => {
+        const e = this.local?.exits.find((x) => x.at.col === col && x.at.row === row);
+        if (!e || !this.hero || this.hero.dead || this.gone) return;
+        this.setFree(false, e.at);
+        this.tour = true;
+        // Once the camera is back on the hero.
+        this.time.delayedCall(350, () => this.traverse(e, true));
+      },
       devRest: () => {
         const fires = this.local?.fires ?? [];
         const hero = this.hero;
@@ -1866,6 +1897,9 @@ export class AtlasScene extends Phaser.Scene {
       },
       tier: (id) => this.show(id),
     });
+    if (this.hooks.tour) {
+      const over = this.time.addEvent({ delay: 1000, loop: true, callback: () => !this.gone && (over.remove(), this.setFree(true)) });
+    }
     // A crossing's own cover is the page's, and the bonfire map fades in on its own; only a first arrival opens on the veil.
     if (this.hooks.arrive || !this.hooks.area) this.time.delayedCall(0, () => this.hooks.opened?.());
     else pageVeil(this, "open", () => this.hooks.opened?.(), this.active);
@@ -1914,10 +1948,10 @@ export class AtlasScene extends Phaser.Scene {
   }
 
   /** E at a way out: a slow walk off the edge; a lift or a drop goes at once (a drop still warns). */
-  private traverse(e: Exit): void {
+  private traverse(e: Exit, force = false): void {
     // A lift not yet sent down from its far end can be stood on, but it goes nowhere.
-    if (barred(e, this.local?.area) && e.name.includes("Lift")) return this.read({ at: e.at, text: "That contraption doesn't move." }, true);
-    if (barred(e, this.local?.area)) return;
+    if (!force && barred(e, this.local?.area) && e.name.includes("Lift")) return this.read({ at: e.at, text: "That contraption doesn't move." }, true);
+    if (!force && barred(e, this.local?.area)) return;
     const hoist = this.hoists.find((l) => l.exit === e);
     if (hoist) return this.mount(hoist);
     if (e.name === "The Boat" && this.embark(e)) return;
@@ -7002,7 +7036,7 @@ export class AtlasScene extends Phaser.Scene {
       exits: (local?.exits ?? []).map((e) => ({ name: e.name, to: e.to, col: e.at.col, row: e.at.row, barred: barred(e, local?.area) })),
       spots: [
         ...(local?.fires ?? []).map((f) => ({ kind: "fire" as const, name: f.name ?? (local && districtOf(local, f.col, f.row)?.name) ?? "Bonfire", col: f.col, row: f.row })),
-        ...(local?.bosses ?? []).map((b) => ({ kind: "boss" as const, name: b.name, col: b.col, row: b.row })),
+        ...(local?.bosses ?? []).map((b) => ({ kind: "boss" as const, name: b.name, col: b.col, row: b.row, boss: this.bossAt(b) })),
         ...this.notes.map((n) => ({ kind: "note" as const, name: n.text.split(/[.!?\n]/)[0]!.slice(0, 40), col: n.at.col, row: n.at.row })),
         ...(local?.area === LANE_HOUSE.area ? [{ kind: "note" as const, name: "Lane House", col: LANE_HOUSE.at.col, row: LANE_HOUSE.at.row + 1 }] : []),
         ...(local?.locks ?? []).flatMap((l) => (l.lever ? [{ kind: "note" as const, name: l.lever.verb, col: l.lever.at.col, row: l.lever.at.row + 1 }] : [])),
@@ -7023,7 +7057,27 @@ export class AtlasScene extends Phaser.Scene {
     this.hooks.onDev(s);
   }
 
-  /** Dev: the folk's and the exits' names over the map, kept readable at the whole-map zoom. */
+  /** The kind of boss kept at a cell. */
+  private bossAt(b: Cell): string | undefined {
+    return this.local!.dwellers.find((d) => BOSSES.has(d.kind) && tileDistance({ col: Math.round(d.col), row: Math.round(d.row) }, b) <= 2)?.kind;
+  }
+
+  private devFell(kind: string): void {
+    const at = this.local?.bosses.find((b) => this.bossAt(b) === kind);
+    if (!at || !this.hero || this.hero.dead || this.gone || remembered(SLAIN).has(kind)) return;
+    this.flyTo({ col: at.col + 0.5, row: at.row + 0.5 }, AREA_ROWS);
+    this.time.delayedCall(1100, () => {
+      // One that waits overhead for the captain has no body yet.
+      if (this.aloft?.kind === kind) {
+        this.addFoe(this.aloft, true);
+        this.aloft = null;
+      }
+      const f = this.foes.find((o) => o.kind === kind && !o.dead && this.isBoss(o));
+      if (f) this.fall(f);
+    });
+  }
+
+  /** Dev: the names of folk, exits, bosses and bonfires over the map, kept readable at the whole-map zoom. */
   private devLabels(): void {
     const gone = new Set<Phaser.GameObjects.GameObject>(this.devText);
     this.names = this.names.filter((n) => !gone.has(n.text));
@@ -7041,15 +7095,38 @@ export class AtlasScene extends Phaser.Scene {
       const tall = e.name.includes("Lift") || e.kind === "lift" || this.hasGate(e);
       label((e.at.col + 0.5) * CELL, (e.at.row - (tall ? 1.6 : 0)) * CELL, barred(e, this.local.area) ? `${e.name} (barred)` : e.name, "#9cdcff");
     }
+    for (const b of this.local.bosses) label((b.col + 0.5) * CELL, (b.row - 1) * CELL, b.name, "#f0907a");
+    for (const f of this.local.fires) label((f.col + 0.5) * CELL, (f.row - 0.6) * CELL, fireName(this.local, f), "#ffc06a");
   }
 
-  private devTalk(id: string): void {
+  private devTalk(id: string, anew = false): void {
     const f = this.folk.find((x) => x.npc.id === id);
     if (!f || !this.hero) return;
     if (this.free) this.flyTo({ col: f.at.col + 0.5, row: f.at.row + 0.5 }, AREA_ROWS);
     this.closeMenu(false);
     this.talk = null;
     this.read(null);
+    if (anew) {
+      // Beside them, for whatever they hand over.
+      const hero = this.hero;
+      hero.at = this.standNear({ col: f.at.col + 1, row: f.at.row + 1 }) ?? hero.at;
+      hero.way = [];
+      hero.s.setPosition((hero.at.col + 0.5) * CELL, (hero.at.row + 0.75) * CELL).setVisible(true);
+      for (const t of f.npc.talks) {
+        this.heard.delete(talkKey(f.npc, t));
+        if (!t.throws) continue;
+        const bought = remembered<string>(BOUGHT);
+        bought.delete(t.throws);
+        remember(BOUGHT, bought);
+        store(THROWN, stored<Thrown[]>(THROWN, []).filter((x) => x.item !== t.throws));
+        for (const p of this.piles.filter((x) => x.item === t.throws)) {
+          this.piles.splice(this.piles.indexOf(p), 1);
+          p.s.destroy();
+        }
+        f.s.setCrop();
+      }
+      remember(HEARD, this.heard);
+    }
     if (this.walker(f.npc) || f.npc.shop) this.openMenu(f);
     else this.talkTo(f);
   }
