@@ -213,7 +213,7 @@ function Go({ s, api, onArea }: { s: DevState; api: RefObject<AtlasApi | null>; 
   );
 }
 
-const KINDS = ["Boat", "Lifts", "Caves and stairs", "Drops", "Roads, gates and ladders"] as const;
+const KINDS = ["Boat", "Lifts", "Caves and stairs", "Drops", "Roads, gates and ladders", "Rockfalls"] as const;
 interface Way {
   key: string;
   kind: (typeof KINDS)[number];
@@ -231,14 +231,16 @@ const kindOf = (from: AreaId, e: AreaMap["exits"][number]): Way["kind"] => {
   return e.kind === "drop" ? "Drops" : "Caves and stairs";
 };
 let ways: Way[] | undefined;
-/** Every way out of every map. Builds them all the first time, some 2 s. */
+/** Every way out of every map, and every heap a lever brings down. Builds them all the first time, some 2 s. */
 const allWays = (): Way[] =>
   (ways ??= maps.flatMap(({ id }) => {
     const m = playMap(id);
-    return m.exits.map((e) => {
+    const out = m.exits.map((e): Way => {
       const from = savedCell(m, e.at).area;
       return { key: `${id}:${e.at.col},${e.at.row}`, kind: kindOf(from, e), name: e.name, route: `${landOf(from).name} to ${landOf(e.to).name}`, map: id, ...e.at };
     });
+    for (const { name, lever } of m.locks ?? []) if (lever) out.push({ key: `${id}:${name}`, kind: "Rockfalls", name, route: `${landOf(savedCell(m, lever.at).area).name}: ${lever.verb}`, map: id, ...lever.at });
+    return out;
   }));
 // Outlive the panel, which is gone while a crossing plays: the one waiting for its map, and the last one played.
 let waiting: Way | undefined;

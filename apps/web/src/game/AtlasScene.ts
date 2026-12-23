@@ -228,7 +228,8 @@ export interface AtlasApi {
   devSet: (patch: DevPatch) => void;
   /** Dev: the hero set down on the open cell nearest one, in play. */
   devPut: (col: number, row: number) => void;
-  /** Dev: the way out at a cell gone through, barred or not; the free camera is back once landed. */
+  /** Dev: the way out at a cell gone through, barred or not, or the lever there pulled, its boulders heaped up again
+   *  first; the free camera is back once it is over. */
   devCross: (col: number, row: number) => void;
   /** Dev: the hero rested at this area's bonfire nearest them, as E there would. */
   devRest: () => void;
@@ -1874,7 +1875,10 @@ export class AtlasScene extends Phaser.Scene {
       devPut: (col, row) => this.setFree(false, { col, row }),
       devCross: (col, row) => {
         const e = this.local?.exits.find((x) => x.at.col === col && x.at.row === row);
-        if (!e || !this.hero || this.hero.dead || this.gone) return;
+        const heap = this.local?.locks?.find((l) => l.lever?.at.col === col && l.lever.at.row === row);
+        if ((!e && !heap) || !this.hero || this.hero.dead || this.gone) return;
+        if (heap) return this.devPull(heap);
+        if (!e) return;
         this.setFree(false, e.at);
         this.tour = true;
         // Once the camera is back on the hero.
@@ -2397,9 +2401,9 @@ export class AtlasScene extends Phaser.Scene {
   }
 
   /** A gate across each locked way, until its key is carried or the captain has come through from the far side. */
-  private lockGates(): void {
+  private lockGates(locks = this.local?.locks ?? []): void {
     const keys = remembered(KEYS);
-    for (const l of this.local?.locks ?? []) {
+    for (const l of locks) {
       if ((l.crown && l.crown.every((k) => keys.has(k))) || (l.guard && remembered(SLAIN).has(l.guard)) || (l.key && keys.has(l.key)) || (l.flag && this.flags.has(l.flag as WorldFlag))) continue;
       for (const c of l.cells) {
         this.locked.add(`${c.col},${c.row}`);
@@ -7060,6 +7064,18 @@ export class AtlasScene extends Phaser.Scene {
   /** The kind of boss kept at a cell. */
   private bossAt(b: Cell): string | undefined {
     return this.local!.dwellers.find((d) => BOSSES.has(d.kind) && tileDistance({ col: Math.round(d.col), row: Math.round(d.row) }, b) <= 2)?.kind;
+  }
+
+  private devPull(l: Lock): void {
+    if (!this.lockPosts.some((p) => p.lock === l)) {
+      this.flags.delete(l.flag as WorldFlag);
+      this.lockGates([l]);
+    }
+    this.setFree(false, l.lever!.at);
+    this.time.delayedCall(350, () => {
+      this.pullLever(l);
+      const over = this.time.addEvent({ delay: 500, loop: true, callback: () => !this.gone && (over.remove(), this.setFree(true)) });
+    });
   }
 
   private devFell(kind: string): void {
