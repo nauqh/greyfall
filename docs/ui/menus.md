@@ -33,6 +33,11 @@ it shows.
   rust fill to the level, faint rust past it, a paper knob. The bar spans only
   the knob centre's travel, so at 0 and 100 the knob covers the end.
 
+## Title
+
+The menu and its key slip are laid out for 1280x720 and grow on a large screen by `zoom`, in steps set by media query
+(`globals.css`). A script that writes px onto them divides by `currentCSSZoom`, as the logo's flight in `Fold.tsx` does.
+
 ## Creation
 
 `Creation.tsx` and `creation.css`: one sheet of the kit's scroll at the left, the captain's islet in the open sea beside

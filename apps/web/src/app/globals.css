@@ -268,6 +268,16 @@ textarea {
 	filter: sepia(0.35) saturate(1.2) brightness(0.96);
 }
 
+/* The sprite's own paper behind its slices: off the pixel grid they part, and the world showed through as thin lines. */
+:is(.titleMenu, .menuScroll, .noteRead)::before,
+.noteRead::after,
+.keySlip::before,
+.keySlip::after {
+	/* Out to where the sprite turns solid: 16 of its 32px at the sides, 24 at the head and foot. */
+	--behind: calc(100% - var(--bw, 32px)) calc(100% - var(--bw, 32px) * 1.5);
+	background: linear-gradient(#eee1c6 0 0) center / var(--behind) no-repeat border-box; /* own colour: paper.png's */
+}
+
 .titleMenu::after,
 .menuScroll::after {
 	/* Inside the paper's drawn edge: the sprite has a transparent margin, more above and below. */
@@ -549,7 +559,8 @@ textarea {
 	border-image: url("/tiny-swords/ui/paper.png") 32 fill / var(--bw) stretch;
 	filter: sepia(0.35) saturate(1.2) brightness(0.96);
 	transform: scaleY(-1);
-	clip-path: inset(calc(100% - var(--bw)) 0 0 0);
+	/* 2px over the other half, so no line shows where they meet. */
+	clip-path: inset(calc(100% - var(--bw) - 2px) 0 0 0);
 }
 
 @media (max-aspect-ratio: 6/5) {
@@ -598,6 +609,37 @@ textarea {
 	.menuHint {
 		min-height: 3em;
 		font-size: 15px;
+	}
+}
+
+/* A large screen: the title grows in steps, about as creation's `--u` does. */
+@media (min-width: 1600px) and (min-height: 850px) {
+	:is(.titleMenu, .titleKeys) {
+		zoom: 1.25;
+	}
+}
+
+@media (min-width: 1900px) and (min-height: 1000px) {
+	:is(.titleMenu, .titleKeys) {
+		zoom: 1.5;
+	}
+}
+
+@media (min-width: 2500px) and (min-height: 1250px) {
+	:is(.titleMenu, .titleKeys) {
+		zoom: 1.75;
+	}
+}
+
+@media (min-width: 3800px) and (min-height: 1900px) {
+	:is(.titleMenu, .titleKeys) {
+		zoom: 2.5;
+	}
+}
+
+@media (max-aspect-ratio: 6/5) and (min-width: 1000px) and (min-height: 1300px) {
+	:is(.titleMenu, .titleKeys) {
+		zoom: 1.5;
 	}
 }
 
@@ -1940,7 +1982,8 @@ textarea {
 
 .noteRead::after {
 	transform: scaleY(-1);
-	clip-path: inset(calc(100% - 32px) 0 0 0);
+	/* 2px over the other half, as the key slip's. */
+	clip-path: inset(calc(100% - 34px) 0 0 0);
 }
 
 /* The pin that holds the slip up, as on a notice board. */

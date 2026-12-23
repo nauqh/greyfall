@@ -119,7 +119,9 @@ export function FoldLayer() {
     const box = (r: DOMRect) => ({ top: `${r.top}px`, left: `${r.left}px`, right: `${innerWidth - r.right}px`, bottom: `${innerHeight - r.bottom}px` });
     const dx = a.left + a.width / 2 - (from.left + b.left - to.left + b.width / 2);
     const dy = a.top + a.height / 2 - (from.top + b.top - to.top + b.height / 2);
-    const fly = `${b.left + b.width / 2 - a.left - a.width / 2}px ${b.top + b.height / 2 - a.top - a.height / 2}px`;
+    // The rects are in screen pixels, the title's own lengths in its zoom's (globals.css).
+    const zoom = logo.currentCSSZoom || 1;
+    const fly = `${(b.left + b.width / 2 - a.left - a.width / 2) / zoom}px ${(b.top + b.height / 2 - a.top - a.height / 2) / zoom}px`;
     const grow = sheet.current!.animate([box(from), box(to)], opts);
     const fade: KeyframeAnimationOptions = open ? { duration: ms ? 150 : 0, fill: "both" } : opts;
     const cover = sheet.current!.animate([{ opacity: 0 }, { opacity: 1, offset: open ? 1 : 0.3 }, { opacity: 1 }], fade);
