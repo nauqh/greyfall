@@ -680,14 +680,12 @@ export function AreaView({ area: first, devRoute = false }: { area: AreaId; devR
                   <span className="embers" title="Embers">
                     {Math.max(flasks.n, flasks.most) > 8 ? (
                       <>
-                        <StatIcon stat="heal" />
+                        <span className={flasks.n ? undefined : "spent"} />
                         {flasks.n}
                       </>
                     ) : (
                       Array.from({ length: Math.max(flasks.n, flasks.most) }, (_, i) => (
-                        <span key={i} className={i < flasks.n ? undefined : "spent"}>
-                          <StatIcon stat="heal" />
-                        </span>
+                        <span key={i} className={i < flasks.n ? undefined : "spent"} />
                       ))
                     )}
                   </span>
