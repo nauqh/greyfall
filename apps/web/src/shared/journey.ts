@@ -10,8 +10,10 @@ export function checkpoint(raw: string | null | undefined) {
 }
 
 export function resumePath(storage: Storage) {
-  const fire = checkpoint(storage.getItem("greyfall.rest"));
-  return fire ? `/atlas/${fire.area}?rest` : "/atlas/landing";
+  const rest = storage.getItem("greyfall.rest");
+  const fire = checkpoint(rest);
+  // A rest at a fire since moved is followed once the game opens.
+  return fire ? `/atlas/${fire.area}?rest` : rest && rest !== "null" ? "/atlas/landing?rest" : "/atlas/landing";
 }
 
 export const keys = [

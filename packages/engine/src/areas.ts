@@ -511,6 +511,8 @@ export const MOVED: readonly { from: string; to: string; dc: number; dr: number;
   // The Ramparts a town wall along the Burg's north: the Wall Walk's fire to its corner, then the sea over it cut away.
   { from: "burg", to: "burg", dc: -30, dr: 32, box: { x: 183, y: 12, w: 1, h: 1 } },
   { from: "burg", to: "burg", dc: 0, dr: -35 },
+  // The Ring Gate's fire gone: a rest there is a rest at the Castaway's Camp.
+  { from: "landing", to: "landing", dc: -23, dr: -18, box: { x: 69, y: 28, w: 1, h: 1 } },
 ];
 
 function pad(m: AreaMap, n: number): AreaMap {
@@ -5725,7 +5727,6 @@ function landing(): AreaMap {
   prop("woodPile", 15, 9);
   // The castaway's camp: Hollis's fire, the first; whoever dies before lighting it wakes here all the same.
   t.fires.push({ col: 46, row: 10, name: "Castaway's Camp" });
-  t.fires.push({ col: 69, row: 28, name: "Ring Gate" });
   // The cleft off the camp: gold, for whoever looks.
   prop("goldStone", 58, 8);
   // The flooded gallery: three goblins round the pool, come down for the warm water.

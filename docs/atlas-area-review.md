@@ -9,7 +9,7 @@ Greyfall's strongest trick is letting a hard journey turn into a short, familiar
 
 ## What to try next
 
-1. **Make the Ring Gate fire hard to miss.** On a fresh save, watch whether players rest before the troll. Missing it means 72 steps from Castaway's Camp instead of 34 from Ring Gate to the arena interior. If players miss it, turn the last stretch of tunnel to frame the fire before the opening. Don't reduce the troll's health to solve a navigation problem.
+1. **Watch the walk back to the troll.** The Ring Gate fire is gone, so Castaway's Camp is the only fire in the cave: 72 steps to the arena interior. If players tire of it, shorten the walk. Don't reduce the troll's health to solve a navigation problem.
 2. **Separate Stillmere's two challenges.** Eight foe starts lie within resting range of the Warren fire, three at the chapel. Leave the camp contested. If people arrive from Hearthdeep and immediately have to fight for the second rest too, try moving the chapel patrol down to the offering route. Test both directions before moving the fire itself.
 3. **Check the Bell Stair from the player's side.** The Warden's fog is 31 steps from Bell Stair, 89 from the Chapel. Ask a player who died once to lead the way back. If they take the long route, show the stair from the chapel approach before adding another checkpoint.
 
@@ -19,7 +19,7 @@ These comparisons are design references, not claims about player behaviour. The 
 
 | Destination | RPG comparison | What to keep or test |
 | --- | --- | --- |
-| Tidewake | Dark Souls, Undead Asylum | Let the cave teach one thing before the troll: resting changes where you wake. Watch the Ring Gate stop. |
+| Tidewake | Dark Souls, Undead Asylum | Let the cave teach one thing before the troll: resting changes where you wake. |
 | The Bull's Ring | Elden Ring, Margit | A first boss should teach the timing of a hit. After a loss, check whether the player gets another attempt without exploring the sea channel by mistake. |
 | Lanternport | Dark Souls, Firelink Shrine | Several Highward returns reach the same hub. From each arrival, have a player point back to the gate they just opened. Give the two hardest to tell apart different skyline landmarks. |
 | Highward | Bloodborne, Central Yharnam | Preserve the loops. The Bull's fog is 14 steps from Wall Walk; the Warden depends much more on finding Bell Stair. Test that second route separately. |
