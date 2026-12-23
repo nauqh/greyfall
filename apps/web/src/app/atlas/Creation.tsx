@@ -7,6 +7,7 @@ import type { SackItem } from "../../game/AtlasScene";
 import { closeFold, FIRST_ASK, sheetUp, useFold } from "../Fold";
 import { CLICK, play, useTick } from "../sound";
 import { CreationScene } from "./CreationScene";
+import { PLATES, fetchPlate } from "./ProloguePlate";
 import { ItemIcon } from "./ItemIcon";
 import { KeyHints } from "./SidePanel";
 import "./panel.css";
@@ -24,6 +25,16 @@ const NAMELESS = "Nameless";
  * the cursor is on, on one sheet at the left; the captain stands on its islet in the open sea beside
  * it. On the play keys, so it is practice.
  */
+/** Moves `el` onto `target`'s place and size, each measured from its own sheet's corner if it is on one. */
+function carry(el: Element, target: Element, sheet?: Element, targetSheet?: Element): void {
+  const place = (e: Element, on?: Element) => {
+    const [r, o] = [e.getBoundingClientRect(), on?.getBoundingClientRect()];
+    return { left: `${r.left - (o?.left ?? 0)}px`, top: `${r.top - (o?.top ?? 0)}px`, width: `${r.width}px`, height: `${r.height}px`, borderImageWidth: getComputedStyle(e).borderImageWidth };
+  };
+  // Over a little before the sea has cleared (prologueSea), so it is at rest when the prologue's takes its place.
+  el.animate([place(el, sheet), place(target, targetSheet)], { delay: 200, duration: 1150, easing: "cubic-bezier(0.65, 0, 0.2, 1)", fill: "both" });
+}
+
 export function Creation({ gifts: giftsNow, onBegin, onDone, onLeave }: { gifts: () => SackItem[]; onBegin: (gift: ItemName, name: string) => void; onDone: () => void; onLeave: () => void }) {
   const [step, setStep] = useState(0);
   const [gift, setGift] = useState<ItemName | null>(null);
@@ -36,6 +47,15 @@ export function Creation({ gifts: giftsNow, onBegin, onDone, onLeave }: { gifts:
   const fold = useFold();
   const [leaving, setLeaving] = useState(false);
   useLayoutEffect(sheetUp, []);
+  const sheet = useRef<HTMLDivElement>(null);
+  useEffect(() => fetchPlate(PLATES[0]!), []);
+  // Begun, the paper and its ribbon go over to where the prologue's stand (prologue.css has the rest of the way out).
+  useLayoutEffect(() => {
+    const [paper, onto] = [sheet.current!, document.querySelector(".prologueOpening .prologueSheet")];
+    if (!begun || !onto || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    carry(paper, onto);
+    carry(paper.querySelector(".crHead")!, onto.querySelector(".prologueHead")!, paper, onto);
+  }, [begun]);
   // The focused row of this step's list, shown on the rock and in the numbers; the chosen one until a row has focus.
   const [at, setAt] = useState<number | null>(null);
   useTick(at);
@@ -131,9 +151,9 @@ export function Creation({ gifts: giftsNow, onBegin, onDone, onLeave }: { gifts:
       onMouseDown={(e) => e.preventDefault()}
       onAnimationEnd={(e) => e.target === e.currentTarget && begun && onDone()}
     >
-      <div className="crSheet">
+      <div ref={sheet} className="crSheet">
         <h1 key={step} className={`crHead${turned ? " turn" : ""}`}>
-          {STEPS[step]}
+          <span>{STEPS[step]}</span>
         </h1>
 
         <section ref={list} className="crList" aria-label={STEPS[step]}>

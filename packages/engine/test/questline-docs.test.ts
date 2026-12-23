@@ -36,6 +36,7 @@ describe("folk's lines", () => {
 describe("the rest of the player's text", () => {
   // The prologue, the notes on the ground, the item text and the quest log, under the same rules as the folk.
   const text = [
+    ...PROLOGUE.heads,
     ...PROLOGUE.screens.flat(),
     ...EPILOGUE.screens.flat(),
     ...MAPPED_AREAS.flatMap((a) => (areaMap(a).notes ?? []).map((n) => n.text)),
@@ -45,5 +46,9 @@ describe("the rest of the player's text", () => {
 
   it("keeps to the telling's words", () => {
     expect(text.filter((line) => outside.test(line))).toEqual([]);
+  });
+
+  it("names every screen of the prologue", () => {
+    expect(PROLOGUE.heads).toHaveLength(PROLOGUE.screens.length);
   });
 });

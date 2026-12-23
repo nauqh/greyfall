@@ -16,6 +16,8 @@ const FADE_MS = 1800;
 const TAIL_MS = 1200;
 /** 360 ms a word is about 165 words a minute: the slow end of the 160-180 wpm reading band. */
 const WORD_MS = 360;
+/** Between one word starting to come up and the next: well ahead of the reader. */
+const INK_MS = 55;
 /** After a paragraph has had its reading time, before the next one starts to come up. */
 const PARA_MS = 900;
 
@@ -23,8 +25,21 @@ const readMs = (p: string): number => p.split(/\s+/).length * WORD_MS;
 
 // A capture group, so split keeps the names at the odd indices.
 const LAND = new RegExp(`\\b(${Object.keys(PROLOGUE.lands).join("|")})\\b`);
-const inked = (p: string) =>
-  p.split(LAND).map((s, i) => (i % 2 ? <span key={i} style={{ color: PROLOGUE.lands[s] }}>{s}</span> : s));
+/** A paragraph's words, each inked in a little after the one before it. */
+const inked = (p: string) => {
+  let n = 0;
+  return p.split(LAND).flatMap((s, i) =>
+    s.split(/(\s+)/).map((word, j) =>
+      word.trim() ? (
+        <span key={`${i}.${j}`} className={i % 2 ? "prologueLand" : undefined} style={{ "--land": i % 2 ? PROLOGUE.lands[s] : undefined, animationDelay: `${n++ * INK_MS}ms` } as React.CSSProperties}>
+          {word}
+        </span>
+      ) : (
+        word
+      ),
+    ),
+  );
+};
 
 /** Pieces of surf along the page's foot, enough to span the widest screen at 128px each. */
 const SURF = Array.from({ length: 24 }, (_, i) => i);
@@ -113,9 +128,9 @@ export function Prologue({ story = PROLOGUE, wait = false, ready = true, onRevea
   const page = Math.min(b, screens.length - 1);
   const words = screen && (
     <div key={b} className={`prologueText${leaving ? " prologueLeaving" : ""}`} aria-live="polite">
-      {/* All laid out from the start, so the screen does not shift as each comes up. */}
+      {/* All laid out from the start, so the screen does not shift as each comes up. One cut short is inked in full. */}
       {screen.map((p, i) => (
-        <p key={i} className={i < shown ? undefined : "prologueHidden"}>
+        <p key={i} className={i >= shown ? "prologueHidden" : i < shown - 1 ? "prologueInked" : undefined}>
           {inked(p)}
         </p>
       ))}
@@ -134,7 +149,14 @@ export function Prologue({ story = PROLOGUE, wait = false, ready = true, onRevea
         <>
           {/* The one before stays under the one coming up; the one after is there to fetch its art. */}
           {PLATES.map((p, i) => Math.abs(i - page) <= 1 && <ProloguePlate key={i} plate={p} live={i === page} />)}
-          <div className={`prologueSheet${screen ? "" : " prologueLeaving"}`}>{words}</div>
+          <div className={`prologueSheet${screen ? "" : " prologueLeaving"}`}>
+            <h2 className="prologueHead">
+              <span key={page} className={wait ? "prologueHidden" : leaving ? "prologueLeaving" : undefined}>
+                {PROLOGUE.heads[page]}
+              </span>
+            </h2>
+            {words}
+          </div>
         </>
       )}
       {!opening && words}

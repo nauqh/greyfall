@@ -25,16 +25,18 @@ export const PROLOGUE = {
       "Last night the fire in the square went out for the first time. This morning the tide left a stranger in the caves below the town, half drowned, and warm as the gold used to be.",
     ],
   ],
-  /** Each land's name in its colour: the art's blue for Lanternport and Highward, then gold, salt-sea, barrow
-   *  violet and Grey, each dark enough for 5:1 on the pack's paper. */
+  /** Each screen's name, on the ribbon over it. */
+  heads: ["The Hearth", "The Broken Crown", "The Cold Year", "The Watch at Dusk", "The Harbour Lantern"],
+  /** Each land's marker, drawn over its name: the art's blue for Lanternport and Highward, then gold, salt-sea, barrow
+   *  violet and Grey, each light enough for the brown ink to read at 4.5:1. */
   lands: {
-    Aurum: "#7f4310",
-    Lanternport: "#1f4f8c",
-    Highward: "#2c4a78",
-    Stiltwater: "#0f5856",
-    Kingsrest: "#5a3a8c",
-    Citadel: "#43464d",
-    Sunhold: "#6a4c00",
+    Aurum: "#f2a541",
+    Lanternport: "#6bbcf0",
+    Highward: "#9db2f7",
+    Stiltwater: "#55d3bb",
+    Kingsrest: "#cb9df5",
+    Citadel: "#b3b7c4",
+    Sunhold: "#ffd23e",
   } as Record<string, string>,
   title: "GREYFALL",
   subtitle: "Ashen Crown",

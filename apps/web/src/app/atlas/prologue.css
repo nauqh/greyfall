@@ -54,19 +54,25 @@
 	animation: prologueIn 1400ms ease-in-out both;
 }
 
+/* The first comes up from under creation's sea, not off the bare page. */
+.prologuePlate.live:first-child {
+	animation: none;
+}
+
 /* The pack's scroll, its 128px corners drawn over the padding as creation's is (creation.css .crSheet). As tall as the
    longest screen needs, so it never moves from one to the next. */
 .prologueSheet {
 	--size: clamp(17px, min(2.1vw, 3.1vh), 36px);
+	--ribbon: calc(var(--size) * 4.2);
 	position: relative;
 	align-self: start;
 	display: grid;
 	align-items: center;
 	box-sizing: border-box;
 	width: min(var(--size) * 30 + 160px, 100vw);
-	min-height: calc(var(--size) * 13.2 + 160px);
-	margin-top: max(-24px, 5vh - 60px);
-	padding: 78px 82px 86px 74px;
+	min-height: calc(var(--size) * 13.5 + 146px);
+	margin-top: max(-8px, 4vh - 32px);
+	padding: calc(60px + var(--ribbon) * 0.5) 82px 86px 74px;
 	border-image: url("/tiny-swords/ui/banner.png") 128 fill / 128px round;
 	image-rendering: pixelated;
 	pointer-events: none;
@@ -86,6 +92,44 @@
 	width: auto;
 	font-size: var(--size);
 	line-height: 1.5;
+}
+
+/* The screen's name on creation's ribbon (creation.css .crHead), hung over the paper's top edge. */
+.prologueHead {
+	position: absolute;
+	top: calc(60px - var(--ribbon) * 0.55);
+	left: 50%;
+	translate: -50%;
+	display: flex;
+	align-items: center;
+	height: var(--ribbon);
+	margin: 0;
+	padding-bottom: calc(var(--ribbon) * 0.05);
+	border: solid transparent;
+	border-width: 0 calc(var(--ribbon) * 0.95);
+	/* The flat's own blue behind it, or the paper shows through the joins of its three pieces. */
+	background: linear-gradient(#3e8698 0 0) 0 45% / 100% 62% no-repeat; /* own colour: the ribbon art's flat */
+	border-image: url("/tiny-swords/ui/ribbonBlue.png") 0 128 fill / 0 var(--ribbon) stretch;
+	font: 900 calc(var(--size) * 1.1) var(--display), serif;
+	white-space: nowrap;
+	color: var(--cream);
+	-webkit-text-stroke: 0.18em var(--brown);
+	paint-order: stroke fill;
+	text-shadow: 0 0.1em 0 var(--brown);
+}
+
+.prologueHead span {
+	animation: prologueIn 900ms ease-out both;
+}
+
+/* Creation's paper is still on its way here (Creation.tsx). */
+.prologueHead .prologueHidden {
+	visibility: hidden;
+	animation: none;
+}
+
+.prologueHead .prologueLeaving {
+	animation: prologueOut 1200ms ease-in both;
 }
 
 .prologueOpening .prologueTitle {
@@ -166,11 +210,41 @@
 	.prologueOpening .prologueTitle {
 		--from: 0;
 	}
+
+	/* The paragraph comes up whole; its words' delays are inline. */
+	.prologueText p span {
+		animation-delay: 0s !important;
+	}
 }
 
 /* Character creation eases away slower, into the prologue's paper. */
 .creation.prologueEnd {
 	animation: prologueOut 2200ms ease-in-out both;
+}
+
+/* Into the opening its paper and ribbon are carried over to the prologue's own (Creation.tsx), which wait unseen till
+   it lands on them. What was written on it goes first, the islet drifts off, and the sea clears from the first picture. */
+@media (prefers-reduced-motion: no-preference) {
+	.prologueOpening ~ .creation.prologueEnd {
+		animation: prologueSea 1500ms ease-in-out both;
+	}
+
+	.prologueOpening:has(~ .creation) .prologueSheet {
+		visibility: hidden;
+	}
+
+	.prologueOpening ~ .creation.prologueEnd :is(.crSheet > :not(.crHead), .crHead span) {
+		animation: prologueOut 300ms ease-out both;
+	}
+
+	.prologueOpening ~ .creation.prologueEnd .crScene {
+		animation: crPaneOut 700ms cubic-bezier(0.55, 0, 1, 0.45) both;
+	}
+}
+
+@keyframes prologueSea {
+	0%, 20% { background-color: var(--sea); }
+	90%, 100% { background-color: transparent; }
 }
 
 .prologueText {
@@ -189,6 +263,9 @@
 
 .prologueText .prologueHidden {
 	visibility: hidden;
+}
+
+.prologueText :is(.prologueHidden, .prologueInked) span {
 	animation: none;
 }
 
@@ -200,7 +277,21 @@
 	text-align: left;
 	text-wrap: pretty;
 	color: var(--bark);
-	animation: prologueIn 1800ms ease-out both;
+}
+
+.prologueText p span {
+	animation: prologueIn 700ms ease-out both;
+}
+
+/* A land's name under a marker in its own colour, drawn across once the word is in. The slant and the
+   uneven corners are the hand's. */
+.prologueText .prologueLand {
+	--mark: color-mix(in srgb, var(--land) 80%, transparent);
+	margin: 0 -0.14em;
+	padding: 0 0.14em;
+	background: linear-gradient(177deg, transparent 24%, var(--mark) 26% 88%, transparent 90%) 0 0 / 100% 100% no-repeat;
+	border-radius: 0.5em 0.2em 0.4em 0.15em;
+	animation: prologueIn 700ms ease-out both, prologueMark 900ms ease-out both;
 }
 
 .prologueTitle {
@@ -241,6 +332,10 @@
 	background: var(--accent);
 	transform-origin: left;
 	animation: prologueSkip 1000ms linear both;
+}
+
+@keyframes prologueMark {
+	0%, 35% { background-size: 0 100%; }
 }
 
 @keyframes prologueIn {
