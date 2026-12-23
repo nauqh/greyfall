@@ -34,6 +34,19 @@ it shows.
   rust fill to the level, faint rust past it, a paper knob. The bar spans only
   the knob centre's travel, so at 0 and 100 the knob covers the end.
 
+## Creation
+
+`Creation.tsx` and `creation.css`: one sheet of the kit's scroll at the left, the captain's islet in the open sea beside
+it, never a boxed window. The step's question is on the ribbon, then its choices, then what the cursor is on, all on the
+one paper with no frames inside it. The keys stand under the board, on the sea. No attributes: they are the same for
+every new captain, so there is nothing in them to choose by. The picked row is the side panels' brown bar; the captain's
+name stands on a ribbon over the islet and its gift lies at its feet.
+
+It is laid out for 1280x720 in `--u`, which grows with the screen, so nothing keeps a fixed size on a large one. The
+kit's scroll grows by `--art` and the goods' pictures by `--icon`, in whole steps set by media query; the islet takes
+the largest whole scale its room allows (`zoom` in `CreationScene.tsx`). An upright screen stands the islet over the
+sheet. The sheet is placed by its four edges only, since the title's fold (`Fold.tsx`) grows it by them.
+
 ## Field menu
 
 The sack, the quests, the bestiary and the settings are one screen (`atlas/Pack.tsx`, styles in
@@ -89,11 +102,11 @@ colour that is truly the screen's own carries an `/* own colour: why */` note.
   rest. The title's keys and the sack nudge are one; the field's E prompt is not,
   it keeps the map labels' outlined lettering. Place a slip by layout, not a
   `-50%` shift: off the pixel grid its thin ink blurs.
-- **Every screen's keys sit inside it**, never apart over the world. A panel's
+- **Every screen's keys sit inside it**, never apart over the world, but for creation's. A panel's
   are its footer (`.panelKeys`, through `SidePanel`'s or `TravelPane`'s
   `foot`): inside the paper, left-aligned, in the panel's ink under one rule.
-  Creation inks its keys on the
-  sheet, the Lane House board outlines them along the wood's foot. The page
+  Creation's stand in cream on the sea just under its
+  board, the Lane House board outlines them along the wood's foot. The page
   keys (A/D) are the key caps at the tab row's ends, not repeated in the foot.
   The field menu shows only what E does on the pick (wear, follow), under the pick's
   own telling and pressed by mouse too, and nothing when E does nothing: no W/S or Esc there.
@@ -102,8 +115,8 @@ colour that is truly the screen's own carries an `/* own colour: why */` note.
   world, under its last page: W/S pick, E choose, Esc leave it undecided
   (`talkDeeds` in `globals.css`), the picked deed lit by an ember from beneath. Tabs start with the pick on the tab bar; S steps down
   into the page. Arrow keys mirror WASD except on a focused slider.
-  Creation backs on Q (Esc in the name field, where Q is a letter), and Q on
-  its first step leaves to the title.
+  Creation's strip reads `E: Select` and `Q: Back`, as the title's does; in the name field, where both are letters,
+  Enter goes on and Esc backs. Q on its first step leaves to the title.
 
 ## Looking at a screen
 
@@ -112,6 +125,7 @@ The chapel has a shop and stands near enough to everything:
 
 | Screen | Command |
 | --- | --- |
+| Creation | `pnpm shot "atlas/landing?create" out.png` |
 | Shop talk | `pnpm shot atlas/dev/chapel out.png --click Brenna` |
 | Shop goods | `pnpm shot atlas/dev/chapel out.png --click Brenna --keys s,e` |
 | Sack with goods (the click no longer finds Brenna) | `pnpm shot atlas/dev/chapel out.png --gold 5000 --click Brenna --keys s,e,e,s,e,Escape,Escape,Tab` |
