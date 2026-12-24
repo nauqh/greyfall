@@ -14,8 +14,9 @@ import "./globals.css";
 const fonts = { "--display": "'EB Garamond'", "--book": "'EB Garamond'" } as React.CSSProperties;
 
 export const metadata: Metadata = {
-  title: "Greyfall",
-  description: "A small real-time strategy game for Discord. Build a town, raise an army, take the island.",
+  title: "Greyfall: Ashen Crown - A Dark Medieval Browser Action RPG",
+  description: "Aurum is going cold. Wake in the sea caves below Lanternport, climb to Highward's silent bell, and gather the broken crown of the old kings.",
+  openGraph: { siteName: "Greyfall", type: "website" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
