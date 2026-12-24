@@ -16,8 +16,8 @@ it shows.
 - **Small caps for a side panel's heads only**: a column's head and a panel's kicker, as the Dark Souls sheets label theirs. Running text,
   key strips and rows stay in sentence case.
 - **The field menu** (`.packSheet` in `atlas/sack.css`): beige over the castle for Sack and Settings, the writing desk
-  for Quests and the tavern for Bestiary. The sheets start on one line and end with their contents. Use `--grain`
-  over `--parchmentPane`, with `paperBare.png` for the edges only. Labels on the backdrop are dark ink.
+  for Quests and the tavern for Bestiary. The sheets start on one line and end with their contents. Use
+  `--parchmentPane`, with `paperBare.png` for the edges only. Labels on the backdrop are dark ink.
 - **Tabs**: a mark (`TAB_ICON` in `Pack.tsx`) beside each name in sentence case, A and D key caps at the ends,
   the page's numbers at the right. Pick the open tab like a row.
 - **Heads on a sheet** are sentence case in `--gold` over a fading rule. Slots are the kit's slot cloth
@@ -85,7 +85,8 @@ move with its keys at the row's end, the picked one performed in the middle with
 
 Every menu colour is a token in `:root` (`globals.css`); write the token, never
 the hex. Parchment `--parchmentPane` (a pane: the sack, a shop, a side panel),
-`--parchmentNote` (a pinned note) and `--parchment` (the prologue). Paper
+`--parchmentNote` (a pinned note) and `--parchment` (the prologue): one even colour under
+`--grain`, never shaded or browned at the edges. Paper
 `--paper` (open tab) and `--paperRaised` (options, cells). Inks `--brown`, `--bark`, `--mute` (the faintest that still reads on
 the paper). Lines `--frame`, gilt `--goldLine`, gold sums and heads `--gold`.
 `--good` and `--bad` for a rise and a fall. Side panels and the field menu share `--onPicked` over
@@ -155,7 +156,7 @@ The chapel has a shop and stands near enough to everything:
 | Bonfire rest | `pnpm shot atlas/dev/chapel out.png --click Rest` |
 | Settings | `pnpm shot atlas/dev/chapel out.png --keys Escape` |
 | Combos | `pnpm shot boss out.png 5000 --keys c` |
-| A standing stone's foes | walk to a stone on `/boss`, E: the bonfire's panel over the picked foe's illustration (`app/boss/illustration.ts`) |
+| A standing stone's foes | walk to a stone on `/boss`, E: the bonfire's panel, the picked foe's picture framed beside it (`app/boss/illustration.ts`) |
 | Tracked quest | `pnpm shot atlas/dev/chapel out.png --no-dev` |
 | Field menu, quests | `pnpm shot atlas/harbour out.png 20000 --keys Tab,d` (a fresh save) |
 | Field menu, sack | `pnpm shot atlas/harbour out.png 20000 --keys Tab` |

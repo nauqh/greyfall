@@ -1,22 +1,36 @@
-/* Rested at a standing stone: the picked foe's illustration over the whole screen, the bonfire's panel on it. It comes in
-   once the camera has drawn near the stone. */
+/* Rested at a standing stone: the bonfire's panel, and the picked foe's picture framed where the camera has drawn in, the
+   world still seen round both. */
 .chooser {
 	position: absolute;
 	inset: 0;
 	z-index: 5;
-	overflow: hidden;
-	background: var(--outline);
 	animation: foeIn 500ms 350ms ease-out both;
 }
 
-.foeArt {
+/* What the panel leaves clear, measured from inside: the page is zoomed on a large screen, which vw knows nothing of. */
+.foeStage {
 	position: absolute;
-	inset: 0;
-	width: 100%;
-	height: 100%;
-	object-fit: cover;
-	object-position: 68% 100%;
-	animation: foeIn 420ms ease-out both;
+	inset: 48px 48px 48px 580px;
+	container-type: size;
+	display: grid;
+	place-items: center;
+}
+
+.foeArt {
+	width: min(100cqw - 16px, (100cqh - 16px) * 11 / 8, 800px);
+	aspect-ratio: 11 / 8;
+	border: 2px solid var(--outline);
+	border-radius: 4px;
+	outline: 6px solid var(--paperRaised);
+	box-shadow: 0 0 0 8px var(--outline), 0 14px 40px rgb(0 0 0 / 0.45);
+	animation: foeIn 320ms ease-out both;
+}
+
+/* No room beside the panel: the list alone. */
+@media (max-width: 900px) {
+	.foeStage {
+		display: none;
+	}
 }
 
 /* What is said of the foe keeps the height of the longest, so the list never moves as the pick does. */

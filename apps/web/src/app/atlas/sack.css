@@ -162,7 +162,7 @@
 .settings > .sackSheet {
 	border: 0;
 	border-image: url("/tiny-swords/ui/paperBare.png") 24 16 / 12px 8px / 10px 6px round;
-	background: var(--grain), linear-gradient(125deg, var(--paper), transparent 65%), var(--parchmentPane);
+	background: var(--parchmentPane);
 	filter: drop-shadow(0 2px 1px rgb(58 33 12 / 0.22)) drop-shadow(0 6px 8px rgb(58 33 12 / 0.14));
 }
 

@@ -16,7 +16,7 @@ function Illustration({ kind }: { kind: string }) {
   return <canvas ref={ref} className="foeArt" role="img" aria-label={BEASTS[kind]!.name} />;
 }
 
-/** Rested at a standing stone: its foes in the bonfire's list, the one picked shown in its own land behind it. */
+/** Rested at a standing stone: its foes in the bonfire's list, the one picked shown in a picture beside it. */
 export function Chooser({ first, onFight, onBack }: { first: Trial; onFight: (foe: Trial) => void; onBack: () => void }) {
   const hall = SANCTUARIES.find((s) => (s.foes as readonly string[]).includes(first))!;
   const [pick, setPick] = useState(0);
@@ -39,7 +39,9 @@ export function Chooser({ first, onFight, onBack }: { first: Trial; onFight: (fo
   });
   return (
     <div className="chooser">
-      <Illustration key={foe} kind={foe} />
+      <div className="foeStage">
+        <Illustration key={foe} kind={foe} />
+      </div>
       <div className="sideDock">
         <SidePanel
           kicker="Standing stone"
