@@ -79,7 +79,7 @@ import {
   breaksWindup,
   mayEngage,
   STAMINA,
-  BLOW,
+  BLOW, FLURRY, flurryFor, POISE, poiseBack,
   bodily,
   RECKONING,
   RECKONINGS,
@@ -983,7 +983,16 @@ interface Foe extends Body {
   riposte?: number;
   /** Blows taken toward its stagger, and until when it reels from the last one. */
   hits?: number;
+  /** When it next shakes one of them off. */
+  easeAt?: number;
   reeling?: number;
+  /** Blows taken on its feet with no lull, and when the last was; until when a run or a daze holds it from answering them; and whether it is about to. */
+  pressed?: number;
+  pressedAt?: number;
+  held?: number;
+  answering?: boolean;
+  /** Which way its last cut went. */
+  cut?: number;
   /** Asleep at its post, until struck. */
   asleep?: Phaser.Time.TimerEvent;
   /** Sitting to eat: until when, and health a second. */
@@ -3190,7 +3199,7 @@ export class AtlasScene extends Phaser.Scene {
       attack = Math.max(attack, Math.min(more, Math.round(heavyBlow(this.gear.attack) * PARRY.riposte)));
     }
     const shield = foe && kit?.shield && !open && !(kit.rage?.bare && foe.turned)
-      ? kit.shield(attack, this.facing(to, from), now < (foe.open ?? 0), heavy) : undefined;
+      ? kit.shield(attack, this.facing(to, from), now < (foe.open ?? 0), heavy && pressure >= HEAVY.stagger) : undefined;
     const whole = shield?.damage ?? (blocked ? throughGuard(attack) : attack);
     blocked ||= !!shield?.guarded;
     const bite = foe?.stats.hide !== undefined && !heavy && !open ? foe.stats.hide : 1;
@@ -3233,6 +3242,7 @@ export class AtlasScene extends Phaser.Scene {
       const weight = shield?.guarded ? shield.pressure : pressure;
       if (weight) this.reel(foe!, kit.stagger, now, weight);
     }
+    if (to.hp > 0 && !open && from === this.hero && kit && this.isBoss(foe!)) this.press(foe!, now);
     if (to.hp === 0) this.fall(to, from);
     else if (this.band.includes(to as Companion)) this.emitBand();
     // A burn hurts, but breaks no wind-up: else a monster stood in fire could never strike.
@@ -4535,6 +4545,7 @@ export class AtlasScene extends Phaser.Scene {
       const kit = BOSS_KITS[f.kind];
       if (kit?.rage && !f.turned && !f.windup && time >= (f.open ?? 0) && this.isBoss(f) && this.raging(f)) return this.turn(f, time);
       if (this.arenaOf(f.kind) && this.isBoss(f) && time >= (f.turning ?? 0)) this.shift(f);
+      if (f.hits && time >= (f.easeAt ?? 0)) (f.hits--, (f.easeAt = time + poiseBack(f.hp / f.max) * 1000));
       if (time < f.busy) return;
       if (kit?.final && !f.final && f.hp <= f.max * kit.final.at && this.isBoss(f)) {
         f.final = true;
@@ -4557,6 +4568,9 @@ export class AtlasScene extends Phaser.Scene {
       if (kit && m >= 0 && intent !== "return" && time >= f.next) {
         const distance = tileDistance(f.at, mark.at);
         const behind = !this.facing(f, mark);
+        const flurry = this.isBoss(f) ? flurryFor(kit, distance, kit.rage ? !!f.turned : f.hp <= f.max * FLURRY.at, f.recent ?? [], !!f.answering) : undefined;
+        f.answering = false;
+        if (flurry) return this.bossWindUp(f, mark, flurry, time);
         if (!behind && !f.repositioning && f.last && f.last !== "cleave" && !f.feeding) {
           const options = stepsFrom(f.at).filter(c => !this.shut(c) && tileDistance(c, mark.at) > 0 &&
             !this.foes.some(o => !o.dead && tileDistance(c, o.at) === 0));
@@ -5256,7 +5270,10 @@ export class AtlasScene extends Phaser.Scene {
 
   /** Struck its `hits`th time since it last reeled: its blow undone, it reels open, and the count starts over. */
   private reel(f: Foe, hits: number, now: number, weight: number): void {
+    // Already down: nothing struck now goes toward the next, or a string holds it there for good.
+    if (now < (f.reeling ?? 0)) return;
     f.hits = (f.hits ?? 0) + weight;
+    f.easeAt = now + POISE.rest * 1000;
     if (f.hits < hits) return;
     f.hits = 0;
     Object.assign(f, { windup: null, way: [], reeling: now + REEL, riposte: now + REEL });
@@ -5267,6 +5284,21 @@ export class AtlasScene extends Phaser.Scene {
     this.float(f.s.x, f.s.y - f.lift - 40, "Staggered", "#fdfaf0");
   }
 
+  /** A blow taken by a boss on its feet: enough of them running and it stops standing there. Reeling, dazed or on the run, it
+   *  answers nothing: those openings were earned. */
+  private press(f: Foe, now: number): void {
+    if (now < Math.max(f.reeling ?? 0, f.held ?? 0)) return void (f.pressed = 0);
+    f.pressed = now - (f.pressedAt ?? 0) < FLURRY.lull * 1000 ? (f.pressed ?? 0) + 1 : 1;
+    f.pressedAt = now;
+    // Already drawing back: it lets that go first.
+    if (f.pressed < FLURRY.pressed || f.windup) return;
+    f.pressed = 0;
+    f.answering = true;
+    f.busy = f.open = f.next = Math.min(f.busy, now + FLURRY.wait * 1000);
+    this.echo(f.s, TURN[f.kind]?.colour ?? 0xff9a4c, 0.9);
+    this.dust(f.at, 8, 1.4);
+  }
+
   /** A boss's reckoning, if one is due and it can reach the captain: the fight stands still, the boss is on them, and only a
    *  row of keys turns its blows. Whether it has begun. */
   private reckon(f: Foe, time: number): boolean {
@@ -5274,7 +5306,7 @@ export class AtlasScene extends Phaser.Scene {
     const kit = BOSS_KITS[f.kind]!;
     const r = RECKONINGS[f.kind];
     const met = f.reckoned ?? 0;
-    if (!r || !this.playing || hero.dead || this.gone || this.menu || this.board || this.talk || time < hero.busy || time < (f.reckonAt ?? 0) || time < (f.reeling ?? 0)) return false;
+    if (!r || !this.playing || hero.dead || this.gone || this.menu || this.board || this.talk || (time < hero.busy && !this.inTail(time)) || time < (f.reckonAt ?? 0) || time < (f.reeling ?? 0)) return false;
     if (!this.isBoss(f) || (kit.rage && !f.turned) || !reckoningDue(f.hp / f.max, kit.rage?.at ?? 0.5, met)) return false;
     // Warded, the blow that answers it would be wasted.
     if (kit.wards && this.foes.some((o) => o.kind === kit.wards && !o.dead)) return false;
@@ -5467,7 +5499,7 @@ export class AtlasScene extends Phaser.Scene {
     const ms = bossWindupMs(move.windup, this.raging(f) ? kit.rage!.haste : 1, chained);
     const fallen = move.revive && this.foes.find((o) => o.kind === move.revive && o.dead);
     // A slam called down from afar is out of its body's reach: the ground tells it.
-    const body = bodily(move) && !(move.shape === "mark" && tileDistance(f.at, mark.at) > BLOW.step);
+    const body = bodily(move) && !(move.shape === "mark" && tileDistance(f.at, mark.at) > (move.leap ? BLOW.leap : BLOW.step));
     const open = (c: Cell): boolean => isWalkable(c.col, c.row) && !this.shut(c);
     const take = (radius = move.radius) => {
       const aim = move.erupts
@@ -5486,15 +5518,18 @@ export class AtlasScene extends Phaser.Scene {
     Object.assign(f, { last: name, repositioning: false, way: [], windup, next: time + ms, busy: time + ms });
     if (f.kind === "sunSentinel" && (name === "volley" || name === "crossfire")) this.towerVolley(f, mark.at, ms);
     if (body) {
-      this.time.delayedCall(Math.max(0, ms - BLOW.lock * 1000), () => {
+      const lock = move.leap ? BLOW.air : BLOW.lock;
+      this.time.delayedCall(Math.max(0, ms - lock * 1000), () => {
         if (f.dead || f.windup !== windup) return;
         // Stepped back from: it steps in after its mark, a tile inside its reach, so a walk does not carry the mark clear.
         const far = tileDistance(f.at, mark.at);
         const near = Math.min(far - 1, far - (move.radius ?? 1) + (move.shape === "mark" ? 0 : 1));
-        const to = move.shape !== "line" && near > 0 ? bossAim({ ...move, shape: "line", width: 1, tiles: Math.min(near, BLOW.step) }, f.at, mark.at, open).at(-1) : undefined;
+        const to = move.shape !== "line" && near > 0 ? bossAim({ ...move, shape: "line", width: 1, tiles: Math.min(near, move.leap ? BLOW.leap : BLOW.step) }, f.at, mark.at, open).at(-1) : undefined;
+        if (move.leap) this.vault(lock * 1000, 130 / f.s.scaleY, f.s), this.dust(f.at, 8, 1.4);
         if (to) {
+          this.echo(f.s, TURN[f.kind]?.colour ?? 0xc8b898, 0.5);
           f.at = to;
-          this.tweens.add({ targets: f.s, x: (to.col + 0.5) * CELL, y: (to.row + 0.75) * CELL, duration: BLOW.lock * 900, ease: "Quad.easeIn", onUpdate: () => f.s.setDepth(standing(f.s.y)) });
+          this.tweens.add({ targets: f.s, x: (to.col + 0.5) * CELL, y: (to.row + 0.75) * CELL, duration: lock * 900, ease: "Quad.easeIn", onUpdate: () => f.s.setDepth(standing(f.s.y)) });
         }
         Object.assign(windup, take(move.shape === "line" ? move.radius : Math.max(move.radius ?? 1, move.shape === "mark" ? 1 : 2)));
       });
@@ -5543,6 +5578,7 @@ export class AtlasScene extends Phaser.Scene {
     const move = kit.moves[name]!;
     f.busy = time + (move.recover ?? kit.recover) * 1000;
     f.open = kit.dazedOnly ? 0 : f.busy;
+    f.held = 0;
     if (move.shape !== "line" || !aim.length) this.bossSwing(f);
     // The Shell charges drawn into its shell; the rest at a run.
     else if (f.kind !== "shellBelow") this.play(f.s, f.move ?? f.idle);
@@ -5605,6 +5641,7 @@ export class AtlasScene extends Phaser.Scene {
         });
       }
       f.open = kit.dazedOnly && !dazed ? 0 : f.busy;
+      f.held = move.stun && dazed ? f.busy : time + ms;
       if (move.wake) this.scorch(f, aim, ms, move.wake);
       f.at = end;
       // It hits whoever it runs into, once each, as it passes: not whoever stood on its line when it set off.
@@ -5650,6 +5687,12 @@ export class AtlasScene extends Phaser.Scene {
       return;
     }
     if (f.kind === "troll" && (name === "slam" || name === "late" || name === "sweep")) play(TROLL_SLAM, name === "sweep" ? 0.7 : 1);
+    if (body && move.shape === "front") {
+      f.cut = -(f.cut ?? -1);
+      const way = f.s.flipX ? -1 : 1;
+      slash(this, f.s.x + way * 0.8 * CELL, f.s.y - f.lift * 0.4, way * f.cut * 0.5, 90 + 40 * (move.radius ?? 1), TURN[f.kind]?.colour ?? 0xffb070);
+    }
+    if (move.leap) this.shock(f.s.x, f.s.y), this.burst(f, "cracks", TURN[f.kind]?.colour ?? 0xffb070);
     // Felt as hard as it lands.
     this.active.shake(120 + move.damage * 4, Math.min(0.016, 0.002 + move.damage * 0.0003));
     if (move.shape === "scatter" || move.shape === "mark") for (const at of aim) this.blast(at, move.colour ?? TURN[f.kind]?.colour ?? 0xffffff);
@@ -8101,10 +8144,9 @@ export class AtlasScene extends Phaser.Scene {
 
   /** The captain off the ground for `ms`, as in the leap into a boat. Only drawn higher, by its origin, so its feet stay
    *  where blows are measured; its shadow is left under it. */
-  private vault(ms: number, high: number): void {
-    const { s } = this.hero!;
+  private vault(ms: number, high: number, s = this.hero!.s): void {
     const y = s.originY;
-    const shade = this.add.ellipse(s.x, s.y, 58, 18, 0x101820, 0.35).setDepth(s.depth - 1);
+    const shade = this.add.ellipse(s.x, s.y, 58 * s.scaleX, 18 * s.scaleX, 0x101820, 0.35).setDepth(s.depth - 1);
     this.tweens.addCounter({
       from: 0,
       to: 1,

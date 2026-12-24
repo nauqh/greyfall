@@ -17,12 +17,18 @@ export const champions: Record<string, BossKit> = {
       winter: { shape: "ring", windup: 1.35, inner: 2, radius: 5, damage: 34, colour: 0x9c9fa8, then: "crown" },
       pursuit: { shape: "line", windup: 1.1, tiles: 8, width: 1, speed: 18, damage: 36, past: 1, then: "sweep" },
       frost: { shape: "wave", windup: 0.9, radius: 7, speed: 8, damage: 32, colour: 0x9c9fa8 },
+      fury: { shape: "front", windup: 0.65, radius: 2, damage: 34, then: "refury" },
+      refury: { shape: "front", windup: 0.4, radius: 2, damage: 26, then: "third" },
+      third: { shape: "front", windup: 0.55, radius: 2, damage: 30, then: "descent" },
+      descent: { shape: "mark", windup: 1.1, radius: 1, damage: 46, leap: true, recover: 2, relief: 35 },
     },
+    answer: "backhand",
+    flurry: "fury",
     recover: 0.4,
     rage: { at: 0.7, haste: 0.7, opener: "cold" },
     stone: 0.35,
     drains: { radius: 2, rate: 18, raging: 3 },
-    stagger: 14,
+    stagger: 28,
     final,
     pick(d, last, raging, sees) {
       const ending = (sees.hp ?? 1) <= final.at;
@@ -58,15 +64,20 @@ export const champions: Record<string, BossKit> = {
       back: { shape: "line", windup: 0.8, tiles: 6, width: 1, speed: 22, damage: 32, past: 2, recover: 1.6 },
       flare: { shape: "self", windup: 0.7, radius: 3, damage: 26, colour: 0xffe080 },
       dawn: { shape: "wave", windup: 1.0, radius: 7, speed: 8, damage: 29, colour: 0xffe080 },
+      jab: { shape: "front", windup: 0.65, radius: 1, damage: 22, then: "rejab" },
+      rejab: { shape: "front", windup: 0.4, radius: 1, damage: 18, then: "rise" },
+      rise: { shape: "mark", windup: 1.0, radius: 1, damage: 32, leap: true, recover: 1.8 },
     },
+    answer: "bash",
+    flurry: "jab",
     recover: 1.4,
     rage: { at: 0.35, haste: 0.6, opener: "flare", bare: true },
     shield(attack, front, recovering, heavy) {
       const guarded = front && !recovering;
       const share = !front ? 1.5 : guarded ? 0.15 : 1;
-      return { damage: Math.max(1, Math.round(attack * share)), guarded, pressure: guarded && heavy ? 4 : 0 };
+      return { damage: Math.max(1, Math.round(attack * share)), guarded, pressure: guarded && heavy ? 7 : 0 };
     },
-    stagger: 10,
+    stagger: 20,
     pick(d, last, raging, sees) {
       if (!sees.burning && !sees.recent?.includes("crossfire") &&
           ((!last && d >= 3) || last === "sunburst" || last === "dawn")) return "volley";

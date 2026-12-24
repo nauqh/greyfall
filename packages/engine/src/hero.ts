@@ -105,29 +105,29 @@ export const FOES: Partial<Record<string, FoeStats>> = {
   bee: { hp: 12, attack: 3, every: 2.0, windup: 0.45, parry: 0.12, aggro: 4, leash: 6, speed: 3.2, gold: 2, flies: true },
   // Bosses: never back once slain.
   // The Ember Hollow's boss, the Ember Bull: its moves are BOSS_KITS'. The Ember Key.
-  minotaur: { hp: 400, attack: 30, every: 2.4, windup: 0.9, poise: true, aggro: 9, leash: 14, speed: 2.0, gold: 150 },
+  minotaur: { hp: 680, attack: 30, every: 2.4, windup: 0.9, poise: true, aggro: 9, leash: 14, speed: 2.0, gold: 150 },
   // The Bull's Wall's boss, after the Taurus Demon: a goblin chief on a war boar, on a wall too narrow to circle. Its
   // moves are BOSS_KITS'; it sees the length of its wall.
-  rampartBull: { hp: 260, attack: 24, every: 2.4, windup: 0.85, poise: true, aggro: 10, leash: 40, speed: 2.4, gold: 120 },
+  rampartBull: { hp: 380, attack: 24, every: 2.4, windup: 0.85, poise: true, aggro: 10, leash: 40, speed: 2.4, gold: 120 },
   // The Belfry's boss, after the Bell Gargoyles: a stone gargoyle on the bell loft.
-  stoneWarden: { hp: 380, attack: 26, every: 2.6, windup: 1.0, poise: true, aggro: 9, leash: 14, speed: 2.0, gold: 160 },
+  stoneWarden: { hp: 640, attack: 26, every: 2.6, windup: 1.0, poise: true, aggro: 9, leash: 14, speed: 2.0, gold: 160 },
   // The Landing's end, the Cinder Troll in the Bull's Ring: its moves are BOSS_KITS', warned long, to teach the roll.
-  troll: { hp: 220, attack: 18, every: 2.0, windup: 0.8, poise: true, aggro: 7, leash: 9, speed: 1.5, gold: 80 },
+  troll: { hp: 560, attack: 18, every: 2.0, windup: 0.8, poise: true, aggro: 7, leash: 9, speed: 1.5, gold: 80 },
   // The King's Barrow's hex-priest king, after Gaping Dragon's slowness: the Horned Key.
-  barrowKing: { hp: 600, attack: 36, every: 2.6, windup: 1.0, poise: true, aggro: 9, leash: 14, speed: 1.6, gold: 220 },
+  barrowKing: { hp: 1700, attack: 36, every: 2.6, windup: 1.0, poise: true, aggro: 9, leash: 14, speed: 1.6, gold: 220 },
   // The bosses past the Ember Key, each in an arena of its own; their moves are BOSS_KITS'. The Weaver: the Silk Key.
-  weaver: { hp: 460, attack: 23, every: 1.8, windup: 0.6, poise: true, aggro: 9, leash: 16, speed: 2.6, gold: 200 },
+  weaver: { hp: 1350, attack: 23, every: 1.8, windup: 0.6, poise: true, aggro: 9, leash: 16, speed: 2.6, gold: 200 },
   // Optional, asleep on its isle: a beast grown vast on the Hearth's warmth.
-  shellBelow: { hp: 720, attack: 42, every: 2.6, windup: 1.3, poise: true, aggro: 9, leash: 16, speed: 1.4, gold: 260 },
+  shellBelow: { hp: 1500, attack: 42, every: 2.6, windup: 1.3, poise: true, aggro: 9, leash: 16, speed: 1.4, gold: 260 },
   // The last: the Citadel's lord, kept warm by his crown, quick for his weight.
-  warlord: { hp: 850, attack: 48, every: 2.0, windup: 0.75, poise: true, aggro: 10, leash: 18, speed: 2.2, gold: 400 },
-  oldBamboo: { hp: 520, attack: 32, every: 2.4, windup: 0.9, poise: true, aggro: 9, leash: 16, speed: 2.0, gold: 220 },
+  warlord: { hp: 1500, attack: 48, every: 2.0, windup: 0.75, poise: true, aggro: 10, leash: 18, speed: 2.2, gold: 400 },
+  oldBamboo: { hp: 950, attack: 32, every: 2.4, windup: 0.9, poise: true, aggro: 9, leash: 16, speed: 2.0, gold: 220 },
   golem: { hp: 135, attack: 16, every: 2.8, windup: 0.9, parry: 0, poise: true, aggro: 4, leash: 7, speed: 1.6, gold: 25 },
   // The Belfry's other gargoyle, woken off the far turret when the Warden is half broken.
   gargoyle: { hp: 120, attack: 14, every: 2.2, windup: 0.7, parry: 0.18, poise: true, aggro: 12, leash: 16, speed: 2.4, gold: 30 },
   // The Rampart Boar's rider, thrown off it at half: a goblin chief afoot.
   boarChief: { hp: 90, attack: 12, every: 2.0, windup: 0.6, parry: 0.14, poise: true, aggro: 12, leash: 40, speed: 2.4, gold: 40 },
-  sunSentinel: { hp: 640, attack: 38, every: 2.4, windup: 0.9, poise: true, aggro: 9, leash: 16, speed: 2.0, gold: 280 },
+  sunSentinel: { hp: 1900, attack: 38, every: 2.4, windup: 0.9, poise: true, aggro: 9, leash: 16, speed: 2.0, gold: 280 },
   // Old Bamboo's cubs, called down to fight beside him: not taken, they run at the first blow.
   pandaCub: { flees: true, hp: 30, attack: 6, every: 2.2, windup: 0.6, parry: 0.16, aggro: 7, leash: 14, speed: 2.4, gold: 4 },
 };
@@ -201,6 +201,8 @@ export interface BossMove {
   /** It sits through its recover regaining this much health a second, until struck out of it. */
   feeds?: number;
   erupts?: boolean;
+  /** It leaps onto its mark, from up to `BLOW.leap` tiles off. */
+  leap?: boolean;
   relief?: number;
   /** One of its raised dead stands a fallen one of this kind back up where it stood; if none is left, nothing. */
   revive?: string;
@@ -245,8 +247,32 @@ export interface BossKit {
   /** Struck this many times, as in Hollow Knight, it reels: its blow undone, open and hurt in full a moment, the
    *  captain's first blow on it a riposte. */
   stagger?: number;
+  /** The move it breaks out with when struck `FLURRY.pressed` times running in its opening. */
+  answer: string;
+  /** The string of blows its second phase adds, up close. */
+  flurry: string;
   final?: { at: number; opener: string };
   pick(distance: number, last: string | null, raging: boolean, sees: BossSight): string | null;
+}
+
+/** When a boss breaks into its string or its answer: `pressed` blows taken on its feet, none `lull` s after the last, are answered `wait` s on, cutting its
+ *  opening short, so a combo is a turn taken and not a lock; past its rage line, or `at` for one with none, its flurry
+ *  comes by itself within `near` tiles. */
+export const FLURRY = { pressed: 5, lull: 1.5, wait: 0.15, near: 2, at: 0.5 } as const;
+
+/** Seconds until a boss at `hp` of its health, left alone for `POISE.rest` s, shakes off one blow toward its stagger, after
+ *  Sekiro: slower the more it is hurt, and never once down to `POISE.spent`. */
+export const POISE = { rest: 3, each: 0.6, spent: 0.5 } as const;
+export function poiseBack(hp: number): number {
+  return hp <= POISE.spent ? Infinity : (POISE.each * (1 - POISE.spent)) / (hp - POISE.spent);
+}
+
+/** The blow a boss breaks into rather than pick, if any: its flurry once turned, never again while still among its `recent`
+ *  moves unless `pressed`; before that only its answer, when `pressed`. */
+export function flurryFor(kit: BossKit, distance: number, late: boolean, recent: readonly string[], pressed: boolean): string | undefined {
+  if (distance > FLURRY.near) return undefined;
+  if (late && !recent.includes(kit.flurry)) return kit.flurry;
+  return pressed ? kit.answer : undefined;
 }
 
 export { vary } from "./bosses/tactics.ts";
@@ -710,7 +736,7 @@ export function block(stamina: number, attack: number, rate: number = STAMINA.bl
 /** A parry, after Sekiro: the guard's press. A blow landing within `window` s of it does nothing and leaves its
  *  striker reeling `open` s, its next hit taken `riposte` times over; a boss takes no riposte but `stagger` blows toward
  *  a reel. A press within `mash` s of the last opens no window; a miss is only a guard. */
-export const PARRY = { window: 0.2, mash: 0.5, open: 1.4, riposte: 2.5, stagger: 2 } as const;
+export const PARRY = { window: 0.2, mash: 0.5, open: 1.4, riposte: 2.5, stagger: 4 } as const;
 
 /** A roll pressed at the last moment, after Bayonetta and Breath of the Wild: within `window` s of the
  *  blow it slips, the roll's stamina comes back and the next blow within `open` s lands `blow` times over, dashing back
@@ -759,9 +785,9 @@ export const SPIRIT = { max: 100, hit: 8, parry: 30, slip: 25, open: 1.5 } as co
  * spends the whole ring on one foe.
  */
 export const SKILLS = {
-  lunge: { blow: 1.8, cost: 0, chain: 2, hit: 0.36, rest: 0.35, tiles: 2.4, stagger: 2 },
-  whirl: { blow: 1, cost: 0, chain: 3, hit: 0.24, rest: 0.5, tiles: 0, stagger: 1 },
-  skybreaker: { blow: 2.5, cost: 0, chain: 1, hit: 0.6, rest: 0.4, tiles: 1.2, stagger: 5 },
+  lunge: { blow: 1.5, cost: 0, chain: 2, hit: 0.36, rest: 0.35, tiles: 2.4, stagger: 1 },
+  whirl: { blow: 0.8, cost: 0, chain: 3, hit: 0.24, rest: 0.5, tiles: 0, stagger: 1 },
+  skybreaker: { blow: 2.5, cost: 0, chain: 1, hit: 0.6, rest: 0.4, tiles: 1.2, stagger: 6 },
   emberwave: { blow: 2, cost: 40, chain: 1, hit: 0.3, rest: 0.35, tiles: 0, stagger: 2, length: 5 },
   emberStep: { blow: 1.2, cost: 20, chain: 1, hit: 0.2, rest: 0.3, tiles: 0, stagger: 1, length: 4 },
   cinderStorm: { blow: 0.5, cost: 50, chain: 2, hit: 0.3, rest: 0.25, tiles: 0, stagger: 0, length: 3, wide: 1.6, burns: 6, every: 0.7 },
@@ -773,7 +799,7 @@ export type Skill = keyof typeof SKILLS;
 /** L held, after Khazan's greatsword: `at` seconds of holding reach each level past a plain strong attack, whose blow and
  *  stagger these are shares and counts of; it falls by itself at `most`. Right after a finisher or another charge it
  *  fills `quick` times as fast, for `flow` seconds. `spirit` is what each level earns over a plain blow's. */
-export const CHARGE = { at: [0.35, 0.95], most: 2.2, quick: 1.7, flow: 1.5, blow: [1, 1.4, 2], stagger: [2, 3, 5], spirit: [0, 7, 17] } as const;
+export const CHARGE = { at: [0.35, 0.95], most: 2.2, quick: 1.7, flow: 1.5, blow: [1, 1.3, 1.7], stagger: [2, 3, 4], spirit: [0, 7, 17] } as const;
 
 /** The level a charge `held` seconds has reached: 0, 1 or 2. */
 export function chargeLevel(held: number, quick: boolean): 0 | 1 | 2 {
@@ -788,8 +814,8 @@ export function skillFor(swings: number, opened: boolean): "lunge" | "whirl" | "
 
 /** A boss's blow of its own body, after Khazan: read off its swing, not the floor. It turns with its mark and steps up to
  *  `step` tiles in, set only `lock` s before it lands. Its flash comes `tell` s before: a press on seeing it, some 0.25 s
- *  late, falls inside `PARRY.window` and `SLIP.window`. */
-export const BLOW = { tell: 0.4, lock: 0.25, step: 2 } as const;
+ *  late, falls inside `PARRY.window` and `SLIP.window`. A leap spends `air` s off the ground, set as it leaves it. */
+export const BLOW = { tell: 0.4, lock: 0.25, step: 2, leap: 5, air: 0.45 } as const;
 
 /** Whether a boss's move is a blow of its body, that a shield can catch. The rest is magic or fire, told by the ground it
  *  will fall on: one with a colour of its own, or thrown. */

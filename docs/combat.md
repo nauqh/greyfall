@@ -355,3 +355,39 @@ so nobody had cause to time a parry or a dodge, or to look at the boss.
 - Driven in the running game with real keys pressed 0.22 s after the flash,
   not yet played through: bosses hit more often now, so their damage is the
   first number to retune.
+
+## Bosses against the combos
+
+Dec 24, 2026. K, L, L and a held L, over and over and with no defence at all,
+felled most bosses in 10 to 30 s: each string alone filled the stagger, and
+blows on a boss already reeling counted toward the next.
+
+- **No lock.** Nothing struck while a boss reels counts toward its next
+  stagger. The staggers doubled, and the free skills give less: the lunge 1
+  and a full charge 4. A parry gives 4 and a skybreaker 6, so an answer in
+  time is the quick way to an opening. Only a strong attack wears down the
+  Sentinel's shield, no longer a lunge or a whirl.
+- **Damage.** The lunge went from 1.8x to 1.5x, the whirl from 1x to 0.8x a
+  cut and the full charge from 4x to 3.4x. Boss health is up 1.5 to 2.8 times,
+  most for the later ones, whose foes come with three edges on the blade.
+  Their blows' damage is as it was.
+- **An answer** (`FLURRY.pressed`). Five blows on a boss on its feet with no
+  1.5 s lull between them, and it cuts its own opening short with a quick blow that can be parried. A
+  reel, a daze or a charge's run answers nothing: those were earned.
+- **A flurry** (`BossKit.flurry`). Its second phase adds a string: two quick
+  cuts, then a held one, in most a leap onto the captain (`BossMove.leap`),
+  which leaves it open. The King ends in his doom, the Shell in its heave, the
+  Boar in its charge. The flash still comes 0.4 s ahead of every blow.
+- **Pressure counts**, after Sekiro, where posture comes back to a foe let
+  alone and [slower the more it is hurt](https://support.activision.com/sekiro/articles/sekiro-shadows-die-twice-game-mechanics).
+  After 3 s untouched a boss shakes off a blow toward its stagger every 0.6 s
+  at full health, slower as it falls, and none below half (`POISE`). Khazan's
+  [Blade Phantom](https://primagames.com/tips/the-first-berserker-khazan-how-to-beat-blade-phantom-boss)
+  refills at rest too.
+- **Measured** with a bot in the running game, its health topped up and what
+  it took counted. Mashing K, L, L, L with no defence: 31 to 71 s, for 1.2 to
+  3.7 times the captain's health, where the embers give 1.7 to 2. Parrying on
+  the flash: 0.4 to 1.6 (six bosses tried). The bot stands
+  in fire and cannot dodge; no person has played these numbers yet.
+- A reckoning may now start in the tail of a swing. It waited for the captain
+  to stand idle, so whoever never stopped swinging never met one.

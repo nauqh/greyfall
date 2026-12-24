@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { bossAim, bossWindupMs, BOSS_KITS, type BossKit } from "../src/index.ts";
+import { bodily, bossAim, bossWindupMs, BOSS_KITS, FLURRY, flurryFor, poiseBack, type BossKit } from "../src/index.ts";
 
 /** What `kit` picks against a mark that keeps `d` tiles off, and the longest it only stood there, in seconds. */
 function fight(kit: BossKit, d: number, hp: number, picks = 300): { seen: Set<string>; idle: number } {
@@ -61,4 +61,29 @@ it("stops a shockwave at a pillar, and only behind it", () => {
   expect(aim).toContainEqual({ col: 1, row: 0 });
   expect(aim).toContainEqual({ col: -4, row: 0 });
   expect(aim).toContainEqual({ col: 4, row: 3 });
+});
+
+it("gives every boss a string for its second phase and an answer to being pressed", () => {
+  for (const [kind, kit] of Object.entries(BOSS_KITS)) {
+    const string: string[] = [];
+    for (let name: string | undefined = kit!.flurry; name; name = kit!.moves[name]!.then) {
+      expect(kit!.moves[name], `${kind} ${name}`).toBeDefined();
+      expect(string, kind).not.toContain(name);
+      string.push(name);
+    }
+    expect(string.length, kind).toBeGreaterThanOrEqual(3);
+    // Each opens with a blow that can be read and parried.
+    for (const opener of [kit!.flurry, kit!.answer]) expect(bodily(kit!.moves[opener]!), `${kind} ${opener}`).toBe(true);
+    expect(flurryFor(kit!, 1, false, [], false)).toBeUndefined();
+    expect(flurryFor(kit!, 1, false, [], true)).toBe(kit!.answer);
+    expect(flurryFor(kit!, 1, true, [], false)).toBe(kit!.flurry);
+    expect(flurryFor(kit!, 1, true, string, false)).toBeUndefined();
+    expect(flurryFor(kit!, FLURRY.near + 1, true, [], true)).toBeUndefined();
+  }
+});
+
+it("lets a boss shake off its stagger slower as it is hurt, and never below half its health", () => {
+  expect(poiseBack(1)).toBeCloseTo(0.6);
+  expect(poiseBack(0.75)).toBeCloseTo(1.2);
+  expect(poiseBack(0.5)).toBe(Infinity);
 });
