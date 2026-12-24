@@ -15,7 +15,7 @@ const fonts = { "--display": "'EB Garamond'", "--book": "'EB Garamond'" } as Rea
 
 export const metadata: Metadata = {
   title: "Greyfall: Ashen Crown - A Dark Medieval Browser Action RPG",
-  description: "Aurum is going cold. Wake in the sea caves below Lanternport, climb to Highward's silent bell, and gather the broken crown of the old kings.",
+  description: "Wake in the sea caves below Lanternport, climb to Highward's silent bell, and gather the broken crown of the old kings.",
   openGraph: { siteName: "Greyfall", type: "website" },
 };
 
