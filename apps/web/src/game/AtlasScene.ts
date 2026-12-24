@@ -795,16 +795,12 @@ function chart(local: AreaMap, ground: (tileset: number) => string): HTMLCanvasE
   const crossing = (c: number, r: number, dx: number, dy: number) =>
     local.island.rows[r - 2 * dy]?.[c - 2 * dx] === "~" && local.island.rows[r + 2 * dy]?.[c + 2 * dx] === "~" &&
     open(c - dx, r - dy) && open(c, r) && open(c + dx, r + dy);
-  // Dark scarps stop at the stair treads so the way up reads even on pale ground.
+  // Dark scarps stop at a stair, a plain sand ramp, so the way up reads even on pale ground.
   for (let r = 0; r < STRAT_ROWS; r++) {
     for (let c = 0; c < STRAT_COLS; c++) {
       if (!open(c, r)) continue;
       if (isSlope(c, r)) {
-        g.fillStyle = "#342b24";
-        g.fillRect(c * k, r * k, k, k);
-        g.fillStyle = "#efcf91";
-        g.fillRect(c * k, r * k + 1, k, 1);
-        g.fillRect(c * k, r * k + 3, k, 1);
+        bar(c * k, r * k, k, k, "#e4c38b");
         continue;
       }
       if (local.base === "sea") {
