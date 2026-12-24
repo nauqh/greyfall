@@ -5,20 +5,48 @@
 	}
 }
 
-/* Close set, so a 800px screen shows every one. */
-.combos .beastList {
-	gap: 6px;
-	padding-block: 10px;
+/* One group open at a time, so the list never outgrows its pane. */
+.combos .beastList h3 {
+	padding: 0;
 }
 
-.combos .beastList h3 {
-	margin-bottom: 2px;
-	padding-block: 4px 2px;
+.combos .beastList h3 button {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+	padding: 6px 14px 6px 4px;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+
+.combos .beastList h3 small {
+	margin-left: auto;
+}
+
+/* Which way it folds: a corner turned down when open. */
+.combos .beastList h3 button::before {
+	content: "";
+	width: 7px;
+	height: 7px;
+	margin: 0 3px;
+	border: solid currentColor;
+	border-width: 0 2px 2px 0;
+	rotate: -45deg;
+}
+
+.combos .beastList h3 [aria-expanded="true"]::before {
+	rotate: 45deg;
+	translate: 0 -2px;
 }
 
 .combos .beastRow {
-	min-height: 31px;
-	padding-block: 2px;
+	min-height: 36px;
+	padding-block: 3px;
 }
 
 .comboKeys,

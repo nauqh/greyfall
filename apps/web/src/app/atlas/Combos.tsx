@@ -2,7 +2,7 @@ import { CHARGE, HEAVY, PARRY, SKILLS, SLIP, SPIRIT, type Skill } from "@greyfal
 import { useEffect, useRef, useState } from "react";
 
 import { packUrl } from "../../game/art";
-import { POSES, RAISE, RUN_ON, spent, stormCut, type Blade } from "../../game/heroPoses";
+import { POSES, RAISE, RUN_ON, spent, type Blade } from "../../game/heroPoses";
 import { useTick } from "../sound";
 import { typing } from "./Sack";
 import { StatIcon, type Stat } from "./statIcons";
@@ -26,7 +26,7 @@ const HOLD = "Keep L down after the skill. The charge starts by itself and fills
 
 const GROUPS: { name: string; combos: Combo[] }[] = [
   {
-    name: "Moves",
+    name: "Sword moves",
     combos: [
       { name: "Three Cuts", keys: [["K", 1], ["K", 1], ["K", 1]], beats: ["cut", "rise", "finish"], about: "Safe, and it fills the spirit ring.", how: ["Tap as fast as you like. A press made during a cut is kept."] },
       { name: "Strong Attack", keys: [["L", 1]], beats: ["strong"], about: "Slow, and it breaks a guard.", how: ["Blows hurt you while you wind up, but do not stop you."] },
@@ -34,10 +34,15 @@ const GROUPS: { name: string; combos: Combo[] }[] = [
       { name: "Rising Lunge", keys: [["K", 1], ["L", 1]], beats: ["cut", "lunge"], about: "Closes a gap of two tiles.", how: ["Press L during the cut. The lunge starts as the cut lands."] },
       { name: "Whirl", keys: [["K", 1], ["K", 1], ["L", 1]], beats: ["cut", "rise", "whirl"], about: "Cuts everything around you, twice.", how: ["Press L during the second cut."] },
       { name: "Skybreaker", keys: [["O", 1], ["L", 1]], beats: ["parry", "skybreaker"], about: "The answer to a parry or an evade.", how: ["Tap O as a blow lands, then press L soon after."] },
+    ],
+  },
+  {
+    name: "Spirit skills",
+    combos: [
       { name: "Ember Wave", keys: [["U", 1]], beats: ["emberwave"], about: "Fire along the ground, five tiles of it.", how: ["Costs spirit, which every other blow earns.", "It turns toward the nearest foe and stops at walls."] },
       { name: "Ember Step", keys: [["J", 1]], beats: ["emberStep"], about: "Through the foe, and a cut from behind it.", how: ["Works from four tiles off.", "Nothing can touch you on the way."] },
-      { name: "Cinder Storm", keys: [["P", 1]], beats: ["cinderStorm"], about: "Five cuts, from one side and the other.", how: ["Works from three tiles off.", "Nothing can touch you until the last cut."] },
-      { name: "Falling Star", keys: [["H", 1]], beats: ["fallingStar"], about: "Up, and down on everything near.", how: ["Lands on a foe up to four tiles off, and burns all round it."] },
+      { name: "Cinder Storm", keys: [["P", 1]], beats: ["cinderStorm"], about: "Fires that circle you and burn all who come close.", how: ["They follow you for four seconds. Stay near the foe and keep cutting.", "A shield does not stop them. They add nothing to the gold bar."] },
+      { name: "Falling Star", keys: [["M", 1]], beats: ["fallingStar"], about: "Up, and down on everything near.", how: ["Lands on a foe up to four tiles off, and burns all round it."] },
       { name: "Last Ember", keys: [["I", 1]], beats: ["lastEmber"], about: "The whole ring, spent on one foe.", how: ["Needs a full spirit ring.", "Nothing can touch you until it lands."] },
     ],
   },
@@ -51,7 +56,7 @@ const GROUPS: { name: string; combos: Combo[] }[] = [
       { name: "Whirl and Burn", keys: [["K", 1], ["K", 1], ["L", 2, true]], beats: ["cut", "rise", "whirl", "quick"], about: "For a crowd, or a boss at rest.", how: [HOLD] },
       { name: "Wave and Lunge", keys: [["U", 1], ["L", 1], ["L", 1]], beats: ["emberwave", "lunge", "whirl"], about: "Burn from afar, then close in.", how: ["The wave counts as the first cut, so L after it is the lunge."] },
       { name: "Round the Back", keys: [["K", 1], ["J", 1], ["L", 1], ["L", 1]], beats: ["cut", "emberStep", "lunge", "whirl"], about: "Best on a foe with a shield up.", how: ["Press J as the first cut lands. The rest falls on its back."] },
-      { name: "Star and Storm", keys: [["H", 1], ["P", 1], ["L", 1, true]], beats: ["fallingStar", "cinderStorm", "quick"], about: "Most of the ring in one breath.", how: ["Press P as the star lands, then hold L through the last cut.", "Takes 90 spirit."] },
+      { name: "Star and Storm", keys: [["M", 1], ["P", 1], ["L", 2, true]], beats: ["fallingStar", "cinderStorm", "whirl", "quick"], about: "Most of the ring in one breath.", how: ["Press P as the star lands, then hold L. You whirl and charge with the fires still round you.", "Takes 90 spirit."] },
       { name: "Charge Loop", keys: [["L", 1, true], ["L", 1, true]], beats: ["charge", "quick"], about: "Every charge makes the next one faster.", how: ["Let go at the second flare, then hold L again at once.", "Only for a foe that cannot answer."] },
     ],
   },
@@ -85,7 +90,7 @@ const WORTH: Record<Beat, { blow: number; stagger: number; cost?: number; earns?
   skybreaker: { ...SKILLS.skybreaker, earns: SPIRIT.hit },
   emberwave: SKILLS.emberwave,
   emberStep: SKILLS.emberStep,
-  cinderStorm: { ...SKILLS.cinderStorm, blow: SKILLS.cinderStorm.cuts * SKILLS.cinderStorm.blow, stagger: SKILLS.cinderStorm.cuts * SKILLS.cinderStorm.stagger },
+  cinderStorm: { ...SKILLS.cinderStorm, blow: SKILLS.cinderStorm.burns * SKILLS.cinderStorm.blow },
   fallingStar: SKILLS.fallingStar,
   lastEmber: SKILLS.lastEmber,
 };
@@ -113,6 +118,8 @@ interface Act {
   leap?: [from: number, to: number, px: number];
   /** The blade alight, filling between two moments. */
   glow?: [number, number];
+  /** When fires start to circle the captain; they burn on past the act. */
+  storm?: number;
   fx?: { at: number; art: "fire" | "blast"; x: number }[];
 }
 
@@ -139,8 +146,8 @@ const ACTS: Record<Beat, Act> = {
   emberStep: { len: SKILLS.emberStep.hit + SKILLS.emberStep.rest, poses: [[0, "attack2", 0], [0.1, "attack2", 1, true], [SKILLS.emberStep.hit, "attack2", 2, true], [SKILLS.emberStep.hit + 0.1, "attack2", 3, true]], move: [0.08, 0.14, 150] },
   cinderStorm: {
     len: SKILLS.cinderStorm.hit + SKILLS.cinderStorm.rest,
-    poses: [[0, "attack", 1], ...Array.from({ length: SKILLS.cinderStorm.cuts }, (_, i): Act["poses"][number] => [stormCut(i), i % 2 ? "attack2" : "attack", 2, i % 2 === 1]), [SKILLS.cinderStorm.hit + 0.12, "attack", 3]],
-    fx: ring(SKILLS.cinderStorm.hit, 110),
+    poses: [[0, "attack2", 1], [0.12, "attack", 1], [SKILLS.cinderStorm.hit, "attack", 2], [SKILLS.cinderStorm.hit + 0.1, "attack", 3]],
+    storm: SKILLS.cinderStorm.hit,
   },
   fallingStar: { len: SKILLS.fallingStar.hit + SKILLS.fallingStar.rest, poses: [[0, "attack2", 1], [0.12, "attack", 0], [0.3, "attack", 1], [SKILLS.fallingStar.hit, "attack", 2], [SKILLS.fallingStar.hit + 0.12, "attack", 3]], leap: [0.12, SKILLS.fallingStar.hit, 150], fx: [{ at: SKILLS.fallingStar.hit, art: "blast", x: 40 }, ...ring(SKILLS.fallingStar.hit, 150)] },
   lastEmber: {
@@ -176,6 +183,7 @@ const ART = {
   idle: [`${WARRIOR}Idle.png`, 192],
   fire: ["Particle FX/Fire_03.png", 64],
   blast: ["Particle FX/Explosion_01.png", 192],
+  flame: ["Effects/Fire/Fire.png", 128],
 } as const;
 const [W, H, FEET, K] = [560, 320, 278, 1.6];
 /** The captain's feet in its 192 px frame. */
@@ -226,7 +234,15 @@ function Stage({ beats, onBeat }: { beats: Beat[]; onBeat: (i: number) => void }
         c.ellipse(x, FEET, 34, 8, 0, 0, Math.PI * 2);
         c.fill();
       }
+      const lit = acts.find(({ at, act }) => act.storm !== undefined && t >= at + act.storm);
+      const flames = lit ? [0, 1, 2, 3, 4].map((i) => (i / 5) * Math.PI * 2 + t / 0.26) : [];
+      const circle = (front: boolean): void => {
+        for (const [i, a] of flames.entries())
+          if (Math.sin(a) > 0 === front) cell("flame", (Math.floor(now / 100) + i) % (art.flame.naturalWidth / ART.flame[1] || 1), x + Math.cos(a) * 110, FEET + Math.sin(a) * 26 - 0.8 * 90, 90);
+      };
+      circle(false);
       cell(pose[1], pose[2], x, FEET - SOLE * K - lift, 192 * K, pose[3]);
+      circle(true);
       const glow = on >= 0 ? acts[on]!.act.glow : undefined;
       if (glow && t - acts[on]!.at < glow[1] + 0.12) {
         const r = 14 + 40 * share(t - acts[on]!.at, glow) + 3 * Math.sin(now / 45);
@@ -275,7 +291,7 @@ const STEP: Record<string, number> = { w: -1, arrowup: -1, s: 1, arrowdown: 1 };
 
 /**
  * The combos' page of the field menu: the moves and what they link into down the left with their
- * keys, as a fighting game lists its own; the picked one performed in the middle, each key lit as it is pressed, over
+ * keys, as a fighting game lists its own, only the picked one's group open; the picked one performed in the middle, each key lit as it is pressed, over
  * what it is worth; how to do it on the right.
  */
 export function CombosPage() {
@@ -287,7 +303,7 @@ export function CombosPage() {
       const d = STEP[e.key.toLowerCase()];
       if (d === undefined || typing(e.target) || e.ctrlKey || e.altKey || e.metaKey) return;
       e.preventDefault();
-      setPick((i) => Math.max(0, Math.min(i + d, LIST.length - 1)));
+      setPick((i) => (i + d + LIST.length) % LIST.length);
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
@@ -305,8 +321,13 @@ export function CombosPage() {
       <nav className="beastList" aria-label="Combos">
         {GROUPS.map((g) => (
           <section key={g.name}>
-            <h3>{g.name}</h3>
-            {g.combos.map((m) => {
+            <h3>
+              <button type="button" aria-expanded={g.combos.includes(p)} onMouseDown={(e) => e.preventDefault()} onClick={() => g.combos.includes(p) || setPick(LIST.indexOf(g.combos[0]!))}>
+                {g.name}
+                <small>{g.combos.length}</small>
+              </button>
+            </h3>
+            {g.combos.includes(p) && g.combos.map((m) => {
               const i = LIST.indexOf(m);
               return (
                 <button
@@ -315,7 +336,8 @@ export function CombosPage() {
                   ref={i === pick ? (el) => el?.scrollIntoView({ block: "nearest" }) : undefined}
                   className="beastRow"
                   aria-pressed={i === pick}
-                  onMouseEnter={() => setPick(i)}
+                  // Not on enter: a group folding under a still mouse would take the pick from the keys.
+                  onMouseMove={(e) => (e.movementX || e.movementY) && setPick(i)}
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => setPick(i)}
                 >

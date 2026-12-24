@@ -755,7 +755,7 @@ export const SPIRIT = { max: 100, hit: 8, parry: 30, slip: 25, open: 1.5 } as co
  * `skybreaker` off a parry or a slip counts most toward a stagger. `blow` is a share of a swing's, for each cut; `cost` is
  * spirit; `chain` is the swing of the combo it stands in for, so the next K or L goes on from there; it lands `hit` s in, up to `tiles` on, and holds the hero `rest` s after. The rest have keys of their own and are
  * paid in spirit: `emberwave` runs fire `length` tiles along the ground, `emberStep` cuts from behind a foe within
- * `length`, `cinderStorm` cuts one `cuts` times, `fallingStar` comes down on all within `wide` tiles, and `lastEmber`
+ * `length`, `cinderStorm` sets fires round the hero that burn all within `wide` tiles `burns` times, `every` s apart, `fallingStar` comes down on all within `wide` tiles, and `lastEmber`
  * spends the whole ring on one foe.
  */
 export const SKILLS = {
@@ -764,7 +764,7 @@ export const SKILLS = {
   skybreaker: { blow: 2.5, cost: 0, chain: 1, hit: 0.6, rest: 0.4, tiles: 1.2, stagger: 5 },
   emberwave: { blow: 2, cost: 40, chain: 1, hit: 0.3, rest: 0.35, tiles: 0, stagger: 2, length: 5 },
   emberStep: { blow: 1.2, cost: 20, chain: 1, hit: 0.2, rest: 0.3, tiles: 0, stagger: 1, length: 4 },
-  cinderStorm: { blow: 0.6, cost: 50, chain: 3, hit: 0.75, rest: 0.4, tiles: 0, stagger: 1, length: 3, cuts: 5 },
+  cinderStorm: { blow: 0.5, cost: 50, chain: 2, hit: 0.3, rest: 0.25, tiles: 0, stagger: 0, length: 3, wide: 1.6, burns: 6, every: 0.7 },
   fallingStar: { blow: 2.4, cost: 40, chain: 2, hit: 0.7, rest: 0.4, tiles: 0, stagger: 4, length: 4, wide: 2 },
   lastEmber: { blow: 7, cost: 100, chain: 0, hit: 2.15, rest: 0.55, tiles: 0, stagger: 8, length: 4 },
 } as const;

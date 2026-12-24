@@ -80,6 +80,7 @@ is its page of writing (`LORE` in `bestiary.ts`) under "What is known": its line
 knows of it, how it fights, and its traits once learned, as The Witcher 3's bestiary sits beside its journal. A new page here
 is a tab, not another drawer. The combos (`Combos.tsx`, C) are laid out as the bestiary: each
 move with its keys at the row's end, the picked one performed in the middle with its keys lit in time.
+Only the picked one's group is open; W/S runs on into the next and round from the last to the first.
 
 ## Colours
 
@@ -119,7 +120,7 @@ paper: the kit's scroll, unrolled at the left, as tall as its words. They grow o
   keys and the word capitalised.
 - **The practice's keys** (`.trialKeys`) are the exception to a slip: a bare column down the left edge under the bars, each key before its
   act in the map labels' outlined lettering. V hides it with the HUD.
-- **Fighting is all under the right hand**, in two rows of four: U I O P over H J K L, with Space at the thumb.
+- **Fighting is all under the right hand**, round K and L: U I O P over J K L, M below, with Space at the thumb.
   A key for anything else goes under the left (Q dev mode's quest log, E use, R an ember, C combos, V the HUD), never in that block.
 - **A key message with no screen of its own is a `.keySlip`** (`globals.css`):
   a `KeyHints` strip on a slip of the menu's paper. The title's slip has inked

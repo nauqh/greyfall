@@ -295,16 +295,19 @@ combo, so K and L go on from it, and nothing lands on the captain till it has.
 | --- | --- | --- | --- |
 | J | Ember Step | 20 | Through a foe four tiles off, 1.2x from behind |
 | U | Ember Wave | 40 | 2x along five tiles |
-| H | Falling Star | 40 | 2.4x and 4 toward a stagger on all within two tiles |
-| P | Cinder Storm | 50 | 0.6x, five times, on one |
+| M | Falling Star | 40 | 2.4x and 4 toward a stagger on all within two tiles |
+| P | Cinder Storm | 50 | Fires circle the captain 4 s: 0.5x, six times, to all within 1.6 tiles |
 | I | Last Ember | 100 | 7x on one |
 
+- Cinder Storm was a flurry of cuts at first, and looked like a short Last
+  Ember. It is now the one skill that works while the captain does other things.
+  Its fires are burns: past any shield, but no spirit or stagger from them.
 - The ring spent on any other comes to less than Last Ember, which has to wait
   for it full.
-- The fight's keys are one block under the right hand, U I O P over H J K L,
-  with Space at the thumb; burning an ember stays on R. Dev mode's quest log
+- The fight's keys are one block under the right hand, U I O P over J K L
+  and M, with Space at the thumb; burning an ember stays on R. Dev mode's quest log
   went from J to Q and the HUD from H to V to clear it.
-- On a pad, U, I and P are the sticks' clicks and the D-pad's left. J and H
+- On a pad, U, I and P are the sticks' clicks and the D-pad's left. J and M
   have no button.
 
 ## A boss's reckoning

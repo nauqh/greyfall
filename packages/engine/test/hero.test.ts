@@ -490,7 +490,7 @@ describe("L's skills", () => {
     expect(emberwave.length).toBeGreaterThan(lunge.tiles);
     expect(lastEmber.cost).toBe(SPIRIT.max);
     // Better than the ring spent on any other, or it is never worth the wait.
-    for (const s of [emberwave, emberStep, fallingStar, { ...cinderStorm, blow: cinderStorm.cuts * cinderStorm.blow }]) expect(lastEmber.blow).toBeGreaterThan((SPIRIT.max / s.cost) * s.blow);
+    for (const s of [emberwave, emberStep, fallingStar, { ...cinderStorm, blow: cinderStorm.burns * cinderStorm.blow }]) expect(lastEmber.blow).toBeGreaterThan((SPIRIT.max / s.cost) * s.blow);
     expect(lunge.tiles).toBeGreaterThan(Math.max(whirl.tiles, skybreaker.tiles));
     expect(skybreaker.stagger).toBeGreaterThan(Math.max(COUNTER.stagger, lunge.stagger, 2 * whirl.stagger));
     expect(Math.min(SPIRIT.parry, SPIRIT.slip)).toBeGreaterThan(2 * SPIRIT.hit);

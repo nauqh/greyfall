@@ -180,7 +180,7 @@ import * as Phaser from "phaser";
 import { BUILDINGS, DECOR, packUrl } from "./art";
 import { DPR, startGame } from "./boot";
 import { contact, release, shatter, slash } from "./bossEffects";
-import { POSES, RAISE, RUN_ON, spent, stormCut, type Blade } from "./heroPoses";
+import { POSES, RAISE, RUN_ON, spent, type Blade } from "./heroPoses";
 import { drawCaverns } from "./cavernArt";
 import { drawSunhold, plank } from "./sunholdArt";
 import { skyLandmark } from "./skyLandmarks";
@@ -1135,7 +1135,7 @@ const BOSSES = new Set(["troll", "minotaur", "rampartBull", "stoneWarden", "barr
 /** The skills with keys of their own, paid in spirit; the flourishes play out in the running fight. */
 type Flourish = "emberStep" | "cinderStorm" | "fallingStar";
 type Special = "emberwave" | "lastEmber" | Flourish;
-const SPECIALS: Record<Special, string> = { emberwave: "U", lastEmber: "I", emberStep: "J", cinderStorm: "P", fallingStar: "H" };
+const SPECIALS: Record<Special, string> = { emberwave: "U", lastEmber: "I", emberStep: "J", cinderStorm: "P", fallingStar: "M" };
 type Burst = "cracks" | "web" | "rays" | "leaves" | "gust" | "wisps";
 type Entrance = "rise" | "descend" | "charge" | "kindle" | "drink" | "shine" | "stamp";
 /** How a boss comes into its opening scene, over `ms`, and its cry: the sound, its volume and its pitch. One with no
@@ -1429,6 +1429,8 @@ export class AtlasScene extends Phaser.Scene {
   /** F held: the hero stands behind its shield. */
   private guarding = false;
   /** A blow pressed before the last swing was through: it goes the moment it can, not never. */
+  /** The Cinder Storm's fires, while they burn. */
+  private storm: { fires: Phaser.GameObjects.Sprite[]; from: number; tick: number; until: number } | null = null;
   private queued: false | Special | "swing" | "swingStrong" | "strong" | "bash" = false;
   /** Whether the hero ran this frame, and a running slash's lunge: until when, and which way. */
   private sprinting = false;
@@ -1579,6 +1581,7 @@ export class AtlasScene extends Phaser.Scene {
     this.foes = [];
     this.aloft = null;
     this.embers = [];
+    this.storm = null;
     this.notes = [];
     this.reading = null;
     this.guarding = false;
@@ -5790,6 +5793,7 @@ export class AtlasScene extends Phaser.Scene {
 
   /** Burning ground dies down in time, and burns whoever stands in it every tick; a shield is no help against the ground. */
   private burn(time: number): void {
+    this.whirlFires(time);
     this.embers = this.embers.filter((e) => {
       if (time >= e.until) return void e.s.destroy();
       if (time >= e.tick) {
@@ -7658,7 +7662,7 @@ export class AtlasScene extends Phaser.Scene {
     return isWalkable(c.col, c.row) && !this.shut(c) && clearLine(this.hero!.at, c) && !this.foes.some((o) => !o.dead && sameCell(o.at, c)) ? c : null;
   }
 
-  /** J, P and H: Last Ember's kin, cut to a second and played in the running fight. Nothing lands on the hero till the
+  /** J, P and M: Last Ember's kin, cut to a second and played in the running fight. Nothing lands on the hero till the
    *  blow does, and the next act cuts in right after. */
   private flourish(skill: Flourish, time: number): void {
     const hero = this.hero!;
@@ -7683,7 +7687,7 @@ export class AtlasScene extends Phaser.Scene {
     const strike = (f: Foe): void => {
       if (f.dead) return;
       this.lastHit = f;
-      this.hurt(hero, f, Math.round(this.gear.attack * blow), false, skill !== "cinderStorm", stagger);
+      this.hurt(hero, f, Math.round(this.gear.attack * blow), false, true, stagger);
     };
     const chest = (f: Foe | null): number => (f?.lift ?? hero.lift) * 0.5;
     /** Put down by the foe, on the `side` asked or the other; where it began if the foe is off mid-charge or hemmed in. */
@@ -7697,7 +7701,7 @@ export class AtlasScene extends Phaser.Scene {
     this.echo(s, EMBER, 0.85);
     play(UNSHEATHE, 0.6);
     // The room dims to the blade and the foe while it lasts.
-    if (skill !== "emberStep") {
+    if (skill === "fallingStar") {
       const dark = this.add.rectangle(s.x, s.y, 80 * CELL, 80 * CELL, 0x05070c).setAlpha(0).setDepth(DEPTH.fx - 2);
       this.tweens.add({ targets: dark, alpha: 0.5, duration: 120, hold: Math.max(0, hit * 1000 - 260), yoyo: true, onComplete: () => dark.destroy() });
       s.setDepth(DEPTH.fx);
@@ -7734,28 +7738,17 @@ export class AtlasScene extends Phaser.Scene {
     }
 
     if (skill === "cinderStorm") {
-      pose("attack", 1);
-      const { cuts } = SKILLS.cinderStorm;
-      const rows = [0.1, -0.35, 0.3, -0.2, 0];
-      for (let i = 0; i < cuts; i++)
-        at(stormCut(i), () => {
-          const last = i === cuts - 1;
-          const side = i % 2 ? -way : way;
-          this.echo(s, EMBER, 0.85);
-          const mark = foe && !foe.dead ? foe.s : { x: home.x + way * CELL, y: home.y };
-          if (last) land(side);
-          else if (foe) s.setPosition(mark.x + side * 0.95 * CELL, mark.y + rows[i % rows.length]! * CELL);
-          pose(i % 2 ? "attack2" : "attack", 2, foe ? mark.x < s.x : side < 0);
-          slash(this, mark.x, mark.y - chest(foe), (i % 2 ? -1 : 1) * (0.25 + (i % 3) * 0.3), last ? 210 : 160, i % 2 ? 0xfff0b0 : EMBER);
-          this.sparks(mark.x, mark.y - chest(foe), side, 7, EMBER);
-          play(SWING[i % 3]!, 0.7, 1 + i * 0.06);
-          this.active.shake(last ? 220 : 70, last ? 0.01 : 0.005);
-          if (foe) strike(foe);
-          if (!last) return;
-          this.fireRing(1.5, 12);
-          this.push(1.08, 90);
-        });
-      at(hit + 0.12, () => pose("attack", 3, s.flipX));
+      pose("attack2", 1);
+      at(0.12, () => pose("attack", 1));
+      at(hit, () => {
+        pose("attack", 2);
+        play(LIT, 0.8);
+        play(SWING[2]!, 0.7, 0.8);
+        this.fireRing(0.8, 8);
+        this.active.shake(120, 0.004);
+        this.kindleStorm();
+      });
+      at(hit + 0.1, () => pose("attack", 3));
       return;
     }
 
@@ -7908,6 +7901,45 @@ export class AtlasScene extends Phaser.Scene {
     s.play({ key: "kindle_once", frameRate: 18 }).once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => s.destroy());
     const glow = this.add.image(x, y, "glow").setBlendMode(Phaser.BlendModes.ADD).setTint(EMBER).setScale(0.35 * scale, 0.2 * scale).setAlpha(0.7).setDepth(DEPTH.unit - 1);
     this.tweens.add({ targets: glow, alpha: 0, duration: 600, onComplete: () => glow.destroy() });
+  }
+
+  /** The Cinder Storm lit: its fires set round the captain, or lit afresh if they still burn. */
+  private kindleStorm(): void {
+    const { burns, every } = SKILLS.cinderStorm;
+    const now = this.time.now;
+    const fires = this.storm?.fires ?? Array.from({ length: 5 }, () => {
+      const s = this.add.sprite(this.hero!.s.x, this.hero!.s.y, "fire").setOrigin(0.5, FIRE.anchor).setScale(0);
+      this.loop(s, "fire");
+      return s;
+    });
+    this.storm = { fires, from: this.storm?.from ?? now, tick: now, until: now + (burns - 0.5) * every * 1000 };
+  }
+
+  /** The storm's fires, round the captain wherever they go, drawn in as they spend; all near burn on each beat, and a burn
+   *  takes no opening and earns no spirit. */
+  private whirlFires(time: number): void {
+    const st = this.storm;
+    if (!st) return;
+    const hero = this.hero!;
+    const { blow, every, wide } = SKILLS.cinderStorm;
+    if (time >= st.until || hero.dead) {
+      for (const s of st.fires) s.destroy();
+      this.storm = null;
+      return;
+    }
+    const size = Math.min(1, (time - st.from) / 200, (st.until - time) / 350);
+    st.fires.forEach((s, i) => {
+      const a = (i / st.fires.length) * Math.PI * 2 + (time - st.from) / 260;
+      const y = hero.s.y + Math.sin(a) * 0.65 * wide * 0.8 * CELL * size;
+      s.setPosition(hero.s.x + Math.cos(a) * wide * 0.8 * CELL * size, y).setScale(0.62 * size).setDepth(this.cinema ? DEPTH.fx - 3 : standing(y));
+    });
+    if (time < st.tick || this.gone) return;
+    st.tick = time + every * 1000;
+    for (const f of this.foes) {
+      if (f.dead || Math.hypot(f.s.x - hero.s.x, f.s.y - hero.s.y) > (wide + 0.3) * CELL || !clearShot(hero.at, f.at, (c) => this.shut(c))) continue;
+      this.flare(f.s.x, f.s.y, 1.2);
+      this.hurt(hero, f, Math.round(this.gear.attack * blow), true);
+    }
   }
 
   /** Fire in a ring `r` tiles round the captain, `n` tongues of it. */

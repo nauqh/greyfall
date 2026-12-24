@@ -944,7 +944,7 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
 
 const idle = (): void => {};
 
-const TRIAL_KEYS = [["WASD", "Move"], ["Space", "Dash"], ["K", "Attack"], ["L", "Strong attack, hold to charge"], ["O", "Parry, hold to guard"], ["J", "Ember Step"], ["H", "Falling Star"], ["U", "Ember Wave"], ["P", "Cinder Storm"], ["I", "Last Ember"], ["R", "Burn an ember"], ["C", "Combos"]] as const;
+const TRIAL_KEYS = [["WASD", "Move"], ["Space", "Dash"], ["K", "Attack"], ["L", "Strong attack, hold to charge"], ["O", "Parry, hold to guard"], ["J", "Ember Step"], ["M", "Falling Star"], ["U", "Ember Wave"], ["P", "Cinder Storm"], ["I", "Last Ember"], ["R", "Burn an ember"], ["C", "Combos"]] as const;
 
 /** The pack's blue portraits, by number; `PORTRAIT` in autoPlan has them too, but brings Phaser, which no server can load. */
 const FACE = { warrior: 1, lancer: 2, archer: 3, monk: 4 } as const;

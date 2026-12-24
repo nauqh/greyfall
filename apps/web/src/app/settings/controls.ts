@@ -24,7 +24,7 @@ export const CONTROLS: Mode[] = [
           { action: "Ember Wave", keys: ["U"] },
           { action: "Ember Step", keys: ["J"] },
           { action: "Cinder Storm", keys: ["P"] },
-          { action: "Falling Star", keys: ["H"] },
+          { action: "Falling Star", keys: ["M"] },
           { action: "Last Ember (a full spirit ring)", keys: ["I"] },
           { action: "Running slash (at a sprint)", keys: ["K"] },
           { action: "Rising cut (just after a dash)", keys: ["K"] },

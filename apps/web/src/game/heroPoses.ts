@@ -21,8 +21,6 @@ export const POSES: Record<"lunge" | "whirl" | "skybreaker" | "emberwave", Pose[
 /** Seconds in, when a skill has struck its last pose and the next act may cut in. */
 export const spent = (skill: Exclude<Skill, "lastEmber">): number => (skill in POSES ? POSES[skill as keyof typeof POSES].at(-1)![0] + 0.06 : SKILLS[skill].hit + 0.12);
 
-/** Seconds in, when the Cinder Storm's cut `i` lands, the last on its `hit`. */
-export const stormCut = (i: number): number => SKILLS.cinderStorm.hit - (SKILLS.cinderStorm.cuts - 1 - i) * 0.14;
 
 /** L held on out of a cut, a skill or another charge: the blade drawn from its follow-through round and overhead. */
 export const RAISE: Pose[] = [[0, "attack", 3], [0.08, "attack2", 0], [0.17, "attack2", 1], [0.25, "attack", 0], [0.33, "attack", 1]];
