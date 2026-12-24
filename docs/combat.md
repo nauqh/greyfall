@@ -221,20 +221,20 @@ once and is never hit twice for one mistake. Ours did neither.
 
 Dec 23, 2026, tried in the `/boss` practice; in the journey too from Dec 24.
 No new button: what came before L picks the move
-(`skillFor`), and `SKILLS` and `SPIRIT` hold the numbers. Without the spirit,
-L is the strong attack.
+(`skillFor`), and `SKILLS` and `SPIRIT` hold the numbers. They cost no spirit
+(below).
 
 | Input | Skill | Best at |
 | --- | --- | --- |
-| K, L | Rising lunge | Reach: up to 2.4 tiles on, 2.2x |
-| K, K, L | Whirl | Groups: 1.3x twice, all round |
+| K, L | Rising lunge | Reach: up to 2.4 tiles on, 1.8x |
+| K, K, L | Whirl | Groups: 1x twice, all round |
 | Parry or evade, then L within 1.5 s | Skybreaker | Bosses: 2.5x and 5 toward a stagger |
 
 - Spirit is a blue ring round the portrait. In the journey it starts empty, is
   earned blow by blow, is carried between areas and is lost at a rest or a
-  death; in the practice it is full as a fight opens and refills in the hub: 8 a blow, 30 a parry, 25 an evade; a
-  skill earns none. The old L bar went because full always meant press. This
-  one is shared, so spending it on one move is not having it for another.
+  death; in the practice it is full as a fight opens and refills in the hub: 8 a blow, 30 a parry, 25 an evade; U
+  and I earn none. The old L bar went because full always meant press. This one
+  is shared by those two, so spending it on one is not having it for the other.
 - A skill cuts the K before it as soon as that has landed (0.2 s), rather than
   wait out its 0.65 s, so the cut runs into the glide. K, K, L tapped fast
   keeps all three presses.
@@ -244,7 +244,7 @@ L is the strong attack.
   behind close into the whirl's ring. The leap is the boat's, its shadow left
   on the ground.
 - Driven in the running game against a set-up Troll, not played through. The
-  numbers to retune first are the three costs.
+  numbers to retune first are the blows.
 
 ### The charge, U and I
 
@@ -267,3 +267,88 @@ the field menu (C), its numbers read from `SKILLS` and `CHARGE`.
 - **An opening's 2.5x is capped** at a strong attack's 5x for skills and
   charges. Uncapped, a full charge did 10x and Last Ember 17.5x, more than the
   Troll's whole health.
+
+### Combos are free, and chain
+
+Dec 24, 2026. As in Khazan, a string is paid in stamina only; spirit is for the
+special skills with keys of their own. A charge never cost any.
+
+- A skill stands in for a swing of the combo (`SKILLS.chain`): the lunge is the
+  second, the whirl the third, the skybreaker the first. So K, L, L is a lunge
+  into a whirl, K, L, K ends in the finisher, and L held closes any of them
+  with a quick charge.
+- The next act cuts in once a skill has struck its last pose (`spent`), not
+  after its whole recovery. A dash does too.
+- Their blows earn spirit, 8 each, as any does.
+- Free, the lunge and the whirl went from 2.2x and 1.3x to 1.8x and 1x a cut, or
+  K, L would be the only string worth making. What stops one going round for
+  ever is stamina: each costs a swing's, so K, L, L and a held L take 83 of
+  100 and leave a dash.
+
+### Specials that chain, and the keys
+
+Dec 24, 2026. Three more in the Last Ember's manner, but about a second long
+and played in the running fight (`flourish`). Each stands in for a swing of the
+combo, so K and L go on from it, and nothing lands on the captain till it has.
+
+| Key | Skill | Spirit | Does |
+| --- | --- | --- | --- |
+| J | Ember Step | 20 | Through a foe four tiles off, 1.2x from behind |
+| U | Ember Wave | 40 | 2x along five tiles |
+| H | Falling Star | 40 | 2.4x and 4 toward a stagger on all within two tiles |
+| P | Cinder Storm | 50 | 0.6x, five times, on one |
+| I | Last Ember | 100 | 7x on one |
+
+- The ring spent on any other comes to less than Last Ember, which has to wait
+  for it full.
+- The fight's keys are one block under the right hand, U I O P over H J K L,
+  with Space at the thumb; burning an ember stays on R. Dev mode's quest log
+  went from J to Q and the HUD from H to V to clear it.
+- On a pad, U, I and P are the sticks' clicks and the D-pad's left. J and H
+  have no button.
+
+## A boss's reckoning
+
+Dec 24, 2026. One blow of each boss's that no shield or dodge answers, after
+Audition's rows of keys (`RECKONINGS`, `reckon`). It comes twice, past 0.8 and
+0.35 of the health its second phase began at; the Troll, who has none, from
+half.
+
+- The fight stands still, the boss is on the captain, and a row of the blade's
+  keys comes up: 4 for the Troll's first, 9 for the Warlord's last. The row is
+  new each time, so it is read, not learned.
+- A wrong key starts the row again, on the same clock (`RECKONING.key` 0.55 s
+  a key and 1.2 s over).
+- Met, each key turns a blow, and the last opens the boss: 4x, and it reels.
+  Not met, half the captain's whole health.
+- The numbers to retune first are the time a key is given and `hurt`.
+
+## A boss is read, not the floor
+
+Dec 24, 2026. A boss lit the tiles it would hit as it began to wind up, and
+hit those tiles whatever the captain did. Walking off them beat every blow,
+so nobody had cause to time a parry or a dodge, or to look at the boss.
+
+- **A blow of its body** (`bodily`: a swing, a slam or a charge with no
+  colour of its own) lights nothing. It turns with its mark, steps up to
+  `BLOW.step` tiles in after it, and is set only `BLOW.lock` s before it
+  lands. All of them can be parried or slipped, not only those to the front.
+- **The rest** (rings, fire, curses, waves, things thrown) keeps its lit
+  ground, since where it falls is the question. No shield catches it. A slam
+  called from more than `BLOW.step` tiles off is one of these too.
+- **The hit frame is the hit.** `strike` in `beasts.ts` names it for every
+  boss: the frames before it fill the wind-up, and it shows as the blow lands.
+  A boss with a wind-up sheet used to swing after the damage.
+- **The flash comes `BLOW.tell` (0.4 s) ahead.** It used to come as the 0.2 s
+  window opened, so a press on seeing it, some 0.25 s later, was always late.
+- A charge is parried or slipped as it arrives, its flash timed to that. A
+  roll to the side of it counts as well as one through it.
+- **A slip leads back in.** The roll carried the captain 2.2 tiles off, facing
+  away, so K and L found nobody. The first of either within `SLIP.open` now
+  turns on the foe slipped and dashes to it from up to `SLIP.back` tiles, and
+  the roll's recovery is waived.
+- Still open: a long wind-up (1.3 s and up) can be walked away from. That is
+  spacing, and it gives up the opening a parry or a slip would have earned.
+- Driven in the running game with real keys pressed 0.22 s after the flash,
+  not yet played through: bosses hit more often now, so their damage is the
+  first number to retune.

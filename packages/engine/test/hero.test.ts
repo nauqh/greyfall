@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { AREA_WEIGHT, weighed, BOSS_KITS, bossAim, vary, FOES, GIFTS, HERO, LENT, ITEMS, LOOT, lootDrop, NPCS, LEVEL_UP, NO_LEVELS, SOFT_CAP, savedLevels, heroLevel, swingWait, HEAVY, heavyBlow, heavyCost, heavyWait, STRIKES, strikeFor, SPIRIT, SKILLS, skillFor, CHARGE, chargeLevel, titleOf, type Levels, kit, levelXp, xpLevel, xpAt, killXp, onOffer, NOTHING_WORN, toggleWorn, wearIfFree, WEIGHT, STAMINA, swingCost, PARRY, parries, SLIP, slips, COUNTER, PACE, breaksWindup, block, canAct, recover, spend, clearLine, clearShot, comboStep, drink, findPath, canReach, foeIntent, routeToward, smoothPath, struck, throughGuard, useIsland } from "../src/index.ts";
+import { RECKONINGS, reckoningDue, reckoningRow, reckoningStep, BLOW, bodily, AREA_WEIGHT, weighed, BOSS_KITS, bossAim, vary, FOES, GIFTS, HERO, LENT, ITEMS, LOOT, lootDrop, NPCS, LEVEL_UP, NO_LEVELS, SOFT_CAP, savedLevels, heroLevel, swingWait, HEAVY, heavyBlow, heavyCost, heavyWait, STRIKES, strikeFor, SPIRIT, SKILLS, skillFor, CHARGE, chargeLevel, titleOf, type Levels, kit, levelXp, xpLevel, xpAt, killXp, onOffer, NOTHING_WORN, toggleWorn, wearIfFree, WEIGHT, STAMINA, swingCost, PARRY, parries, SLIP, slips, COUNTER, PACE, breaksWindup, block, canAct, recover, spend, clearLine, clearShot, comboStep, drink, findPath, canReach, foeIntent, routeToward, smoothPath, struck, throughGuard, useIsland } from "../src/index.ts";
 
 const goblin = FOES.torch!;
 const home = { col: 10, row: 10 };
@@ -122,6 +122,15 @@ describe("stamina", () => {
     expect(COUNTER.stagger).toBeGreaterThan(HEAVY.stagger);
   });
 
+  it("flashes early enough that a press on seeing it is in time, and gives every boss blows to catch", () => {
+    for (const reaction of [0.2, 0.25, 0.35]) expect(parries(BLOW.tell - reaction) && slips(BLOW.tell - reaction)).toBe(true);
+    // Set before a slip's window opens, so a roll is never paid for a blow that then turns after it.
+    expect(BLOW.lock).toBeGreaterThan(SLIP.window);
+    for (const [kind, kit] of Object.entries(BOSS_KITS)) expect(Object.values(kit!.moves).some(bodily), kind).toBe(true);
+    expect(bodily(BOSS_KITS.troll!.moves.slam!)).toBe(true);
+    expect(bodily(BOSS_KITS.barrowKing!.moves.hex!)).toBe(false);
+    expect(bodily(BOSS_KITS.minotaur!.moves.kick!)).toBe(false);
+  });
   it("catches a blow only inside the parry's window", () => {
     expect(parries(0)).toBe(true);
     expect(parries(PARRY.window)).toBe(true);
@@ -456,13 +465,17 @@ it("keeps a flier out of a sword's reach, not a longer arm's", () => {
 });
 
 describe("L's skills", () => {
-  it("picks by what came before, and falls back to the strong attack without the spirit", () => {
-    expect(skillFor(1, false, SPIRIT.max)).toBe("lunge");
-    expect(skillFor(2, false, SPIRIT.max)).toBe("whirl");
-    expect(skillFor(2, true, SPIRIT.max)).toBe("skybreaker");
-    for (const swings of [0, 3]) expect(skillFor(swings, false, SPIRIT.max)).toBeUndefined();
-    expect(skillFor(1, false, SKILLS.lunge.cost)).toBe("lunge");
-    expect(skillFor(1, false, SKILLS.lunge.cost - 1)).toBeUndefined();
+  it("picks by what came before, for no spirit, and chains to an end", () => {
+    expect(skillFor(1, false)).toBe("lunge");
+    expect(skillFor(2, false)).toBe("whirl");
+    expect(skillFor(2, true)).toBe("skybreaker");
+    for (const swings of [0, 3]) expect(skillFor(swings, false)).toBeUndefined();
+    // L on and on off an opening: a skybreaker, a lunge, a whirl, and then only the strong attack or a charge.
+    const chain: (string | undefined)[] = ["skybreaker"];
+    for (let last = chain[0]; last; chain.push(last)) if (!(last = skillFor(SKILLS[last as "lunge"].chain, false))) break;
+    expect(chain).toEqual(["skybreaker", "lunge", "whirl"]);
+    for (const k of ["lunge", "whirl", "skybreaker"] as const) expect(SKILLS[k].cost).toBe(0);
+    for (const k of ["emberwave", "emberStep", "cinderStorm", "fallingStar", "lastEmber"] as const) expect(SKILLS[k].cost).toBeGreaterThan(0);
   });
 
   it("charges by the hold, faster on the back of a finisher or another charge", () => {
@@ -473,14 +486,33 @@ describe("L's skills", () => {
   });
 
   it("keeps each best at one thing", () => {
-    const { lunge, whirl, skybreaker, emberwave, lastEmber } = SKILLS;
+    const { lunge, whirl, skybreaker, emberwave, emberStep, cinderStorm, fallingStar, lastEmber } = SKILLS;
     expect(emberwave.length).toBeGreaterThan(lunge.tiles);
     expect(lastEmber.cost).toBe(SPIRIT.max);
-    // Better than the bar spent on two skybreakers, or it is never worth the wait.
-    expect(lastEmber.blow).toBeGreaterThan(2 * skybreaker.blow);
+    // Better than the ring spent on any other, or it is never worth the wait.
+    for (const s of [emberwave, emberStep, fallingStar, { ...cinderStorm, blow: cinderStorm.cuts * cinderStorm.blow }]) expect(lastEmber.blow).toBeGreaterThan((SPIRIT.max / s.cost) * s.blow);
     expect(lunge.tiles).toBeGreaterThan(Math.max(whirl.tiles, skybreaker.tiles));
     expect(skybreaker.stagger).toBeGreaterThan(Math.max(COUNTER.stagger, lunge.stagger, 2 * whirl.stagger));
     expect(Math.min(SPIRIT.parry, SPIRIT.slip)).toBeGreaterThan(2 * SPIRIT.hit);
+  });
+});
+
+describe("a boss's reckoning", () => {
+  it("has a name and a longer second row for every boss, due twice past its rage line", () => {
+    expect(Object.keys(RECKONINGS).sort()).toEqual(Object.keys(BOSS_KITS).sort());
+    for (const { keys } of Object.values(RECKONINGS)) expect(keys[1]).toBeGreaterThan(keys[0]);
+    expect([0.5, 0.4, 0.1].map((hp) => reckoningDue(hp, 0.5, 0))).toEqual([false, true, true]);
+    expect([reckoningDue(0.3, 0.5, 1), reckoningDue(0.1, 0.5, 1), reckoningDue(0.01, 0.5, 2)]).toEqual([false, true, false]);
+  });
+
+  it("starts the row again on a wrong key, which counts if it is the first", () => {
+    const row = ["K", "O", "K", "L"];
+    expect(["K", "O", "K", "L"].reduce((n, k) => reckoningStep(row, n, k), 0)).toBe(4);
+    expect(reckoningStep(row, 2, "P")).toBe(0);
+    expect(reckoningStep(row, 3, "K")).toBe(1);
+    const stuck = reckoningRow(9, () => 0);
+    expect(stuck).toHaveLength(9);
+    expect(stuck.some((k, i) => k === stuck[i + 1] && k === stuck[i + 2])).toBe(false);
   });
 });
 

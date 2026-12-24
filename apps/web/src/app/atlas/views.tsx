@@ -20,6 +20,7 @@ import { DevPanel, type DevScreen } from "./DevPanel";
 import { LevelUp, STATS } from "./LevelUp";
 import { RestPanel } from "./RestPanel";
 import { KeyHints, SidePanel } from "./SidePanel";
+import { Reckoning, type ReckoningRow } from "./Reckoning";
 import "../settings/settings.css";
 import { Creation } from "./Creation";
 import { Prologue } from "./ProloguePlayer";
@@ -50,7 +51,7 @@ export function useHud(off = false): [boolean, () => void] {
   useEffect(() => {
     if (off) return;
     const key = (e: KeyboardEvent): void => {
-      if (e.key.toLowerCase() === "h" && !(e.target instanceof HTMLInputElement)) toggle();
+      if (e.key.toLowerCase() === "v" && !(e.target instanceof HTMLInputElement)) toggle();
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
@@ -92,6 +93,7 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
   const [reveal, setReveal] = useState<{ text: string; gold?: boolean } | null>(null);
   /** A scene under the black bars, with the name of a boss met in it. */
   const [cinema, setCinema] = useState<{ name?: string } | null>(null);
+  const [reckoning, setReckoning] = useState<ReckoningRow | null>(null);
   useEffect(() => {
     if (reveal && !reveal.gold) play(ARRIVE, 0.7);
   }, [reveal]);
@@ -366,6 +368,7 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
     },
     onHerald: (text) => !now.current.travelling && setReveal({ text, gold: true }),
     onCinema: (on, name) => setCinema(on ? { name } : null),
+    onReckoning: setReckoning,
     opened: () => {
       // Under the prologue the scene pauses only once its veil has lifted: paused at ready, it hung half lifted
       // till the page washed off onto them.
@@ -522,6 +525,7 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
             {cinema.name}
           </div>
         )}
+        {reckoning && <Reckoning {...reckoning} />}
         {reveal && (
           // After the Souls games: up out of the dark, held, gone.
           // The scene's banner on lighting a bonfire: held longer, in gold.
@@ -745,7 +749,7 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
             </div>
           </div>
         )}
-        {/* Off under any menu, as Dark Souls clears the screen for one; H hides it the rest of the time. */}
+        {/* Off under any menu, as Dark Souls clears the screen for one; V hides it the rest of the time. */}
         <div className={intro ? "worldHud worldHudIntro" : arrive ? "worldHud worldHudArrive" : "worldHud"} hidden={!hud || drawer || !!choosing || !!firePanel || !!shopPanel || !!boardPanel || !!mapPanel}>
           {vitals && (
             // Health over stamina in one frame, after Dark Souls 1, as long as each is deep, a paler trail lingering where a
@@ -940,7 +944,7 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
 
 const idle = (): void => {};
 
-const TRIAL_KEYS = [["WASD", "Move"], ["K", "Attack"], ["L", "Strong attack, hold to charge"], ["O", "Parry, hold to guard"], ["Space", "Dash"], ["U", "Ember Wave"], ["I", "Last Ember"], ["R", "Burn an ember"], ["C", "Combos"]] as const;
+const TRIAL_KEYS = [["WASD", "Move"], ["Space", "Dash"], ["K", "Attack"], ["L", "Strong attack, hold to charge"], ["O", "Parry, hold to guard"], ["J", "Ember Step"], ["H", "Falling Star"], ["U", "Ember Wave"], ["P", "Cinder Storm"], ["I", "Last Ember"], ["R", "Burn an ember"], ["C", "Combos"]] as const;
 
 /** The pack's blue portraits, by number; `PORTRAIT` in autoPlan has them too, but brings Phaser, which no server can load. */
 const FACE = { warrior: 1, lancer: 2, archer: 3, monk: 4 } as const;

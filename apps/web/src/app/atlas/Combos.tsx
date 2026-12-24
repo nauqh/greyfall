@@ -2,7 +2,7 @@ import { CHARGE, HEAVY, PARRY, SKILLS, SLIP, SPIRIT, type Skill } from "@greyfal
 import { useEffect, useRef, useState } from "react";
 
 import { packUrl } from "../../game/art";
-import { POSES, RAISE, RUN_ON, type Blade } from "../../game/heroPoses";
+import { POSES, RAISE, RUN_ON, spent, stormCut, type Blade } from "../../game/heroPoses";
 import { useTick } from "../sound";
 import { typing } from "./Sack";
 import { StatIcon, type Stat } from "./statIcons";
@@ -30,21 +30,28 @@ const GROUPS: { name: string; combos: Combo[] }[] = [
     combos: [
       { name: "Three Cuts", keys: [["K", 1], ["K", 1], ["K", 1]], beats: ["cut", "rise", "finish"], about: "Safe, and it fills the spirit ring.", how: ["Tap as fast as you like. A press made during a cut is kept."] },
       { name: "Strong Attack", keys: [["L", 1]], beats: ["strong"], about: "Slow, and it breaks a guard.", how: ["Blows hurt you while you wind up, but do not stop you."] },
-      { name: "Charge", keys: [["L", 1, true]], beats: ["charge"], about: "The longer you hold, the harder it falls.", how: ["Fire flares at each of two levels. Let go at the second for the full blow, shown here.", "A dash drops the charge at any time."] },
+      { name: "Charge", keys: [["L", 1, true]], beats: ["charge"], about: "The longer you hold, the harder it falls. It costs no spirit.", how: ["Fire flares at each of two levels. Let go at the second for the full blow, shown here.", "A dash drops the charge at any time."] },
       { name: "Rising Lunge", keys: [["K", 1], ["L", 1]], beats: ["cut", "lunge"], about: "Closes a gap of two tiles.", how: ["Press L during the cut. The lunge starts as the cut lands."] },
       { name: "Whirl", keys: [["K", 1], ["K", 1], ["L", 1]], beats: ["cut", "rise", "whirl"], about: "Cuts everything around you, twice.", how: ["Press L during the second cut."] },
       { name: "Skybreaker", keys: [["O", 1], ["L", 1]], beats: ["parry", "skybreaker"], about: "The answer to a parry or an evade.", how: ["Tap O as a blow lands, then press L soon after."] },
-      { name: "Ember Wave", keys: [["U", 1]], beats: ["emberwave"], about: "Fire along the ground, five tiles of it.", how: ["It turns toward the nearest foe and stops at walls."] },
+      { name: "Ember Wave", keys: [["U", 1]], beats: ["emberwave"], about: "Fire along the ground, five tiles of it.", how: ["Costs spirit, which every other blow earns.", "It turns toward the nearest foe and stops at walls."] },
+      { name: "Ember Step", keys: [["J", 1]], beats: ["emberStep"], about: "Through the foe, and a cut from behind it.", how: ["Works from four tiles off.", "Nothing can touch you on the way."] },
+      { name: "Cinder Storm", keys: [["P", 1]], beats: ["cinderStorm"], about: "Five cuts, from one side and the other.", how: ["Works from three tiles off.", "Nothing can touch you until the last cut."] },
+      { name: "Falling Star", keys: [["H", 1]], beats: ["fallingStar"], about: "Up, and down on everything near.", how: ["Lands on a foe up to four tiles off, and burns all round it."] },
       { name: "Last Ember", keys: [["I", 1]], beats: ["lastEmber"], about: "The whole ring, spent on one foe.", how: ["Needs a full spirit ring.", "Nothing can touch you until it lands."] },
     ],
   },
   {
     name: "Combos",
     combos: [
-      { name: "Ember Finish", keys: [["K", 1], ["K", 1], ["K", 1], ["L", 1, true]], beats: ["cut", "rise", "finish", "quick"], about: "Learn this one first. It costs no spirit.", how: ["Press and hold L during the third cut. The charge after it fills faster than one from standing."] },
+      { name: "Ember Finish", keys: [["K", 1], ["K", 1], ["K", 1], ["L", 1, true]], beats: ["cut", "rise", "finish", "quick"], about: "Learn this one first.", how: ["Press and hold L during the third cut. The charge after it fills faster than one from standing."] },
+      { name: "Lunge and Finish", keys: [["K", 1], ["L", 1], ["K", 1]], beats: ["cut", "lunge", "finish"], about: "In from two tiles off, and quickly done.", how: ["The lunge counts as the second cut, so K after it is the third.", "Press the next key as each blow lands."] },
+      { name: "Long Chain", keys: [["K", 1], ["L", 1], ["L", 1], ["L", 1, true]], beats: ["cut", "lunge", "whirl", "quick"], about: "Every blow of L in one string.", how: ["Tap L again as each skill lands, and hold the last one.", "It takes most of your stamina. What is left buys one dash."] },
       { name: "Lunge and Burn", keys: [["K", 1], ["L", 2, true]], beats: ["cut", "lunge", "quick"], about: "In from two tiles off, and stay in.", how: [HOLD] },
       { name: "Whirl and Burn", keys: [["K", 1], ["K", 1], ["L", 2, true]], beats: ["cut", "rise", "whirl", "quick"], about: "For a crowd, or a boss at rest.", how: [HOLD] },
-      { name: "Wave and Lunge", keys: [["U", 1], ["K", 1], ["L", 1]], beats: ["emberwave", "cut", "lunge"], about: "Burn from afar, then close in.", how: ["Walk in behind the fire. The lunge covers the last two tiles."] },
+      { name: "Wave and Lunge", keys: [["U", 1], ["L", 1], ["L", 1]], beats: ["emberwave", "lunge", "whirl"], about: "Burn from afar, then close in.", how: ["The wave counts as the first cut, so L after it is the lunge."] },
+      { name: "Round the Back", keys: [["K", 1], ["J", 1], ["L", 1], ["L", 1]], beats: ["cut", "emberStep", "lunge", "whirl"], about: "Best on a foe with a shield up.", how: ["Press J as the first cut lands. The rest falls on its back."] },
+      { name: "Star and Storm", keys: [["H", 1], ["P", 1], ["L", 1, true]], beats: ["fallingStar", "cinderStorm", "quick"], about: "Most of the ring in one breath.", how: ["Press P as the star lands, then hold L through the last cut.", "Takes 90 spirit."] },
       { name: "Charge Loop", keys: [["L", 1, true], ["L", 1, true]], beats: ["charge", "quick"], about: "Every charge makes the next one faster.", how: ["Let go at the second flare, then hold L again at once.", "Only for a foe that cannot answer."] },
     ],
   },
@@ -73,10 +80,13 @@ const WORTH: Record<Beat, { blow: number; stagger: number; cost?: number; earns?
   quick: { blow: HEAVY.blow * CHARGE.blow[2], stagger: CHARGE.stagger[2], earns: SPIRIT.hit + CHARGE.spirit[2] },
   parry: { blow: 0, stagger: PARRY.stagger, earns: SPIRIT.parry },
   evade: { blow: 0, stagger: 0, earns: SPIRIT.slip },
-  lunge: SKILLS.lunge,
-  whirl: { ...SKILLS.whirl, blow: 2 * SKILLS.whirl.blow, stagger: 2 * SKILLS.whirl.stagger },
-  skybreaker: SKILLS.skybreaker,
+  lunge: { ...SKILLS.lunge, earns: SPIRIT.hit },
+  whirl: { ...SKILLS.whirl, earns: 2 * SPIRIT.hit, blow: 2 * SKILLS.whirl.blow, stagger: 2 * SKILLS.whirl.stagger },
+  skybreaker: { ...SKILLS.skybreaker, earns: SPIRIT.hit },
   emberwave: SKILLS.emberwave,
+  emberStep: SKILLS.emberStep,
+  cinderStorm: { ...SKILLS.cinderStorm, blow: SKILLS.cinderStorm.cuts * SKILLS.cinderStorm.blow, stagger: SKILLS.cinderStorm.cuts * SKILLS.cinderStorm.stagger },
+  fallingStar: SKILLS.fallingStar,
   lastEmber: SKILLS.lastEmber,
 };
 
@@ -107,7 +117,7 @@ interface Act {
 }
 
 const strike = (from: number): Act["poses"] => [[from, "attack", 1], [from + 0.12, "attack", 2], [from + 0.23, "attack", 3]];
-const skill = (k: Exclude<Skill, "lastEmber">, more: Partial<Act> = {}): Act => ({ len: SKILLS[k].hit + SKILLS[k].rest, poses: POSES[k], ...more });
+const skill = (k: keyof typeof POSES, more: Partial<Act> = {}): Act => ({ len: SKILLS[k].hit + SKILLS[k].rest, poses: POSES[k], ...more });
 const ring = (at: number, r: number): NonNullable<Act["fx"]> => [-1, -0.5, 0.5, 1].map((k) => ({ at, art: "fire" as const, x: k * r }));
 const LEAP = 1.65;
 
@@ -126,6 +136,13 @@ const ACTS: Record<Beat, Act> = {
   whirl: skill("whirl", { fx: ring(SKILLS.whirl.hit + 0.12, 90) }),
   skybreaker: skill("skybreaker", { move: [0.12, SKILLS.skybreaker.hit, 50], leap: [0.12, SKILLS.skybreaker.hit, 90], fx: [{ at: SKILLS.skybreaker.hit, art: "blast", x: 70 }] }),
   emberwave: skill("emberwave", { fx: [1, 2, 3, 4].map((k) => ({ at: SKILLS.emberwave.hit + k * 0.055, art: "fire" as const, x: 20 + k * 46 })) }),
+  emberStep: { len: SKILLS.emberStep.hit + SKILLS.emberStep.rest, poses: [[0, "attack2", 0], [0.1, "attack2", 1, true], [SKILLS.emberStep.hit, "attack2", 2, true], [SKILLS.emberStep.hit + 0.1, "attack2", 3, true]], move: [0.08, 0.14, 150] },
+  cinderStorm: {
+    len: SKILLS.cinderStorm.hit + SKILLS.cinderStorm.rest,
+    poses: [[0, "attack", 1], ...Array.from({ length: SKILLS.cinderStorm.cuts }, (_, i): Act["poses"][number] => [stormCut(i), i % 2 ? "attack2" : "attack", 2, i % 2 === 1]), [SKILLS.cinderStorm.hit + 0.12, "attack", 3]],
+    fx: ring(SKILLS.cinderStorm.hit, 110),
+  },
+  fallingStar: { len: SKILLS.fallingStar.hit + SKILLS.fallingStar.rest, poses: [[0, "attack2", 1], [0.12, "attack", 0], [0.3, "attack", 1], [SKILLS.fallingStar.hit, "attack", 2], [SKILLS.fallingStar.hit + 0.12, "attack", 3]], leap: [0.12, SKILLS.fallingStar.hit, 150], fx: [{ at: SKILLS.fallingStar.hit, art: "blast", x: 40 }, ...ring(SKILLS.fallingStar.hit, 150)] },
   lastEmber: {
     len: SKILLS.lastEmber.hit + SKILLS.lastEmber.rest,
     poses: [[0, "attack", 1], ...Array.from({ length: 8 }, (_, i): Act["poses"][number] => [0.75 + i * 0.105, i % 2 ? "attack2" : "attack", 2, i % 2 === 1]), [LEAP, "attack", 1], [SKILLS.lastEmber.hit, "attack", 2], [SKILLS.lastEmber.hit + 0.14, "attack", 3]],
@@ -135,15 +152,15 @@ const ACTS: Record<Beat, Act> = {
   },
 };
 
-/** The acts end to end, with when each begins: a cut gives way to a skill as it lands, and any act to a held charge, as in
- *  the field. */
+/** The acts end to end, with when each begins: a cut gives way to a skill as it lands, a skill to what follows it, and any
+ *  act to a held charge, as in the field. */
 function script(beats: Beat[]): { at: number; act: Act }[] {
   let at = 0;
   return beats.map((b, i) => {
     const act = ACTS[b];
     const next = beats[i + 1];
     const from = at;
-    at += (b === "cut" || b === "rise") && (next === "lunge" || next === "whirl") ? 0.22 : next === "quick" ? (b === "finish" ? 0.33 : act.len - RUN_ON) : act.len;
+    at += (b === "cut" || b === "rise") && (next === "lunge" || next === "whirl") ? 0.22 : next === "quick" ? (b === "finish" ? 0.33 : act.len - RUN_ON) : next && b in SKILLS && b !== "lastEmber" ? spent(b as Exclude<Skill, "lastEmber">) : act.len;
     return { at: from, act };
   });
 }

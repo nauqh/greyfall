@@ -713,8 +713,9 @@ export function block(stamina: number, attack: number, rate: number = STAMINA.bl
 export const PARRY = { window: 0.2, mash: 0.5, open: 1.4, riposte: 2.5, stagger: 2 } as const;
 
 /** A roll pressed at the last moment, after Bayonetta and Breath of the Wild: within `window` s of the
- *  blow it slips, the roll's stamina comes back and the next blow within `open` s lands `blow` times over. */
-export const SLIP = { window: 0.2, open: 2, blow: 1.5 } as const;
+ *  blow it slips, the roll's stamina comes back and the next blow within `open` s lands `blow` times over, dashing back
+ *  to the foe it slipped from up to `back` tiles off. */
+export const SLIP = { window: 0.2, open: 2, blow: 1.5, back: 5 } as const;
 
 /** Whether a roll pressed `before` seconds ahead of a blow slips it: only one about to land. */
 export function slips(before: number): boolean {
@@ -745,22 +746,27 @@ export function strikeFor(guarding: boolean, sprinting: boolean, sinceRoll: numb
   return sinceRoll >= 0 && sinceRoll <= STRIKES.rise.after ? "rise" : undefined;
 }
 
-/** Spirit, after Khazan: earned by a blow landed, faster by a parry or a slip, and spent on L's skills. A parry or a slip
+/** Spirit, after Khazan: earned by a blow landed, faster by a parry or a slip, and spent on the skills with keys of their own. A parry or a slip
  *  leaves `open` seconds for the skybreaker. */
 export const SPIRIT = { max: 100, hit: 8, parry: 30, slip: 25, open: 1.5 } as const;
 
 /**
- * L's skills, by what came before it: `lunge` after one swing closes on a foe, `whirl` after two cuts all round twice,
+ * L's skills, free as any combo is, by what came before it: `lunge` after one swing closes on a foe, `whirl` after two cuts all round twice,
  * `skybreaker` off a parry or a slip counts most toward a stagger. `blow` is a share of a swing's, for each cut; `cost` is
- * spirit; it lands `hit` s in, up to `tiles` on, and holds the hero `rest` s after. Two have keys of their own: `emberwave`
- * runs fire `length` tiles along the ground, and `lastEmber` spends the whole bar on one foe within `length`.
+ * spirit; `chain` is the swing of the combo it stands in for, so the next K or L goes on from there; it lands `hit` s in, up to `tiles` on, and holds the hero `rest` s after. The rest have keys of their own and are
+ * paid in spirit: `emberwave` runs fire `length` tiles along the ground, `emberStep` cuts from behind a foe within
+ * `length`, `cinderStorm` cuts one `cuts` times, `fallingStar` comes down on all within `wide` tiles, and `lastEmber`
+ * spends the whole ring on one foe.
  */
 export const SKILLS = {
-  lunge: { blow: 2.2, cost: 30, hit: 0.36, rest: 0.35, tiles: 2.4, stagger: 2 },
-  whirl: { blow: 1.3, cost: 40, hit: 0.24, rest: 0.5, tiles: 0, stagger: 1 },
-  skybreaker: { blow: 2.5, cost: 50, hit: 0.6, rest: 0.4, tiles: 1.2, stagger: 5 },
-  emberwave: { blow: 2, cost: 40, hit: 0.3, rest: 0.35, tiles: 0, stagger: 2, length: 5 },
-  lastEmber: { blow: 7, cost: 100, hit: 2.15, rest: 0.55, tiles: 0, stagger: 8, length: 4 },
+  lunge: { blow: 1.8, cost: 0, chain: 2, hit: 0.36, rest: 0.35, tiles: 2.4, stagger: 2 },
+  whirl: { blow: 1, cost: 0, chain: 3, hit: 0.24, rest: 0.5, tiles: 0, stagger: 1 },
+  skybreaker: { blow: 2.5, cost: 0, chain: 1, hit: 0.6, rest: 0.4, tiles: 1.2, stagger: 5 },
+  emberwave: { blow: 2, cost: 40, chain: 1, hit: 0.3, rest: 0.35, tiles: 0, stagger: 2, length: 5 },
+  emberStep: { blow: 1.2, cost: 20, chain: 1, hit: 0.2, rest: 0.3, tiles: 0, stagger: 1, length: 4 },
+  cinderStorm: { blow: 0.6, cost: 50, chain: 3, hit: 0.75, rest: 0.4, tiles: 0, stagger: 1, length: 3, cuts: 5 },
+  fallingStar: { blow: 2.4, cost: 40, chain: 2, hit: 0.7, rest: 0.4, tiles: 0, stagger: 4, length: 4, wide: 2 },
+  lastEmber: { blow: 7, cost: 100, chain: 0, hit: 2.15, rest: 0.55, tiles: 0, stagger: 8, length: 4 },
 } as const;
 export type Skill = keyof typeof SKILLS;
 
@@ -775,10 +781,20 @@ export function chargeLevel(held: number, quick: boolean): 0 | 1 | 2 {
   return t >= CHARGE.at[1] ? 2 : t >= CHARGE.at[0] ? 1 : 0;
 }
 
-/** The skill L makes after `swings` of the combo, or `opened` by a parry or a slip; none without the spirit for it. */
-export function skillFor(swings: number, opened: boolean, spirit: number): "lunge" | "whirl" | "skybreaker" | undefined {
-  const skill = opened ? "skybreaker" : swings === 1 ? "lunge" : swings === 2 ? "whirl" : undefined;
-  return skill && spirit >= SKILLS[skill].cost ? skill : undefined;
+/** The skill L makes after `swings` of the combo, or `opened` by a parry or a slip. */
+export function skillFor(swings: number, opened: boolean): "lunge" | "whirl" | "skybreaker" | undefined {
+  return opened ? "skybreaker" : swings === 1 ? "lunge" : swings === 2 ? "whirl" : undefined;
+}
+
+/** A boss's blow of its own body, after Khazan: read off its swing, not the floor. It turns with its mark and steps up to
+ *  `step` tiles in, set only `lock` s before it lands. Its flash comes `tell` s before: a press on seeing it, some 0.25 s
+ *  late, falls inside `PARRY.window` and `SLIP.window`. */
+export const BLOW = { tell: 0.4, lock: 0.25, step: 2 } as const;
+
+/** Whether a boss's move is a blow of its body, that a shield can catch. The rest is magic or fire, told by the ground it
+ *  will fall on: one with a colour of its own, or thrown. */
+export function bodily(m: BossMove): boolean {
+  return m.damage > 0 && !m.burn && m.colour === undefined && ["front", "self", "mark", "line"].includes(m.shape);
 }
 
 /** Whether a blow `since` seconds after the parry's press is caught. */

@@ -79,6 +79,13 @@ import {
   breaksWindup,
   mayEngage,
   STAMINA,
+  BLOW,
+  bodily,
+  RECKONING,
+  RECKONINGS,
+  reckoningDue,
+  reckoningRow,
+  reckoningStep,
   PARRY,
   SKILLS,
   SPIRIT,
@@ -173,7 +180,7 @@ import * as Phaser from "phaser";
 import { BUILDINGS, DECOR, packUrl } from "./art";
 import { DPR, startGame } from "./boot";
 import { contact, release, shatter, slash } from "./bossEffects";
-import { POSES, RAISE, RUN_ON } from "./heroPoses";
+import { POSES, RAISE, RUN_ON, spent, stormCut, type Blade } from "./heroPoses";
 import { drawCaverns } from "./cavernArt";
 import { drawSunhold, plank } from "./sunholdArt";
 import { skyLandmark } from "./skyLandmarks";
@@ -381,6 +388,8 @@ export interface AtlasHooks {
   onHerald?: (text: string) => void;
   /** A boss's first meeting playing out: the screen's black bars in, or out. */
   onCinema?: (on: boolean, name?: string) => void;
+  /** A boss's reckoning: the row to press and how much of it is right, or null once it is over. */
+  onReckoning?: (r: { name: string; row: string[]; done: number; slips: number; ms: number } | null) => void;
   /** Dev mode toggled, or the dev state changed. */
   onDev?: (s: DevState) => void;
 }
@@ -953,13 +962,16 @@ interface Foe extends Body {
   contract?: string;
   stats: FoeStats;
   /** A blow drawn back: when it lands, and on whom; a boss's, which blow and the cells it falls on. */
-  windup: { at: number; mark: Body; move?: string; aim?: Cell[]; facing?: number; dazed?: boolean; parry?: number } | null;
+  windup: { at: number; mark: Body; move?: string; aim?: Cell[]; facing?: number; dazed?: boolean; body?: boolean; parry?: number } | null;
   /** A boss's last blow, so it does not repeat one at range. */
   last?: string;
   recent?: string[];
   repositioning?: boolean;
   food?: number;
   final?: boolean;
+  /** Its reckonings so far, and when it may call the next. */
+  reckoned?: number;
+  reckonAt?: number;
   /** Until when a boss stands open after a blow: a stone one is hurt in full only then. */
   open?: number;
   /** The boss that raised it, which raises no more while its cap of them stands. */
@@ -1120,6 +1132,10 @@ const dropName = (kind: string): string => [BOSS_KEY[kind], PIECE[kind]].filter(
 const BOSS_FLAG: Partial<Record<string, WorldFlag>> = { minotaur: "trollKey", barrowKing: "hornedKey", weaver: "weaverDead", warlord: "warlordDead", shellBelow: "shellDead", oldBamboo: "bambooDead", sunSentinel: "sentinelDead" };
 const BOSSES = new Set(["troll", "minotaur", "rampartBull", "stoneWarden", "barrowKing", "weaver", "shellBelow", "warlord", "oldBamboo", "sunSentinel"]);
 /** What a boss's cry throws out round it. */
+/** The skills with keys of their own, paid in spirit; the flourishes play out in the running fight. */
+type Flourish = "emberStep" | "cinderStorm" | "fallingStar";
+type Special = "emberwave" | "lastEmber" | Flourish;
+const SPECIALS: Record<Special, string> = { emberwave: "U", lastEmber: "I", emberStep: "J", cinderStorm: "P", fallingStar: "H" };
 type Burst = "cracks" | "web" | "rays" | "leaves" | "gust" | "wisps";
 type Entrance = "rise" | "descend" | "charge" | "kindle" | "drink" | "shine" | "stamp";
 /** How a boss comes into its opening scene, over `ms`, and its cry: the sound, its volume and its pitch. One with no
@@ -1362,6 +1378,8 @@ export class AtlasScene extends Phaser.Scene {
   private roll = { until: 0, safe: 0, dx: 0, dy: 0, speed: 0, trail: 0, back: false, slipped: false };
   /** Until when a blow slipped makes the next one land harder. */
   private slipUntil = 0;
+  /** Whose blow was slipped: the next blow goes back at it. */
+  private slipped: Foe | null = null;
   /** Until when a blow held on the shield can be answered with a guard counter. */
   private counterUntil = 0;
   /** A guard broken by a blow it could not pay for holds nothing up until then. */
@@ -1411,14 +1429,16 @@ export class AtlasScene extends Phaser.Scene {
   /** F held: the hero stands behind its shield. */
   private guarding = false;
   /** A blow pressed before the last swing was through: it goes the moment it can, not never. */
-  private queued: false | "emberwave" | "lastEmber" | "swing" | "swingStrong" | "strong" | "bash" = false;
+  private queued: false | Special | "swing" | "swingStrong" | "strong" | "bash" = false;
   /** Whether the hero ran this frame, and a running slash's lunge: until when, and which way. */
   private sprinting = false;
-  private lunge = { until: 0, dx: 0, dy: 0, speed: 0 };
+  private lunge: { until: number; dx: number; dy: number; speed: number; on?: Foe } = { until: 0, dx: 0, dy: 0, speed: 0 };
   /** Spirit for L's skills; until when a parry or a slip leaves the skybreaker open, and until when a skill earns none. */
   private spirit = 0;
   private openUntil = 0;
   private skillUntil = 0;
+  /** Which skill is under way: one cut short by the next drops what it had still to do. */
+  private skills = 0;
   /** L is down; a strong attack held back: since when, when the blade is up, how far on, and its light. Until when the next fills quicker. */
   private strongDown = false;
   private charge: { from: number; up: number; level: 0 | 1 | 2; quick: boolean; glow: Phaser.GameObjects.Image } | null = null;
@@ -1851,8 +1871,7 @@ export class AtlasScene extends Phaser.Scene {
         if (e.repeat) return;
         this.attack(this.time.now);
       });
-      k?.on("keydown-U", (e: KeyboardEvent) => !e.repeat && this.cast("emberwave", this.time.now));
-      k?.on("keydown-I", (e: KeyboardEvent) => !e.repeat && this.cast("lastEmber", this.time.now));
+      for (const [skill, key] of Object.entries(SPECIALS)) k?.on(`keydown-${key}`, (e: KeyboardEvent) => !e.repeat && this.cast(skill as Special, this.time.now));
       k?.on("keydown-L", (e: KeyboardEvent) => !e.repeat && ((this.strongDown = true), this.heavy(this.time.now)));
       k?.on("keyup-L", () => (this.strongDown = false));
       k?.on("keydown-O", (e: KeyboardEvent) => (!e.repeat && this.parry(this.time.now), (this.shieldUp = true)));
@@ -3116,7 +3135,7 @@ export class AtlasScene extends Phaser.Scene {
     const now = this.time.now;
     if (this.crossingFog && (to === this.hero || this.band.includes(to as Companion))) return;
     // Mid-roll nothing lands, as in Dark Souls.
-    if (to === this.hero && now < this.roll.safe) return void (!open && this.slip(now));
+    if (to === this.hero && now < this.roll.safe) return void (!open && this.slip(now, from as Foe));
     if (to === this.hero && !open && now < this.mercyUntil) return;
     if (to === this.hero && (this.devGod || this.staged)) return;
     let blocked = !open && to === this.hero && this.guarding && this.facing(to, from);
@@ -4368,7 +4387,7 @@ export class AtlasScene extends Phaser.Scene {
     const len = Math.hypot(dx, dy);
     const { tiles } = back ? ROLL.back : ROLL;
     const ms = (back ? ROLL.back : ROLL).ms * (1 + this.gear.weight * WEIGHT.roll);
-    const slipped = this.foes.some((f) => this.landing(f, time));
+    const slipped = this.foes.find((f) => this.landing(f, time));
     this.stamina = spend(this.stamina, this.gear.roll);
     play(DASH, 0.5);
     this.spentAt = time;
@@ -4380,7 +4399,7 @@ export class AtlasScene extends Phaser.Scene {
     // Ghostly for just as long as nothing lands, so a roll through a foe reads as one.
     hero.s.setAlpha(0.55);
     this.time.delayedCall(this.roll.safe - time, () => hero.s.setAlpha(1));
-    if (slipped) this.slip(time);
+    if (slipped) this.slip(time, slipped);
   }
 
   /** Whether a K swing's blow has landed or missed and only its follow-through holds the hero. */
@@ -4399,11 +4418,13 @@ export class AtlasScene extends Phaser.Scene {
     return move.damage > 0 && !move.burn && move.shape !== "line" && move.shape !== "wave" && w.aim!.some((c) => c.col === hero.at.col && c.row === hero.at.row);
   }
 
-  /** A blow slipped, once a roll: its stamina back, and the next blow the heavier. */
-  private slip(time: number): void {
+  /** A blow slipped, once a roll: its stamina back, its recovery waived, and the next blow the heavier, back at `foe`. */
+  private slip(time: number, foe: Foe): void {
     if (this.roll.slipped) return;
     this.roll.slipped = true;
     this.slipUntil = time + SLIP.open * 1000;
+    this.slipped = foe;
+    this.hero!.busy = Math.min(this.hero!.busy, this.roll.until);
     this.inspire(SPIRIT.slip, true);
     this.stamina = Math.min(this.gear.stamina, this.stamina + this.gear.roll);
     const { s, lift } = this.hero!;
@@ -4464,8 +4485,8 @@ export class AtlasScene extends Phaser.Scene {
       }
       // A press made during a swing is kept, and swings the moment the hero is ready.
       if (this.queued === "strong") this.heavy(time);
-      else if (this.queued === "emberwave" || this.queued === "lastEmber") this.cast(this.queued, time);
-      else if (this.queued && time >= hero.busy && time >= hero.next) {
+      else if (this.queued && this.queued in SPECIALS) this.cast(this.queued as Special, time);
+      else if (this.queued && (time >= hero.busy || this.inTail(time)) && time >= hero.next) {
         const strong = this.queued === "swingStrong";
         this.attack(time);
         if (strong) this.queued = "strong";
@@ -4477,8 +4498,14 @@ export class AtlasScene extends Phaser.Scene {
       } else if (time < hero.busy) {
         // Mid-swing: it holds still, but for a running slash.
         if (time < this.lunge.until) {
-          this.slide(this.lunge.dx, this.lunge.dy, (this.lunge.speed * dt) / 1000, false);
-          if (time - this.roll.trail > 45) (this.roll.trail = time), this.echo();
+          const { on, until } = this.lunge;
+          // Back at a foe slipped: kept on it as it moves, there as the blow lands.
+          if (on) {
+            const [dx, dy] = [on.s.x - hero.s.x, on.s.y - hero.s.y];
+            Object.assign(this.lunge, { dx, dy, speed: (Math.max(0, Math.hypot(dx, dy) - 0.9 * CELL) * 1000) / Math.max(dt, until - time) });
+          }
+          if (this.lunge.speed) this.slide(this.lunge.dx, this.lunge.dy, (this.lunge.speed * dt) / 1000, false);
+          if (this.lunge.speed && time - this.roll.trail > 45) (this.roll.trail = time), this.echo();
         }
       } else this.advance(hero, dt);
       this.stepped += Math.hypot(hero.s.x - x0, hero.s.y - y0);
@@ -4510,6 +4537,7 @@ export class AtlasScene extends Phaser.Scene {
         f.final = true;
         return this.turn(f, time);
       }
+      if (kit && this.reckon(f, time)) return;
       if (f.repositioning && f.way.length) {
         this.advance(f, dt);
         return;
@@ -4626,12 +4654,12 @@ export class AtlasScene extends Phaser.Scene {
   /** The wind-up's end: a missile flies, or a blade lands if the mark is still in reach; a roll or a step away is a miss. */
   private land(f: Foe, time: number): void {
     const windup = f.windup!;
-    const { mark, move, aim, dazed } = windup;
+    const { mark, move, aim, dazed, body } = windup;
     f.windup = null;
     if (move) {
       const attack = BOSS_KITS[f.kind]!.moves[move]!;
       if (attack.damage && !attack.burn) release(this, attack, f.at, aim!, attack.colour ?? TURN[f.kind]?.colour ?? 0xc8b898, windup.facing!);
-      this.bossLands(f, move, aim!, !!dazed, time);
+      this.bossLands(f, move, aim!, !!dazed, !!body, time);
       return this.string(f, move, aim!, mark, !!dazed);
     }
     f.busy = time + PACE.recover * 1000;
@@ -4675,17 +4703,18 @@ export class AtlasScene extends Phaser.Scene {
     play(GUARD, 0.6);
   }
 
-  /** A glint off a monster's blade as the parry's window opens, after Sekiro's: press P now. */
+  /** A glint off a monster's blade as the parry's window opens, a boss's `BLOW.tell` ahead, after Sekiro's: press O now. */
   private glint(f: Foe, ms: number): void {
     const x = f.s.x + (f.s.flipX ? -1 : 1) * 0.3 * CELL;
-    const star = this.add.star(x, f.s.y - f.lift * 0.6, 4, 4, 18, 0xfff0b0).setDepth(DEPTH.fx).setScale(0.4);
-    this.tweens.add({ targets: star, scale: 1.3, angle: 45, alpha: 0, duration: ms, ease: "Quad.easeOut", onComplete: () => star.destroy() });
+    const big = this.isBoss(f) ? 4 : 1;
+    const star = this.add.star(x, f.s.y - f.lift * 0.6, 4, 4, 18, 0xfff0b0).setDepth(DEPTH.fx).setScale(0.4 * big);
+    this.tweens.add({ targets: star, scale: 1.3 * big, angle: 45, alpha: 0, duration: ms, ease: "Quad.easeOut", onComplete: () => star.destroy() });
     play(CLICK, 0.35);
   }
 
   /** A blow caught on the shield: sparks, its striker knocked off its swing and open to a riposte, the captain free at
    *  once. A shield boss reels outright; other bosses count the parry toward their stagger. */
-  private parried(f: Foe, time: number): void {
+  private parried(f: Foe, time: number, running = false): void {
     const hero = this.hero!;
     const kit = BOSS_KITS[f.kind];
     if (this.isBoss(f)) {
@@ -4706,7 +4735,8 @@ export class AtlasScene extends Phaser.Scene {
     f.s.setTintFill(0xffffff);
     this.time.delayedCall(90, () => (untint(hero.s), untint(f.s)));
     const away = f.s.x < hero.s.x ? -1 : 1;
-    this.tweens.add({ targets: f.s, x: f.s.x + away * 0.3 * CELL, duration: 110, yoyo: true, ease: "Quad.easeOut" });
+    // A charge is mid-run: its own way carries it on.
+    if (!running) this.tweens.add({ targets: f.s, x: f.s.x + away * 0.3 * CELL, duration: 110, yoyo: true, ease: "Quad.easeOut" });
     this.hitStop([hero, f], 110);
     this.sparks(hero.s.x + away * 0.45 * CELL, hero.s.y - hero.lift * 0.45, away, 12, 0xffe080);
     this.float(f.s.x, f.s.y - f.lift - 40, "Parried", "#ffe080");
@@ -4719,6 +4749,12 @@ export class AtlasScene extends Phaser.Scene {
       const p = this.add.circle(x, y, i % 3 ? 3 : 5, i % 2 ? colour : 0xfdfaf0).setDepth(DEPTH.fx);
       this.tweens.add({ targets: p, x: x + Math.cos(a) * 46 + away * 20, y: y + Math.sin(a) * 34, alpha: 0, duration: 320, ease: "Quad.easeOut", onComplete: () => p.destroy() });
     }
+  }
+
+  /** A sprite stopped for good: stopped while held by `hitStop`, the resume after would play its old swing over the next pose. */
+  private still(s: Phaser.GameObjects.Sprite): void {
+    s.anims.resume();
+    s.anims.stop();
   }
 
   /** Hitstop: both bodies' frames held `ms` as a blow lands, so it reads as weight, not a pass through air. */
@@ -5228,6 +5264,152 @@ export class AtlasScene extends Phaser.Scene {
     this.float(f.s.x, f.s.y - f.lift - 40, "Staggered", "#fdfaf0");
   }
 
+  /** A boss's reckoning, if one is due and it can reach the captain: the fight stands still, the boss is on them, and only a
+   *  row of keys turns its blows. Whether it has begun. */
+  private reckon(f: Foe, time: number): boolean {
+    const hero = this.hero!;
+    const kit = BOSS_KITS[f.kind]!;
+    const r = RECKONINGS[f.kind];
+    const met = f.reckoned ?? 0;
+    if (!r || !this.playing || hero.dead || this.gone || this.menu || this.board || this.talk || time < hero.busy || time < (f.reckonAt ?? 0) || time < (f.reeling ?? 0)) return false;
+    if (!this.isBoss(f) || (kit.rage && !f.turned) || !reckoningDue(f.hp / f.max, kit.rage?.at ?? 0.5, met)) return false;
+    // Warded, the blow that answers it would be wasted.
+    if (kit.wards && this.foes.some((o) => o.kind === kit.wards && !o.dead)) return false;
+    const far = tileDistance(f.at, hero.at);
+    const free = (c: Cell): boolean => isWalkable(c.col, c.row) && !this.shut(c);
+    // Level with the captain if it can be, on its own side first, so neither hides the other.
+    const level = [f.at.col < hero.at.col ? -1 : 1, f.at.col < hero.at.col ? 1 : -1].map((d) => ({ col: hero.at.col + d, row: hero.at.row })).find((c) => free(c) && clearLine(hero.at, c));
+    const to = far > 1 && !clearShot(f.at, hero.at, (c) => !free(c)) ? undefined : level ?? (far > 1 ? bossAim({ shape: "line", windup: 0, damage: 0, tiles: far - 1 }, f.at, hero.at, free).at(-1) : f.at);
+    if (!to || tileDistance(to, hero.at) > 1) return false;
+
+    f.reckoned = met + 1;
+    const row = reckoningRow(r.keys[Math.min(met, 1)]!);
+    const ms = (RECKONING.lead + row.length * RECKONING.key) * 1000;
+    const colour = TURN[f.kind]?.colour ?? 0xff9a4c;
+    const way = to.col < hero.at.col || (to.col === hero.at.col && f.s.x < hero.s.x) ? -1 : 1;
+    const cam = this.active;
+    const zoom = this.playZoom();
+    const strike = BEAST[f.kind]?.strike ?? 0;
+    const attack = f.attack && this.textures.exists(f.attack) ? f.attack : null;
+    const draw = (frame: number): void => void (attack && (f.s.anims.stop(), f.s.setTexture(attack, frame)));
+    let [done, slips, open] = [0, 0, false];
+
+    this.skills++;
+    this.queued = false;
+    this.cinema = this.gone = this.crossingFog = true;
+    Object.assign(hero, { way: [], busy: Infinity });
+    for (const o of this.foes) Object.assign(o, { windup: null, way: [] });
+    this.hooks.onCinema?.(true);
+    hero.s.setFlipX(way < 0).setAlpha(1).setAngle(0);
+    this.play(hero.s, HERO_ART.guard.key);
+    const dark = this.add.rectangle(hero.s.x, hero.s.y, 80 * CELL, 80 * CELL, 0x05070c).setAlpha(0).setDepth(DEPTH.fx - 2);
+    this.tweens.add({ targets: dark, alpha: 0.66, duration: 300 });
+    hero.s.setDepth(DEPTH.fx);
+    f.s.setDepth(DEPTH.fx - 1).setFlipX(way > 0);
+    const [cry, volume, pitch] = ENTRANCE[f.kind]?.cry ?? [TROLL_ROAR, 0.9, 1];
+    play(cry, volume, pitch);
+    cam.stopFollow();
+    cam.pan((hero.s.x + (to.col + 0.5) * CELL) / 2, hero.s.y - hero.lift * 0.2, 450, "Sine.easeInOut", true);
+    cam.zoomTo(zoom * 1.35, 600, "Sine.easeInOut", true);
+    f.s.setTintFill(colour);
+    this.time.delayedCall(160, () => untint(f.s));
+
+    // The page's keys and the scene's own are held off till it is over; a key let go still counts as let go.
+    const press = (e: KeyboardEvent): void => {
+      if (e.ctrlKey || e.altKey || e.metaKey) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const key = e.key.toUpperCase();
+      if (!open || e.repeat || !/^[A-Z]$/.test(key)) return;
+      const next = reckoningStep(row, done, key);
+      if (next > done) beat(next);
+      else (slips++, play(ERROR, 0.7), cam.shake(90, 0.004));
+      done = next;
+      if (done < row.length) return void this.hooks.onReckoning?.({ name: r.name, row, done, slips, ms });
+      end(true);
+    };
+    const off = (): void => {
+      window.removeEventListener("keydown", press, true);
+      this.hooks.onReckoning?.(null);
+    };
+    window.addEventListener("keydown", press, true);
+    this.events.once("shutdown", off);
+
+    // A key right: the boss's blow, and the shield there to meet it.
+    const beat = (n: number): void => {
+      draw(strike);
+      this.time.delayedCall(110, () => open && draw(Math.max(0, strike - 1)));
+      hero.s.play({ key: `${HERO_ART.parry.key}_once`, frameRate: 24 });
+      play(CLASH, 0.8, 0.9 + n * 0.05);
+      const [x, y] = [hero.s.x + way * 0.45 * CELL, hero.s.y - hero.lift * 0.5];
+      this.sparks(x, y, -way, 10, 0xffe080);
+      slash(this, x, y, (n % 2 ? -1 : 1) * (0.4 + (n % 3) * 0.25), 110, colour);
+      cam.shake(80, 0.006);
+    };
+
+    this.time.delayedCall(320, () => {
+      f.at = to;
+      this.tweens.add({ targets: f.s, x: (to.col + 0.5) * CELL, y: (to.row + 0.75) * CELL, duration: 260, ease: "Quad.easeIn", onComplete: () => {
+        this.dust(f.at, 10, 2);
+        cam.shake(160, 0.008);
+      } });
+      this.echo(f.s, colour, 0.5);
+      draw(Math.max(0, strike - 1));
+    });
+    this.time.delayedCall(700, () => {
+      open = true;
+      this.hooks.onReckoning?.({ name: r.name, row, done, slips, ms });
+    });
+    const late = this.time.delayedCall(700 + ms, () => end(false));
+
+    const end = (won: boolean): void => {
+      open = false;
+      late.remove();
+      this.events.off("shutdown", off);
+      off();
+      // A last beat held, then the blow that ends it.
+      if (won) this.still(hero.s), hero.s.setTexture(HERO_ART.attack.key, 1);
+      this.time.delayedCall(won ? 260 : 60, () => {
+        const now = this.time.now;
+        this.cinema = this.gone = this.crossingFog = false;
+        this.hooks.onCinema?.(false);
+        this.tweens.add({ targets: dark, alpha: 0, duration: 160, onComplete: () => dark.destroy() });
+        f.s.setDepth(standing(f.s.y));
+        hero.s.setDepth(Math.max(standing(hero.s.y), standing(f.s.y) + 1));
+        cam.zoomTo(zoom, 700, "Sine.easeInOut", true);
+        if (!this.free) cam.startFollow(hero.s, true, 0.15, 0.15);
+        for (const o of this.foes) o.busy = Math.max(o.busy, now + 600);
+        f.reckonAt = now + RECKONING.rest * 1000;
+        hero.busy = hero.next = now + (won ? 350 : 700);
+        this.time.delayedCall(won ? 350 : 700, () => !hero.dead && !this.gone && !hero.s.anims.isPlaying && this.play(hero.s, hero.idle));
+        if (won) {
+          hero.s.setTexture(HERO_ART.attack.key, 2);
+          play(SWING[2]!, 0.9);
+          cam.flash(130, 255, 225, 170);
+          slash(this, f.s.x, f.s.y - f.lift * 0.5, way * -0.6, 230, EMBER);
+          this.shock(f.s.x, f.s.y);
+          this.fireRing(1.5, 12);
+          // Reeling first, so a stone hide gives; its opening kept for the blow after this one.
+          this.reel(f, 0, now, 1);
+          f.riposte = 0;
+          this.lastHit = f;
+          this.hurt(hero, f, Math.round(this.gear.attack * RECKONING.blow), false, true, 0);
+          if (!f.dead) f.riposte = f.reeling;
+          return;
+        }
+        this.bossSwing(f);
+        play(TROLL_SLAM, 1);
+        this.burst(hero, ENTRANCE[f.kind]?.burst ?? "cracks", colour);
+        this.shock(hero.s.x, hero.s.y);
+        cam.shake(420, 0.018);
+        this.still(hero.s);
+        this.play(hero.s, hero.idle);
+        this.hurt(f, hero, Math.round(hero.max * RECKONING.hurt), true);
+      });
+    };
+    return true;
+  }
+
   /** A shockwave rolls out from where the boss stood a ring a second `speed` times: only its front hurts, once each. */
   private wave(f: Foe, move: BossMove, aim: Cell[]): void {
     const from = { ...f.at };
@@ -5274,34 +5456,65 @@ export class AtlasScene extends Phaser.Scene {
     });
   }
 
-  /** A boss draws back for one of its moves, the cells it will fall on glowing on the ground until it lands. */
+  /** A boss draws back for one of its moves. A blow of its body is told by its swing and a flash, and follows its mark; the
+   *  rest by the cells it will fall on, glowing on the ground until it lands. */
   private bossWindUp(f: Foe, mark: Body, name: string, time: number, chained = false): void {
     const kit = BOSS_KITS[f.kind]!;
     const move = kit.moves[name]!;
     const ms = bossWindupMs(move.windup, this.raging(f) ? kit.rage!.haste : 1, chained);
     const fallen = move.revive && this.foes.find((o) => o.kind === move.revive && o.dead);
-    const aim = move.erupts
-      ? this.embers.filter(e => e.from === f && !e.snare && e.until > time).map(e => e.at)
-      : fallen ? [fallen.home] : bossAim(move, f.at, mark.at, (c) => isWalkable(c.col, c.row) && !this.shut(c));
-    // A charge that stops short of its full run has hit a wall.
-    const reach = Math.min(move.tiles ?? 0, tileDistance(f.at, mark.at) + (move.past ?? Infinity));
-    const dazed = !!move.stun && bossAim({ ...move, width: 1 }, f.at, mark.at, (c) => isWalkable(c.col, c.row) && !this.shut(c)).length < reach;
-    const facing = Math.atan2(mark.at.row - f.at.row, mark.at.col - f.at.col);
-    const windup = { at: time + ms, mark, move: name, aim, facing, dazed };
+    // A slam called down from afar is out of its body's reach: the ground tells it.
+    const body = bodily(move) && !(move.shape === "mark" && tileDistance(f.at, mark.at) > BLOW.step);
+    const open = (c: Cell): boolean => isWalkable(c.col, c.row) && !this.shut(c);
+    const take = (radius = move.radius) => {
+      const aim = move.erupts
+        ? this.embers.filter(e => e.from === f && !e.snare && e.until > time).map(e => e.at)
+        : fallen ? [fallen.home] : bossAim({ ...move, radius }, f.at, mark.at, open);
+      // A charge that stops short of its full run has hit a wall.
+      const reach = Math.min(move.tiles ?? 0, tileDistance(f.at, mark.at) + (move.past ?? Infinity));
+      const dazed = !!move.stun && bossAim({ ...move, width: 1 }, f.at, mark.at, open).length < reach;
+      if (Math.abs(mark.s.x - f.s.x) > 4) f.s.setFlipX(mark.s.x < f.s.x);
+      return { aim, dazed, facing: Math.atan2(mark.at.row - f.at.row, mark.at.col - f.at.col) };
+    };
+    const windup = { at: time + ms, mark, move: name, body, ...take() };
+    const { aim } = windup;
     f.recent = [name, ...(f.recent ?? [])].slice(0, 5);
     // Paced by each move's recover alone: `every` left it idle but armoured, the more so once raging.
     Object.assign(f, { last: name, repositioning: false, way: [], windup, next: time + ms, busy: time + ms });
     if (f.kind === "sunSentinel" && (name === "volley" || name === "crossfire")) this.towerVolley(f, mark.at, ms);
-    if (move.shape === "front" && mark === this.hero) this.time.delayedCall(Math.max(0, ms - PARRY.window * 1000), () => !f.dead && f.windup === windup && this.glint(f, PARRY.window * 1000));
+    if (body) {
+      this.time.delayedCall(Math.max(0, ms - BLOW.lock * 1000), () => {
+        if (f.dead || f.windup !== windup) return;
+        // Stepped back from: it steps in after its mark, a tile inside its reach, so a walk does not carry the mark clear.
+        const far = tileDistance(f.at, mark.at);
+        const near = Math.min(far - 1, far - (move.radius ?? 1) + (move.shape === "mark" ? 0 : 1));
+        const to = move.shape !== "line" && near > 0 ? bossAim({ ...move, shape: "line", width: 1, tiles: Math.min(near, BLOW.step) }, f.at, mark.at, open).at(-1) : undefined;
+        if (to) {
+          f.at = to;
+          this.tweens.add({ targets: f.s, x: (to.col + 0.5) * CELL, y: (to.row + 0.75) * CELL, duration: BLOW.lock * 900, ease: "Quad.easeIn", onUpdate: () => f.s.setDepth(standing(f.s.y)) });
+        }
+        Object.assign(windup, take(move.shape === "line" ? move.radius : Math.max(move.radius ?? 1, move.shape === "mark" ? 1 : 2)));
+      });
+      if (mark === this.hero) this.time.delayedCall(Math.max(0, ms - BLOW.tell * 1000), () => {
+        if (f.windup !== windup) return;
+        // A charge lands when it gets here.
+        const run = move.shape === "line" ? Math.max(0, tileDistance(f.at, mark.at) - 0.3) / (move.speed ?? 12) : 0;
+        this.time.delayedCall(run * 1000, () => !f.dead && this.time.now >= (f.reeling ?? 0) && this.glint(f, BLOW.tell * 1000));
+      });
+    }
     const tell = f.kind === "troll" && TROLL_TELL[name];
     if (tell) play(tell, 0.8);
-    if (Math.abs(mark.s.x - f.s.x) > 4) f.s.setFlipX(mark.s.x < f.s.x);
-    if (this.anims.exists(`beast_${f.kind}_windup_once`)) f.s.play(`beast_${f.kind}_windup_once`);
-    else if (f.attack && this.anims.exists(`${f.attack}_once`)) {
-      // No wind-up sheet: its attack, drawn out over the wind-up.
-      f.s.play({ key: `${f.attack}_once`, frameRate: (this.textures.get(f.attack).frameTotal * 1000) / ms });
-      f.s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => !f.dead && this.play(f.s, f.idle));
-    }
+    // Its attack's frames up to the hit, `bossSwing` taking over from there as the blow lands; after its wind-up sheet, if
+    // it has one and the time, which a charge holds till it runs.
+    const swing = `${f.attack}_once`;
+    const strike = BEAST[f.kind]?.strike ?? 0;
+    const draw = (over: number): void => void (!f.dead && f.windup === windup && strike > 0 && f.s.play({ key: swing, frameRate: (strike * 1000) / over }));
+    const lead = move.shape === "line" ? ms : ms - strike * 100;
+    if (lead > 0 && this.anims.exists(`beast_${f.kind}_windup_once`)) {
+      f.s.play(`beast_${f.kind}_windup_once`);
+      if (lead < ms) this.time.delayedCall(lead, () => draw(ms - lead));
+    } else if (f.attack && this.anims.exists(swing)) draw(ms);
+    if (body) return;
     const colour = move.summon ? 0x9a6ae0 : move.snare ? 0xf0ece0 : move.erupts || move.burn ? 0xff9a3a : move.colour ?? 0xe03a2a;
     const g = this.add.graphics().setDepth(DEPTH.unit - 1);
     // A wave is told by where it starts; its front is drawn as it rolls.
@@ -5309,16 +5522,27 @@ export class AtlasScene extends Phaser.Scene {
     this.tweens.add({ targets: g, alpha: { from: 0.4, to: 1 }, duration: ms, onComplete: () => g.destroy() });
   }
 
+  /** A boss's swing from the frame that hits, on into its recovery. */
+  private bossSwing(f: Foe): void {
+    const key = `${f.attack}_once`;
+    if (!f.attack || !this.anims.exists(key)) return this.play(f.s, f.idle);
+    const rest = (): void => void (!f.dead && !f.windup && this.play(f.s, f.idle));
+    f.s.play({ key, startFrame: BEAST[f.kind]?.strike ?? 0 }).once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
+      const out = `beast_${f.kind}_recovery_once`;
+      if (f.dead || f.windup || !this.anims.exists(out)) return rest();
+      f.s.play(out).once(Phaser.Animations.Events.ANIMATION_COMPLETE, rest);
+    });
+  }
+
   /** A boss's move lands on its cells: a blow, a charge carrying it down its line, ground left burning, or the dead raised. */
-  private bossLands(f: Foe, name: string, aim: Cell[], dazed: boolean, time: number): void {
+  private bossLands(f: Foe, name: string, aim: Cell[], dazed: boolean, body: boolean, time: number): void {
     const kit = BOSS_KITS[f.kind]!;
     const move = kit.moves[name]!;
     f.busy = time + (move.recover ?? kit.recover) * 1000;
     f.open = kit.dazedOnly ? 0 : f.busy;
-    if (this.anims.exists(`beast_${f.kind}_recovery_once`)) {
-      f.s.play(`${f.attack}_once`);
-      f.s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => !f.dead && f.s.play(`beast_${f.kind}_recovery_once`).once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => !f.dead && this.play(f.s, f.idle)));
-    } else this.play(f.s, f.idle);
+    if (move.shape !== "line" || !aim.length) this.bossSwing(f);
+    // The Shell charges drawn into its shell; the rest at a run.
+    else if (f.kind !== "shellBelow") this.play(f.s, f.move ?? f.idle);
     if (move.summon) {
       const alive = this.foes.filter(o => o.raisedBy === f && !o.dead).length;
       for (const at of aim.slice(0, Math.max(0, move.summon.cap - alive))) {
@@ -5354,7 +5578,8 @@ export class AtlasScene extends Phaser.Scene {
       this.stamina = Math.min(this.gear.stamina, this.stamina + move.relief);
       this.blast(hero.at, 0xf4ca80);
     }
-    const caught = move.shape === "front" && !hero.dead && on.has(`${hero.at.col},${hero.at.row}`) && parries((time - this.parryAt) / 1000) && this.facing(hero, f);
+    const parrying = (now: number): boolean => body && !hero.dead && parries((now - this.parryAt) / 1000) && this.facing(hero, f);
+    const caught = move.shape !== "line" && on.has(`${hero.at.col},${hero.at.row}`) && parrying(time);
     if (caught) this.parried(f, time);
     const struck = (dmg: number) => {
       for (const b of [hero, ...this.band]) if (!b.dead && !(caught && b === hero) && on.has(`${b.at.col},${b.at.row}`)) this.hurt(f, b, dmg);
@@ -5394,9 +5619,17 @@ export class AtlasScene extends Phaser.Scene {
             echoAt = this.time.now + 75;
             this.echo(f.s, TURN[f.kind]?.colour ?? 0xc8b898, 0.24);
           }
+          // Rolled aside from at the last moment, it is slipped as surely as rolled through.
+          if (body && !f.dead && !hit.has(hero) && this.time.now < this.roll.safe && Math.hypot(hero.s.x - f.s.x, hero.s.y - f.s.y) < touch + CELL) this.slip(this.time.now, f);
           for (const b of [this.hero!, ...this.band])
-            if (!f.dead && !b.dead && !hit.has(b) && Math.hypot(b.s.x - f.s.x, b.s.y - f.s.y) < touch) (hit.add(b), this.hurt(f, b, move.damage));
+            if (!f.dead && !b.dead && !hit.has(b) && Math.hypot(b.s.x - f.s.x, b.s.y - f.s.y) < touch) {
+              if (!hit.size) this.bossSwing(f);
+              hit.add(b);
+              if (b === hero && parrying(this.time.now)) this.parried(f, this.time.now, true);
+              else this.hurt(f, b, move.damage);
+            }
         },
+        onComplete: () => void (!f.dead && !hit.size && !f.windup && this.bossSwing(f)),
       });
       return;
     }
@@ -5443,6 +5676,8 @@ export class AtlasScene extends Phaser.Scene {
     (this.arenaOf(f.kind)!.shifts ?? []).forEach((s, i) => {
       if (this.shifted.has(`${f.kind}:${i}`) || f.hp > f.max * s.at) return;
       this.shifted.add(`${f.kind}:${i}`);
+      // No reckoning till it has gone: held still for one, the captain could not step off.
+      f.reckonAt = Math.max(f.reckonAt ?? 0, this.time.now + SHIFT_WARN + 300);
       const cells = [...(s.fall ?? []), ...(s.rise ?? [])];
       const art = this.rubble;
       // A long rumble first, the ground cracking alight where it will go: a moment to step off, as a wind-up gives.
@@ -7155,12 +7390,29 @@ export class AtlasScene extends Phaser.Scene {
   private attack(time: number): void {
     const hero = this.hero!;
     if (hero.dead || this.gone || this.menu || this.board || this.talk || !canAct(this.stamina)) return;
-    if (time < hero.busy || time < hero.next) return void (this.queued = this.guarding ? "bash" : "swing");
+    if ((time < hero.busy && !this.inTail(time)) || time < hero.next) return void (this.queued = this.guarding ? "bash" : "swing");
     this.queued = false;
+    const back = this.goBack(time, HERO.hit * 1000);
+    if (back) return this.heroSwing(back, time);
     const foe = this.aim(this.gear.reach);
     const move = strikeFor(this.guarding, this.sprinting, (time - this.roll.until - ROLL.recover) / 1000, time < this.slipUntil || time < (foe?.riposte ?? 0));
     if (move) this.makeMove(move, foe, time);
     else this.heroSwing(foe, time);
+  }
+
+  /** The foe just slipped, if it is out of the blade's reach and not too far: the hero turned on it and dashing in, to be
+   *  there `lands` ms on. */
+  private goBack(time: number, lands: number): Foe | null {
+    const hero = this.hero!;
+    const f = this.slipped;
+    if (!f || f.dead || time >= this.slipUntil || !canReach(this.gear.reach, f.stats)) return null;
+    const far = Math.hypot(f.s.x - hero.s.x, f.s.y - hero.s.y);
+    if (far <= CELL || far > SLIP.back * CELL || !clearShot(hero.at, f.at, (c) => !isWalkable(c.col, c.row))) return null;
+    hero.s.setFlipX(f.s.x < hero.s.x);
+    this.lunge = { until: time + lands - 20, dx: 0, dy: 0, speed: 0, on: f };
+    this.dust(hero.at, 5, 0.8);
+    play(DASH, 0.5);
+    return f;
   }
 
   /** The monster within `r` tiles nearest ahead of the hero, in a clear line past arm's length; on a `lunge`, that far on
@@ -7249,7 +7501,7 @@ export class AtlasScene extends Phaser.Scene {
     if (this.queued === "swing" || this.queued === "swingStrong") return void (this.queued = "swingStrong");
     const opened = time < this.openUntil;
     const swings = (time - hero.next) / 1000 <= HERO.combo ? this.combo : 0;
-    const skill = opened || time >= this.counterUntil ? skillFor(swings, opened, this.spirit) : undefined;
+    const skill = opened || time >= this.counterUntil ? skillFor(swings, opened) : undefined;
     // A skill flows straight out of the swing before it, once that has landed.
     if (skill && (time >= hero.busy || this.inTail(time))) return (this.queued = false), this.perform(skill, time);
     if (swings === 3) this.flowUntil = time + CHARGE.flow * 1000;
@@ -7268,7 +7520,7 @@ export class AtlasScene extends Phaser.Scene {
     hero.way = [];
     hero.next = time + heavyWait(this.gear.swing) * 1000;
     hero.busy = time + (STRONG.frames.length / rate) * 1000;
-    const foe = this.aim(this.gear.reach);
+    const foe = this.goBack(time, lands * 1000) ?? this.aim(this.gear.reach);
     if (foe && Math.abs(foe.s.x - hero.s.x) > 4) hero.s.setFlipX(foe.s.x < hero.s.x);
     hero.s.play({ key: "hero_strong", frameRate: rate });
     hero.s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => !hero.dead && this.play(hero.s, hero.idle));
@@ -7301,47 +7553,44 @@ export class AtlasScene extends Phaser.Scene {
   }
 
   /** One of `SKILLS`, posed by `POSES`: committed and armoured till it lands, as L is. */
-  private perform(skill: Exclude<Skill, "lastEmber">, time: number): void {
+  private perform(skill: Exclude<Skill, "lastEmber" | Flourish>, time: number): void {
     const hero = this.hero!;
-    const { blow, cost, hit, rest, tiles, stagger } = SKILLS[skill];
+    const { blow, cost, chain, hit, rest, tiles, stagger } = SKILLS[skill];
     const { reach } = this.gear;
-    this.combo = this.counterUntil = this.openUntil = 0;
+    const turn = ++this.skills;
+    this.combo = chain;
+    this.counterUntil = this.openUntil = 0;
     this.spirit -= cost;
-    this.stamina = spend(this.stamina, heavyCost(swingCost(worn(), owned())));
+    // One of the combo is a swing like the rest, or a string leaves no breath to dash out of it.
+    const swing = swingCost(worn(), owned());
+    this.stamina = spend(this.stamina, cost ? heavyCost(swing) : swing);
     this.spentAt = time;
     this.armoured = time + hit * 1000;
     hero.way = [];
-    hero.busy = hero.next = this.skillUntil = time + (hit + rest) * 1000;
+    hero.busy = time + (hit + rest) * 1000;
+    // Its follow-through gives way to the next act, as a swing's does.
+    hero.next = time + spent(skill) * 1000;
+    this.tail = { from: hero.next, until: hero.busy };
+    if (cost) this.skillUntil = hero.busy;
     let [dx, dy] = this.keyDir();
     if (!dx && !dy) dx = hero.s.flipX ? -1 : 1;
-    const foe = skill === "emberwave" ? this.aim(SKILLS.emberwave.length) : (this.aim(reach) ?? this.aim(reach, { tiles, dx, dy }));
+    const back = skill === "emberwave" ? null : this.goBack(time, hit * 1000);
+    const foe = skill === "emberwave" ? this.aim(SKILLS.emberwave.length) : back ?? (this.aim(reach) ?? this.aim(reach, { tiles, dx, dy }));
     if (foe) [dx, dy] = [foe.s.x - hero.s.x, foe.s.y - hero.s.y];
     if (Math.abs(dx) > (foe ? 4 : 0)) hero.s.setFlipX(dx < 0);
     const flip = hero.s.flipX;
-    const at = (s: number, act: () => void): void => void this.time.delayedCall(s * 1000, () => !hero.dead && act());
-    hero.s.anims.stop();
+    const at = (s: number, act: () => void): void => void this.time.delayedCall(s * 1000, () => !hero.dead && this.skills === turn && act());
+    this.still(hero.s);
     for (const [s, sheet, frame, about] of POSES[skill]) at(s, () => {
         hero.s.setTexture(HERO_ART[sheet].key, frame).setFlipX(about ? !flip : flip);
         // In front of a foe it stands level with, or a boss hides the cut.
         for (const f of this.foes) if (!f.dead && Math.abs(f.s.y - hero.s.y) < 0.5 * CELL) hero.s.setDepth(Math.max(hero.s.depth, f.s.depth + 1));
       });
-    at(hit + rest, () => {
-      hero.s.setDepth(standing(hero.s.y));
-      // Another act has already taken over from the last pose.
-      if (hero.s.anims.isPlaying || this.charge) return;
-      this.play(hero.s, hero.idle);
-      this.flowUntil = this.time.now + CHARGE.flow * 1000;
-    });
-    // L held on through a skill runs into a quick charge.
-    at(hit + rest - RUN_ON, () => {
-      if (!this.strongDown || this.gone || hero.s.anims.isPlaying) return;
-      this.flowUntil = this.time.now + 1;
-      this.brace(this.time.now, true);
-    });
+    this.settle(at, hit + rest);
     this.echo(hero.s, 0x8fd0f0, 0.8);
     // On to the foe, stopping against it: the lunge once it has crouched, the skybreaker while it is in the air.
     const off = 0.12;
-    if (tiles)
+    if (tiles && !back)
       at(off, () => {
         this.lunge = { until: time + hit * 1000, dx, dy, speed: (tiles * CELL) / (hit - off) };
         this.dust(hero.at, 5, 0.8);
@@ -7386,13 +7635,164 @@ export class AtlasScene extends Phaser.Scene {
       });
   }
 
+  /** A skill's end, `end` s in by its own clock `at`: the hero at rest again, or, L still held, on into a quick charge. */
+  private settle(at: (s: number, act: () => void) => void, end: number): void {
+    const hero = this.hero!;
+    at(end, () => {
+      hero.s.setDepth(standing(hero.s.y));
+      // Another act has already taken over from the last pose.
+      if (hero.s.anims.isPlaying || this.charge) return;
+      this.play(hero.s, hero.idle);
+      this.flowUntil = this.time.now + CHARGE.flow * 1000;
+    });
+    at(end - RUN_ON, () => {
+      if (!this.strongDown || this.gone || hero.s.anims.isPlaying) return;
+      this.flowUntil = this.time.now + 1;
+      this.brace(this.time.now, true);
+    });
+  }
+
+  /** The tile beside `f` on `side` that the hero can be put down on, if there is one. */
+  private beside(f: Foe, side: number): Cell | null {
+    const c = { col: f.at.col + side, row: f.at.row };
+    return isWalkable(c.col, c.row) && !this.shut(c) && clearLine(this.hero!.at, c) && !this.foes.some((o) => !o.dead && sameCell(o.at, c)) ? c : null;
+  }
+
+  /** J, P and H: Last Ember's kin, cut to a second and played in the running fight. Nothing lands on the hero till the
+   *  blow does, and the next act cuts in right after. */
+  private flourish(skill: Flourish, time: number): void {
+    const hero = this.hero!;
+    const { s } = hero;
+    const { blow, cost, chain, hit, rest, stagger, length } = SKILLS[skill];
+    const turn = ++this.skills;
+    const foe = this.aim(length);
+    const home = { x: s.x, y: s.y };
+    const way = foe ? (foe.s.x < s.x ? -1 : 1) : s.flipX ? -1 : 1;
+    this.combo = chain;
+    this.counterUntil = this.openUntil = 0;
+    this.spirit -= cost;
+    this.stamina = spend(this.stamina, swingCost(worn(), owned()));
+    this.spentAt = time;
+    this.armoured = this.mercyUntil = time + (hit + 0.1) * 1000;
+    hero.way = [];
+    hero.busy = this.skillUntil = time + (hit + rest) * 1000;
+    hero.next = time + spent(skill) * 1000;
+    this.tail = { from: hero.next, until: hero.busy };
+    const at = (sec: number, act: () => void): void => void this.time.delayedCall(sec * 1000, () => !hero.dead && this.skills === turn && act());
+    const pose = (sheet: Blade, frame: number, flip = way < 0): void => void s.setTexture(HERO_ART[sheet].key, frame).setFlipX(flip);
+    const strike = (f: Foe): void => {
+      if (f.dead) return;
+      this.lastHit = f;
+      this.hurt(hero, f, Math.round(this.gear.attack * blow), false, skill !== "cinderStorm", stagger);
+    };
+    const chest = (f: Foe | null): number => (f?.lift ?? hero.lift) * 0.5;
+    /** Put down by the foe, on the `side` asked or the other; where it began if the foe is off mid-charge or hemmed in. */
+    const land = (side: number): void => {
+      const by = foe && Math.hypot((foe.at.col + 0.5) * CELL - foe.s.x, (foe.at.row + 0.75) * CELL - foe.s.y) < CELL ? this.beside(foe, side) ?? this.beside(foe, -side) : null;
+      if (by) (hero.at = by), s.setPosition((by.col + 0.5) * CELL, (by.row + 0.75) * CELL);
+      else s.setPosition(home.x, home.y);
+    };
+    this.still(s);
+    s.setAlpha(1).setAngle(0);
+    this.echo(s, EMBER, 0.85);
+    play(UNSHEATHE, 0.6);
+    // The room dims to the blade and the foe while it lasts.
+    if (skill !== "emberStep") {
+      const dark = this.add.rectangle(s.x, s.y, 80 * CELL, 80 * CELL, 0x05070c).setAlpha(0).setDepth(DEPTH.fx - 2);
+      this.tweens.add({ targets: dark, alpha: 0.5, duration: 120, hold: Math.max(0, hit * 1000 - 260), yoyo: true, onComplete: () => dark.destroy() });
+      s.setDepth(DEPTH.fx);
+      foe?.s.setDepth(DEPTH.fx - 1);
+      at(hit, () => {
+        if (foe && !foe.dead) foe.s.setDepth(standing(foe.s.y));
+        s.setDepth(Math.max(standing(s.y), foe ? standing(foe.s.y) + 1 : 0));
+      });
+    }
+    this.settle(at, hit + rest);
+
+    if (skill === "emberStep") {
+      pose("attack2", 0);
+      at(0.08, () => {
+        play(DASH, 0.7, 1.2);
+        if (foe) land(way);
+        else this.lunge = { until: this.time.now + 90, dx: way, dy: 0, speed: 2.4 * CELL / 0.09 };
+        const [dx, dy] = [s.x - home.x, s.y - home.y];
+        if (foe) slash(this, home.x + dx / 2, home.y + dy / 2 - hero.lift * 0.4, Math.atan2(dy, dx), Math.hypot(dx, dy) / 2 + 30, EMBER);
+        pose("attack2", 1, foe ? foe.s.x < s.x : way < 0);
+      });
+      at(hit, () => {
+        const flip = s.flipX;
+        pose("attack2", 2, flip);
+        play(SWING[2]!, 0.8, 1.15);
+        if (foe && !foe.dead) {
+          s.setDepth(Math.max(standing(s.y), foe.s.depth + 1));
+          slash(this, foe.s.x, foe.s.y - chest(foe), flip ? 0.6 : -0.6, 130, 0xfff0b0);
+          strike(foe);
+        }
+        at(hit + 0.1 - hit, () => pose("attack2", 3, flip));
+      });
+      return;
+    }
+
+    if (skill === "cinderStorm") {
+      pose("attack", 1);
+      const { cuts } = SKILLS.cinderStorm;
+      const rows = [0.1, -0.35, 0.3, -0.2, 0];
+      for (let i = 0; i < cuts; i++)
+        at(stormCut(i), () => {
+          const last = i === cuts - 1;
+          const side = i % 2 ? -way : way;
+          this.echo(s, EMBER, 0.85);
+          const mark = foe && !foe.dead ? foe.s : { x: home.x + way * CELL, y: home.y };
+          if (last) land(side);
+          else if (foe) s.setPosition(mark.x + side * 0.95 * CELL, mark.y + rows[i % rows.length]! * CELL);
+          pose(i % 2 ? "attack2" : "attack", 2, foe ? mark.x < s.x : side < 0);
+          slash(this, mark.x, mark.y - chest(foe), (i % 2 ? -1 : 1) * (0.25 + (i % 3) * 0.3), last ? 210 : 160, i % 2 ? 0xfff0b0 : EMBER);
+          this.sparks(mark.x, mark.y - chest(foe), side, 7, EMBER);
+          play(SWING[i % 3]!, 0.7, 1 + i * 0.06);
+          this.active.shake(last ? 220 : 70, last ? 0.01 : 0.005);
+          if (foe) strike(foe);
+          if (!last) return;
+          this.fireRing(1.5, 12);
+          this.push(1.08, 90);
+        });
+      at(hit + 0.12, () => pose("attack", 3, s.flipX));
+      return;
+    }
+
+    // The falling star: up off the ground, over to the foe, and down on all round it.
+    pose("attack2", 1);
+    at(0.12, () => {
+      pose("attack", 0);
+      play(DASH, 0.8, 0.8);
+      this.dust(hero.at, 8, 1.2);
+      this.vault((hit - 0.12) * 1000, 260);
+      this.push(1.16, (hit - 0.12) * 1000);
+      this.lunge = { until: time + hit * 1000 - 20, dx: way, dy: 0, speed: (1.6 * CELL) / (hit - 0.12), on: foe ?? undefined };
+    });
+    at(0.3, () => pose("attack", 1));
+    at(hit, () => {
+      pose("attack", 2);
+      this.lunge.until = 0;
+      const { wide } = SKILLS.fallingStar;
+      play(TROLL_SLAM, 0.9);
+      play(TROLL_LAND, 0.9, 1.1);
+      this.shock(s.x, s.y);
+      this.burst(hero, "cracks", EMBER);
+      this.fireRing(1.2, 10);
+      this.fireRing(wide, 16);
+      this.active.shake(360, 0.015);
+      for (const f of this.foes) if (!f.dead && Math.hypot(f.s.x - s.x, f.s.y - s.y) <= (wide + 0.3) * CELL) strike(f);
+    });
+    at(hit + 0.12, () => pose("attack", 3, s.flipX));
+  }
+
   /** L held: the blade kept overhead, gathering embers; `raise`d there first when it comes straight out of another act. */
   private brace(time: number, raise = false): void {
     const hero = this.hero!;
     if (this.charge || !canAct(this.stamina)) return;
     hero.way = [];
     hero.busy = Infinity;
-    hero.s.anims.stop();
+    this.still(hero.s);
     if (!raise) hero.s.setTexture(HERO_ART.attack.key, 1);
     const glow = this.add.image(hero.s.x, hero.s.y, "glow").setBlendMode(Phaser.BlendModes.ADD).setTint(EMBER).setScale(0.05).setDepth(DEPTH.fx);
     const c = (this.charge = { from: time, up: raise ? time + RAISE.at(-1)![0] * 1000 : time, level: 0, quick: time < this.flowUntil, glow });
@@ -7454,12 +7854,13 @@ export class AtlasScene extends Phaser.Scene {
     const { level } = this.charge!;
     this.unbrace();
     const reach = this.gear.reach + (level === 2 ? 1 : 0);
-    const foe = this.aim(reach);
     const lands = 120;
+    const back = this.goBack(time, lands);
+    const foe = back ?? this.aim(reach);
     if (foe && Math.abs(foe.s.x - hero.s.x) > 4) hero.s.setFlipX(foe.s.x < hero.s.x);
     const side = hero.s.flipX ? -1 : 1;
     const [dx, dy] = foe ? [foe.s.x - hero.s.x, foe.s.y - hero.s.y] : [side, 0];
-    if (level) this.lunge = { until: time + lands, dx, dy, speed: (0.8 * CELL * 1000) / lands };
+    if (level && !back) this.lunge = { until: time + lands, dx, dy, speed: (0.8 * CELL * 1000) / lands };
     this.armoured = time + lands;
     this.spentAt = time;
     hero.busy = hero.next = time + lands + 330;
@@ -7543,8 +7944,8 @@ export class AtlasScene extends Phaser.Scene {
       });
   }
 
-  /** U or I: a skill with a key of its own, kept if pressed mid-swing as L is. */
-  private cast(skill: "emberwave" | "lastEmber", time: number): void {
+  /** A skill with a key of its own, kept if pressed mid-swing as L is. */
+  private cast(skill: Special, time: number): void {
     const hero = this.hero!;
     if (!this.playing || hero.dead || this.gone || this.menu || this.board || this.talk || !canAct(this.stamina)) return void (this.queued = false);
     if (this.spirit < SKILLS[skill].cost) {
@@ -7555,7 +7956,8 @@ export class AtlasScene extends Phaser.Scene {
     if (time < hero.busy && !this.inTail(time)) return void (this.queued = skill);
     this.queued = false;
     if (skill === "lastEmber") this.lastEmber(time);
-    else this.perform(skill, time);
+    else if (skill === "emberwave") this.perform(skill, time);
+    else this.flourish(skill, time);
   }
 
   /** The last ember: the room goes dark and embers gather on the blade held overhead; the captain is through the foe from
@@ -7573,6 +7975,7 @@ export class AtlasScene extends Phaser.Scene {
     const at = (sec: number, act: () => void): void => void this.time.delayedCall(sec * 1000, act);
     const pose = (sheet: string, frame: number, flip = way < 0): void => void s.setTexture(sheet, frame).setFlipX(flip);
     this.spirit = 0;
+    this.skills++;
     this.stamina = spend(this.stamina, heavyCost(swingCost(worn(), owned())));
     this.combo = this.counterUntil = this.openUntil = this.mercyUntil = 0;
     this.cinema = this.gone = this.crossingFog = true;
@@ -7589,7 +7992,7 @@ export class AtlasScene extends Phaser.Scene {
     cam.zoomTo(zoom * 1.35, 700, "Sine.easeInOut", true);
     const dark = this.add.rectangle(home.x, home.y, 80 * CELL, 80 * CELL, 0x05070c).setAlpha(0).setDepth(DEPTH.fx - 2);
     this.tweens.add({ targets: dark, alpha: 0.72, duration: 350 });
-    s.anims.stop();
+    this.still(s);
     s.setAlpha(1).setAngle(0).setDepth(DEPTH.fx);
     foe?.s.setDepth(DEPTH.fx - 1);
     pose(HERO_ART.attack.key, 1);
