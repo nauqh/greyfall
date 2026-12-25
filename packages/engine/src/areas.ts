@@ -5751,6 +5751,10 @@ function landing(): AreaMap {
     { at: { col: 18, row: 24 }, text: "Tap Space: Dash" },
     { at: { col: 18, row: 21 }, text: "O: Parry, hold to guard" },
     { at: { col: 33, row: 12 }, text: "R: Heal" },
+    // The way down to the pool: the lunge to reach the first of the three there, the whirl for when they close in.
+    { at: { col: 44, row: 17 }, text: "K, then L: Lunge" },
+    { at: { col: 45, row: 22 }, text: "K, K, then L: Whirl" },
+    { at: { col: 57, row: 29 }, text: "C: See every combo" },
     { at: { col: 63, row: 28 }, text: "You drop your gold when you die. Return to where you fell to reclaim it." },
   ];
   const exits: AreaExit[] = [{ to: "ring", name: "Ring Gate", kind: "open", at: { col: 78, row: 28 } }];
