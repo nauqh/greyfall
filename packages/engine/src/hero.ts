@@ -70,6 +70,31 @@ export interface FoeStats {
   flees?: boolean;
 }
 
+/** A common foe's other blow, `blow` times its plain one after a wind-up of its own. */
+export interface SecondBlow {
+  windup: number;
+  blow: number;
+  /** Tiles off it springs from, landing beside its mark: used only from there, never beside it. */
+  lunge?: number;
+  /** No shield holds it: a parry, a dash or a step back does. */
+  breaks?: boolean;
+  /** Seconds after the first that it throws once more. */
+  again?: number;
+}
+export const SECOND: Partial<Record<string, SecondBlow>> = {
+  // Held back past the beat its plain swing teaches.
+  torch: { windup: 1.1, blow: 1.4 },
+  spear: { windup: 0.9, blow: 1.25, lunge: 3 },
+  skull: { windup: 0.95, blow: 1.2, breaks: true },
+  gnoll: { windup: 0.8, blow: 1, again: 0.55 },
+};
+
+/** Whether `kind`'s next blow, after a plain one, is its other: half the time, so never first nor twice running. The
+ *  Landing teaches the plain ones, so there it never is. */
+export function secondNext(kind: string, area: AreaId, rnd: () => number = Math.random): boolean {
+  return !!SECOND[kind] && area !== "landing" && rnd() < 0.5;
+}
+
 /** What a gold stone on the map is worth, picked up once. */
 export const GOLD_STONE = 25;
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { TAUGHT, knows, RECKONINGS, reckoningDue, reckoningRow, reckoningStep, BLOW, bodily, AREA_WEIGHT, weighed, BOSS_KITS, bossAim, vary, FOES, GIFTS, HERO, LENT, ITEMS, LOOT, lootDrop, NPCS, LEVEL_UP, NO_LEVELS, SOFT_CAP, savedLevels, heroLevel, swingWait, HEAVY, heavyBlow, heavyCost, heavyWait, STRIKES, strikeFor, SPIRIT, SKILLS, skillFor, CHARGE, chargeLevel, titleOf, type Levels, kit, levelXp, xpLevel, xpAt, killXp, onOffer, NOTHING_WORN, toggleWorn, wearIfFree, WEIGHT, STAMINA, swingCost, PARRY, parries, SLIP, slips, COUNTER, PACE, breaksWindup, block, canAct, recover, spend, clearLine, clearShot, comboStep, drink, findPath, canReach, foeIntent, routeToward, smoothPath, struck, throughGuard, useIsland } from "../src/index.ts";
+import { SECOND, secondNext, TAUGHT, knows, RECKONINGS, reckoningDue, reckoningRow, reckoningStep, BLOW, bodily, AREA_WEIGHT, weighed, BOSS_KITS, bossAim, vary, FOES, GIFTS, HERO, LENT, ITEMS, LOOT, lootDrop, NPCS, LEVEL_UP, NO_LEVELS, SOFT_CAP, savedLevels, heroLevel, swingWait, HEAVY, heavyBlow, heavyCost, heavyWait, STRIKES, strikeFor, SPIRIT, SKILLS, skillFor, CHARGE, chargeLevel, titleOf, type Levels, kit, levelXp, xpLevel, xpAt, killXp, onOffer, NOTHING_WORN, toggleWorn, wearIfFree, WEIGHT, STAMINA, swingCost, PARRY, parries, SLIP, slips, COUNTER, PACE, breaksWindup, block, canAct, recover, spend, clearLine, clearShot, comboStep, drink, findPath, canReach, foeIntent, routeToward, smoothPath, struck, throughGuard, useIsland } from "../src/index.ts";
 
 const goblin = FOES.torch!;
 const home = { col: 10, row: 10 };
@@ -486,6 +486,17 @@ describe("L's skills", () => {
       expect(BOSS_KITS[boss], boss).toBeDefined();
       expect(Object.keys(TAUGHT).filter((k) => knows(k as keyof typeof TAUGHT, new Set([boss])))).toEqual([skill]);
     }
+  });
+
+  it("gives a common foe's other blow longer to be read, and never on the Landing", () => {
+    for (const [kind, s] of Object.entries(SECOND)) {
+      const f = FOES[kind]!;
+      expect(s!.windup, kind).toBeGreaterThanOrEqual(f.windup);
+      expect(s!.windup + (s!.again ?? 0), kind).toBeLessThan(f.every);
+      if (s!.lunge) expect(s!.lunge, kind).toBeLessThanOrEqual(f.aggro);
+      expect([secondNext(kind, "burg", () => 0), secondNext(kind, "burg", () => 0.5), secondNext(kind, "landing", () => 0)], kind).toEqual([true, false, false]);
+    }
+    expect(secondNext("bat", "burg", () => 0)).toBe(false);
   });
 
   it("charges by the hold, faster on the back of a finisher or another charge", () => {

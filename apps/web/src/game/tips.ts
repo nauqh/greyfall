@@ -11,6 +11,7 @@ export const TIPS: { keys?: string[]; text: string }[] = [
   { keys: ["L"], text: "A strong attack. Slow, and dear in stamina, but a blow taken does not stop it. Some hides turn anything less." },
   { keys: ["C"], text: "Every cut the blade knows, and what each one runs on into. The blue ring round your likeness pays for the rarer ones." },
   { keys: ["O"], text: "Press as a blow lands to parry, hold to guard. A boss flashes just before it strikes. Where the ground is lit instead, no shield will hold it: get off." },
+  { text: "A red glint means the shield will not hold. Parry it, or get clear." },
   { text: "Hurt a great foe enough and it brings down a blow no shield or dash will answer. Press the row of keys in order. One wrong, and the row begins again." },
   { text: "A blow taken whole cuts your swing short. For a breath after, nothing else lands. Get clear." },
   { keys: ["Space"], text: "Tap to dash through a blow, or step back from it standing still. Keep it held to run on." },

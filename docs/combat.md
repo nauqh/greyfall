@@ -333,6 +333,25 @@ combo, so K and L go on from it, and nothing lands on the captain till it has.
   LB and M is Y. LB used to guard as LT does, and Y opened only the dev quest
   log.
 
+## A common foe's other blow
+
+Dec 25, 2026. Each common foe had one blow, so one lesson answered it for the
+whole game. Four now have a second (`SECOND`), and it is read, not remembered:
+
+| Foe | Other blow | Wind-up | Blow | Answer |
+| --- | --- | --- | --- | --- |
+| Torch Goblin | Held back past the beat of its plain swing | 1.1 s, plain 0.6 | 1.4x | Wait for the glint |
+| Spear Goblin | Springs from up to 3 tiles off | 0.9 s, plain 0.75 | 1.25x | Step aside as it springs |
+| Skull | No shield holds it: a red glint, the guard broken 0.9 s | 0.95 s, plain 0.55 | 1.2x | Parry, dash or step back |
+| Gnoll | A second bone 0.55 s after the first | 0.8 s | 1x each | Keep moving after the dash |
+
+- After each plain blow the next is the other half the time (`secondNext`): never
+  its first, never twice running. A spear keeps its spring till its mark stands off.
+- The Landing's goblins keep the plain one, as that is where the keys are taught.
+- Mercy (`HERO.mercy`) still holds, so a gnoll's second bone cannot hurt whom the
+  first just hit. It is for whoever dodged the first and stood still.
+- `pnpm paper` does not count these blows.
+
 ## A boss's reckoning
 
 Dec 24, 2026. One blow of each boss's that no shield or dodge answers, after

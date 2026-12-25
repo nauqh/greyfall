@@ -78,6 +78,9 @@ import {
   PACE,
   breaksWindup,
   mayEngage,
+  SECOND,
+  secondNext,
+  type SecondBlow,
   STAMINA,
   BLOW, FLURRY, flurryFor, POISE, poiseBack,
   bodily,
@@ -708,6 +711,8 @@ const BIG_TREE: Sheet[] = [
   { file: "Terrain/Resources/Wood/Trees/Tree2.png", frame: 192, frameH: 256, anchor: 0.87, scale: 0.85 },
 ];
 
+/** Ms a common foe's spring takes, the last of its wind-up. */
+const SPRING = 280;
 /** What a thrower or a shooter lets fly: a spinning bone, a hex bolt; a companion archer's arrow. */
 const MISSILE: Record<string, { key: string; file: string; frame?: number }> = {
   gnoll: { key: "missile_gnoll", file: `${EP}Gnoll/Gnoll_Bone.png`, frame: 64 },
@@ -965,7 +970,9 @@ interface Foe extends Body {
   contract?: string;
   stats: FoeStats;
   /** A blow drawn back: when it lands, and on whom; a boss's, which blow and the cells it falls on. */
-  windup: { at: number; mark: Body; move?: string; aim?: Cell[]; facing?: number; dazed?: boolean; body?: boolean; parry?: number } | null;
+  windup: { at: number; mark: Body; move?: string; aim?: Cell[]; facing?: number; dazed?: boolean; body?: boolean; parry?: number; ms?: number; second?: SecondBlow } | null;
+  /** Its next blow is its other one, `SECOND`. */
+  second?: boolean;
   /** A boss's last blow, so it does not repeat one at range. */
   last?: string;
   recent?: string[];
@@ -3151,7 +3158,7 @@ export class AtlasScene extends Phaser.Scene {
   }
 
   /** A blow landing: the target's flash and the number off it; a guarding hero takes little from the front. */
-  private hurt(from: Body, to: Body, attack: number, open = false, heavy = false, pressure: number = heavy ? HEAVY.stagger : 1): void {
+  private hurt(from: Body, to: Body, attack: number, open = false, heavy = false, pressure: number = heavy ? HEAVY.stagger : 1, breaks = false): void {
     const now = this.time.now;
     if (this.crossingFog && (to === this.hero || this.band.includes(to as Companion))) return;
     // Mid-roll nothing lands, as in Dark Souls.
@@ -3160,7 +3167,7 @@ export class AtlasScene extends Phaser.Scene {
     if (to === this.hero && (this.devGod || this.staged)) return;
     let blocked = !open && to === this.hero && this.guarding && this.facing(to, from);
     if (blocked) {
-      const b = block(this.stamina, attack, this.gear.block);
+      const b = breaks ? { stamina: 0, broken: true } : block(this.stamina, attack, this.gear.block);
       this.stamina = b.stamina;
       this.spentAt = now;
       if (b.broken) {
@@ -4617,9 +4624,15 @@ export class AtlasScene extends Phaser.Scene {
       if (intent === "attack" && sighted && turn) {
         f.way = [];
         if (Math.abs(mark.s.x - f.s.x) > 4) f.s.setFlipX(mark.s.x < f.s.x);
-        if (time >= f.next) this.windUp(f, mark, time);
+        if (time >= f.next) this.windUp(f, mark, time, f.second && !SECOND[f.kind]!.lunge ? SECOND[f.kind] : undefined);
         else this.play(f.s, f.idle);
         return;
+      }
+      const spring = f.second ? SECOND[f.kind]?.lunge : undefined;
+      if (spring && intent === "chase" && turn && time >= f.next && tileDistance(f.at, mark.at) <= spring && this.footing(f, mark)) {
+        f.way = [];
+        if (Math.abs(mark.s.x - f.s.x) > 4) f.s.setFlipX(mark.s.x < f.s.x);
+        return this.windUp(f, mark, time, SECOND[f.kind]);
       }
       if (f.stats.flies) {
         // On the wing it goes straight over anything: at its mark, or home.
@@ -4653,9 +4666,13 @@ export class AtlasScene extends Phaser.Scene {
   /** A monster draws back: its attack at the sheet's own pace, started late enough that its strike frame has played
    *  out as the wind-up ends and the blow lands, so the swing is seen before it hurts. A sheet too long for its
    *  wind-up plays faster to fit. A parry's window closes as the blow lands, a glint opening it. */
-  private windUp(f: Foe, mark: Body, time: number): void {
-    const ms = f.stats.windup * 1000;
-    const windup = (f.windup = { at: time + ms, mark, parry: 0 });
+  private windUp(f: Foe, mark: Body, time: number, second?: SecondBlow): void {
+    const ms = (second?.windup ?? f.stats.windup) * 1000;
+    const windup: NonNullable<Foe["windup"]> = (f.windup = { at: time + ms, mark, parry: 0, ms, second });
+    // A spring not yet used is kept till its mark stands off.
+    f.second = second ? false : f.second || (!!this.local && secondNext(f.kind, savedCell(this.local, f.home).area));
+    if (second?.breaks) this.glint(f, ms * 0.7, 0xff2a1a, 3);
+    if (second?.lunge) this.time.delayedCall(ms - SPRING, () => !f.dead && f.windup === windup && this.spring(f, mark));
     f.next = time + f.stats.every * 1000;
     f.busy = time + ms;
     const key = `${f.attack}_once`;
@@ -4666,7 +4683,7 @@ export class AtlasScene extends Phaser.Scene {
     const frameRate = contact > ms ? (sheet.frameRate * contact) / ms : sheet.frameRate;
     const lead = Math.max(0, ms - contact);
     windup.parry = strike === undefined || MISSILE[f.kind] ? 0 : Math.min(ms - lead, (f.stats.parry ?? PARRY.window) * 1000);
-    if (windup.parry > 0) this.time.delayedCall(ms - windup.parry, () => !f.dead && f.windup === windup && this.glint(f, windup.parry));
+    if (windup.parry > 0) this.time.delayedCall(ms - windup.parry, () => !f.dead && f.windup === windup && this.glint(f, windup.parry!));
     const swing = (): void => {
       f.s.play({ key, frameRate });
       f.s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => !f.dead && this.play(f.s, f.idle));
@@ -4676,10 +4693,28 @@ export class AtlasScene extends Phaser.Scene {
     this.time.delayedCall(lead, () => !f.dead && f.windup === windup && swing());
   }
 
+  /** The free cell beside `mark` that `f` can spring to in a straight line, if there is one. */
+  private footing(f: Foe, mark: Body): Cell | undefined {
+    if (!clearLine(f.at, mark.at)) return undefined;
+    const free = (c: Cell): boolean => isWalkable(c.col, c.row) && !this.shut(c) && !this.foes.some((o) => o !== f && !o.dead && tileDistance(o.at, c) === 0);
+    const to = bossAim({ shape: "line", windup: 0, damage: 0, tiles: tileDistance(f.at, mark.at) - 1 }, f.at, mark.at, free).at(-1);
+    return to && tileDistance(to, mark.at) === 1 ? to : undefined;
+  }
+
+  /** `f` springs beside where its mark stands now: a step aside after that, and its blow falls short. */
+  private spring(f: Foe, mark: Body): void {
+    const to = this.footing(f, mark);
+    if (!to || tileDistance(f.at, mark.at) > SECOND[f.kind]!.lunge!) return;
+    this.echo(f.s, 0xc8b898, 0.5);
+    this.dust(f.at, 6, 1);
+    f.at = to;
+    this.tweens.add({ targets: f.s, x: (to.col + 0.5) * CELL, y: (to.row + 0.75) * CELL, duration: SPRING * 0.8, ease: "Quad.easeIn", onUpdate: () => f.s.setDepth(standing(f.s.y)) });
+  }
+
   /** The wind-up's end: a missile flies, or a blade lands if the mark is still in reach; a roll or a step away is a miss. */
   private land(f: Foe, time: number): void {
     const windup = f.windup!;
-    const { mark, move, aim, dazed, body } = windup;
+    const { mark, move, aim, dazed, body, second } = windup;
     f.windup = null;
     if (move) {
       const attack = BOSS_KITS[f.kind]!.moves[move]!;
@@ -4690,10 +4725,24 @@ export class AtlasScene extends Phaser.Scene {
     f.busy = time + PACE.recover * 1000;
     if (mark.dead) return;
     const missile = MISSILE[f.kind];
-    if (missile) return void this.loose(f, mark, f.stats.attack, missile);
+    const blow = Math.round(f.stats.attack * (second?.blow ?? 1));
+    if (missile) {
+      this.loose(f, mark, blow, missile);
+      if (!second?.again) return;
+      const busy = (f.busy = time + (second.again + PACE.recover) * 1000);
+      // A blow that staggers it in between has moved `busy`, and it throws no more.
+      this.time.delayedCall(second.again * 1000, () => {
+        if (f.dead || f.busy !== busy || mark.dead || this.gone || !clearShot(f.at, mark.at, this.blocks)) return;
+        if (Math.abs(mark.s.x - f.s.x) > 4) f.s.setFlipX(mark.s.x < f.s.x);
+        f.s.play(`${f.attack}_once`);
+        f.s.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => !f.dead && this.play(f.s, f.idle));
+        this.loose(f, mark, blow, missile);
+      });
+      return;
+    }
     if (!this.inReach(f, mark)) return;
     if (this.caught(f, windup)) return this.parried(f, time);
-    this.hurt(f, mark, f.stats.attack);
+    this.hurt(f, mark, blow, false, false, 1, second?.breaks);
   }
 
   /** Whether `f`, beside its mark, can land a blade on it. */
@@ -4729,11 +4778,11 @@ export class AtlasScene extends Phaser.Scene {
   }
 
   /** A glint off a monster's blade as the parry's window opens, a boss's `BLOW.tell` ahead, after Sekiro's: press O now. */
-  private glint(f: Foe, ms: number): void {
+  private glint(f: Foe, ms: number, colour = 0xfff0b0, size = 1): void {
     const x = f.s.x + (f.s.flipX ? -1 : 1) * 0.3 * CELL;
-    const big = this.isBoss(f) ? 4 : 1;
-    const star = this.add.star(x, f.s.y - f.lift * 0.6, 4, 4, 18, 0xfff0b0).setDepth(DEPTH.fx).setScale(0.4 * big);
-    this.tweens.add({ targets: star, scale: 1.3 * big, angle: 45, alpha: 0, duration: ms, ease: "Quad.easeOut", onComplete: () => star.destroy() });
+    const big = this.isBoss(f) ? 4 : size;
+    const star = this.add.star(x, f.s.y - f.lift * 0.6, 4, 4, 18, colour).setDepth(DEPTH.fx).setScale(0.4 * big);
+    this.tweens.add({ targets: star, scale: 1.3 * big, angle: 45, alpha: 0, duration: ms, ease: size > 1 ? "Quad.easeIn" : "Quad.easeOut", onComplete: () => star.destroy() });
     play(CLICK, 0.35);
   }
 
@@ -5902,7 +5951,8 @@ export class AtlasScene extends Phaser.Scene {
    *  breaks either. Whether it holds its blow through the hit. */
   private flinch(f: Foe, time: number, ms: number, heavy = false): boolean {
     if (!f.windup) return false;
-    if ((f.stats.poise && !heavy) || !breaksWindup(f.stats.windup - (f.windup.at - time) / 1000, f.stats.windup, heavy)) return true;
+    const windup = f.windup.ms ? f.windup.ms / 1000 : f.stats.windup;
+    if ((f.stats.poise && !heavy) || !breaksWindup(windup - (f.windup.at - time) / 1000, windup, heavy)) return true;
     f.windup = null;
     f.busy = Math.max(f.busy, time + ms);
     f.next = Math.min(f.next, time + PACE.retry * 1000);
