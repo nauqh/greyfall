@@ -1265,7 +1265,7 @@ const XP = "greyfall.xp";
 /** Trade goods carried, by count. */
 const HELD = "greyfall.loot";
 const held = (): Partial<Record<LootName, number>> => stored(HELD, {});
-type Lost = { area: AreaId; col: number; row: number; gold: number };
+type Lost = { area: AreaId; col: number; row: number; gold: number; xp?: number };
 function stored<T>(key: string, empty: T): T {
   try {
     return (JSON.parse(journeyStorage().getItem(key) ?? "null") as T | null) ?? empty;
@@ -1323,6 +1323,8 @@ interface Pile {
   s: Phaser.GameObjects.Image;
   stone?: string;
   lost?: boolean;
+  /** The XP left with it, at a death. */
+  xp?: number;
   /** A stone's glow in the dark of the Underneath. */
   shine?: Phaser.GameObjects.Image;
 }
@@ -1887,7 +1889,7 @@ export class AtlasScene extends Phaser.Scene {
       k?.on("keyup-SPACE", () => (this.spaceDown = false));
       // The gold left at the last death waits where it fell, glowing, until it is picked up or the captain dies again.
       const lost = stored<Lost | null>(LOST, null);
-      if (lost && this.onMap(lost.area)) this.dropGold(mapCell(lost.area, lost), lost.gold, { lost: true });
+      if (lost && this.onMap(lost.area)) this.dropGold(mapCell(lost.area, lost), lost.gold, { lost: true, xp: lost.xp });
       for (const t of stored<Thrown[]>(THROWN, [])) if (this.onMap(t.area)) this.piles.push({ at: mapCell(t.area, t), gold: 0, item: t.item, s: this.drawStaff(mapCell(t.area, t)) });
       for (const f of FINDS) if (this.onMap(f.area) && !remembered(BOUGHT).has(f.item)) this.layFind(mapCell(f.area, f.at), f.item);
       for (const { boss } of local.arenas ?? []) {
@@ -3351,9 +3353,13 @@ export class AtlasScene extends Phaser.Scene {
     this.flag("died");
     runDeath((by as Foe | undefined)?.kind ?? "unknown");
     this.gone = true;
-    // All the gold carried stays where the captain fell; whatever was left at the last death is gone.
-    store(LOST, this.gold > 0 ? { ...savedCell(this.local!, hero.at), gold: this.gold } : null);
+    // All the gold carried and the XP into the next level stay where the captain fell, never a level reached; whatever
+    // was left at the last death is gone.
+    const { into } = xpLevel(xp());
+    store(LOST, this.gold > 0 || into > 0 ? { ...savedCell(this.local!, hero.at), gold: this.gold, xp: into } : null);
     this.setGold(0);
+    store(XP, xp() - into);
+    this.emitSack();
     hero.way = [];
     this.tweens.add({ targets: b.s, alpha: 0.25, duration: 600 });
     // Felled by the boss guarding a way out, as at the Landing's end: the captain wakes past it, at the far side's first fire.
@@ -3419,7 +3425,7 @@ export class AtlasScene extends Phaser.Scene {
   }
 
   /** Gold on the ground at a cell: a nugget that pops out, or the glowing heap left at a death. */
-  private dropGold(at: Cell, gold: number, more: { lost?: boolean } = {}): void {
+  private dropGold(at: Cell, gold: number, more: { lost?: boolean; xp?: number } = {}): void {
     const x = (at.col + 0.5) * CELL;
     const y = (at.row + 0.75) * CELL;
     const s = this.add.image(x, y, "gold").setOrigin(0.5, 0.62).setScale(more.lost ? 0.8 : 0.5).setDepth(standing(y) - 1);
@@ -3571,7 +3577,8 @@ export class AtlasScene extends Phaser.Scene {
       if (p.lost) store(LOST, null);
       p.shine?.destroy();
       this.tweens.add({ targets: p.s, y: p.s.y - 24, alpha: 0, duration: 300, ease: "Sine.easeOut", onComplete: () => p.s.destroy() });
-      this.float(p.s.x, p.s.y - 50, `+${p.gold} gold`, "#ffd65a");
+      if (p.gold) this.float(p.s.x, p.s.y - 50, `+${p.gold} gold`, "#ffd65a");
+      if (p.xp) (this.float(p.s.x, p.s.y - 78, `+${p.xp} XP`, "#f4cf6b"), this.addXp(p.xp));
     }
   }
 
@@ -4231,9 +4238,12 @@ export class AtlasScene extends Phaser.Scene {
   /** XP for a foe felled, its level told once it rises. */
   private gainXp(kind: string): void {
     const stats = statsOf(kind);
-    if (!stats) return;
+    if (stats) this.addXp(killXp(stats));
+  }
+
+  private addXp(n: number): void {
     const was = xpLevel(xp()).level;
-    store(XP, xp() + killXp(stats));
+    store(XP, xp() + n);
     const now = xpLevel(xp()).level;
     const hero = this.hero;
     if (now > was && hero) this.float(hero.s.x, hero.s.y - hero.lift - 80, `Level ${now}: rest to spend it`, "#f4cf6b", 2600);

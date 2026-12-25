@@ -278,6 +278,8 @@ describe("levelling at a bonfire", () => {
     expect(xpLevel(0)).toEqual({ level: 1, into: 0, need: 150 });
     expect(xpLevel(149).level).toBe(1);
     expect(xpLevel(150)).toEqual({ level: 2, into: 0, need: levelXp(2) });
+    // What a death leaves behind: the way into the next level, never one reached.
+    for (const xp of [0, 149, 150, 400, 5000]) expect(xpLevel(xp - xpLevel(xp).into)).toMatchObject({ level: xpLevel(xp).level, into: 0 });
     for (const level of [1, 2, 5, 12]) expect(xpLevel(xpAt(level))).toEqual({ level, into: 0, need: levelXp(level) });
     expect(killXp(FOES.torch!)).toBe(FOES.torch!.gold * 2);
   });

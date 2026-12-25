@@ -379,7 +379,7 @@ function Screens({ s, api, onScreen }: { s: DevState; api: RefObject<AtlasApi | 
       <Section title="Game">
         <div className="devScreens">
           {button("Settings", () => onScreen("settings"))}
-          {button("Death", () => api.current?.devKill(), "gold dropped here")}
+          {button("Death", () => api.current?.devKill(), "gold and XP dropped here")}
           {button("Creation", () => onScreen("create"), "new game")}
           {button("Prologue", () => onScreen("prologue"), "on the game's route")}
         </div>

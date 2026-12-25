@@ -179,8 +179,9 @@ come ashore alone.
   up holds points to raise until you accept, and Leave stands you up.
 - **Death.** You wake at the last bonfire you rested at. The exception is a
   boss who guards a way out, the Cinder Troll in the Ring: fall to him and you wake
-  past him. Your carried gold stays where you fell, marked on the map. Reach
-  it again and it is yours; die on the way and it is gone.
+  past him. Your carried gold and the XP you have toward the next level stay
+  where you fell. Reach them again and they are yours; die on the way and they
+  are gone. A level reached is never lost.
 - **Shortcuts.** Gates and lifts that open from one side only, such as the
   Moor Gate and the Watch Lift, or the Coffin Stair from the Graves' crest
   down toward Lanternport's fire. Opening one is permanent and turns the area
@@ -344,7 +345,7 @@ Emberwood and the Ember Bull.
 - **Scene** (`apps/web`): input, camera, animations, hit effects, the HUD
   (hearts, stamina, embers, band portraits), boss warning circles.
 - **Save:** browser storage first. One save holds opened shortcuts, keys,
-  the dropped gold's spot, and the band.
+  the spot where gold and XP were dropped, and the band.
 
 ### Open questions
 

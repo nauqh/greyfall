@@ -6,7 +6,7 @@ export const LOADING_ART = ["/images/menu.webp"];
 export const TIPS: { keys?: string[]; text: string }[] = [
   { keys: ["R"], text: "Burn an ember to mend. It takes a breath, and a blow taken first puts it out. Rest at a fire and every ember is lit again." },
   { text: "Rest at a fire, and all you felled on the way is back on its feet. Lanternport kept its fire through the Cold Year." },
-  { text: "Gold you carry stays where you fall. Fall again before you reach it, and it is gone." },
+  { text: "Your gold, and what you have earned toward the next level, stay where you fall. Fall again before you reach them, and they are gone." },
   { text: "Every level brings a point, spent at a fire." },
   { keys: ["L"], text: "A strong attack. Slow, and dear in stamina, but a blow taken does not stop it. Some hides turn anything less." },
   { keys: ["C"], text: "Every cut the blade knows, and what each one runs on into. The blue ring round your likeness pays for the rarer ones." },
