@@ -102,8 +102,7 @@ Heights are 1 (lowland) to 5.
 - **Stands there:** the bamboo thicket (`grove()`), the stream off the
   rock's west face with its footbridge, bamboo-folk keeping it (foes), bees (foes),
   the West Shoulder around (36, 26).
-- **Hooks:** note by the bones: "They weren't eaten. The cubs just sit with
-  them."
+- **Hooks:** note by the bones: "Not eaten. Only sat with."
 - **Connects:** north road from Crag Gate; dead end.
 
 ### Tinker Town
@@ -139,8 +138,7 @@ Heights are 1 (lowland) to 5.
   sheep in one and pigs in the other, the farmers' huts below it, gnome
   farmers; scrub down the spur; the watchtower at (70, 83) over the sea, its
   keeper's hut.
-- **Hooks:** note at the Sea Watch: "Ships? Not in three winters. Watch the
-  bridge instead." A farmer NPC slot.
+- **Hooks:** note at the Sea Watch: "No ships. Watch the bridge." A farmer NPC slot.
 - **Connects:** road south from town; dead end.
 
 ### The Works (step 2)
@@ -193,8 +191,7 @@ Heights are 1 (lowland) to 5.
 - **Stands there:** fenced yard, woodpiles, tools, a half-built lift cage,
   one gnome.
 - **Hooks:** NPC slot for the master tinker who built the lift (a gift on
-  talk, or after Old Bamboo falls). Note: "Wheel first, cage second, gnome
-  last. Never the other way."
+  talk, or after Old Bamboo falls). Note: "Wheel, then cage, then gnome. Never otherwise."
 - **Connects:** the gantry from the Wheel Step only; dead end.
 
 ### The Bridgehead (step 5)

@@ -182,8 +182,7 @@ bend.
   works again: six fell the camp's edges, carriers bring the logs to the
   stack, haulers take them down the gate road, menders hammer at the broken
   fence; a lancer stands the gate.
-- **Note:** "Ran for the gate. They barred it with us still outside. Can't
-  blame them."
+- **Note:** "Ran for the gate. Barred. No blame."
 
 ### Old Pines (0-27, 44-71), the cool edge
 

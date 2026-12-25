@@ -485,7 +485,10 @@ Taken from Dark Souls (1) and Skyrim.
     prologue speak in whole sentences, each carrying one concrete picture (a
     leg set wrong, a gaff left in the cave), with dry humour under the
     weight. Lanternport tells the prologue as a town that still expects ships.
-    Notes on the ground stay terse. The old speech of the faithful is under
+    Notes on the ground are a Dark Souls message: two or three clipped lines,
+    under a dozen words where they can be, a warning or a hint left half said
+    ("Boar ahead. Let it meet the stone."), and rule 6 does not bind them.
+    Two kinds stay plain: the Landing's lessons and a hunt's trail. The old speech of the faithful is under
     Voices.
 12. **No outside words in player text.** No "feudal", "tutorial", "boss",
     "quest", "NPC", "zombie", "undead", "hollow" (as a state), "magic".
