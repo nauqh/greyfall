@@ -103,7 +103,7 @@ export function Creation({ gifts: giftsNow, onBegin, onDone, onLeave }: { gifts:
     choose();
   };
 
-  // The play keys: W S walk the list, E selects and goes on, Q backs, off the first step to the title. The game behind
+  // The play keys: W S walk the list, E selects and goes on, Q or Esc backs, off the first step to the title. The game behind
   // hears none of it (its Space capture would eat a space typed in the name). In the name field the letters are the
   // field's own, so Esc backs there.
   const keys = (e: React.KeyboardEvent): void => {
@@ -125,7 +125,7 @@ export function Creation({ gifts: giftsNow, onBegin, onDone, onLeave }: { gifts:
       const items = [...e.currentTarget.querySelectorAll<HTMLButtonElement>(".crList .crOption")];
       const i = items.indexOf(document.activeElement as HTMLButtonElement);
       items[(i + (k === "w" ? -1 : 1) + items.length) % items.length]?.focus();
-    } else if (k === "q") go(step - 1);
+    } else if (k === "q" || k === "Escape") go(step - 1);
     else if (k === "e" || k === "Enter") pick();
   };
 
@@ -198,9 +198,14 @@ export function Creation({ gifts: giftsNow, onBegin, onDone, onLeave }: { gifts:
           {step === 1 && <span>Type a name</span>}
           <KeyHints
             className="crKeys"
-            keys={step === 0 ? "W/S move   E select   Q back" : "Enter come ashore   Esc back"}
-            onKey={{ E: pick, Enter: next, Q: () => go(-1), Esc: () => go(0) }}
+            keys={step === 0 ? "W/S move   E select   Q back" : "Enter come ashore"}
+            onKey={{ E: pick, Enter: next, Q: () => go(-1) }}
           />
+          {step === 1 && (
+            <button type="button" className="keyHint" onClick={() => go(0)}>
+              Back
+            </button>
+          )}
         </div>
       </div>
 

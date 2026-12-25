@@ -27,9 +27,9 @@ const STEP: Record<string, number> = { w: -1, arrowup: -1, s: 1, arrowdown: 1 };
 /**
  * Dev mode's quest log, over the whole screen: every quest as a node in the column of what opens it, lines to the quests it
  * opens, and the picked one's whole entry under the graph, each paragraph and task with the facts that tell it ticked or
- * crossed. Q opens and shuts it, as the log does off the dev route.
+ * crossed. Q opens and shuts it, but where Q backs out of something `busy`.
  */
-export function QuestMap({ area, tracked, onOpen }: { area: AreaId; tracked: string | null; onOpen: (open: boolean) => void }) {
+export function QuestMap({ area, tracked, busy, onOpen }: { area: AreaId; tracked: string | null; busy: boolean; onOpen: (open: boolean) => void }) {
   const [open, setOpen] = useState(false);
   const [pick, setPick] = useState(0);
   const report = useRef(onOpen);
@@ -42,7 +42,7 @@ export function QuestMap({ area, tracked, onOpen }: { area: AreaId; tracked: str
     const key = (e: KeyboardEvent): void => {
       if (typing(e.target) || e.ctrlKey || e.altKey || e.metaKey) return;
       const k = e.key.toLowerCase();
-      if (k === "q" && !e.repeat) setOpen((o) => !o);
+      if (k === "q" && !e.repeat && (open || !busy)) setOpen(!open);
       else if (k === "escape") setOpen(false);
       else if (open && STEP[k] !== undefined) {
         e.preventDefault();
@@ -51,7 +51,7 @@ export function QuestMap({ area, tracked, onOpen }: { area: AreaId; tracked: str
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [open]);
+  }, [open, busy]);
 
   const nodes = useRef(new Map<string, HTMLElement>());
   const note = useRef<HTMLDivElement>(null);
@@ -200,7 +200,7 @@ export function QuestMap({ area, tracked, onOpen }: { area: AreaId; tracked: str
         </div>
       </div>
 
-      <KeyHints className="qmKeys" keys="W/S pick   Q close" />
+      <KeyHints className="qmKeys" keys="W/S pick   Q back" />
     </div>
   );
 }

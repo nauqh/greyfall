@@ -54,8 +54,8 @@ export const CONTROLS: Mode[] = [
         title: "Menus",
         binds: [
           { action: "Pick an option", keys: ["W", "S", "Up", "Down"] },
-          { action: "Choose", keys: ["E", "Enter"] },
-          { action: "Back or close", keys: ["Esc"] },
+          { action: "Select", keys: ["E", "Enter"] },
+          { action: "Back or close", keys: ["Q"] },
         ],
       },
       {
@@ -63,7 +63,7 @@ export const CONTROLS: Mode[] = [
         binds: [
           { action: "Pick a bonfire", keys: ["W", "S", "Up", "Down"] },
           { action: "Change tier", keys: ["A", "D", "Left", "Right"] },
-          { action: "Close the map", keys: ["Esc"] },
+          { action: "Close the map", keys: ["Q"] },
           { action: "Pan", keys: ["Mouse Left"] },
           { action: "Zoom", keys: ["Wheel"] },
         ],

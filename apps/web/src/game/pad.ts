@@ -16,7 +16,7 @@ const BUTTONS: Record<number, readonly [Key | null, Key | null]> = {
   0: [E, E],
   1: [SPACE, ESC],
   2: [["r", "KeyR", 82], null],
-  3: [["m", "KeyM", 77], ["q", "KeyQ", 81]],
+  3: [["m", "KeyM", 77], null],
   4: [["j", "KeyJ", 74], null],
   5: [["k", "KeyK", 75], null],
   6: [["o", "KeyO", 79], null],

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { ACTIVE, checkpoint, clearJourney, openSlot, resumePath, snapshot, type Slot } from "../../shared/journey";
 import "./load.css";
@@ -21,6 +22,15 @@ async function post(path: string, data: object) {
 }
 
 export default function LoadGame() {
+  const router = useRouter();
+  useEffect(() => {
+    const key = (e: KeyboardEvent): void => {
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === "Escape" || (e.key.toLowerCase() === "q" && !(e.target instanceof HTMLInputElement))) router.push("/");
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  }, [router]);
   const [slot, setSlot] = useState<Slot | null>(null);
   const [register, setRegister] = useState(false);
   const [busy, setBusy] = useState(true);

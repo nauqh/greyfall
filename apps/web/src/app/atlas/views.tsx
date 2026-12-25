@@ -444,8 +444,9 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
       } else if (level && fire.pick < STATS.length && (k === "a" || k === "arrowleft" || k === "d" || k === "arrowright")) {
         play(CLICK);
         shift(STATS[fire.pick]!.stat, k === "a" || k === "arrowleft" ? -1 : 1);
-      } else if ((k === "e" || k === "enter") && !e.repeat) (play(CLICK), bonfire[fire.pick]!.go());
-      else if (k === "escape" || (k === "q" && fire.screen)) fire.screen ? menuBack(fire.screen === "level" ? 1 : 0) : leaveFire();
+      } else if (e.repeat) return;
+      else if (k === "e" || k === "enter") (play(CLICK), bonfire[fire.pick]!.go());
+      else if (k === "escape" || k === "q") fire.screen ? menuBack(fire.screen === "level" ? 1 : 0) : leaveFire();
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
@@ -464,7 +465,7 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
         { label: "New game", go: () => newGame(false) },
       ];
   const toTrial = (to: Trial): void => depart({ to: trialOf(to)?.area ?? "peak", trial: to, name: "", kind: "rest", dir: "down", x: 0.5, y: 0.5 });
-  // A paper card's yes or no, by key, the mouse hidden: A/D picks, E chooses, Esc says no. Caught first, so the
+  // A paper card's yes or no, by key, the mouse hidden: A/D picks, E chooses, Q or Esc says no. Caught first, so the
   // captain does not walk or act behind it.
   useEffect(() => {
     if (!warn && !wipe && !won) return;
@@ -474,7 +475,7 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
       const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
       if (k === "a" || k === "arrowleft" || k === "d" || k === "arrowright") buttons[(at + (k === "a" || k === "arrowleft" ? -1 : 1) + buttons.length) % buttons.length]?.focus();
       else if (k === "e" && !e.repeat) buttons[at]?.click();
-      else if (k === "escape") buttons.at(-1)?.click();
+      else if (k === "escape" || k === "q") !e.repeat && buttons.at(-1)?.click();
       else return;
       e.preventDefault();
       e.stopPropagation();
@@ -497,8 +498,8 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
   const foot = firePanel && (
     <KeyHints
       className="panelKeys"
-      keys={firePanel.screen === "level" ? "E accept   Esc back" : firePanel.screen ? "E travel   Esc back" : "W/S pick   E choose"}
-      onKey={fire?.screen && { ...(level && { E: accept }), Esc: () => menuBack(fire.screen === "level" ? 1 : 0) }}
+      keys={firePanel.screen === "level" ? "E accept   Q back" : firePanel.screen ? "E travel   Q back" : "W/S pick   E select   Q back"}
+      onKey={fire ? { ...(level && { E: accept }), Q: () => (fire.screen ? menuBack(fire.screen === "level" ? 1 : 0) : leaveFire()) } : undefined}
     />
   );
   return (
@@ -909,7 +910,7 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
           />
         )}
         {sack && !atlas && !fire && !menu && !board && !intro && !prologue && !picking && devView && (
-          <QuestMap area={area} tracked={tracked?.quest.id ?? null} onOpen={setQuestOpen} />
+          <QuestMap area={area} tracked={tracked?.quest.id ?? null} busy={busy || packOpen} onOpen={setQuestOpen} />
         )}
       </GameCanvas>
       {prologue && (
@@ -1085,7 +1086,7 @@ function Talk({
             </button>
           ))}
         </div>
-        <KeyHints className="talkKeys" keys="W/S pick   E choose   Esc leave" />
+        <KeyHints className="talkKeys" keys="W/S pick   E select   Q back" />
       </div>
     );
   return (
@@ -1101,7 +1102,7 @@ function Talk({
 function noteKeys(text: string): React.ReactNode {
   const i = text.indexOf(": ");
   if (i < 0) return text;
-  const keys = text.slice(0, i).split(/\b(W|A|S|D|E|R|K|L|O|P|Space|Tab|Esc)\b/);
+  const keys = text.slice(0, i).split(/\b(W|A|S|D|E|R|K|L|O|P|C|Space|Tab)\b/);
   return (
     <>
       {keys.map((p, j) =>

@@ -157,7 +157,7 @@ export function Shop({ menu, api }: { menu: MenuView; api: RefObject<AtlasApi | 
           </>
         )}
 
-        <KeyHints className="shopKeys" keys={menu.shop ? `W/S pick   E ${menu.sell ? "sell" : "buy"}   Esc back` : "W/S pick   E choose   Esc leave"} />
+        <KeyHints className="shopKeys" keys={menu.shop ? `W/S pick   E ${menu.sell ? "sell" : "buy"}   Q back` : "W/S pick   E select   Q back"} />
       </div>
     </div>
   );

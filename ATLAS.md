@@ -55,12 +55,13 @@ near that is.
 | --- | --- | --- |
 | Left stick | Walk (W A S D) | Pick (W A S D) |
 | D-pad | Up: band Follow (1), right: Attack (2), down: Hold (3) | Pick (W A S D) |
-| A | Interact (E) | Choose, turn the page (E) |
+| A | Interact (E) | Select, turn the page (E) |
 | B | Roll on a tap, sprint held (Space) | Back (Esc) |
 | X | Burn an ember (R) | |
-| Y | The task log (J) | Close the task log (J) |
+| Y | Falling Star (M) | |
 | RB | Attack (K) | |
-| LB or LT | Parry, hold to guard (O) | |
+| LB | Ember Step (J) | |
+| LT | Parry, hold to guard (O) | |
 | RT | Strong attack (L) | |
 | View | The sack (Tab) | The sack (Tab) |
 | Menu | Pause and settings (Esc) | Back (Esc) |

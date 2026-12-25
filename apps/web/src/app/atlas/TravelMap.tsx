@@ -239,7 +239,7 @@ export function TravelMap({ from, dev = false, onTravel, onBack }: { from: AreaI
             onSelect={(id) => api.current?.select(id)}
             onTurn={(t) => api.current?.tier(t)}
             panelRef={panel}
-            foot={<KeyHints className="panelKeys" keys="A/D tier   W/S bonfire   E travel   Esc back" />}
+            foot={<KeyHints className="panelKeys" keys="A/D tier   W/S bonfire   E travel   Q back" />}
           />
         </div>
       </GameCanvas>

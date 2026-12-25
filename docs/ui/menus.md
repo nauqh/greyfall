@@ -59,7 +59,7 @@ backdrop per page over the paused world, the content centred at up to 1472px; it
 with a short fade, never sliding. The head's right end, after The Blood of Dawnwalker, carries the page's own count (gold, quests done,
 kinds felled) and last the level XP has reached, large, with the XP toward the next over a thin bar (`xpLevel`). The pages are named in one row across its
 head, as both games do, with the page keys A and D at its ends.
-Tab opens it at the sack, Esc at the settings, and Tab or Esc shuts it from any page; the pages are
+Tab opens it at the sack, Esc at the settings, and Tab, Q or Esc shuts it from any page; the pages are
 tabs, so A/D turn them. The settings show the keys in three panes, two at a time (F slides on, R back), beside
 the volume and the way out, fixed: S steps down from the tabs onto a level, A/D set it, E runs the rest. The sack's
 columns run goods by kind (weapons, armour, charms, oils, what is kept for good, then trade goods with what they
@@ -115,7 +115,7 @@ paper: the kit's scroll, unrolled at the left, as tall as its words. They grow o
   `TinySquareBlueButton` of the field's E prompt. `.keyCap.wide` for a named
   key (Esc, Tab), framed inside its 26px height so it stands as tall as E.
 - **A hint strip is `KeyHints`** (`atlas/SidePanel.tsx`), written as
-  `"W/S pick   E choose   Esc back"`: three spaces between hints, `/` between
+  `"W/S pick   E select   Q back"`: three spaces between hints, `/` between
   keys. It shows them as Dark Souls 1 does, `W/S: Pick`: a colon after the
   keys and the word capitalised.
 - **The practice's keys** (`.trialKeys`) are the exception to a slip: a bare column down the left edge under the bars, each key before its
@@ -135,32 +135,33 @@ paper: the kit's scroll, unrolled at the left, as tall as its words. They grow o
   keys (A/D) are the key caps at the tab row's ends, not repeated in the foot.
   Settings puts F next or R back on the sheet it turns, and the action hint on the volume sheet.
   The sack and quests show only what E does on the pick (wear, follow), under the pick's
-  own telling and pressed by mouse too, and nothing when E does nothing: no W/S or Esc there.
-- **The keys**: A/D change (the page, or the picked level), W/S move, E choose,
-  Esc back or resume. A talk that ends on deeds takes the same keys over the
-  world, under its last page: W/S pick, E choose, Esc leave it undecided
+  own telling and pressed by mouse too, and nothing when E does nothing: no W/S or Q there.
+- **The keys**: A/D change (the page, or the picked level), W/S move, E select,
+  Q back. Esc backs everywhere Q does and no hint says so; the controls list names it only for opening the pause.
+  E takes the deed's own word where it spends or moves the captain (buy, sell, travel, accept, take). A talk that ends on deeds takes the same keys over the
+  world, under its last page: W/S pick, E select, Q leave it undecided
   (`talkDeeds` in `globals.css`), the picked deed lit by an ember from beneath. Tabs start with the pick on the tab bar; S steps down
   into the page. Arrow keys mirror WASD except on a focused slider.
   Creation's strip reads `E: Select` and `Q: Back`, as the title's does; in the name field, where both are letters,
-  Enter goes on and Esc backs. Q on its first step leaves to the title.
+  Enter goes on, and Back is a button with no key shown (Esc does it). Q on its first step leaves to the title.
 
 ## Looking at a screen
 
 With `pnpm dev` up, each screen is one `pnpm shot` (flags in `scripts/shot.mjs`).
-The chapel has a shop and stands near enough to everything:
+Highward has a shop and stands near enough to everything:
 
 | Screen | Command |
 | --- | --- |
 | Creation | `pnpm shot "atlas/landing?create" out.png` |
-| Shop talk | `pnpm shot atlas/dev/chapel out.png --click Brenna` |
-| Shop goods | `pnpm shot atlas/dev/chapel out.png --click Brenna --keys s,e` |
-| Sack with goods (the click no longer finds Brenna) | `pnpm shot atlas/dev/chapel out.png --gold 5000 --click Brenna --keys s,e,e,s,e,Escape,Escape,Tab` |
-| Lane House board | `pnpm shot atlas/dev/chapel out.png 4000 --click "Notice board"` |
-| Bonfire rest | `pnpm shot atlas/dev/chapel out.png --click Rest` |
-| Settings | `pnpm shot atlas/dev/chapel out.png --keys Escape` |
+| Shop talk | `pnpm shot atlas/dev/burg out.png --click Brenna` |
+| Shop goods | `pnpm shot atlas/dev/burg out.png --click Brenna --keys s,e` |
+| Sack with goods (the click no longer finds Brenna) | `pnpm shot atlas/dev/burg out.png --gold 5000 --click Brenna --keys s,e,e,s,e,Escape,Escape,Tab` |
+| Lane House board | `pnpm shot atlas/dev/burg out.png 4000 --click "Notice board"` |
+| Bonfire rest | `pnpm shot atlas/dev/burg out.png --click Rest` |
+| Settings | `pnpm shot atlas/dev/burg out.png --keys Escape` |
 | Combos | `pnpm shot boss out.png 5000 --keys c` |
 | A standing stone's foes | walk to a stone on `/boss`, E: the bonfire's panel, the picked foe's picture framed beside it (`app/boss/illustration.ts`) |
-| Tracked quest | `pnpm shot atlas/dev/chapel out.png --no-dev` |
+| Tracked quest | `pnpm shot atlas/dev/burg out.png --no-dev` |
 | Field menu, quests | `pnpm shot atlas/harbour out.png 20000 --keys Tab,d` (a fresh save) |
 | Field menu, sack | `pnpm shot atlas/harbour out.png 20000 --keys Tab` |
 | Field menu, bestiary | `pnpm shot atlas/harbour out.png 20000 --keys Tab,a` (empty on a fresh save) |

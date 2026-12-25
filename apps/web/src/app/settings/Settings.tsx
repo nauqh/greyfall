@@ -2,7 +2,7 @@
 
 // The settings, drawn in place of the title menu on its own scroll: categories
 // pick like the main menu, Controls is the one built, read only.
-// Q/E or Left/Right switch the mode inside it, Esc returns to the title.
+// A/D or Left/Right switch the mode inside it, Q or Esc returns to the title.
 
 import { useEffect, useState } from "react";
 
@@ -11,7 +11,7 @@ import { CONTROLS, type Group } from "./controls";
 import { KeyHints } from "../atlas/SidePanel";
 import "./settings.css";
 
-const STEP: Record<string, number> = { q: -1, Q: -1, ArrowLeft: -1, e: 1, E: 1, ArrowRight: 1 };
+const STEP: Record<string, number> = { a: -1, A: -1, ArrowLeft: -1, d: 1, D: 1, ArrowRight: 1 };
 // ponytail: only Controls is built; the rest show the shape of the menu.
 const CATEGORIES = ["Controls", "Display", "Sound", "Gameplay"];
 
@@ -21,7 +21,7 @@ export function Settings({ back, leaving }: { back: () => void; leaving: boolean
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
-      if (e.key === "Escape") return back();
+      if (e.key === "Escape" || e.key.toLowerCase() === "q") return back();
       const step = STEP[e.key];
       if (!step) return;
       e.preventDefault();
@@ -104,11 +104,11 @@ export function Settings({ back, leaving }: { back: () => void; leaving: boolean
 
         <footer className="menuHint setFoot">
           <span>
-            <kbd className="keyCap">Q</kbd>
-            <kbd className="keyCap">E</kbd> Switch mode
+            <kbd className="keyCap">A</kbd>
+            <kbd className="keyCap">D</kbd> Switch mode
           </span>
           <button type="button" onClick={back}>
-            <kbd className="keyCap wide">Esc</kbd> Back
+            <kbd className="keyCap">Q</kbd> Back
           </button>
         </footer>
       </div>
@@ -255,7 +255,7 @@ export function SettingsPage({ game }: { game: readonly { label: string; go: () 
     <div className="packBody settings">
       <div className="sackSheet" key={`a${pane}`}>
         <ControlsPane groups={panes[pane]!} />
-        {pane === 1 && <KeyHints className="sackKeys" keys="R back" />}
+        {pane === 1 && <KeyHints className="sackKeys" keys="R previous" />}
       </div>
       <div className="sackSheet" key={`b${pane}`}>
         <ControlsPane groups={panes[pane + 1]!} />
@@ -272,7 +272,7 @@ export function SettingsPage({ game }: { game: readonly { label: string; go: () 
             </button>
           ))}
         </div>
-        {pick >= 0 && <KeyHints className="sackKeys" keys={pick < VOLUMES.length ? "A/D set" : "E choose"} />}
+        {pick >= 0 && <KeyHints className="sackKeys" keys={pick < VOLUMES.length ? "A/D set" : "E select"} />}
       </div>
     </div>
   );

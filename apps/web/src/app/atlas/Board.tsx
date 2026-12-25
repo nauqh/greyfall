@@ -73,7 +73,7 @@ export function Board({ board, onHover, onChoose }: { board: BoardView; onHover:
               {pick.state !== "up" && <span className="boardStamp big">{STAMP[pick.state]}</span>}
             </section>
           )}
-          <KeyHints className="boardKeys" keys={pick?.state === "fallen" ? "W/A/S/D pick   E collect   Esc leave" : pick?.contract && pick.state === "up" ? "W/A/S/D pick   E take   Esc leave" : "W/A/S/D pick   Esc leave"} />
+          <KeyHints className="boardKeys" keys={pick?.state === "fallen" ? "W/A/S/D pick   E collect   Q back" : pick?.contract && pick.state === "up" ? "W/A/S/D pick   E take   Q back" : "W/A/S/D pick   Q back"} />
         </div>
       </div>
     </div>

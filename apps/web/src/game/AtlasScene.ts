@@ -1884,7 +1884,7 @@ export class AtlasScene extends Phaser.Scene {
       k?.on("keydown-TWO", () => this.command("attack"));
       k?.on("keydown-THREE", () => this.command("hold"));
       for (const [key, d, across] of [["W", -1, false], ["UP", -1, false], ["A", -1, true], ["LEFT", -1, true], ["S", 1, false], ["DOWN", 1, false], ["D", 1, true], ["RIGHT", 1, true]] as const) k?.on(`keydown-${key}`, (e: KeyboardEvent) => this.movePick(d, across, e.repeat));
-      k?.on("keydown-ESC", () => this.back());
+      for (const key of ["Q", "ESC"]) k?.on(`keydown-${key}`, (e: KeyboardEvent) => !e.repeat && this.back());
       k?.on("keydown-SPACE", (e: KeyboardEvent) => !e.repeat && ((this.spaceDown = true), (this.rollAsked = this.time.now), this.dodge(this.time.now)));
       k?.on("keyup-SPACE", () => (this.spaceDown = false));
       // The gold left at the last death waits where it fell, glowing, until it is picked up or the captain dies again.
@@ -4297,9 +4297,9 @@ export class AtlasScene extends Phaser.Scene {
     if (part) this.callOut(m.folk, m.folk.npc.part);
   }
 
-  /** Esc in a menu: out of the goods to the menu, or out of the menu. */
+  /** Q or Esc in a menu: out of the goods to the menu, or out of the menu. */
   private back(): void {
-    // Over a talk's deeds, Esc leaves it undecided: nothing done, and the whole talk waits for the next time.
+    // Over a talk's deeds, it leaves it undecided: nothing done, and the whole talk waits for the next time.
     if (this.choosing()) return void ((this.talk = null), this.say());
     if (this.board) return this.closeBoard();
     const m = this.menu;
@@ -4505,9 +4505,13 @@ export class AtlasScene extends Phaser.Scene {
     if (time - this.rollAsked < ROLL.buffer) this.dodge(time);
     if (this.charge) this.hold(time);
     if (this.mercyUntil) {
-      const spared = time < this.mercyUntil && !hero.dead;
-      hero.s.setAlpha(spared && Math.floor(time / 80) % 2 ? 0.5 : 1);
-      if (!spared) this.mercyUntil = 0;
+      const left = hero.dead ? 0 : (this.mercyUntil - time) / (HERO.mercy * 1000);
+      // Struck, the hero burns red and cools as the mercy runs out, after the white flash; a skill's own mercy shows nothing.
+      if (left <= 0) (this.mercyUntil = 0), hero.s.getData("held") || untint(hero.s);
+      else if (time >= this.armoured && left < 0.87 && !hero.s.getData("held")) {
+        const { r, g, b } = Phaser.Display.Color.IntegerToRGB((hero.s.getData("tint") as number | undefined) ?? 0xffffff);
+        hero.s.setTint(Phaser.Display.Color.GetColor(r + (255 - r) * left, g + (90 - g) * left, b + (90 - b) * left));
+      }
     }
     const rolling = time < this.roll.until;
     // A roll's recovery holds back the next act, not the feet.

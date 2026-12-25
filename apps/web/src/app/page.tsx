@@ -100,7 +100,7 @@ export default function Page() {
     // Back from the settings, the pick stays on its entry.
     items.current[pick]?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent): void => {
-      if (journey && e.key.toLowerCase() === "q" && !e.ctrlKey && !e.metaKey && !e.altKey) return swap("main");
+      if (journey && (e.key === "Escape" || e.key.toLowerCase() === "q") && !e.ctrlKey && !e.metaKey && !e.altKey) return swap("main");
       if ((e.key === "e" || e.key === "E") && !e.repeat) {
         (document.activeElement as HTMLElement | null)?.click();
         return;
