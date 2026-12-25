@@ -1048,7 +1048,10 @@ const ATLAS_ART = {
   liftWheel: "/art/lifts/wheel.png",
   gateClosed: "/art/gates/gate-closed.png",
   gateOpen: "/art/gates/gate-open.png",
+  keepOpen: "/art/gates/keep-open.png",
   exitSteps: "/art/gates/steps.png",
+  ladderDown: "/art/ladders/down.png",
+  ladderUp: "/art/ladders/up.png",
   wheat: "/art/props/wheat.png",
 } as const;
 const LESS_IS_BETTER: ReadonlySet<keyof Kit> = new Set(["block", "roll", "swing", "weight"]);
@@ -2562,9 +2565,15 @@ export class AtlasScene extends Phaser.Scene {
   private lockGates(locks = this.local?.locks ?? []): void {
     const keys = remembered(KEYS);
     for (const l of locks) {
+      const gate = l.name === "Keep Gate";
+      const at = l.cells[0]!;
+      // A gatehouse stands in its wall open or shut, and is walked through under its arch.
+      const arch = (key: "gateClosed" | "keepOpen"): void => void this.track(this.add.image((at.col + 0.5) * CELL, (at.row + 1.75) * CELL, key).setOrigin(0.5, 0.92).setDepth(standing((at.row + 1.75) * CELL)));
+      if (gate) arch(l.key && keys.has(l.key) ? "keepOpen" : "gateClosed");
       if ((l.crown && l.crown.every((k) => keys.has(k))) || (l.guard && remembered(SLAIN).has(l.guard)) || (l.key && keys.has(l.key)) || (l.flag && this.flags.has(l.flag as WorldFlag))) continue;
       for (const c of l.cells) {
         this.locked.add(`${c.col},${c.row}`);
+        if (gate) continue;
         // A lever's way is heaped shut: two boulders a tile, big enough to stand over the captain, set at odd angles.
         if (l.lever) {
           for (const [dx, dy, k] of [[0.3, 0.55, 2.4], [0.75, 0.95, 2.1]] as const) {
@@ -6290,7 +6299,7 @@ export class AtlasScene extends Phaser.Scene {
         // tiles off, so two districts' woods mingle rather than meet in a line.
         let woods = 0;
         for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if ((dc || dr) && isForest(c + dc, r + dr)) woods++;
-        const hedge = !!this.local && tier.base !== "rock" && woods <= 3 && !walled;
+        const hedge = !!this.local && tier.base !== "rock" && woods <= 3 && !walled && areaId(c, r) !== "burg";
         const k = (n: number): number => Math.round(((((Math.sin(c * 12.9898 + r * 78.233 + n) * 43758.5453) % 1) + 1) % 1) * 8 - 4);
         const id = (this.local && isForest(c, r) && !hedge && areaId(c + k(1), r + k(2))) || areaId(c, r);
         const burg = this.local?.area === "burg" && id === "burg";
@@ -6318,15 +6327,16 @@ export class AtlasScene extends Phaser.Scene {
           } else if (burg) {
             // Keep the tall canopy behind the verge so it cannot hide the road or the gate.
             const verge = isWalkable(c, r - 1) || isWalkable(c, r - 2) || isWalkable(c, r - 3);
+            // Two trees a tile, crown over crown, so the wood's edge is a wall with no gap to try.
+            const short = isWalkable(c, r - 1) ? 0.62 : 0.85;
+            decor("tree", (c + 0.1 + r01() * 0.25) * CELL, (r + 0.5 + r01() * 0.2) * CELL, short);
             const grove = stand(c, r);
             if (!verge && grove > 0.43) {
               const pick = grove > 0.68 ? 1 : 0;
               spot(c, r, `bigTree${pick}`, BIG_TREE[pick]!, 0).setTint(0xffccae);
             } else {
-              const scale = isWalkable(c, r - 1) ? 0.5 : 0.75 + 0.35 * clump(c, r);
-              decor("tree", (c + 0.25 + r01() * 0.5) * CELL, (r + 0.7 + r01() * 0.3) * CELL, scale);
+              decor("tree", (c + 0.55 + r01() * 0.3) * CELL, (r + 0.8 + r01() * 0.2) * CELL, short + 0.2 * clump(c, r));
             }
-            if (clump(c, r) > 0.64) decor("bush", (c + r01()) * CELL, (r + 0.95) * CELL, 0.85);
           } else if (groves(c, r)) {
             woodTree(c, r);
             if (r01() < 0.35) decor("tree", (c + r01()) * CELL, (r + 0.45) * CELL);
@@ -6440,7 +6450,9 @@ export class AtlasScene extends Phaser.Scene {
           }
           // A stump is too small to read as in the way: scenery, never a block.
           else if (id === "emberwood" && r01() < 0.35) spot(c, r, "prop_stump", PROP.stump!, 0);
-          else if (burg && (edgy || stand(c, r) < 0.85)) decor("bush", x, y, 0.6 + clump(c, r) * 0.5);
+          // Nothing grows loose at a wood's edge: a bush there reads as more wall, and is walked through.
+          else if (burg && edgy) continue;
+          else if (burg && stand(c, r) < 0.85) decor("bush", x, y, 0.6 + clump(c, r) * 0.5);
           else if (roll < chance * 0.6 && tier.base !== "rock") decor("bush", x, y, 0.75);
           // No stone against higher ground's edge, where it reads as stuck to it.
           else if (tier.base !== "rock" && !clearOfHigher(c, r)) continue;
@@ -6727,10 +6739,10 @@ export class AtlasScene extends Phaser.Scene {
       // The Throne Stair and the surface cave already have a keep or a cave.
       if (area === "shellisle" || area === "barrow") this.exitGate(e);
     } else if (e.name.includes("Ladder")) {
-      // A ladder, from the pack's fence: one upright run of it against the wall, rails and rungs. At a watchtower's door
-      // the tower is the climb, and needs nothing more.
-      const tower = this.local!.props.some((p) => p.art === "watchtower" && footprint(p).some((c) => Math.abs(c.col - e.at.col) <= 1 && c.row === e.at.row - 1));
-      if (!tower) this.fence(e.at.col, e.at.row - 2, 1, 3);
+      // One ladder for both its ends, drawn from the top one: hauled up on the rim till it is kicked down to the foot.
+      if (!e.opens) return;
+      const up = !this.flags.has(e.opens as WorldFlag);
+      this.track(this.add.image(x, (e.at.row + 1.15) * CELL, up ? "ladderUp" : "ladderDown").setOrigin(0.5, 0).setDepth(standing((e.at.row + 1.15) * CELL)));
     } else if (this.inward(e) === "door") {
       return;
     } else if (this.inward(e)) {

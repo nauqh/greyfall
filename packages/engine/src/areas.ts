@@ -1601,18 +1601,18 @@ function burg(): AreaMap {
     "TTT.....TT############^#^##TT.....................................####################.....T",
     "TTT.....TT#################TT....................................#####################.....T",
     "TT......TTT##################T...................................###^^^^^^##^^^^^^####.....T",
-    "TTT.......T#################TTT.............TTTT.......TTT.......##^^^^^^^##^^^^^^^###....TT",
-    "TTT.......TT.###############TTT.............TTTT....TTTTTTTT.....#[^^^^^^^]#^^^^^^^]##....TT",
-    "TTT.........<#######...##...TTTT...........TT##TTTTTTT####TT....T#####################...TTT",
-    "TTTT........................TTTT.......TTTTT####T#########TT....T#####################...TTT",
-    "TTTT...................................TTTT###############TT.....######......#########....TT",
-    "TTT...................................TTTT#################TTT..<######......#########>...TT",
+    "TTT.......T#################TTT...................TTTTTTTT.......##^^^^^^^##^^^^^^^###....TT",
+    "TTT.......TT.###############TTT.........TTTTTT....TTTTTTTTTTTT...#[^^^^^^^]#^^^^^^^]##....TT",
+    "TTT.........<#######...##...TTTT........TTTTTT#########TTTTTTT..T#####################...TTT",
+    "TTTT........................TTTT.......TTTTT#############TTTTTT.T#####################...TTT",
+    "TTTT...................................TTTT################TTTT..######......#########....TT",
+    "TTT...................................TTTT##################TTT.<######......#########>...TT",
     "TTT.....T........................TT...TTTT##################.....TTTTTTTTTTTTTTTTTTT......TT",
     "TT......TTTT.......T........TT........TTTT##################......TTTTTTTTTTTTTTTTTT.......T",
-    "TT..TTT.TTTTT..TTTTTTTT..TTTTTTTTTT.........###############T......TTTTTTT...TTTTTTTTT..TT..T",
-    "T...TTT.TTT.TTTT...TT.TTTT...TTTTT.........<##..####..#####>.....TTTTT........TTTTTTT..TT..T",
-    "TT..TTT...............TTTT......................##...............TTT.............TTT..TTT..T",
-    "TTTTTT................TTT.......................##...............TTT..................TTTTTT",
+    "TT..TTT.TTTTT......TTTT..TTTTTTTTTT.........###############.......TTTTTTT...TTTTTTTTT..TT..T",
+    "T...TTT.TTT.TTTT...TT.TTTT...TTTTT.........<###############>.....TTTTT........TTTTTTT..TT..T",
+    "TT..TTT...............TTTT....................###########........TTT.............TTT..TTT..T",
+    "TTTTTT................TTT.......................#######..........TTT..................TTTTTT",
     "TTTTT..................T.........................................TT...................TTTTTT",
     "TTTT........wwwwwwww...................................................................TTTTT",
     "TTTT......wwwwwwwwwwww..................................................................TTTT",
@@ -1665,6 +1665,8 @@ function burg(): AreaMap {
   t.lane([8, 37], [24, 37], [24, 39], [39, 39], [39, 40]);
   t.lane([45, 42], [63, 42]);
   t.lane([65, 40], [65, 38], [88, 38]);
+  t.lane([89, 23], [89, 33]);
+  t.lane([19, 31], [19, 34]);
 
   // The turned watch above the gate, lanterns up Market Row and the gallows tree on its square.
   for (const c of [45, 50]) {
@@ -1721,8 +1723,7 @@ function burg(): AreaMap {
   // The watch houses stand upstream of the bridge mouths. The traders face them across the water.
   for (const c of [37, 67]) prop("tower", c, 40, home);
   for (const [c, r, roof] of [
-    [32, 39, 2], [39, 37, 1], [43, 37, 3], [47, 37, 2],
-    [55, 37, 1], [59, 37, 3], [63, 37, 2], [61, 49, 3],
+    [32, 39, 2], [39, 37, 1], [43, 38, 3], [60, 38, 3], [63, 36, 2], [61, 49, 3],
   ] as const) prop(`house${roof}`, c, r, home);
   grey(42, 39, { act: "gold", returnAct: "meat", to: { col: 42, row: 49 } });
   grey(62, 50, { act: "gold", returnAct: "wood", to: { col: 62, row: 39 }, flip: true });
@@ -1737,8 +1738,10 @@ function burg(): AreaMap {
   grey(23, 41, { act: "meat", returnAct: "empty", to: { col: 22, row: 37 } });
   grey(24, 38, { act: "meat", returnAct: "gold", to: { col: 47, row: 48 }, flip: true });
   grey(9, 40, { act: "meat", returnAct: "empty", to: { col: 14, row: 37 } });
-  // Under the square, the creekside houses in a row along the bank, their lane on to the east bridge.
-  for (const c of [46, 50, 54, 58]) prop(["house1", "house2", "house3"][c % 3]!, c, 41, home);
+  // Under the bastion the creekside green, a great tree on it and a house either side, the lane on to the east bridge.
+  for (const [c, r, roof] of [[47, 41, 2], [57, 41, 1]] as const) prop(`house${roof}`, c, r, home);
+  prop("tree", 52.4, 40.6, { ...pinned, scale: 1.6 });
+  for (const [c, r] of [[50.8, 41.2], [53.8, 41]] as const) prop("bush", c, r, pinned);
   // Highward has no loose log piles. Porters meet the cutters and supply the builders, market and garrison.
   for (const [c, art] of [[72, "house2"], [76, "house1"], [80, "house3"], [84, "house2"]] as const) prop(art, c, 37, home);
   // Leave the house and its door clear or the fitter drops the building they are repairing.
@@ -1758,10 +1761,12 @@ function burg(): AreaMap {
 
   // The Burg Square on its rock: the Burg's fire, the watch house, the watch's tower over the creek, a lantern either side.
   t.fires.push({ col: 52, row: 32 });
-  prop("barracks", 53, 30, home);
-  prop("watchtower", 58, 33, pinned);
-  for (const c of [47, 57]) prop("sconce", c, 33);
-  prop("woodPile", 50, 31.6, pinned);
+  // The watch house at its head, a house either side facing in, the old tree by the fire; the bastion runs out over the
+  // creek lane with the watch's tower on its point.
+  prop("barracks", 52, 29, home);
+  for (const [c, r, roof] of [[46, 31, 1], [58, 31, 3]] as const) prop(`house${roof}`, c, r, home);
+  prop("tree", 48.4, 33.6, { ...pinned, scale: 1.6 });
+  prop("watchtower", 53, 35, pinned);
 
   // The well lane down from Bell Lane to the back lane, past the Well, where the market's dead were thrown; its houses
   // in a row facing the well.
@@ -6455,6 +6460,53 @@ function rooted(m: AreaMap): AreaMap {
   return { ...m, island: { ...m.island, rows: rows.map((l) => l.join("")) }, props };
 }
 
+/** Highward's woods closed up, so a tree always means a wall and open grass a way: a clump under `least` tiles is cleared,
+ *  and a tile of lowland nearly ringed by woods, or a gap one wide through them, grows over. Ground anything stands on
+ *  is kept, and so is any tile whose loss would part the ground round it. */
+function thickened(m: AreaMap, least = 6): AreaMap {
+  const rows = m.island.rows.map((l) => [...l]);
+  const kept = new Set<string>();
+  const hold = (c: Cell, by = 1): void => {
+    for (let dr = -by; dr <= by; dr++) for (let dc = -by; dc <= by; dc++) kept.add(`${Math.round(c.col) + dc},${Math.round(c.row) + dr}`);
+  };
+  for (const p of m.props) if (!["tree", "bush", "rock"].includes(p.art)) footprint(p, true).forEach((c) => hold(c, 0));
+  for (const d of m.dwellers) [d, ...(d.to ? [d.to] : [])].forEach((c) => hold(c));
+  for (const c of [...m.fires, ...m.exits.map((e) => e.at), ...(m.notes ?? []).map((n) => n.at)]) hold(c, 2);
+  rows.forEach((l, r) => l.forEach((ch, c) => "<>[]{}()".includes(ch) && hold({ col: c, row: r }, 2)));
+  const wood = (c: number, r: number): boolean => rows[r]?.[c] === "T";
+  // Eight round, in order, so a run of open tiles among them is one way through.
+  const ring = [[0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1]] as const;
+  // Closing this tile would draw the wood's edge on that side out in one straight line.
+  const levels = (c: number, r: number, side: number): boolean => {
+    if (wood(c, r + side)) return false;
+    let n = 1;
+    for (const d of [-1, 1]) for (let x = c + d; wood(x, r) && !wood(x, r + side); x += d) n++;
+    return n > 8;
+  };
+  const seen = new Set<string>();
+  rows.forEach((l, r) => l.forEach((_, c) => {
+    if (!wood(c, r) || seen.has(`${c},${r}`)) return;
+    const clump: Cell[] = [{ col: c, row: r }];
+    seen.add(`${c},${r}`);
+    for (let i = 0; i < clump.length; i++) for (const [dc, dr] of ring) {
+      const [x, y] = [clump[i]!.col + dc, clump[i]!.row + dr];
+      if (wood(x, y) && !seen.has(`${x},${y}`)) (seen.add(`${x},${y}`), clump.push({ col: x, row: y }));
+    }
+    if (clump.length < least) for (const t of clump) rows[t.row]![t.col] = ".";
+  }));
+  for (let pass = 0; pass < 4; pass++) rows.forEach((l, r) => l.forEach((ch, c) => {
+    if (ch !== "." || kept.has(`${c},${r}`)) return;
+    const trees = ring.map(([dc, dr]) => wood(c + dc, r + dr));
+    const between = (trees[0] && trees[4]) || (trees[2] && trees[6]);
+    if (trees.filter(Boolean).length < 6 && !between) return;
+    if ([-1, 1].some((side) => levels(c, r, side))) return;
+    // One run of open ground round it, or none: closing the tile parts nothing.
+    const ways = ring.map(([dc, dr]) => "#^45.<>[]{}()".includes(rows[r + dr]?.[c + dc] ?? "~"));
+    if (ways.filter((w, i) => w && !ways[(i + 7) % 8]).length <= 1) rows[r]![c] = "T";
+  }));
+  return { ...m, island: { ...m.island, rows: rows.map((l) => l.join("")) } };
+}
+
 /** Every house on ground that holds it, as the fitter seats an unpinned one: its own ground a tile round, no cliff face
  *  over the row behind it, its door on walkable ground, clear of every other prop, folk, fire, note and way. A house
  *  standing wrong moves to the nearest spot within two tiles that holds it, or is left out. */
@@ -6515,16 +6567,22 @@ function highward(): AreaMap {
     for (let r = 66 + k; r <= 68 + k; r++) gate.push([61 + 2 * k, r, r === 67 + k ? "]>"[k]! : "#."[k]!]);
     for (let r = 66 + k; r <= 69 + k; r++) gate.push([62 + 2 * k, r, "#."[k]!]);
   }
-  for (let r = 63; r <= 65; r++) for (const c of [61, 62]) gate.push([c, r, "#"]);
-  for (let r = 63; r <= 66; r++) for (let c = 63; c <= 66; c++) gate.push([c, r, "."]);
+  for (let r = 62; r <= 65; r++) for (const c of [61, 62]) gate.push([c, r, "#"]);
+  // The stair comes down into a court walled from the Keep's shelf round to the creek; the gate in its south wall is the
+  // one way in, off a causeway along the water.
+  for (let r = 64; r <= 69; r++) for (let c = r < 67 ? 63 : 65; c <= 66; c++) gate.push([c, r, "."]);
+  gate.push(...spans("#", 62, [[63, 71], [63, 72]]), ...spans("#", 64, [[67, 72], [67, 71], [67, 70], [67, 70], [67, 71], [67, 71], [66, 71], [66, 70]]), ...spans("#", 70, [[60, 64], [60, 64]]));
+  for (let r = 70; r <= 72; r++) gate.push([65, r, "."]);
+  gate.push(...spans(".", 72, [[61, 72], [60, 72], [61, 72], [63, 72]]));
   // The Mill's landing under the Ladder's bastion.
   const landing: [number, number, string][] = [];
   for (let r = 72; r <= 76; r++) for (let c = 157; c <= 160; c++) landing.push([c, r, "."]);
   const m = rooted(carved(carved(carved(unframed(whole, false), bridge, "The Gun Bridge"), gate, "The Keep Gate"), landing, "The Mill"));
-  const lock = { key: "minotaur", name: "Keep Gate", cells: [68, 69, 70].map((row) => ({ col: 65, row })) };
+  const lock = { key: "minotaur", name: "Keep Gate", cells: [{ col: 65, row: 71 }] };
   // No odds and ends left lying on the ground: gold, bones, meat, logs, tools, ore.
   const litter = /^(goldStone|bones|meat|woodPile|logPile|logStack|tools|stump|ore\d)$/;
-  const hill = seated({ ...m, props: m.props.filter((p) => !litter.test(p.art)), locks: [...(m.locks ?? []), lock] });
+  const hill = seated({ ...thickened(m), props: m.props.filter((p) => !litter.test(p.art)), locks: [...(m.locks ?? []), lock] });
+  for (const col of [61, 68]) hill.props.push({ art: "tower", color: "blue", col, row: 70, fixed: true });
   // The open sea over the wall cut away, two rows kept.
   const top = Math.max(0, hill.island.rows.findIndex((l) => /[^~]/.test(l)) - 2);
   // No paving anywhere: the hill is walked on its own ground.

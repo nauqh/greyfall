@@ -644,6 +644,16 @@ it("walks Highward from the Burg Gate to the Bull's Wall, the Chapel Ward and th
   for (const e of port) expect(byOne(e.at), `the Sally Port at ${e.at.col},${e.at.row}`).toBe(true);
 });
 
+it("lets nobody round the Keep Gate: shut, the Keep is cut off from the Burg; open, it is walked to", () => {
+  const m = areaMap("burg");
+  useIsland(m.island);
+  const gate = m.locks!.find((l) => l.name === "Keep Gate")!;
+  const courtyard = cellKey({ col: 32, row: 21 });
+  const posts = blockedCells(m);
+  expect(reach(m.entry, posts).has(courtyard), "open").toBe(true);
+  expect(reach(m.entry, new Set([...posts, ...gate.cells.map(cellKey)])).has(courtyard), "shut").toBe(false);
+});
+
 describe.each(MAPPED_AREAS.flatMap((id) => (areaMap(id).arenas ?? []).map((a) => [id, a.boss] as const)))("the %s arena of %s", (id, boss) => {
   const m = areaMap(id);
   const arena = m.arenas!.find((a) => a.boss === boss)!;
