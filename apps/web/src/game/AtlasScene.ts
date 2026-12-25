@@ -89,6 +89,9 @@ import {
   PARRY,
   SKILLS,
   SPIRIT,
+  TAUGHT,
+  knows,
+  type Special,
   CHARGE,
   chargeLevel,
   skillFor,
@@ -1143,8 +1146,13 @@ const BOSSES = new Set(["troll", "minotaur", "rampartBull", "stoneWarden", "barr
 /** What a boss's cry throws out round it. */
 /** The skills with keys of their own, paid in spirit; the flourishes play out in the running fight. */
 type Flourish = "emberStep" | "cinderStorm" | "fallingStar";
-type Special = "emberwave" | "lastEmber" | Flourish;
-const SPECIALS: Record<Special, string> = { emberwave: "U", lastEmber: "I", emberStep: "J", cinderStorm: "P", fallingStar: "M" };
+const SPECIALS: Record<Special, { key: string; name: string }> = {
+  emberwave: { key: "U", name: "Ember Wave" },
+  lastEmber: { key: "I", name: "Last Ember" },
+  emberStep: { key: "J", name: "Ember Step" },
+  cinderStorm: { key: "P", name: "Cinder Storm" },
+  fallingStar: { key: "M", name: "Falling Star" },
+};
 type Burst = "cracks" | "web" | "rays" | "leaves" | "gust" | "wisps";
 type Entrance = "rise" | "descend" | "charge" | "kindle" | "drink" | "shine" | "stamp";
 /** How a boss comes into its opening scene, over `ms`, and its cry: the sound, its volume and its pitch. One with no
@@ -1883,7 +1891,7 @@ export class AtlasScene extends Phaser.Scene {
         if (e.repeat) return;
         this.attack(this.time.now);
       });
-      for (const [skill, key] of Object.entries(SPECIALS)) k?.on(`keydown-${key}`, (e: KeyboardEvent) => !e.repeat && this.cast(skill as Special, this.time.now));
+      for (const [skill, { key }] of Object.entries(SPECIALS)) k?.on(`keydown-${key}`, (e: KeyboardEvent) => !e.repeat && this.cast(skill as Special, this.time.now));
       k?.on("keydown-L", (e: KeyboardEvent) => !e.repeat && ((this.strongDown = true), this.heavy(this.time.now)));
       k?.on("keyup-L", () => (this.strongDown = false));
       k?.on("keydown-O", (e: KeyboardEvent) => (!e.repeat && this.parry(this.time.now), (this.shieldUp = true)));
@@ -5879,6 +5887,7 @@ export class AtlasScene extends Phaser.Scene {
     // A beat for the body to go down before the word comes up.
     this.herald("Enemy fell", 1500);
     if (flask) this.herald("Ember gained");
+    if (!this.hooks.trial) for (const [skill, { key, name }] of Object.entries(SPECIALS)) if (TAUGHT[skill as Special] === kind) (this.herald(`${name} learned`), this.herald(`Press ${key}`));
     if (kind === "warlord" || this.hooks.trial) this.time.delayedCall(6000, () => !this.hero?.dead && this.hooks.onEnding?.());
   }
 
@@ -8023,6 +8032,11 @@ export class AtlasScene extends Phaser.Scene {
   private cast(skill: Special, time: number): void {
     const hero = this.hero!;
     if (!this.playing || hero.dead || this.gone || this.menu || this.board || this.talk || !canAct(this.stamina)) return void (this.queued = false);
+    if (!this.hooks.trial && !knows(skill, remembered(SLAIN))) {
+      this.queued = false;
+      play(ERROR);
+      return this.float(hero.s.x, hero.s.y - hero.lift - 30, "Not learned yet", "#a8dcf0");
+    }
     if (this.spirit < SKILLS[skill].cost) {
       this.queued = false;
       play(ERROR);

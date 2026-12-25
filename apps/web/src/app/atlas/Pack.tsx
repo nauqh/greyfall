@@ -33,7 +33,7 @@ const OPENED = "greyfall.sackOpened";
  * the quests as folder tabs on it. Tab opens it at the sack and shuts it, Esc opens it at the settings and shuts it, A/D turn pages, and C opens it at the combos. Without `quests`
  * (the dev route keeps its questline board on J) it is the sack alone.
  */
-export function Pack({ sack, gold, area, tracked, quests, game, esc, onOpen, onTrack, onWear }: { sack: SackView; gold: number; area: AreaId; tracked: string | null; quests: boolean; game: readonly { label: string; go: () => void }[]; esc: boolean; onOpen: (open: boolean) => void; onTrack: (id: string) => void; onWear: (item: ItemName) => void }) {
+export function Pack({ sack, gold, area, tracked, quests, practice, game, esc, onOpen, onTrack, onWear }: { sack: SackView; gold: number; area: AreaId; tracked: string | null; quests: boolean; practice: boolean; game: readonly { label: string; go: () => void }[]; esc: boolean; onOpen: (open: boolean) => void; onTrack: (id: string) => void; onWear: (item: ItemName) => void }) {
   const [page, setPage] = useState<Page | null>(null);
   const pages: readonly Page[] = quests ? PAGES : PAGES.filter((p) => p !== "Quests");
   const [opened, setOpened] = useState(() => {
@@ -140,7 +140,7 @@ export function Pack({ sack, gold, area, tracked, quests, game, esc, onOpen, onT
             </header>
             {view === "Sack" ? <SackPage mark={TAB_ICON.Sack} sack={sack} area={area} onWear={page ? onWear : () => {}} /> : view === "Quests" ? <QuestsPage area={area} tracked={tracked} onTrack={onTrack} /> : view === "Bestiary" ? (
               <BestiaryPage mark={TAB_ICON.Bestiary} />
-            ) : view === "Combos" ? <CombosPage /> : (
+            ) : view === "Combos" ? <CombosPage practice={practice} /> : (
               <SettingsPage game={game} />
             )}
           </div>

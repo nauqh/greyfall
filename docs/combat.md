@@ -285,6 +285,28 @@ special skills with keys of their own. A charge never cost any.
   ever is stamina: each costs a swing's, so K, L, L and a held L take 83 of
   100 and leave a dash.
 
+### Special skills are won from bosses
+
+Dec 24, 2026. All five used to work from the first cave: five more keys to learn
+beside the blade's, and nothing of the kind left to win. Now a boss's fall
+teaches each (`TAUGHT`), as Hollow Knight hands its abilities out.
+
+| Boss | Teaches | Why there |
+| --- | --- | --- |
+| Rampart Boar | Ember Step | The cheapest, early, so the spirit ring soon has a use. The Boar charges through too |
+| Ember Bull | Ember Wave | Reaches fliers, as Wren leaves with the Bull's fall |
+| Old Bamboo | Falling Star | His own leap and slam |
+| Barrow King | Cinder Storm | His gravefire |
+| Sun Sentinel | Last Ember | The strongest, before the Warlord |
+
+- Read from the bosses slain (`knows`), so there is nothing new in a save, and an
+  old one keeps the skills of the bosses it has felled.
+- K, L, O and their free skills are there from the start. The practice at `/boss`
+  has all five.
+- The Combos page marks what is not learned. Its key says so in the field.
+- The Troll gives an ember, the Warden opens Brenna's stock and the Weaver gives
+  the Silk Key; none of them teaches a skill.
+
 ### Specials that chain, and the keys
 
 Dec 24, 2026. Three more in the Last Ember's manner, but about a second long

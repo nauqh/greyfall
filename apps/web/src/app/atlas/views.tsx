@@ -891,6 +891,7 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
             area={area}
             tracked={tracked?.quest.id ?? null}
             quests={!devView && !trial}
+            practice={!!trial}
             game={gameMenu}
             esc={!busy && !questOpen}
             onWear={(item) => api.current?.wear(item)}

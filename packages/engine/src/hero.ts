@@ -796,6 +796,15 @@ export const SKILLS = {
 } as const;
 export type Skill = keyof typeof SKILLS;
 
+/** The boss whose fall teaches each skill paid in spirit, cheapest first and the whole ring last. */
+export const TAUGHT = { emberStep: "rampartBull", emberwave: "minotaur", fallingStar: "oldBamboo", cinderStorm: "barrowKing", lastEmber: "sunSentinel" } as const satisfies Partial<Record<Skill, string>>;
+export type Special = keyof typeof TAUGHT;
+
+/** Whether `skill` is the captain's, with these bosses `slain`: the free ones always are. */
+export function knows(skill: Skill, slain: ReadonlySet<string>): boolean {
+  return !(skill in TAUGHT) || slain.has(TAUGHT[skill as Special]);
+}
+
 /** L held, after Khazan's greatsword: `at` seconds of holding reach each level past a plain strong attack, whose blow and
  *  stagger these are shares and counts of; it falls by itself at `most`. Right after a finisher or another charge it
  *  fills `quick` times as fast, for `flow` seconds. `spirit` is what each level earns over a plain blow's. */

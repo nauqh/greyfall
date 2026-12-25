@@ -1,8 +1,9 @@
-import { CHARGE, HEAVY, PARRY, SKILLS, SLIP, SPIRIT, type Skill } from "@greyfall/engine";
+import { CHARGE, HEAVY, PARRY, SKILLS, SLIP, SPIRIT, knows, type Skill } from "@greyfall/engine";
 import { useEffect, useRef, useState } from "react";
 
 import { packUrl } from "../../game/art";
 import { POSES, RAISE, RUN_ON, spent, type Blade } from "../../game/heroPoses";
+import { journeyStorage } from "../../shared/journey";
 import { useTick } from "../sound";
 import { typing } from "./Sack";
 import { StatIcon, type Stat } from "./statIcons";
@@ -70,6 +71,15 @@ const GROUPS: { name: string; combos: Combo[] }[] = [
   },
 ];
 const LIST = GROUPS.flatMap((g) => g.combos);
+
+/** Whether any of `beats` is a skill still to be learned from a boss. */
+function unlearned(beats: Beat[]): boolean {
+  let slain: string[] = [];
+  try {
+    slain = JSON.parse(journeyStorage().getItem("greyfall.slain") ?? "[]");
+  } catch {}
+  return beats.some((b) => b in SKILLS && !knows(b as Skill, new Set(slain)));
+}
 
 const FLARE = CHARGE.at[1];
 const QUICK = FLARE / CHARGE.quick;
@@ -292,9 +302,9 @@ const STEP: Record<string, number> = { w: -1, arrowup: -1, s: 1, arrowdown: 1 };
 /**
  * The combos' page of the field menu: the moves and what they link into down the left with their
  * keys, as a fighting game lists its own, only the picked one's group open; the picked one performed in the middle, each key lit as it is pressed, over
- * what it is worth; how to do it on the right.
+ * what it is worth; how to do it on the right. One that needs a skill still to be learned is marked so, but in `practice`.
  */
-export function CombosPage() {
+export function CombosPage({ practice }: { practice: boolean }) {
   const [pick, setPick] = useState(0);
   const [on, setOn] = useState(-1);
   useTick(pick);
@@ -310,6 +320,7 @@ export function CombosPage() {
   }, []);
   const p = LIST[pick]!;
   const w = worth(p.beats);
+  const locked = (m: Combo): boolean => !practice && unlearned(m.beats);
   const numbers: [Stat, string, string | number][] = [
     ["attack", "Damage", `${+w.blow.toFixed(2)}x`],
     ["flasks", "Spirit spent", w.cost],
@@ -342,7 +353,7 @@ export function CombosPage() {
                   onClick={() => setPick(i)}
                 >
                   <b>{m.name}</b>
-                  <Keys keys={m.keys} />
+                  {locked(m) ? <span>Not learned</span> : <Keys keys={m.keys} />}
                 </button>
               );
             })}
@@ -375,6 +386,7 @@ export function CombosPage() {
       <article className="beastPage" key={p.name} aria-live="polite">
         <h3>How to do it</h3>
         <p className="beastAbout">{p.about}</p>
+        {locked(p) && <p>{p.beats.length > 1 ? "It needs a skill you have not learned yet." : "You have not learned this yet."} Some bosses teach a skill when they fall.</p>}
         {p.how.map((t) => (
           <p key={t}>{t}</p>
         ))}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { RECKONINGS, reckoningDue, reckoningRow, reckoningStep, BLOW, bodily, AREA_WEIGHT, weighed, BOSS_KITS, bossAim, vary, FOES, GIFTS, HERO, LENT, ITEMS, LOOT, lootDrop, NPCS, LEVEL_UP, NO_LEVELS, SOFT_CAP, savedLevels, heroLevel, swingWait, HEAVY, heavyBlow, heavyCost, heavyWait, STRIKES, strikeFor, SPIRIT, SKILLS, skillFor, CHARGE, chargeLevel, titleOf, type Levels, kit, levelXp, xpLevel, xpAt, killXp, onOffer, NOTHING_WORN, toggleWorn, wearIfFree, WEIGHT, STAMINA, swingCost, PARRY, parries, SLIP, slips, COUNTER, PACE, breaksWindup, block, canAct, recover, spend, clearLine, clearShot, comboStep, drink, findPath, canReach, foeIntent, routeToward, smoothPath, struck, throughGuard, useIsland } from "../src/index.ts";
+import { TAUGHT, knows, RECKONINGS, reckoningDue, reckoningRow, reckoningStep, BLOW, bodily, AREA_WEIGHT, weighed, BOSS_KITS, bossAim, vary, FOES, GIFTS, HERO, LENT, ITEMS, LOOT, lootDrop, NPCS, LEVEL_UP, NO_LEVELS, SOFT_CAP, savedLevels, heroLevel, swingWait, HEAVY, heavyBlow, heavyCost, heavyWait, STRIKES, strikeFor, SPIRIT, SKILLS, skillFor, CHARGE, chargeLevel, titleOf, type Levels, kit, levelXp, xpLevel, xpAt, killXp, onOffer, NOTHING_WORN, toggleWorn, wearIfFree, WEIGHT, STAMINA, swingCost, PARRY, parries, SLIP, slips, COUNTER, PACE, breaksWindup, block, canAct, recover, spend, clearLine, clearShot, comboStep, drink, findPath, canReach, foeIntent, routeToward, smoothPath, struck, throughGuard, useIsland } from "../src/index.ts";
 
 const goblin = FOES.torch!;
 const home = { col: 10, row: 10 };
@@ -476,6 +476,16 @@ describe("L's skills", () => {
     expect(chain).toEqual(["skybreaker", "lunge", "whirl"]);
     for (const k of ["lunge", "whirl", "skybreaker"] as const) expect(SKILLS[k].cost).toBe(0);
     for (const k of ["emberwave", "emberStep", "cinderStorm", "fallingStar", "lastEmber"] as const) expect(SKILLS[k].cost).toBeGreaterThan(0);
+  });
+
+  it("teaches each skill paid in spirit at one boss's fall, and the free ones from the start", () => {
+    for (const k of Object.keys(SKILLS) as (keyof typeof SKILLS)[]) expect(knows(k, new Set()), k).toBe(SKILLS[k].cost === 0);
+    const bosses = Object.values(TAUGHT);
+    expect(new Set(bosses).size).toBe(bosses.length);
+    for (const [skill, boss] of Object.entries(TAUGHT) as [keyof typeof TAUGHT, string][]) {
+      expect(BOSS_KITS[boss], boss).toBeDefined();
+      expect(Object.keys(TAUGHT).filter((k) => knows(k as keyof typeof TAUGHT, new Set([boss])))).toEqual([skill]);
+    }
   });
 
   it("charges by the hold, faster on the back of a finisher or another charge", () => {
