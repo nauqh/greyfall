@@ -14,8 +14,9 @@ import type { WorldFlag } from "./npcs.ts";
 /** Swings: the first two of a combo `chain` seconds apart, the finisher's recovery `every`; a swing within `combo` seconds of
  *  being ready again chains. A raised shield lets a fifth of a blow from the front through. A blow that lands whole
  *  holds it `flinch` seconds and undoes a swing not yet landed; for `mercy` seconds no other blow lands, after Hollow
- *  Knight, so two foes or a boss's string cannot chain it. Burns still do. */
-export const HERO = { hp: 100, attack: 12, chain: 0.65, every: 1.1, hit: 0.2, speed: 2.8, sprint: 1.6, guard: 0.2, combo: 1.4, flasks: 3, flask: 40, flinch: 0.3, mercy: 0.7 } as const;
+ *  Knight, so two foes or a boss's string cannot chain it. Burns still do. An ember's health lands `mend` seconds after
+ *  it is burned, and a blow taken whole before then loses it. */
+export const HERO = { hp: 100, attack: 12, chain: 0.65, every: 1.1, hit: 0.2, speed: 2.8, sprint: 1.6, guard: 0.2, combo: 1.4, flasks: 3, flask: 40, mend: 0.4, flinch: 0.3, mercy: 0.7 } as const;
 
 /** The attributes levelled at a bonfire, after the Souls games and Kingdom Come. */
 export const ATTRIBUTES = ["vigour", "endurance", "strength", "agility", "warmth", "luck"] as const;

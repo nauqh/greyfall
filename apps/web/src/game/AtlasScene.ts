@@ -1394,6 +1394,8 @@ export class AtlasScene extends Phaser.Scene {
   private spaceDown = false;
   /** When a roll was asked for and not yet made. */
   private rollAsked = -1e9;
+  /** An ember burned whose health has not landed yet: the shield stays down for it, and a whole blow puts it out. */
+  private mending: { land: Phaser.Time.TimerEvent; drop: Phaser.GameObjects.Image } | null = null;
   /** A swing's tail, its blow landed or missed: a roll may cut it short. */
   private tail = { from: 0, until: 0 };
   /** Until when a hero just struck cannot be struck again; 0 once that has worn off. */
@@ -1609,6 +1611,7 @@ export class AtlasScene extends Phaser.Scene {
     this.notes = [];
     this.reading = null;
     this.guarding = false;
+    this.mending = null;
     this.queued = false;
     this.spentAt = -1e9;
     this.spaceDown = false;
@@ -3242,6 +3245,12 @@ export class AtlasScene extends Phaser.Scene {
       if (to === this.hero && !blocked) this.active.shake(140, 0.005);
     }
     if (to === this.hero && !blocked && !open) this.mercyUntil = now + HERO.mercy * 1000;
+    if (to === this.hero && !blocked && !open && this.mending) {
+      this.mending.land.remove();
+      this.mending.drop.destroy();
+      this.mending = null;
+      this.float(to.s.x, to.s.y - to.lift - 70, "Ember lost", "#ffc078");
+    }
     // A blow taken whole stops the captain's swing short, unless a strong attack is winding up.
     if (to === this.hero && !blocked && !open && to.hp > 0 && now >= this.armoured) {
       this.swingHit?.remove();
@@ -3767,28 +3776,41 @@ export class AtlasScene extends Phaser.Scene {
     });
   }
 
-  /** R: an ember, if there is one and anything to heal; the hero stands still a moment to burn it. */
+  /** R: an ember, if there is one and anything to heal; the hero stands still a moment to burn it, and it mends
+   *  `HERO.mend` s in. */
   private quaff(): void {
     const hero = this.hero!;
     const time = this.time.now;
     if (!this.playing || hero.dead || this.gone || this.guarding || time < hero.busy) return;
-    const was = hero.hp;
     const d = drink(hero.hp, hero.max, this.flasks, this.gear.flask);
     if (d.flasks === this.flasks) return (play(ERROR), this.float(hero.s.x, hero.s.y - hero.lift - 30, this.flasks ? "Unhurt" : "No embers", "#fdfaf0"));
     play(GLASS);
-    Object.assign(hero, { hp: d.hp, way: [], busy: time + 600 });
+    Object.assign(hero, { way: [], busy: time + 600 });
     this.flasks = d.flasks;
     this.hooks.onFlasks?.(this.flasks, maxFlasks());
     this.play(hero.s, hero.idle);
     const [x, y] = [hero.s.x, hero.s.y];
     const drop = this.add.image(x, y - hero.lift - 6, EMBER_ICON.key).setCrop(44, 44, 40, 40).setTint(0xff7a3c).setScale(0.9).setDepth(DEPTH.fx + 1);
     this.tweens.add({ targets: drop, y: drop.y - 34, alpha: { from: 1, to: 0 }, duration: 650, ease: "Sine.easeOut", onComplete: () => drop.destroy() });
+    const land = this.time.delayedCall(HERO.mend * 1000, () => {
+      this.mending = null;
+      if (!hero.dead) this.emberLands();
+    });
+    this.mending = { land, drop };
+  }
+
+  /** The burned ember's health, landing. */
+  private emberLands(): void {
+    const hero = this.hero!;
+    const was = hero.hp;
+    hero.hp = Math.min(hero.max, was + this.gear.flask);
+    const [x, y] = [hero.s.x, hero.s.y];
     // The swirl rises from the ground round the feet, in front of the hero.
     const fx = this.add.sprite(x, y + 14, HEAL_FX.key).setOrigin(0.5, 0.72).setDepth(standing(y) + 1).setTint(0xffa050);
     fx.play(`${HEAL_FX.key}_once`).once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => fx.destroy());
     hero.s.setTint(0xffc078).setData("held", true);
     this.time.delayedCall(300, () => untint(hero.s.setData("held", false)));
-    this.time.delayedCall(250, () => this.float(x, y - hero.lift - 10, `+${d.hp - was}`, "#ffc078"));
+    this.float(x, y - hero.lift - 10, `+${hero.hp - was}`, "#ffc078");
   }
 
   /** A companion beside the captain, at `hp` (carried across a crossing; 0 lies fallen), else whole. */
@@ -4482,7 +4504,7 @@ export class AtlasScene extends Phaser.Scene {
     const afoot = time >= hero.busy || hero.busy === this.roll.until + ROLL.recover;
     if (!hero.dead) hero.s.setAngle(0);
     this.sprinting = false;
-    this.guarding = !rolling && !hero.dead && !this.gone && this.playing && this.shieldUp && time >= this.guardBroken && time >= this.armoured;
+    this.guarding = !rolling && !hero.dead && !this.gone && this.playing && !this.mending && this.shieldUp && time >= this.guardBroken && time >= this.armoured;
     if (rolling) {
       hero.s.setAngle(this.roll.dx * 14);
       this.slide(this.roll.dx, this.roll.dy, (this.roll.speed * dt) / 1000, !this.roll.back);

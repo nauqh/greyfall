@@ -352,6 +352,17 @@ whole game. Four now have a second (`SECOND`), and it is read, not remembered:
   first just hit. It is for whoever dodged the first and stood still.
 - `pnpm paper` does not count these blows.
 
+## An ember is a risk
+
+Dec 25, 2026. An ember healed on the keypress, so it answered any blow but the
+last. Its health now lands `HERO.mend` (0.4 s) after it, inside the 0.6 s the
+captain already stood still for.
+
+- A blow taken whole before then puts it out: the ember is spent, nothing mends.
+- The shield is down until it lands, or R then O would be a safe one. The dash
+  was already held off.
+- Burning ground does not put it out, as it does not stop a swing either.
+
 ## A boss's reckoning
 
 Dec 24, 2026. One blow of each boss's that no shield or dodge answers, after

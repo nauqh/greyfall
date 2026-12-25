@@ -4,7 +4,7 @@
 export const LOADING_ART = ["/images/menu.webp"];
 
 export const TIPS: { keys?: string[]; text: string }[] = [
-  { keys: ["R"], text: "Burn an ember to mend. Rest at a fire and every ember is lit again." },
+  { keys: ["R"], text: "Burn an ember to mend. It takes a breath, and a blow taken first puts it out. Rest at a fire and every ember is lit again." },
   { text: "Rest at a fire, and all you felled on the way is back on its feet. Lanternport kept its fire through the Cold Year." },
   { text: "Gold you carry stays where you fall. Fall again before you reach it, and it is gone." },
   { text: "Every level brings a point, spent at a fire." },
