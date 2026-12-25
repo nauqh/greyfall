@@ -4073,7 +4073,8 @@ function gilded(): AreaMap {
   prop("tools", 82, 60);
   prop("bones", 88, 60);
   prop("goldStone", 99, 66);
-  who("imp", 84, 59, { to: { col: 87, row: 58 } });
+  who("skull", 84, 59, { to: { col: 87, row: 58 } });
+  who("skull", 97, 60, { to: { col: 97, row: 62 } });
   who("imp", 96, 64);
   who("skullGuard", 98, 63);
 
@@ -4124,12 +4125,16 @@ function gilded(): AreaMap {
   who("lancer", 78, 34, { ...gold, to: { col: 75, row: 34 } });
   for (const r of [31, 37]) prop("sconce", 79, r);
 
-  // The Throne Isle: black stone over the gold, imps round a seat the Warlord does not sit in.
+  // The Throne Isle: black stone over the gold, imps round a seat the Warlord does not sit in, and the lords' guard, taken
+  // at their posts: a bullman by the Throne Stair, two of the watch on their round.
   for (const [c, r] of [[95, 31], [102, 31]] as const) prop("tower", c, r, black);
   for (const [c, r] of [[94, 37], [98, 38], [102, 37], [92, 31], [104, 34]] as const) prop("skullSpike", c, r);
   for (const [c, r] of [[96, 36], [100, 32], [101, 36]] as const) prop("bones", c, r);
-  crowd(t, rng, "imp", { col: 98, row: 34 }, 3, 3);
+  crowd(t, rng, "imp", { col: 98, row: 34 }, 2, 3);
   who("skullGuard", 93, 33);
+  who("minotaurGuard", 102, 34, { to: { col: 102, row: 36 } });
+  who("taken", 96, 39, { to: { col: 101, row: 39 } });
+  who("taken", 104, 36, { to: { col: 103, row: 38 } });
 
   const exits: AreaExit[] = [
     { to: "steps", name: "Cloud Bridge", kind: "open", at: { col: 1, row: 36 } },

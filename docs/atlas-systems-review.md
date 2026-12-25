@@ -65,14 +65,14 @@ Foes are rank and file; "fly" are those no blade reaches.
 | Hearthdeep | Ash Lake | 10, 2 fly | 13 stones; **Stone Root** in the Stone Grove | No notes, in the land with most to tell |
 | The Shell Isle | Ash Lake's dragon | the Shell | The Shell Stair | An optional boss should pay more than its gold |
 | Cloudstair | Farum Azula | 17, 6 fly | 12 stones; **Bell Clapper** on the Broken Stair | Leave it |
-| Sunhold | Anor Londo | 15, 11 fly | 18 stones; **Gilder's Wax** in the Fallen Quarter | A Warrior or Lancer alone can fight four of fifteen |
+| Sunhold | Anor Londo | 18, 9 fly | 18 stones; **Gilder's Wax** in the Fallen Quarter | Six of the nine fliers are the gardens' bees |
 | The Sun Hall | Ornstein and Smough | the Sentinel | The Sun Key | Boss reward, below |
 | Greyfall | Leyndell in ash | 31, 2 fly | 8 stones; **Horned Maul** in the High City | Leave it |
 | The Grey Keep | Gwyn's kiln | the Warlord | The end | Leave it |
 
 ## What to decide next
 
-1. **Give Sunhold ground foes.** The hardest fault left. Its yellow guard are bystanders; a few at posts would give a blade something to fight.
+1. **Give Sunhold ground foes.** Done, Dec 25, 2026: the lords' guard on the Throne Isle, two more dead in the Fallen Quarter. The yellow guard stay bystanders, as the city still stands.
 2. **A choice from each late boss**, as Souls games make a weapon of a boss's soul. Four of them give a key or a way on and nothing to use.
 3. **Bows and prayer beads.** Weapons are ignored by the Archer and the Monk; finds give them charms only.
 

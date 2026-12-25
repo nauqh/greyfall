@@ -415,7 +415,7 @@ given back warm by the Hearth's water; no text in the game says so.
 | Tier | Area | Who's there | Keeper |
 | --- | --- | --- | --- |
 | Sky | Cloudstair | drifting isles with watch posts, a lift down onto Highward | |
-| Sky | Sunhold | the gnome-kings' sky city, its gate shut, yellow guard, a monastery, bees, the Throne Isle, given up to the Grey, with imps | The Sun Sentinel |
+| Sky | Sunhold | the gnome-kings' sky city, its gate shut, yellow guard, a monastery, bees, the Throne Isle, given up to the Grey, with imps and the lords' taken guard | The Sun Sentinel |
 | Surface | Stiltwater | militia in Sunhold's yellow and pay, fishing villages, turtles, sharks offshore, pirate towers | |
 | Surface | Lanternport (hub) | Highward on its own height above the town, the bonfire square, the Old Well, pawns at work | |
 | Surface | Emberwood | goblin warrens in pine the Grey burned, the big pines (standing still), gnolls on Smoke Bluff; at the Ash Road's head the Ember Hollow, a round floor of ash in the pines behind fog | The Ember Bull |

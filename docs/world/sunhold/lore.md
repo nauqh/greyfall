@@ -56,7 +56,7 @@ answer.
 | The Sun Chapel | A shrine fire under open sky. | Monks at the fire. |
 | The Fallen Quarter | A ward that tipped when its isle split, its watch's shelf over one half, the kings' observatory over the other. | The dead at their posts, and the planks of the Broken Span (`brokenSpanDown`): dropped from the ward, they are the short way back up to the Sun Steps. |
 | The span's head | The one way in from the Throne Isle. | The guard holding it. |
-| The Throne Isle | The Citadel's lords held court. | Imps round an empty seat. |
+| The Throne Isle | The Citadel's lords held court. | Imps round an empty seat, and the lords' own guard, taken at their posts: a bullman by the Throne Stair, two of the watch. |
 
 ## Banner
 
