@@ -136,6 +136,9 @@ paper: the kit's scroll, unrolled at the left, as tall as its words. They grow o
   Settings puts F next or R back on the sheet it turns, and the action hint on the volume sheet.
   The sack and quests show only what E does on the pick (wear, follow), under the pick's
   own telling and pressed by mouse too, and nothing when E does nothing: no W/S or Q there.
+- **The bonfire's way to the Ingle** sits between Level up and Leave once
+  Lanternport's fire is lit: "Enter the Ingle", or at the Ingle's own fire
+  "Go back", naming the bonfire left (`ingleWay` in `TravelMap.tsx`).
 - **The keys**: A/D change (the page, or the picked level), W/S move, E select,
   Q back. Esc backs everywhere Q does and no hint says so; the controls list names it only for opening the pause.
   E takes the deed's own word where it spends or moves the captain (buy, sell, travel, accept, take). A talk that ends on deeds takes the same keys over the

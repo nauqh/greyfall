@@ -29,7 +29,7 @@ import { Shop } from "./Shop";
 import { QuestMap } from "./QuestMap";
 import { trackedQuest, useQuestNotes } from "./Quests";
 import { StatIcon } from "./statIcons";
-import { LandBanner, TravelMap, TravelPane, type Fire } from "./TravelMap";
+import { LandBanner, TravelMap, TravelPane, ingleWay, restAt, type Fire } from "./TravelMap";
 import { ARRIVE, CLICK, ERROR, HUM, loop, play, SACK } from "../sound";
 
 
@@ -289,6 +289,7 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
     setFire(null);
     depart({ to: f.area, name: f.name, kind: "rest", dir: "down", x: 0.5, y: 0.5 });
   };
+  const way = firePanel && !trial ? ingleWay(area, devRoute) : null;
   const bonfire = level
     ? [
         ...STATS.map(({ stat }) => ({ label: stat, go: accept })),
@@ -300,6 +301,7 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
           go: () => setFire((f) => f && { ...f, pick: 0, screen: "travel" }),
         },
         { label: "Level up", note: sat ? (sat.points > 0 ? `${sat.points} ${sat.points === 1 ? "point" : "points"} to spend` : "No points to spend") : "", go: () => setFire((f) => f && { ...f, pick: 0, screen: "level", bought: undefined }) },
+        ...(way ? [{ label: area === "ingle" ? "Go back" : "Enter the Ingle", note: area === "ingle" ? `To ${way.name.replace(/^The /, "the ")}` : "The fire that never went out", go: () => (restAt(way), warpTo(way)) }] : []),
         { label: "Leave", note: "Stand, and go on", go: leaveFire },
       ];
   // The name mounts two painted frames after the map is in view, so its clock never runs while the first frames are still drawing.

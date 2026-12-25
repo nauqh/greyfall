@@ -1,6 +1,6 @@
 "use client";
 
-import { journeyStorage } from "../../shared/journey";
+import { checkpoint, journeyStorage, setRest } from "../../shared/journey";
 // Travel from a bonfire: every bonfire in Aurum, lit or not, by tier and land (TravelPane), shown alone at the fire. The
 // map of Aurum beside it (TravelMap) is set aside for now, opened from the dev panel only.
 
@@ -63,10 +63,26 @@ export function restedAt(): { area: AreaId; col: number; row: number } | null {
   }
 }
 
+const INGLE = FIRES.find((f) => f.area === "ingle")!;
+
+/** The way between a bonfire and the Ingle: in from any other once Lanternport's fire is lit, back out to the one left. */
+export function ingleWay(area: AreaId, dev: boolean): Fire | null {
+  try {
+    if (area === "ingle") {
+      const left = checkpoint(journeyStorage().getItem("greyfall.left"));
+      return left ? { ...left, lit: true } : null;
+    }
+    const flags = JSON.parse(journeyStorage().getItem("greyfall.flags") ?? "[]") as string[];
+    return dev || flags.includes("embersGiven") ? { ...INGLE, lit: true } : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Travelling to `f` rests there: the scene wakes the hero at it. */
 export function restAt(f: Fire): void {
   try {
-    journeyStorage().setItem(REST, JSON.stringify({ area: f.area, col: f.col, row: f.row }));
+    setRest(journeyStorage(), { area: f.area, col: f.col, row: f.row });
   } catch {}
 }
 

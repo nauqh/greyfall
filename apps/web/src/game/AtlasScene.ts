@@ -1,4 +1,4 @@
-import { journeyStorage } from "../shared/journey";
+import { journeyStorage, setRest } from "../shared/journey";
 import { type Trial } from "./trials";
 // The Atlas: Aurum in three tiers, drawn with the war map's
 // autotiler and dressed area by area. Each tier renders to its own camera and
@@ -41,6 +41,7 @@ import {
   districtOf,
   fireName,
   FINDS,
+  FIRES,
   FOES,
   REST_CLEAR,
   BOSS_KITS,
@@ -590,6 +591,16 @@ const PROP: Record<string, Sheet> = {
   dryingRack: { file: "/art/props/drying-rack.png", frame: 128, frameH: 96, anchor: 84 / 96 },
   stump: { file: "Terrain/Resources/Wood/Trees/Stump 2.png", frame: 192, frameH: 256, anchor: 244 / 256, scale: 0.6 },
   boat: { file: "Enemy Pack/Extra/Boat/Boat_Idle.png", frame: 256, anchor: 0.7, scale: 0.7 },
+  // The Ingle's, drawn for it in the pack's palette.
+  dais: { file: "/art/ingle/dais.png", frame: 448, frameH: 272, anchor: 0.5 },
+  wall: { file: "/art/ingle/wall.png", frame: 64, frameH: 168, anchor: 164 / 168 },
+  lintel: { file: "/art/ingle/lintel.png", frame: 216, frameH: 104, anchor: 164 / 104 },
+  statue: { file: "/art/ingle/statue.png", frame: 80, frameH: 152, anchor: 144 / 152 },
+  brazier: { file: "/art/ingle/brazier.png", frame: 56, frameH: 76, anchor: 70 / 76 },
+  brazierLit: { file: "/art/ingle/brazier.png", frame: 56, frameH: 76, anchor: 70 / 76 },
+  column: { file: "/art/ingle/column.png", frame: 60, frameH: 148, anchor: 140 / 148 },
+  anvil: { file: "/art/ingle/anvil.png", frame: 64, frameH: 60, anchor: 54 / 60 },
+  furnace: { file: "/art/ingle/furnace.png", frame: 104, frameH: 132, anchor: 124 / 132 },
 };
 
 /** A solid's base in world pixels, as the hero's feet meet it. */
@@ -1118,6 +1129,7 @@ const HEARD = "greyfall.heard";
 const REST = "greyfall.rest";
 /** Every bonfire rested at, `area:col,row`, the places the map can travel to. */
 const KINDLED = "greyfall.kindled";
+const INGLE_FIRE = FIRES.filter((f) => f.area === "ingle").map((f) => `${f.area}:${f.col},${f.row}`)[0]!;
 /** Every area entered, for the quest log's places reached; a save from before it counts its bonfires' areas. */
 const VISITED = "greyfall.visited";
 /** The bonfire last rested at; none yet, and the captain wakes at the Landing's entry, by the boat. */
@@ -1151,7 +1163,7 @@ const PIECE: Partial<Record<string, string>> = { minotaur: "Highward's Piece", b
 /** All a boss drops, key and piece, as one name; empty for one that drops neither. */
 const dropName = (kind: string): string => [BOSS_KEY[kind], PIECE[kind]].filter(Boolean).join(" and ");
 /** What a boss's fall proves, raised from SLAIN on each entry so old saves have it too. */
-const BOSS_FLAG: Partial<Record<string, WorldFlag>> = { minotaur: "trollKey", barrowKing: "hornedKey", weaver: "weaverDead", warlord: "warlordDead", shellBelow: "shellDead", oldBamboo: "bambooDead", sunSentinel: "sentinelDead" };
+const BOSS_FLAG: Partial<Record<string, WorldFlag>> = { stoneWarden: "wardenDead", minotaur: "trollKey", barrowKing: "hornedKey", weaver: "weaverDead", warlord: "warlordDead", shellBelow: "shellDead", oldBamboo: "bambooDead", sunSentinel: "sentinelDead" };
 const BOSSES = new Set(["troll", "minotaur", "rampartBull", "stoneWarden", "barrowKing", "weaver", "shellBelow", "warlord", "oldBamboo", "sunSentinel"]);
 /** What a boss's cry throws out round it. */
 /** The skills with keys of their own, paid in spirit; the flourishes play out in the running fight. */
@@ -1662,6 +1674,8 @@ export class AtlasScene extends Phaser.Scene {
     if (data.area === "harbour" && data.from === "barrowmoor") this.flag("moorGateOpen");
     if (data.area === "greyfall") this.flag("greyfallReached");
     if (data.area && AREAS.some((a) => a.id === data.area && a.tier !== "below")) this.flag("lanternportReached");
+    // The one fire that never went out: nobody has to light it.
+    if (data.area === "ingle") remember(KINDLED, remembered(KINDLED).add(INGLE_FIRE));
     if (data.area) remember(VISITED, new Set([...remembered<string>(VISITED), ...[...remembered<string>(KINDLED)].map((k) => k.split(":")[0]!), data.area]));
     for (const k of remembered<string>(SLAIN)) if (BOSS_FLAG[k]) this.flag(BOSS_FLAG[k]);
     // A save from before the flag, with Wren walking along.
@@ -1706,6 +1720,7 @@ export class AtlasScene extends Phaser.Scene {
       if (this.textures.exists(key)) return;
       this.load.spritesheet(key, s.file.startsWith("/") ? s.file : packUrl(s.file), { frameWidth: s.frame, frameHeight: s.frameH ?? s.frame });
     };
+    for (const p of this.local?.floor ?? []) sheet(`prop_${p.art}`, PROP[p.art]!);
     for (const tier of new Set(Object.values(this.map.tiers))) {
       for (const p of tier.props) {
         if (p.color) this.load.image(this.buildingKey(p), packUrl(`Buildings/${COLOR_DIR[p.color]} Buildings/${BUILDING_FILE[p.art]}`));
@@ -2093,7 +2108,7 @@ export class AtlasScene extends Phaser.Scene {
     if (e.name.includes("Lift")) return `Ride the lift ${this.hoists.find((l) => l.exit === e)?.top ? "down" : "up"}`;
     if (e.to === this.local!.area) return `Take ${e.name.replace(/^The /, "the ")}`;
     const there = AREAS.find((a) => a.id === e.to)?.name;
-    return there ? `Walk on to ${there}` : "Walk on";
+    return there ? `Walk on to ${there.replace(/^The /, "the ")}` : "Walk on";
   }
 
   /** E at a way out: a slow walk off the edge; a lift or a drop goes at once (a drop still warns). */
@@ -3602,7 +3617,7 @@ export class AtlasScene extends Phaser.Scene {
   private rest(fire: Cell): void {
     const hero = this.hero!;
     try {
-      journeyStorage().setItem(REST, JSON.stringify(savedCell(this.local!, fire)));
+      setRest(journeyStorage(), savedCell(this.local!, fire));
     } catch {}
     remember(KINDLED, remembered(KINDLED).add(this.fireKey(fire)));
     this.gone = true;
@@ -6120,6 +6135,11 @@ export class AtlasScene extends Phaser.Scene {
     const sceneryStart = this.children.list.length;
     this.dress(tier, roads, ground);
     const towers: Tower[] = [];
+    for (const p of this.local?.floor ?? []) {
+      const { frame, frameH, anchor } = PROP[p.art]!;
+      const [x, y] = [(p.col + 0.5) * CELL, (p.row + 0.95) * CELL];
+      this.track(this.add.sprite(x, y - (anchor - 0.5) * (frameH ?? frame), `prop_${p.art}`, p.frame ?? 0).setDepth(DEPTH.ground + 2));
+    }
     for (const p of tier.props) this.addProp(p, tier.base, towers);
     for (const f of tier.fences) this.fence(f.col, f.row, f.w, f.h, f.gate, f.gateW);
     for (const g of tier.gates) this.gatehouse(g.kind, g.cells);
@@ -6185,6 +6205,7 @@ export class AtlasScene extends Phaser.Scene {
 
   /** Trees, undergrowth, rocks, bones and stumps, by each area's own taste. */
   private dress(tier: AtlasTier, roads: ReadonlySet<number>, ground: Phaser.GameObjects.RenderTexture[]): void {
+    const floor = new Set(this.local?.floor?.map((p) => p.row * STRAT_COLS + p.col));
     let seed = tier.id.length * 7919;
     const r01 = (): number => {
       // A fixed sequence, so the atlas is dressed the same every visit.
@@ -6425,7 +6446,7 @@ export class AtlasScene extends Phaser.Scene {
             continue;
           }
         }
-        if (!isWalkable(c, r) || isSlope(c, r) || isSlope(c, r - 1) || roads.has(r * STRAT_COLS + c)) {
+        if (!isWalkable(c, r) || isSlope(c, r) || isSlope(c, r - 1) || roads.has(r * STRAT_COLS + c) || floor.has(r * STRAT_COLS + c)) {
           continue;
         }
         if (this.local && districtOf(this.local, c, r)?.crops) {
@@ -6565,6 +6586,13 @@ export class AtlasScene extends Phaser.Scene {
       .setScale((p.scale ?? 1) * (spec.scale ?? 1))
       .setFlipX(p.flip ?? false)
       .setDepth(p.art === "boat" || p.art === "pirateTowerWater" ? DEPTH.foam + 2 : standing(y));
+    if (p.art === "brazierLit") {
+      const flame = this.add.sprite(x, y - 50, "fire").setOrigin(0.5, FIRE.anchor).setScale(0.38).setDepth(standing(y) + 0.1);
+      this.loop(flame, "fire");
+      this.track(flame);
+      const glow = this.add.image(x, y - 56, "glow").setBlendMode(Phaser.BlendModes.ADD).setTint(0xffb870).setAlpha(0.3).setScale(0.7).setDepth(this.lightDepth());
+      this.tweens.add({ targets: glow, alpha: 0.42, duration: 700 + Math.random() * 500, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+    }
     if (p.art === "watchtower") towers.push(s);
     // A dead troll lies as his last frame; a hut keeps its variant; the rest move.
     if (p.art === "trollDead") s.setFrame(this.textures.get(key).frameTotal - 2);
@@ -6649,14 +6677,16 @@ export class AtlasScene extends Phaser.Scene {
     const y = (f.row + 0.8) * CELL;
     // In the Deeps the camps burn ghost-green, corpse-candles; a bonfire to rest at burns as any other.
     const ghost = !rest && this.local && savedCell(this.local, f).area === "deeps";
-    const glow = this.add.image(x, y - 24, "glow").setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.55).setScale(1.3).setDepth(this.lightDepth());
+    // The Ingle's is the great one, on a dais of its own.
+    const size = this.local?.area === "ingle" ? 2 : 1;
+    const glow = this.add.image(x, y - 24, "glow").setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.55 / size).setScale(1.3 * size).setDepth(this.lightDepth());
     if (ghost) glow.setTint(0x7cf0b0);
-    const breathe = (): void => void this.tweens.add({ targets: glow, scale: 1.5, alpha: 0.75, duration: 900 + Math.random() * 400, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
-    for (let i = 0; i < 5; i++) {
+    const breathe = (): void => void this.tweens.add({ targets: glow, scale: 1.5 * size, alpha: 0.75 / size, duration: 900 + Math.random() * 400, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+    for (let i = 0; i < 5 && size === 1; i++) {
       const a = (i / 5) * Math.PI * 2;
       this.add.ellipse(x + Math.cos(a) * 26, y + Math.sin(a) * 12, 16, 10, 0x8b8f99).setStrokeStyle(2, 0x3a3f4a).setDepth(standing(y) - 1);
     }
-    const fire = this.add.sprite(x, y, "fire").setOrigin(0.5, FIRE.anchor).setScale(0.7).setDepth(standing(y));
+    const fire = this.add.sprite(x, y, "fire").setOrigin(0.5, FIRE.anchor).setScale(0.7 * size).setDepth(standing(y));
     if (ghost) fire.setTint(0x8cffc0);
     this.loop(fire, "fire");
     // Tracked at full size, so the culling bounds hold once it is lit.
@@ -6761,7 +6791,7 @@ export class AtlasScene extends Phaser.Scene {
   }
 
   private hasGate(e: Exit): boolean {
-    return e.kind === "locked" || e.kind === "gate" || e.name === "Ring Gate" || !!(e.shut || e.keys?.length || e.guard);
+    return e.kind === "locked" || e.kind === "gate" || e.name === "Ring Gate" || e.name === "The Ingle" || !!(e.shut || e.keys?.length || e.guard);
   }
 
   private exitGate(e: Exit): void {
@@ -6770,7 +6800,7 @@ export class AtlasScene extends Phaser.Scene {
     const moor = e.name === "Moor Gate" && area === "harbour";
     const x = (col + 0.5) * CELL;
     // Tunnel mouths meet the north wall. On exposed causeways the whole arch must fit on land.
-    const tunnel = e.name === "The Sisters' Stair" || e.name === "Ring Gate" || (area === "barrow" && e.name === "The King's Stair");
+    const tunnel = e.name === "The Ingle" || e.name === "The Sisters' Stair" || e.name === "Ring Gate" || (area === "barrow" && e.name === "The King's Stair");
     const shore = e.name === "Grey Gate" || e.name === "The Postern" || e.name === "The Gilded Span";
     let foot = row + 0.75;
     if (moor || tunnel) foot = row;

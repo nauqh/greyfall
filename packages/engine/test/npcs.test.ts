@@ -173,10 +173,19 @@ describe("the questline", () => {
     expect(whereabouts(sister, flags("monkFreed"))?.talks.map((t) => t.id)).toEqual(["waiting"]);
   });
 
-  it("keeps the merchants to selling: one talk, never moved, and Mags's lantern on sale once the Warlord falls", () => {
+  it("fills the Ingle as the folk's own roads end: Edda first, the bell's two, then Fenn once he has told", () => {
+    const there = (...f: WorldFlag[]) => NPCS.filter((n) => whereabouts(n, flags(...f))?.area === "ingle").map((n) => n.id);
+    expect(there()).toEqual(["edda"]);
+    expect(there("wardenDead").sort()).toEqual(["brenna", "edda", "hollis"]);
+    expect(there("wardenDead", "crownTold", "fennIn").sort()).toEqual(["brenna", "edda", "fenn", "hollis"]);
+    expect(whereabouts(npc("edda"), flags("wardenDead", "trollKey", "warlordDead"))?.talks[0]!.id).toBe("warm");
+  });
+
+  it("keeps the merchants to selling: one talk, never moved but Brenna to the Ingle, and Mags's lantern on sale once the Warlord falls", () => {
     for (const n of NPCS.filter((n) => n.shop)) {
       expect(n.talks.length, n.id).toBe(1);
-      expect(n.later, n.id).toBeUndefined();
+      if (n.id === "brenna") expect(n.later!.map((s) => [s.area, s.talks!.length])).toEqual([["ingle", 1]]);
+      else expect(n.later, n.id).toBeUndefined();
     }
     const mags = npc("mags").shop!.stock;
     expect(onOffer(mags, new Set(), new Set(), flags()).map((s) => s.item)).not.toContain("Salt-Glass Lantern");
@@ -219,6 +228,7 @@ describe("the questline", () => {
       tobinStays: "tobin.stay",
       tobinHome: "tobin.stay",
       crownTold: "bede.first",
+      fennIn: "fenn.rounds",
     });
   });
 });

@@ -46,6 +46,23 @@ brings the roll back the night the first ship puts in.
   off to the Gallows Yard; the few who got out sleep in the hall now, and
   the town keeps a lamp in its window for the rest.
 
+- **The Ingle.** A cove through the rock behind the fire square, and a great
+  fire in it older than the town. The way in lets out inside the old
+  kings' hall, its roof long down, and the fire burns on its floor. The
+  rest of their hold lies off it: the Archive and a cloister west, the
+  Kings' Court and the shut keep north-east, a ward of houses and the
+  watch's bastion over the cut, a forge and a sunk garden below. Half of it is
+  ruin and half is kept. It has never gone out, even the morning
+  Ferrow's did, and the Grey has never got in. Nobody knows why. Edda's
+  family has always kept it. Whoever sits at a lit bonfire anywhere can
+  find the way in, and goes back out by the same fire; from the square
+  it opens on foot once Ferrow's fire is lit. It starts with Edda alone.
+  Folk come in as their own roads end: Brenna and Hollis when the bell
+  rings, Fenn once he has told what he did at Stillmere. In the Kings'
+  Court stand five cold bowls, one for each lord with a piece of the
+  crown; each lights as its lord falls. Below the forge is a ledge
+  of stones for those who set out and were not seen again.
+
 ## Banner
 
 Lantern amber, a lantern. Named for the lantern on its harbour wall, still lit every night. The rule is in [../banners.md](../banners.md).
@@ -55,6 +72,7 @@ Lantern amber, a lantern. Named for the lantern on its harbour wall, still lit e
 | Who | Where | Their place in it |
 | --- | --- | --- |
 | Old Ferrow | Lanternport, by the fire | Kept the watch when the town held; keeps the fire now. Sends the wanderer on and says why the Keep is shut. |
+| Edda | The Ingle, by the great fire | Keeps the fire that never went out, as her gran did. Says where the road goes next. |
 | Tobin | Lanternport, by the Old Well | His brother went down the well after a coin. Follows him down to Graveroad and stays to count what he steals. |
 | Mother Ysolde | Lanternport, the Upper Town | A Keeper of the Order. Her sisters went the Pilgrims' way, down to the Drowned Chapel; she follows the one freed down to Hearthdeep, where the rest kneel drowned by the warm water. |
 | Wren | Lanternport, the butts in West Fields | Hires out Lanternport's bows. Goes shooting goblins in Emberwood once the Ember Bull is dead. |

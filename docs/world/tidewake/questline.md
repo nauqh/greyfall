@@ -25,3 +25,12 @@ Who lives here, and every line they say. How talks, flags and moving on work is 
 - **still**
   1. There's a trick to that bell. Give it a good hard blow and stand well back.
   2. I'd like to hear it once from this side of the water.
+
+### At the Ingle, the watch's bastion (58, 46), once **wardenDead**
+
+- **rung**
+  1. That was you on the bell. I heard it from the beach.
+  2. Two lads from the watch rowed out for me that same night. They'd heard it too. They carried me up here on a door.
+- **leg**
+  1. The leg's mending crooked. Edda says I'm to sit still, so I'm sitting.
+  2. I slept right through last night. First time since I joined the watch.

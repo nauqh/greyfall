@@ -133,6 +133,10 @@ A gate or lift that opens from one side only and stays open, turning an area int
 The hub town, under Highward.
 _Avoid_: Last Harbour, the Harbour (old names)
 
+**The Ingle**:
+The cove through the rock behind Lanternport's fire square, the old kings' ruined hold round the one fire that never went out, where the folk gather. Entered from any bonfire.
+_Avoid_: hub, shrine, the Wick (Moss's husband's name)
+
 **Highward**:
 The castle over Lanternport. Its wards are the Burg, the Ramparts, the Chapel Ward and the Keep.
 _Avoid_: the Citadel

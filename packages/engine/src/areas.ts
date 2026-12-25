@@ -6,7 +6,7 @@
  * land is wild, authored blocks where it is built, like a fortress.
  */
 
-import { AREA_CODE, AREAS, footprint, noise, solidCells, tierBuilder as anyTier, type AreaId, type AtlasTier, type Dweller, type GateKind, type LiftKind } from "./atlas.ts";
+import { AREA_CODE, AREAS, footprint, noise, solidCells, tierBuilder as anyTier, type AreaId, type AtlasTier, type Dweller, type Placed, type GateKind, type LiftKind } from "./atlas.ts";
 import { FOES } from "./hero.ts";
 import { islandInUse, useIsland, type Cell } from "./island.ts";
 import { makeRng, type Rng } from "./rng.ts";
@@ -97,6 +97,8 @@ export interface AreaMap extends AtlasTier {
   districtAt: string[];
   /** Raised bridge decks, drawn in their own colour. */
   decks: (Cell & { planks?: "north" | "east" })[];
+  /** Laid flat on the ground under everything, and in nothing's way: a dais. */
+  floor?: Placed[];
   /** Draws its roads as streets in the road colour: a town's, where a way should read as a way. */
   streets?: boolean;
   /** Notes left on the ground, after the Souls games' messages: read with E. */
@@ -355,6 +357,7 @@ function shifted(m: AreaMap, dc: number, dr: number, W: number, H: number): Area
     exits: m.exits.map((e) => ({ ...e, at: at(e.at), ...(e.arrive && { arrive: at(e.arrive) }) })),
     districts: m.districts.map((d) => ({ ...d, at: at(d.at), ...(d.box && { box: { ...d.box, x: d.box.x + dc, y: d.box.y + dr } }) })),
     decks: m.decks.map(at),
+    ...(m.floor && { floor: m.floor.map(at) }),
     ...(m.notes && { notes: m.notes.map((x) => ({ ...x, at: at(x.at) })) }),
     ...(m.arenas && { arenas: m.arenas.map((x) => ({ ...x, gate: x.gate.map(at), inside: at(x.inside), ...(x.bell && { bell: at(x.bell) }), ...(x.shifts && { shifts: x.shifts.map((y) => ({ ...y, ...(y.fall && { fall: y.fall.map(at) }), ...(y.rise && { rise: y.rise.map(at) }) })) }) })) }),
     ...(m.locks && { locks: m.locks.map((l) => ({ ...l, cells: l.cells.map(at), ...(l.from && { from: at(l.from) }), ...(l.lever && { lever: { ...l.lever, at: at(l.lever.at) } }) })) }),
@@ -2084,7 +2087,7 @@ function harbour(): AreaMap {
   for (const [x, y, rx, ry, d] of [[44, 39.5, 2, 1.5, 0.6], [65.5, 39.5, 1.5, 1, 0.7]] as const) t.grove(x, y, rx, ry, d);
 
   // The Harbour's one bonfire, first, so a fall at the Ring wakes here: on the Lower Town's shore under the Old Well.
-  t.fires.push({ col: 47, row: 53 }, { col: 30, row: 15 }, { col: 90, row: 71 });
+  t.fires.push({ col: 46, row: 53 }, { col: 30, row: 15 }, { col: 90, row: 71 });
 
   // The Upper Town, after Whiterun, drawn tile by tile (UPPER_TOWN), three districts each a height up: the wide lower
   // circle with the gate, the chapel and the garrison; the Wind Ward's horseshoe round a moat; and on its own crag in
@@ -2487,7 +2490,7 @@ function harbour(): AreaMap {
   prop("rock", 35.6, 46.6, pinned);
   // The title's trees and stones, less those that land on a stair here, shut a nook off or stand on the causeway; the
   // stones a row down off the cliff faces they would land on here.
-  for (const [c, r] of [[18.6, 3.5], [5.2, 6.6], [19.9, 4.8], [22.4, 6.2], [12.4, 10.8]] as const) prop("tree", sx(c), 41 + r, pinned);
+  for (const [c, r] of [[18.6, 3.5], [5.2, 6.6], [19.9, 4.8], [22.4, 6.2]] as const) prop("tree", sx(c), 41 + r, pinned);
   for (const [c, r] of [[9.4, 10.6], [18.6, 12.5], [3.3, 12.6], [22.6, 10.6]] as const) prop("bush", sx(c), 41 + r, pinned);
   for (const [c, r] of [[23, 13.6], [14.6, 10.3]] as const) prop("rock", sx(c), 41 + r, pinned);
   for (const [c, r] of [[12.2, 16.8], [16.4, 16.4], [8.6, 17.4], [24.6, 17]] as const) prop("waterRock", sx(c), 41 + r, pinned);
@@ -2560,6 +2563,7 @@ function harbour(): AreaMap {
     { to: "burg", name: "The Sisters' Stair", kind: "gate", at: { col: 36, row: 28 }, shut: "sistersStair" },
     { to: "burg", name: "Burg Gate", kind: "open", at: { col: 55, row: 8 } },
     { to: "undercroft", name: "The Old Well", kind: "drop", at: { col: Math.round(sx(10)), row: 50 } },
+    { to: "ingle", name: "The Ingle", kind: "open", at: { col: 47, row: 50 }, shut: "embersGiven" },
   ];
   // One shade by height over the whole Harbour, as the title paints its island: salt grass by the sea, greening up the
   // hills to a gold capital. Only the fenced crops and the Graves keep colours of their own.
@@ -6675,6 +6679,261 @@ const PROVING = [
   "",
 ];
 
+/** The Ingle's cove, a blank for sea: the strand and its gate towers, the Lower Ward, the great fire's court on the third
+ *  height, the Kings' Court over it and the hall on the crown; the Chapel Rock stands off west, the Watch Rock east. */
+const INGLE = [
+  "",
+  "",
+  "                                                  55555555",
+  "                                                5555555555555",
+  "                                                5555555555555555",
+  "                                    4444444   4455555555555555555",
+  "        444444         4444444      4444444   4455555555555555555",
+  "      444444444444     4444444      4444444   4455555555555555555",
+  "      44444444444444444444444444444444444444444(5555555555555555",
+  "    4444444444444444444444444444444444444444444444444444444444",
+  "    4444444444444444444444444444444444444444444444444444444444",
+  "   444444444444444444444444444444444444444444444444444444444444",
+  "   444444444444444444444444^^^^^^^44444444444444444444444444444",
+  "   444444444444444444^^^^^^^^^^^^^44444444444444444444444444444",
+  "   444444444444444444^^^^^^^^^^^^^44444444444444444444444444444",
+  "   444444444444444444^^^^^^^^^^^^^4444444444444444444444444444",
+  "   444444444444444444^^^^^^^^^^^^^4444444444444444444444444^^^^^^",
+  "    44444444444444444^^^^^^^^^^^^^4444444444444444444444444}^^^^^###",
+  "    44444444444444444}^^^^^^^^^^^^44444444444www^^^^^^^^^^^^^^^^^###",
+  "            ^^^^^^^^^^^^^^^^^^^^^^44444444444www^^^^^^^^^^^^^^^^^###",
+  "            ^^^^^^^^^^^^^^^^^^^^^{44444444444www^^^^^^^^^^^^^^^^^###",
+  "          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^www^^^^^^^^^^^^^^^#####",
+  "          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^www^^^^^^^^^^^^^^^#####",
+  "          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^www^^^^^^^^###########",
+  "     #####^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^www^^^^^^^^###########...",
+  "     #####^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^www^^^^^^^^#############.",
+  "     #####^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^www^^^^^^^^#############.",
+  "    ########^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^www^^^^^^^^]############.",
+  "    #################^^^^^^^^^^^^^^^^^^^^^^^^www#####################.",
+  "   ##################^^^^^^^^^^^^^^^^^^^^####www#####################.",
+  "   ##################^^^^^^^^^^^^^^^^^^^^####www#####################.",
+  "   ##################^^^^^^^^^^^^^^^^^^^^####www#####################.",
+  "   ##################^^^^^^^^^^^^^^^^^^^^]###www###################...",
+  "   .################[^^^^^^^^^^^#############www###################...",
+  "   .#####################^^^^^###############www###################...",
+  "   ..########################################www################# ....",
+  "   ..########################################www####              ....",
+  "   ....###########......######.......########wwww###    ^^^^^^^^^ ....",
+  "       ###########...................########wwww###^^^^^^^^^^^^^^^...",
+  "       ###########>.................<########wwww###^^^^^^^^^^^^^^^^^",
+  "         ...................wwwwwww......####wwww###^^^^^^^^^^^^^^^^^",
+  "       ...................wwwwwwww..........wwwww###^^^^^^^^^^^^^^^^^",
+  "       ..................wwwwwwwww..........wwww####^^^^^^^^^^^^^^^^^",
+  "       ..................wwwwwwwww.........wwwww####^^^^^^^^^^^^^^^^^",
+  "       ...................wwwwwwww.........wwwww###[^^^^^^^^^^^^^^^",
+  "         ...................................wwww####..^^^^^^^^^^",
+  "            .................................www####..^^^^^^^^^^",
+  "                     ........................www..##.........",
+  "                     ........................www.............",
+  "                           ...........  .....www  ........",
+  "                           ...........  .....",
+  "                                        .....",
+  "                                          ...",
+  "",
+  "",
+  "",
+];
+
+/**
+ * The Ingle: the folk's gathering place, after Firelink Shrine and the Roundtable Hold. The way in lets out inside the
+ * old kings' roofless hall, at its fire, midway up; the rest of the hold lies off it on every side and at every height,
+ * no two sides alike: the cloister and the Archive west, the court and the crown north-east, the lower ward over the cut,
+ * the forge and the sunk garden below. Half ruin, half kept, with room standing ready for whoever comes in.
+ */
+function ingle(): AreaMap {
+  const t = tierBuilder("surface", makeRng("area:ingle"), { cols: 74, rows: 56 });
+  const { prop, who } = t;
+  const pin = (art: string, col: number, row: number, more: Parameters<typeof prop>[3] = {}) => prop(art, col, row, { fixed: true, ...more });
+  const each = (art: string, at: readonly (readonly [number, number, number?])[], more: Parameters<typeof prop>[3] = {}) => at.forEach(([c, r, frame]) => pin(art, c, r, { ...more, ...(frame !== undefined && { frame }) }));
+  const blue = { color: "blue" } as const;
+  INGLE.forEach((line, row) => [...line].forEach((ch, col) => ch !== " " && t.ground("ingle", col, row, 1, 1)));
+  INGLE.forEach((line, row) => [...line].forEach((ch, col) => ch !== " " && stamp(t, [ch], col, row)));
+
+  const key = (c: number, r: number): string => `${c},${r}`;
+
+  // Walls a tile thick, each block cut to join its neighbours: 16 joins to a make, tall ones and then low.
+  const WALL = { plain: 0, window: 1, ivy: 2, broken: 3, low: 4 } as const;
+  const walls = new Map<string, { col: number; row: number; make: keyof typeof WALL }>();
+  const wall = (x: number, y: number, w: number, h: number, make: keyof typeof WALL = "plain"): void => {
+    for (let r = y; r < y + h; r++) for (let c = x; c < x + w; c++) walls.set(key(c, r), { col: c, row: r, make });
+  };
+  // A way through three wide between two wall ends, its arch overhead.
+  const arch = (col: number, row: number): void => {
+    for (let c = col - 1; c <= col + 1; c++) walls.delete(key(c, row));
+    pin("lintel", col, row);
+  };
+  // What stands of a colonnade: whole pillars, but for the ones named.
+  const pillars = (row: number, cols: readonly number[], broken: readonly number[] = []): void => {
+    for (const c of cols) pin("column", c, row, { frame: broken.includes(c) ? 1 : 0 });
+  };
+
+  // The Hearth Hall. Its roof and its south-east corner are long down; the gallery looks in over the north-east.
+  wall(23, 16, 11, 1);
+  wall(23, 16, 1, 16);
+  wall(41, 21, 1, 8);
+  wall(24, 31, 17, 1, "low");
+  for (const c of [25, 27]) wall(c, 16, 1, 1, "window");
+  wall(26, 16, 1, 1, "ivy");
+  wall(32, 16, 2, 1, "broken");
+  arch(30, 16);
+  for (const r of [24, 25, 26]) for (const c of [23, 41]) walls.delete(key(c, r));
+  for (const c of [28, 29, 30, 36, 37, 40]) walls.delete(key(c, 31));
+  t.fires.push({ col: 31, row: 25, name: "The Great Fire" });
+  each("column", [[26, 20, 0], [30, 20, 0], [26, 29, 1], [33, 29, 0], [37, 28, 2]]);
+  each("brazierLit", [[28, 18], [35, 22], [25, 27], [36, 29]]);
+  pin("statue", 24, 22, { frame: 1 });
+  // Behind it, where the kitchens were: roofless, and somebody's garden now.
+  each("skyFlowers", [[25, 14], [27, 13], [32, 13]]);
+
+  // The Archive, on its own terrace out of the west door.
+  pin("monastery", 15, 22, blue);
+  each("brazierLit", [[11, 24], [19, 23]]);
+  pin("statue", 12, 26, { frame: 0 });
+
+  // The Cloister over it: the chapel, a fountain in its garth, a row of pillars either side.
+  pin("monastery", 8, 10, { color: "purple" });
+  pin("skyFountain", 12, 15);
+  pillars(12, [11, 14, 17]);
+  pillars(18, [5, 8, 11, 15], [8]);
+  each("skyFlowers", [[9, 14], [10, 16], [14, 14], [15, 16]]);
+  pin("brazierLit", 5, 11);
+  pin("house1", 17, 15, blue);
+  who("pawn", 9, 16, { ...blue, act: "carry", to: { col: 14, row: 17 } });
+
+  // The North Walk, from the cloister to the court along the back of everything, open to the sea.
+  pillars(9, [21, 24, 27, 30, 33], [27, 33]);
+
+  // The Kings' Court: the star glass, the first king, and five bowls for the five who wore a piece of the crown.
+  pin("skyObservatory", 39, 9);
+  pin("statue", 53, 12, { frame: 0, scale: 1.4 });
+  for (const [c, r, lord] of [[47, 13, "trollKey"], [49, 15, "hornedKey"], [53, 16, "weaverDead"], [57, 14, "bambooDead"], [60, 11, "sentinelDead"]] as const) {
+    pin("brazier", c, r, { unless: lord });
+    pin("brazierLit", c, r, { when: lord });
+  }
+  each("column", [[45, 11, 1], [61, 14, 2]]);
+  pin("tower", 43, 13, blue);
+  who("archer", 43, 13.25, { ...blue, perch: 1.85 });
+  each("skyFlowers", [[36, 13], [37, 14], [50, 10], [55, 11]]);
+  who("lancer", 48, 12, { ...blue, act: "drill", when: "wardenDead" });
+  // The crown: the old keep on its rock, shut a hundred years, its curtain wall down on one side.
+  pin("castle", 55, 6, blue);
+  pin("tower", 49, 5, blue);
+  wall(50, 8, 4, 1, "low");
+  wall(58, 8, 6, 1, "low");
+  wall(63, 5, 1, 4, "low");
+  pin("statue", 57, 8, { frame: 1 });
+
+  // Over the cut by the hall's bridge: the landing, and the lower ward under it.
+  each("brazierLit", [[43, 23], [49, 23], [54, 25]]);
+  each("column", [[49, 27, 0], [43, 27, 1]]);
+  pin("house3", 53, 21, blue);
+  pin("house1", 60, 21, blue);
+  pin("house3", 56, 34, blue);
+  pillars(30, [49, 52, 55], [52]);
+  pin("house2", 63, 25, blue);
+  pin("house1", 61, 34, blue);
+  pin("brazierLit", 53, 34);
+  who("pawn", 60, 31, { ...blue, act: "carry", to: { col: 50, row: 33 } });
+
+  pin("house2", 59, 29, blue);
+  pin("woodPile", 57, 31);
+  who("pawn", 52, 32, { ...blue, act: "wood" });
+
+  // The Watch's bastion: out over the sea road, walled where it looks at it.
+  wall(52, 35, 1, 8);
+  // The gate on the quay, from the ward.
+  wall(48, 35, 1, 1);
+  arch(50, 35);
+  wall(53, 38, 3, 1, "ivy");
+  wall(64, 38, 3, 1);
+  wall(54, 46, 10, 1, "low");
+  pin("barracks", 59, 40, blue);
+  pin("tower", 66, 42, blue);
+  who("archer", 66, 42.25, { ...blue, perch: 1.85 });
+  pin("archery", 63, 40, blue);
+  pin("cannon", 58, 44);
+  pin("cannon", 62, 44);
+  who("lancer", 59, 42, { ...blue, act: "drill", when: "wardenDead" });
+  who("lancer", 61, 42, { ...blue, act: "drill", when: "wardenDead" });
+
+  // The Cold Forge, in what was the bath house, lit once Brenna has come down with her tools.
+  const forge = { when: "wardenDead" } as const;
+  wall(6, 27, 6, 1);
+  wall(6, 27, 1, 8);
+  wall(8, 27, 1, 1, "window");
+  wall(10, 27, 1, 1, "broken");
+  wall(6, 34, 3, 1, "low");
+  pin("goldMine", 17, 29.4);
+  pin("furnace", 9, 29, { frame: 0, unless: "wardenDead" });
+  pin("furnace", 9, 29, { frame: 1, ...forge });
+  pin("anvil", 10, 31, forge);
+  pin("tools", 8, 31, forge);
+  pin("ore3", 14, 31, forge);
+  pin("house2", 15, 36, blue);
+  each("logStack", [[10, 37]]);
+  pin("stump", 13, 37);
+  who("pawn", 12, 36, { ...blue, act: "wood" });
+
+  // Under the hall's south wall, the steps' landings.
+  pillars(36, [24, 27, 30], [27]);
+  each("brazierLit", [[35, 35], [42, 34]]);
+
+  // The Sunk Garden: the kings' long pool, its colonnade half in the water.
+  pillars(46, [25, 28, 31, 34], [28]);
+  each("column", [[24, 40, 0], [35, 42, 1], [21, 44, 2]]);
+  pin("statue", 38, 43, { frame: 0 });
+  each("skyFlowers", [[20, 42], [39, 41], [40, 43], [27, 48], [31, 48]]);
+  // The dock beside it.
+  pin("fishHut", 41, 48);
+  pin("dryingRack", 36, 48);
+  pin("boat", 46, 47.2);
+  // The Lost's Ledge, west and out of the way: a stone for each who set out and was not seen again.
+  for (const [c, r] of [[8.5, 42.6], [10.4, 43.5], [12.5, 42.4], [14.3, 44.5], [11.4, 45.4], [16.2, 43.5]] as const) pin("rock", c, r);
+  pin("deadTree", 14, 42, { scale: 0.7 });
+  pin("column", 51, 47, { frame: 2 });
+  t.fences.push({ col: 64, row: 27, w: 5, h: 4, gate: 1 });
+  pin("feedTrough", 66, 28);
+  who("sheep", 66, 29);
+
+  for (const [c, r] of [[5, 8], [15, 8], [18, 14], [4, 15], [22, 14], [32, 12], [58, 10], [61, 6], [50, 4], [60, 4], [21, 22], [13, 20], [38, 30], [63, 18], [65, 20], [49, 31], [64, 33], [67, 36], [5, 25], [4, 31], [20, 30], [8, 38], [16, 38], [43, 37], [20, 46], [38, 40], [31, 38], [23, 48], [9, 41], [53, 48], [59, 47], [65, 44], [33, 35], [35, 11], [40, 16], [44, 15], [41, 7], [51, 14], [59, 12]] as const) pin("tree", c + 0.45, r + 0.45);
+  for (const [c, r] of [[24, 28], [39, 28], [40, 23], [10, 8], [44, 10], [56, 11], [42, 30], [51, 25], [66, 32], [57, 36], [21, 36], [30, 40], [35, 47], [15, 41], [17, 45], [54, 44], [65, 41], [11, 34], [14, 26], [22, 20], [48, 6]] as const) pin("bush", c + 0.5, r + 0.6);
+
+  const make = (w?: { make: keyof typeof WALL }): number => (w ? (w.make === "low" ? 1 : 2) : 0);
+  for (const { col, row, make: m } of walls.values()) {
+    const by = (dc: number, dr: number): number => make(walls.get(key(col + dc, row + dr)));
+    // Down to a lower wall it still shows its face, so that is no join.
+    const joins = (by(0, -1) ? 1 : 0) + (by(1, 0) ? 2 : 0) + (by(0, 1) >= (m === "low" ? 1 : 2) ? 4 : 0) + (by(-1, 0) ? 8 : 0);
+    pin("wall", col, row, { frame: WALL[m] * 16 + joins });
+  }
+
+  const entry = { col: 37, row: 24 };
+  const exits: AreaExit[] = [{ to: "harbour", name: "The Ingle", kind: "open", at: { col: 38, row: 22 } }];
+  const palette = [5, 3, 2, 1, 1];
+  const districts: District[] = [
+    { name: "The Sunk Garden", at: { col: 30, row: 46 }, levels: [1], palette, dress: "harbour", decor: 1, trees: 0 },
+    { name: "The Cold Forge", at: { col: 13, row: 32 }, levels: [2], palette, dress: "harbour", decor: 1, trees: 0 },
+    { name: "The Lower Ward", at: { col: 58, row: 30 }, levels: [2], palette, dress: "harbour", decor: 0.7, trees: 0 },
+    { name: "The Hearth Hall", at: { col: 31, row: 25 }, levels: [3], palette, dress: "harbour", decor: 0.6, trees: 0 },
+    { name: "The Cloister", at: { col: 12, row: 14 }, levels: [4, 5], palette, dress: "harbour", decor: 0.6, trees: 0 },
+    { name: "The Kings' Court", at: { col: 50, row: 12 }, levels: [4, 5], palette, dress: "harbour", decor: 0.6, trees: 0 },
+  ];
+  const decks = [...t.span(3, 45, 24, 3, 3)];
+  const notes: Note[] = [
+    { at: { col: 13, row: 43 }, text: "Leave room." },
+    { at: { col: 55, row: 14 }, text: "Five bowls. Count what burns." },
+    { at: { col: 43, row: 50 }, text: "No sail yet." },
+  ];
+  const tier = t.finish({}, [entry]);
+  const floor: Placed[] = [{ art: "dais", col: 31, row: 25 }];
+  return { ...tier, area: "ingle", entry, exits, districts, districtAt: districtGrid(tier, districts, t), decks, notes, floor, roads: [] };
+}
+
 /** The boss playtest's hub, on no road of the world. */
 export function provingGround(): AreaMap {
   const t = tierBuilder("surface", makeRng("area:proving"), { cols: 38, rows: 29 });
@@ -6730,7 +6989,7 @@ export function provingGround(): AreaMap {
   return { ...tier, area: "peak", entry, exits: [], districts, districtAt: districtGrid(tier, districts, t), decks: [] };
 }
 
-const BUILT: Partial<Record<AreaId, () => AreaMap>> = { harbour, emberwood, crags, greyfall, gilded, steps, undercroft, deeps, hollow, barrowmoor, fen, saltreach, landing, burg: highward, ring, barrow, web, shellisle, throne, peak, sunhall };
+const BUILT: Partial<Record<AreaId, () => AreaMap>> = { harbour, emberwood, crags, greyfall, gilded, steps, undercroft, deeps, hollow, barrowmoor, fen, saltreach, landing, burg: highward, ring, barrow, web, shellisle, throne, peak, sunhall, ingle };
 
 /** The areas that have a map of their own so far. */
 export const MAPPED_AREAS = Object.keys(BUILT) as AreaId[];

@@ -40,7 +40,8 @@ export type AreaId =
   | "shellisle"
   | "throne"
   | "peak"
-  | "sunhall";
+  | "sunhall"
+  | "ingle";
 
 /** The canon's lands, by tier and then in the order they are reached. */
 export const LANDS = ["Lanternport", "Stiltwater", "Highward", "Emberwood", "Brasscrag", "Stillmere", "Kingsrest", "Greyfall", "Cloudstair", "Sunhold", "Tidewake", "Underwell", "Graveroad", "Hearthdeep"] as const;
@@ -418,6 +419,16 @@ export const AREAS: readonly AtlasArea[] = [
     mood: 0xfffbee,
     label: { col: 102, row: 25 },
   },
+  {
+    id: "ingle",
+    tier: "surface",
+    name: "The Ingle",
+    land: "Lanternport",
+    blurb: "Through the rock behind Lanternport's fire square lies a cove, and a fire in it older than the town. The old kings built round it. The Grey has never got in. The way is open on foot from the square, and from any bonfire you sit at.",
+    palette: [5, 5, 5],
+    mood: 0xe4dcf0,
+    label: { col: 38, row: 59 },
+  },
 ];
 
 export const TIER_INFO: Record<TierId, { name: string; blurb: string; base: TierBase }> = {
@@ -501,6 +512,8 @@ const FOOT: Record<string, { w: number; d: number; clear: boolean }> = {
   boat: { w: 3, d: 1, clear: true },
   pirateTowerWater: { w: 2, d: 1, clear: true },
   watchtower: { w: 2, d: 1, clear: true },
+  // The Ingle's own stone.
+  furnace: { w: 2, d: 1, clear: false },
 };
 
 /** The tiles under a prop's base, and with `ring` the open ground it wants round them. */
@@ -517,7 +530,7 @@ export function footprint(p: Placed, ring = false): Cell[] {
 
 /** Props walked over, not into: gold to pick up, ore nuggets, bones in the grass, a torch on the wall, whatever floats,
  *  and what is too small to read as in the way: a bush, a stump, a rack of tools. */
-const UNDERFOOT: ReadonlySet<string> = new Set(["skyFlowers", "goldStone", "ore1", "ore2", "ore3", "bones", "sconce", "boat", "pirateTowerWater", "bush", "waterRock", "stump", "tools", "steam"]);
+const UNDERFOOT: ReadonlySet<string> = new Set(["lintel", "skyFlowers", "goldStone", "ore1", "ore2", "ore3", "bones", "sconce", "boat", "pirateTowerWater", "bush", "waterRock", "stump", "tools", "steam"]);
 
 /** A pebble's scale, and the least a rock is drawn at and stands in the way: any smaller is walked over. */
 export const PEBBLE = 0.6;
@@ -1438,7 +1451,7 @@ function surface(rng: Rng): AtlasTier {
     ["emberwood", 2, 2, 5], ["crags", 50, 2, 4], ["greyfall", 92, 2, 4],
     ["burg", HW.x0, HW.y0, HW.scale],
     ["saltreach", 3, 38, 4], ["harbour", 29, 35, 4], ["barrowmoor", 62, 38, 4], ["fen", 40, 60, 4],
-    ["peak", 80, 9, 8], ["throne", 100, 21, 8],
+    ["peak", 80, 9, 8], ["throne", 100, 21, 8], ["ingle", 34, 56, 8],
   ];
   // The wards' and boss rooms' maps are framed in woods; the Keep west of the Burg, the Ramparts the town wall over it, the Bull's
   // Wall its east run, the Chapel south-east of the Burg and the Belfry off the Chapel's north. Emberwood, grown north by its hollow, at
@@ -1481,6 +1494,7 @@ function surface(rng: Rng): AtlasTier {
   t.relief({ area: "greyfall", at: { col: 112, row: 7 }, rx: 9, ry: 5, levels: 3, core: { at: { col: 112, row: 5 }, r: 2.2 } });
 
   t.gate("old-bridge", "Old Bridge", "open", "saltreach", "harbour", { col: 25, row: 40 }, { col: 33, row: 46 }, "The way in from the shore, always open.");
+  t.gate("the-ingle", "The Ingle", "open", "harbour", "ingle", { col: 36, row: 53 }, { col: 36, row: 57 }, "A cleft in the rock behind the town's fire.");
   t.gate("burg-gate", "Burg Gate", "open", "harbour", "burg", { col: 41, row: 35 }, hw.at(hw.exit("Burg Gate")), "Up out of Old Town, through Highward's outer wall into the Lower Burg.");
   t.gate("ember-gate", "Ember Gate", "shortcut", "harbour", "emberwood", { col: 33, row: 36 }, { col: 10, row: 23 }, "A palisade on the causeway north. The town bars it at night.");
   t.gate("crag-stair", "Crag Stair", "open", "emberwood", "crags", { col: 16, row: 3 }, { col: 55, row: 8 }, "A gnome path past the Bull, out of the steam and up to the rock.");

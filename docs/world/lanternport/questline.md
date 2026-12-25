@@ -313,3 +313,54 @@ Greets you: *"Shh!"* Walked away from: *"Don't tell them I'm here!"*
 - **home** (heard to the end the first time, gives *Mum's Bread*)
   1. Mum baked this in the ashes for the walk home. She says you're to have half.
   2. We're going slowly. Mum wants to stop whenever she likes now. Even if there's nothing to look at.
+
+## Edda of the Ingle
+
+Greets you: *"Shut the cold out behind you."* Walked away from: *"There's room when you want it."*
+
+Always by the great fire. Each station below takes over from the last, and says where the road goes next.
+
+### Home: the Ingle, by the fire (38, 27)
+
+- **first**
+  1. Come in out of the wind. I'm Edda. I keep the Ingle.
+  2. Every other fire I know of has gone out one time or another. This one hasn't. My gran kept it, and hers.
+  3. Sit down at any fire and you can find your way here. You'll go out by the one you came in by.
+- **climb**
+  1. Highward's bell hasn't rung in three winters. I still stop what I'm doing at dusk.
+  2. The Burg Gate's at the top of the town, if you're climbing. There's a fire just inside.
+- **room**
+  1. I've swept out the empty houses. There's room for a good few more.
+
+### Same place, once **wardenDead**
+
+- **bell**
+  1. I heard the bell. I'd a cup in my hand and I let go of it.
+  2. Brenna came down with her tools, and they've carried Hollis in. Go and say hello.
+- **wood**
+  1. The Keep's still shut. The steward ran off into Emberwood with the key.
+  2. You'll want the Ember Gate, north side of the town. If Dunn won't open it, go round by the Burg.
+
+### Same place, once **trollKey**
+
+- **ember**
+  1. Is that the Ember Key? It's making my eyes water from here.
+  2. The Keep Gate's up past the Burg. They had a sexton in there. He'll be old now.
+
+### Same place, once **crownTold**
+
+- **bound**
+  1. Ferrow's told me where you're bound. The Grey Gate, he says, and two locks on it.
+  2. One key's out in the barrows and the other's down the Old Well. I couldn't tell you which is the shorter road.
+
+### Same place, once **greyfallReached**
+
+- **ash**
+  1. Leave your boots by the wall, would you? That's Greyfall ash.
+  2. Eat something before you go back up. I've kept a place for you by the fire.
+
+### Same place, once **warlordDead**
+
+- **warm**
+  1. I've had to move my stool back. It's warm right down to the water now.
+  2. Stay or go, as you like. I'll be here seeing to the fire.

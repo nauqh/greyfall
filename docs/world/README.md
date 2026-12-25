@@ -15,7 +15,7 @@ Each land is a folder with its `lore.md` (the canon for that land, and its folk)
 | Land | Areas (ids) | Bosses |
 | --- | --- | --- |
 | [Tidewake](tidewake/) | `landing`, `ring` | the Cinder Troll |
-| [Lanternport](lanternport/) | `harbour` | none: the hub |
+| [Lanternport](lanternport/) | `harbour`, `ingle` | none: the hub |
 | [Highward](highward/) | `burg`: one map, the Lower Burg, the Ramparts, the Bull's Wall, the Chapel Ward with its Belfry, and the Keep | the Rampart Boar, the Stone Warden |
 | [Emberwood](emberwood/) | `emberwood` | the Ember Bull |
 | [Brasscrag](brasscrag/) | `crags`, `peak` | Old Bamboo |

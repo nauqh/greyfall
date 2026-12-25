@@ -55,12 +55,16 @@ export type WorldFlag =
   | "bambooDead"
   | "shellDead"
   | "weaverDead"
+  // The Stone Warden felled and the bell rung: heard as far as the Landing.
+  | "wardenDead"
   // Bede has named the crown's pieces: the wanderer's purpose, and Ferrow's word on the Grey Gate after it.
   | "crownTold"
   // Set by a talk, not by the world.
   | "tobinDown"
   | "tobinDeeper"
   | "ysoldeDeeper"
+  // Fenn has told what he did at Stillmere, and goes to sit by a fire that stays lit.
+  | "fennIn"
   | "anselRoused"
   | "anselAhead"
   // Chosen at the end of a talk (a deed): Ansel turned back to his wall, the Cut's ledger fed to Quill's stove, Tobin
@@ -342,6 +346,72 @@ export const NPCS: readonly Npc[] = [
     ],
   },
   {
+    // After the Fire Keeper and the Roundtable's Enia: always by the great fire, and says where the road goes next.
+    id: "edda",
+    name: "Edda of the Ingle",
+    short: "Edda",
+    area: "ingle",
+    at: { col: 38, row: 27 },
+    kind: "pawn",
+    flip: true,
+    greet: "Shut the cold out behind you.",
+    part: "There's room when you want it.",
+    voice: { letter: 32, stop: 400, comma: 160, hum: ["high", 0.95] },
+    talks: [
+      { id: "first", lines: ["Come in out of the wind. I'm Edda. I keep the Ingle.", "Every other fire I know of has gone out one time or another. This one hasn't. My gran kept it, and hers.", "Sit down at any fire and you can find your way here. You'll go out by the one you came in by."] },
+      { id: "climb", lines: ["Highward's bell hasn't rung in three winters. I still stop what I'm doing at dusk.", "The Burg Gate's at the top of the town, if you're climbing. There's a fire just inside."] },
+      { id: "room", lines: ["I've swept out the empty houses. There's room for a good few more."] },
+    ],
+    later: [
+      {
+        when: ["wardenDead"],
+        area: "ingle",
+        at: { col: 38, row: 27 },
+        flip: true,
+        talks: [
+          { id: "bell", lines: ["I heard the bell. I'd a cup in my hand and I let go of it.", "Brenna came down with her tools, and they've carried Hollis in. Go and say hello."] },
+          { id: "wood", lines: ["The Keep's still shut. The steward ran off into Emberwood with the key.", "You'll want the Ember Gate, north side of the town. If Dunn won't open it, go round by the Burg."] },
+        ],
+      },
+      {
+        when: ["trollKey"],
+        area: "ingle",
+        at: { col: 38, row: 27 },
+        flip: true,
+        talks: [
+          { id: "ember", lines: ["Is that the Ember Key? It's making my eyes water from here.", "The Keep Gate's up past the Burg. They had a sexton in there. He'll be old now."] },
+        ],
+      },
+      {
+        when: ["crownTold"],
+        area: "ingle",
+        at: { col: 38, row: 27 },
+        flip: true,
+        talks: [
+          { id: "bound", lines: ["Ferrow's told me where you're bound. The Grey Gate, he says, and two locks on it.", "One key's out in the barrows and the other's down the Old Well. I couldn't tell you which is the shorter road."] },
+        ],
+      },
+      {
+        when: ["greyfallReached"],
+        area: "ingle",
+        at: { col: 38, row: 27 },
+        flip: true,
+        talks: [
+          { id: "ash", lines: ["Leave your boots by the wall, would you? That's Greyfall ash.", "Eat something before you go back up. I've kept a place for you by the fire."] },
+        ],
+      },
+      {
+        when: ["warlordDead"],
+        area: "ingle",
+        at: { col: 38, row: 27 },
+        flip: true,
+        talks: [
+          { id: "warm", lines: ["I've had to move my stool back. It's warm right down to the water now.", "Stay or go, as you like. I'll be here seeing to the fire."] },
+        ],
+      },
+    ],
+  },
+  {
     id: "brenna",
     name: "Brenna the Smith",
     short: "Brenna",
@@ -367,6 +437,16 @@ export const NPCS: readonly Npc[] = [
           "Other side of the anvil, love. I'm Brenna, smith to the Ward. Let's have a look at that edge.",
           "My brother's still got the first sword I ever made. Twenty years he's had it.",
           "Takes it out from under the kitchen door every time I go round. Thinks I don't know.",
+        ],
+      },
+    ],
+    later: [
+      {
+        when: ["wardenDead"],
+        area: "ingle",
+        at: { col: 14, row: 35 },
+        talks: [
+          { id: "ingle", lines: ["I heard the bell go, love, and I couldn't hold the tongs still.", "So I packed the small anvil and came down. It's a good steady fire for iron, this.", "Same goods as before. Mind the sparks."] },
         ],
       },
     ],
@@ -578,6 +658,7 @@ export const NPCS: readonly Npc[] = [
         id: "rounds",
         when: "crownTold",
         afterTalk: "bede.why",
+        sets: "fennIn",
         lines: [
           "Bede still hopes to light the Hearth, does he? I used to sit the night watch with the sisters at Stillmere.",
           "Each time we built up the fire, the men outside got to their feet and began their rounds again. One walked on the stumps of his ankles.",
@@ -588,6 +669,17 @@ export const NPCS: readonly Npc[] = [
         id: "cooling",
         when: "trollKey",
         lines: ["With the bull dead, I expect the goblins will come out of the hollow in search of another lord.", "I spent the morning clearing dry needles from the trees. They will bring their torches."],
+      },
+    ],
+    later: [
+      {
+        when: ["fennIn"],
+        area: "ingle",
+        at: { col: 11, row: 17 },
+        talks: [
+          { id: "came", lines: ["I shut up the hut and came to see this fire for myself.", "I went up and told Bede what I did at Stillmere. He had been awake that night. He knew."] },
+          { id: "vigil", lines: ["I sit the night watch here now. I listen for the men outside getting up. There has been nobody.", "Go softly. May the Hearth keep you."] },
+        ],
       },
     ],
   },
@@ -1450,6 +1542,18 @@ export const NPCS: readonly Npc[] = [
         lines: ["If the sea takes that gaff back, leave it be. I've spent long enough hunting for one bit of iron."],
       },
       { id: "still", lines: ["There's a trick to that bell. Give it a good hard blow and stand well back.", "I'd like to hear it once from this side of the water."] },
+    ],
+    later: [
+      {
+        when: ["wardenDead"],
+        area: "ingle",
+        at: { col: 58, row: 46 },
+        flip: true,
+        talks: [
+          { id: "rung", lines: ["That was you on the bell. I heard it from the beach.", "Two lads from the watch rowed out for me that same night. They'd heard it too. They carried me up here on a door."] },
+          { id: "leg", lines: ["The leg's mending crooked. Edda says I'm to sit still, so I'm sitting.", "I slept right through last night. First time since I joined the watch."] },
+        ],
+      },
     ],
   },
   {

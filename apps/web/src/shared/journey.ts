@@ -17,10 +17,19 @@ export function resumePath(storage: Pick<Storage, "getItem">) {
 }
 
 export const keys = [
-  "band", "bestiary", "xp", "standing", "bought", "class", "flags", "gold", "heard", "hero", "keys", "kindled",
+  "band", "bestiary", "xp", "standing", "bought", "class", "flags", "gold", "heard", "hero", "keys", "kindled", "left",
   "levels", "lost", "loot", "met", "moves", "notices", "prologue", "rest", "run", "sackOpened", "slain", "taken",
   "thrown", "tracked", "via", "viaAt", "visited", "worn",
 ];
+
+type Spot = { area: string; col: number; row: number };
+
+/** Saves the bonfire rested at. Going in to the Ingle keeps the one left behind, to go back out by. */
+export function setRest(storage: Pick<Storage, "getItem" | "setItem">, spot: Spot): void {
+  const was = storage.getItem("greyfall.rest");
+  if (spot.area === "ingle" && checkpoint(was) && checkpoint(was)!.area !== "ingle") storage.setItem("greyfall.left", was!);
+  storage.setItem("greyfall.rest", JSON.stringify(spot));
+}
 
 export type Snapshot = Record<string, string>;
 export type Slot = { player: string; email: string; revision: number; updated: string | null; data: Snapshot };

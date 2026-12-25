@@ -11,10 +11,10 @@ function blockedCells(m: AreaMap): Set<number> {
   }));
 }
 
-it("groups every dev destination under exactly one of the eight playable maps", () => {
+it("groups every dev destination under exactly one of the nine playable maps", () => {
   const entries = new Set(MAPPED_AREAS.map(playMapId));
-  expect(entries.size).toBe(8);
-  expect(new Set([...entries].map((id) => playMap(id).island)).size).toBe(8);
+  expect(entries.size).toBe(9);
+  expect(new Set([...entries].map((id) => playMap(id).island)).size).toBe(9);
   for (const id of MAPPED_AREAS) expect(playMap(id).island).toBe(playMap(playMapId(id)).island);
 });
 

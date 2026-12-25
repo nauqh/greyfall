@@ -17,6 +17,13 @@ Sells, cheaper by Lanternport's standing: Brenna's Edge; Keener Edge (once the S
   2. My brother's still got the first sword I ever made. Twenty years he's had it.
   3. Takes it out from under the kitchen door every time I go round. Thinks I don't know.
 
+### At the Ingle, the forge (14, 35), once **wardenDead**
+
+- **ingle**
+  1. I heard the bell go, love, and I couldn't hold the tongs still.
+  2. So I packed the small anvil and came down. It's a good steady fire for iron, this.
+  3. Same goods as before. Mind the sparks.
+
 ## Bede the Sexton
 
 Greets you: *"Ahh. Thou'rt come."* Walked away from: *"Ring true, child."*
