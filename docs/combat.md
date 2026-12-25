@@ -117,7 +117,7 @@ What a single ordinary blow costs to answer, today:
 
 All five, Dec 10, 2026, for the Warrior and the Lancer only.
 
-- Guard and parry on O; P is unbound. On a pad, LB and LT parry and guard,
+- Guard and parry on O; P is unbound. On a pad, LT parries and guards,
   RT is the strong attack (it had no button before).
 - Boss parries apply to `shape: "front"` moves: the Troll's swipe and
   hook, the Bull's gore, the Weaver's bites, the Shell's bite and snap, the
@@ -329,8 +329,9 @@ combo, so K and L go on from it, and nothing lands on the captain till it has.
 - The fight's keys are one block under the right hand, U I O P over J K L
   and M, with Space at the thumb; burning an ember stays on R. Dev mode's quest log
   went from J to Q and the HUD from H to V to clear it.
-- On a pad, U, I and P are the sticks' clicks and the D-pad's left. J and M
-  have no button.
+- On a pad, U, I and P are the sticks' clicks and the D-pad's left, J is
+  LB and M is Y. LB used to guard as LT does, and Y opened only the dev quest
+  log.
 
 ## A boss's reckoning
 
