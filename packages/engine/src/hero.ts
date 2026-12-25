@@ -583,8 +583,8 @@ export const ITEMS = {
   "Hollis's Gaff": { cost: 0, adds: { attack: 3 }, about: "A fishing gaff lent by Hollis the Castaway. Every blow bites deeper. Past the Bull's Ring the sea takes it back." },
   "Wheel Cog": { cost: 0, slot: "charm", adds: { stamina: 20 }, about: "A worn cog from the lift on Tinker Peak. Raises stamina. Wrapped in a handkerchief with a black ring of grease washed almost white." },
   // Worn, not kept: a weapon in the hand, a coat on the back. Brenna's forge yard.
-  "Watch Hanger": { cost: 350, slot: "weapon", adds: {}, arms: { attack: 5, swing: 0.85, reach: 1, scales: { agility: 1, strength: 0.25 } }, about: "A short sword of the Ward's watch, light in the hand. Quick to swing, and it grows with agility. Brenna found a rack of them in the Garrison, and no hands to go with them." },
-  "Bearded Axe": { title: "Garrison Broadsword", cost: 600, slot: "weapon", adds: {}, arms: { attack: 9, swing: 1.25, reach: 1, scales: { strength: 1.25 } }, about: "A broad, heavy sword out of the Garrison. Slow to swing, every blow deep, and it grows with strength. It hung over the door there so long that the wall behind it is a different colour." },
+  "Watch Hanger": { cost: 350, slot: "weapon", adds: {}, arms: { attack: 6, swing: 0.85, reach: 1, scales: { agility: 0.7, strength: 0.25 } }, about: "A short sword of the Ward's watch, light in the hand. Quick to swing, and it grows with agility. Brenna found a rack of them in the Garrison, and no hands to go with them." },
+  "Bearded Axe": { title: "Garrison Broadsword", cost: 600, slot: "weapon", adds: {}, arms: { attack: 9, swing: 1.25, reach: 1, scales: { strength: 1.5 } }, about: "A broad, heavy sword out of the Garrison. Slow to swing, every blow deep, and it grows with strength. It hung over the door there so long that the wall behind it is a different colour." },
   "Rampart Bill": { title: "Rampart Longsword", cost: 800, slot: "weapon", adds: {}, arms: { attack: 7, swing: 1.2, reach: 2, scales: { strength: 1, vigour: 0.25 } }, about: "A long sword carried by the watch on the Ramparts. Slow to swing, but strikes a step further off. The edge near the point is nicked all one way, from the rims of shields." },
   "Quilted Jack": { cost: 300, slot: "armour", adds: { hp: 15, weight: 0.1 }, about: "Linen stitched thick over wool, a watchman's coat. Raises health, and weighs little. It was cut for a broader man." },
   "Keeper's Mail": { cost: 900, slot: "armour", adds: { hp: 40, weight: 0.3 }, about: "Iron rings riveted shut at Brenna's anvil, one at a time. Raises health a good deal; rolls come slower, and the breath after them. She made it for a Keeper who never came to fetch it." },
@@ -592,14 +592,14 @@ export const ITEMS = {
   "Stolen Boots": { cost: 0, slot: "charm", adds: { roll: -4 }, about: "Good boots, soled twice, taken off a man in the Emberwood who was let go without them. Rolling costs the bearer less stamina. The thieves had them by all winter and never put them on." },
   "False Weight": { cost: 0, slot: "charm", adds: { find: 0.3 }, about: "A salt-weight bored out and plugged with cork. The fallen leave more worth selling. With this in the other pan, a light sack passes for a full one." },
   "Cagewright's Harness": { cost: 0, slot: "armour", adds: { hp: 10, stamina: 20 }, about: "The straps a gnome hung in to build the lift's cages, let out for a longer back. Raises health a little and stamina more, and weighs nothing. The last cage on Brasscrag stands half built, with the tools laid by it." },
-  "Barrow Blade": { cost: 0, slot: "weapon", adds: {}, arms: { attack: 8, swing: 1, reach: 1, scales: { strength: 0.75, warmth: 0.5 } }, about: "A short, broad sword from the kings' mounds, the edge still on it. It grows with strength and with warmth. Men dig Kingsrest for gold because the gold is warm. This is iron, and it is warm too." },
+  "Barrow Blade": { cost: 0, slot: "weapon", adds: {}, arms: { attack: 8, swing: 1, reach: 1, scales: { strength: 1, warmth: 0.5 } }, about: "A short, broad sword from the kings' mounds, the edge still on it. It grows with strength and with warmth. Men dig Kingsrest for gold because the gold is warm. This is iron, and it is warm too." },
   "Eel-Skin Coat": { cost: 0, slot: "armour", adds: { hp: 20, roll: -2 }, about: "Eel skins sewn double, the coat the fishers wear in the Eel Shallows. Raises health, and rolling costs less stamina. This one got as far as the Cold Springs, and its wearer got no further." },
   "Silk Wraps": { cost: 0, slot: "charm", adds: { swing: -0.06 }, about: "Web from under the Old Well, spun to thread and wound for the wrists. Swings come quicker. Somebody sat down there long enough to spin it, and never came up to sell it." },
   "King's Arm-Ring": { cost: 0, slot: "charm", adds: { hp: 30 }, about: "A gold ring for the upper arm, from the Great Barrow. Raises the bearer's health. The kings' guard still stand their rows down there, and one of them has a bare arm." },
   "Stone Root": { cost: 0, slot: "charm", adds: { stamina: 10, block: -0.24 }, about: "A root off the Stone Grove, heavy as a fist. Raises stamina a little, and a blow taken on the shield costs less of it. The trees there went to stone standing. The cold came to them first." },
   "Bell Clapper": { cost: 0, slot: "charm", adds: { attack: 3 }, about: "The tongue of a watch bell from Cloudstair. Every blow lands harder. When one side wore flat, the watch turned it round. The other side is nearly flat now." },
   "Gilder's Wax": { cost: 0, slot: "charm", adds: { flask: 20 }, about: "Gold leaf clings to the wax. Each ember heals more. The wax set at a slant in the pot. Set it on the floor of the Fallen Quarter and it lies level." },
-  "Horned Maul": { title: "Horned Greatsword", cost: 0, slot: "weapon", adds: {}, arms: { attack: 13, swing: 1.5, reach: 1, scales: { strength: 1.5 } }, about: "A greatsword from the Citadel, its grip cut for the hands of the horned. Slow to swing, every blow a heavy one, and it grows with strength. The horned stood over the diggers with these. They are standing there yet." },
+  "Horned Maul": { title: "Horned Greatsword", cost: 0, slot: "weapon", adds: {}, arms: { attack: 13, swing: 1.5, reach: 1, scales: { strength: 2 } }, about: "A greatsword from the Citadel, its grip cut for the hands of the horned. Slow to swing, every blow a heavy one, and it grows with strength. The horned stood over the diggers with these. They are standing there yet." },
   // The gifts: one picked at a new game's start, come ashore with the captain; never sold.
   "Drowned Locket": { cost: 0, slot: "charm", adds: { hp: 20 }, about: "A locket washed ashore, salt in the hinge. Raises the bearer's health. The face inside has washed away. A curl of hair is still caught under the rim." },
   "Notched Whetstone": { cost: 0, slot: "charm", adds: { attack: 2 }, about: "A ship's whetstone. Every blow bites deeper. One face is hollow from years of sharpening knives. On the other, a narrow groove just fits a fishhook." },
@@ -692,7 +692,8 @@ export function wearIfFree(worn: Worn, item: string): Worn {
   return toggleWorn(worn, item);
 }
 
-/** The player's numbers from their attributes, the levels bought on them, and the goods bought and worn. */
+/** The player's numbers from their attributes, the levels bought on them, and the goods bought and worn. Attack from a
+ *  good is by the weapon's swing, so an edge adds as much a second to a slow blade as to a quick one. */
 export function kit(bought: ReadonlySet<string>, levels: Levels = NO_LEVELS, worn: Worn = NOTHING_WORN): Kit {
   const at = attributes(levels);
   const worth = (a: Attribute) => Math.min(at[a], SOFT_CAP) + Math.max(0, at[a] - SOFT_CAP) / 2;
@@ -714,8 +715,9 @@ export function kit(bought: ReadonlySet<string>, levels: Levels = NO_LEVELS, wor
   };
   for (const [name, item] of Object.entries(ITEMS)) {
     if (!bought.has(name) || !isOn(name, worn)) continue;
-    for (const [stat, n] of Object.entries(item.adds) as [keyof Kit, number][]) k[stat] += n;
+    for (const [stat, n] of Object.entries(item.adds) as [keyof Kit, number][]) k[stat] += stat === "attack" ? n * arms.swing : n;
   }
+  k.attack = Math.round(k.attack);
   return k;
 }
 

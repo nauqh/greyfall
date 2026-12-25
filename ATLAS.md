@@ -101,7 +101,7 @@ The gifts, one taken ashore, are goods like the merchants', never sold:
 | --- | --- | --- |
 | HP | 100 | The Warrior's; the class's Vigour sets it |
 | Stamina | 100 | As in Dark Souls: a swing 18 (a slower blade more: the Lancer's 25, the Bearded Axe 23, the Watch Hanger 15), a roll 22, sprinting 15 a second, a blow on the shield 2.5 times its weight (too little left breaks the guard: it lands whole and staggers). Comes back 45 a second after a second unspent, a third as fast behind the shield. At nothing, no swing or roll |
-| Attack | 12 a swing | The Warrior's. Combo of 3: the first two 0.65 s apart, the third knocks back and takes 1.1 s to recover |
+| Attack | 12 a swing | The Warrior's. Combo of 3: the first two 0.65 s apart, the third knocks back and takes 1.1 s to recover. An edge or charm adds its attack times the weapon's swing, so a slow blade gains as much a second as a quick one |
 | Embers | 3 | Each heals 40 HP, 0.4 s after the press with the shield down; a whole blow before then loses it. Refilled at a bonfire |
 
 Levelling is Souls-style: spend gold at a bonfire, under Level up when sat by

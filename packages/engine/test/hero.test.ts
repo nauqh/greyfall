@@ -186,6 +186,22 @@ describe("the merchants' goods", () => {
     expect(k.swing).toBeCloseTo(kit(new Set()).swing * 1.2);
   });
 
+  it("reward a later weapon over the sword come ashore with, bare or with every edge", () => {
+    const edges = ["Brenna's Edge", "Keener Edge", "Grey-Iron Edge", "Gnome Powder", "Ansel's Edge"];
+    const rate = (weapon: string | undefined, levels: Partial<Levels>, goods: string[]) => {
+      const k = kit(new Set(weapon ? [...goods, weapon] : goods), { ...NO_LEVELS, ...levels }, { charms: [], weapon });
+      return k.attack / k.swing;
+    };
+    for (const goods of [[], edges]) {
+      const strong = (weapon?: string) => rate(weapon, { strength: 10 }, goods);
+      expect(strong("Bearded Axe")).toBeGreaterThan(strong() * 1.05);
+      expect(strong("Horned Maul")).toBeGreaterThan(strong("Bearded Axe") * 1.05);
+      const quick = rate("Watch Hanger", { agility: 10 }, goods);
+      expect(quick).toBeGreaterThan(rate(undefined, { agility: 10 }, goods) * 1.05);
+      expect(quick).toBeLessThan(strong("Horned Maul"));
+    }
+  });
+
   it("slow a heavy coat's breath", () => {
     expect(recover(0, 1, 1, false, 100, 0.3)).toBeCloseTo(STAMINA.regen * (1 - 0.3 * WEIGHT.regen));
   });

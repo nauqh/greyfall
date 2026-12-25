@@ -78,4 +78,4 @@ Foes are rank and file; "fly" are those no blade reaches.
 
 ## Numbers
 
-`pnpm paper` walks a Warrior through once: level 19 and 10,295 gold at the end, buying nothing. All 25 shop goods cost 13,650, so gold is not in surplus. At level 19 in strength the Horned Maul does 47 damage a second against 46 for the Warrior's own blade; the Barrow Blade beats that blade only when levels go into warmth.
+`pnpm paper` walks a Warrior through once: level 19 and 10,295 gold at the end, buying nothing. All 25 shop goods cost 13,650, so gold is not in surplus. With 10 levels in Strength and no edges, the starting sword does 41 damage a second, the Garrison Broadsword 46 and the Horned Greatsword 52; with every edge, 59, 65 and 70. The Watch Hanger does 43 and 65 with 10 in Agility. The Rampart Longsword does less, 37 and 55, for its longer reach.
