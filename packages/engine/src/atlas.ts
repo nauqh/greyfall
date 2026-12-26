@@ -426,7 +426,7 @@ export const AREAS: readonly AtlasArea[] = [
     land: "Lanternport",
     blurb: "Through the rock behind Lanternport's fire square lies an island, and a fire on it older than the town. The old kings built round it. The Grey has never got in. The way is open on foot from the square, and from any bonfire you sit at.",
     palette: [5, 5, 5],
-    mood: 0xd4c0cc,
+    mood: 0xf4e6d0,
     label: { col: 38, row: 59 },
   },
 ];
