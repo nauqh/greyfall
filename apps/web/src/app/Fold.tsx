@@ -12,7 +12,7 @@ import "./atlas/prologue.css";
 import "./atlas/creation.css";
 
 /** Creation's first question, already on the ribbon as the paper unfolds. */
-export const FIRST_ASK = "What did the sea leave you?";
+export const FIRST_ASK = "What came ashore with you?";
 
 type Fold = {
   /** "open" grows the title's menu into the sheet; "close" folds the sheet into a copy of the menu, on creation's page. */

@@ -138,7 +138,7 @@ export function Creation({ gifts: giftsNow, onBegin, onDone, onLeave }: { gifts:
 
   const told =
     step === 0
-      ? (giftShown?.about ?? "One thing came ashore with you. The sea kept the rest.")
+      ? (giftShown?.about ?? "Only one thing. The sea kept the rest.")
       : "No one in Aurum will know it. Say it anyway.";
 
   return (
