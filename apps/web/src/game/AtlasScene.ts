@@ -175,6 +175,7 @@ import {
   type GateKind,
   sameCell,
   type Npc,
+  type Talk,
   type Voice,
   type Placed,
   type TierId,
