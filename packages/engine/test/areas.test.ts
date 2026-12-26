@@ -534,6 +534,18 @@ describe.each(MAPPED_AREAS)("the %s area map", (id) => {
     expect(on.map((p) => `${p.art} at ${p.col},${p.row}`)).toEqual([]);
   });
 
+  // Cut off from one, the scene's carrier waits on it for good and says nothing.
+  it("gives its wood carriers a way to the tile under every log pile", () => {
+    useIsland(m.island);
+    const shut = solidCells(m);
+    for (const d of m.dwellers) shut.add(`${d.col},${d.row}`);
+    const piles = m.props.filter((p) => p.art === "logPile").map((p) => ({ col: Math.round(p.col), row: Math.round(p.row) + 1 }));
+    const cut = m.dwellers
+      .filter((d) => d.act === "carry" && !d.to)
+      .flatMap((d) => piles.filter((to) => !findPath({ col: d.col, row: d.row }, to, (c) => shut.has(`${c.col},${c.row}`) && !(c.col === to.col && c.row === to.row))).map((to) => `${d.col},${d.row} to ${to.col},${to.row}`));
+    expect(cut).toEqual([]);
+  });
+
   it("keeps its rocks clear of higher ground, off the edge above or beside them", () => {
     if (m.base === "rock") return;
     useIsland(m.island);

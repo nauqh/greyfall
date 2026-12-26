@@ -6330,7 +6330,7 @@ export class AtlasScene extends Phaser.Scene {
         // A wood's tile always shows its tree: a bare one would be a wall nobody can see.
         if (built.has(r * STRAT_COLS + c) && isLand(c, r) && !isForest(c, r)) continue;
         // The rock of the Underneath is bare: its dark is the point.
-        if (at(c, r) === "%") continue;
+        if (tier.base === "rock" && at(c, r) === "%") continue;
         if (!isLand(c, r)) {
           if (tier.base === "sky") continue;
           let coast = false;

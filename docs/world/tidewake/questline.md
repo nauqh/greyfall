@@ -26,7 +26,7 @@ Who lives here, and every line they say. How talks, flags and moving on work is 
   1. There's a trick to that bell. Give it a good hard blow and stand well back.
   2. I'd like to hear it once from this side of the water.
 
-### At the Ingle, the hall's gate (45, 14), once **wardenDead**
+### At the Ingle, the hall's gate (47, 18), once **wardenDead**
 
 - **rung**
   1. That was you on the bell. I heard it from the beach.

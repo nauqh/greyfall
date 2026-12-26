@@ -21,7 +21,7 @@ Sells, the same to anyone: Smuggler's Coat; Sister's Candle (once **ysoldeDeeper
   2. Jory, his big brother. He used to knock twice on the well stones every morning. My lads got to knocking back before I was up.
   3. Have a look through my stock, friend. If you see anything of yours, I'll knock a bit off.
 
-### At the Ingle, the forge (63, 24), once **weaverDead**
+### At the Ingle, the forge (66, 18), once **weaverDead**
 
 - **ingle**
   1. Well, well. I heard nobody gets robbed in here, friend. I'm Jory. I had to come and see it.

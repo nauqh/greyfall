@@ -47,12 +47,15 @@ brings the roll back the night the first ship puts in.
   the town keeps a lamp in its window for the rest.
 
 - **The Ingle.** An island through the rock behind the fire square, and a
-  great fire on it older than the town. The way in lets out beside the old
-  kings' hall, of which only the pillars stand, and the fire burns on its
-  floor. The Cloister and the Kings' Court with its shut keep stand on two
-  terraces over it, the first king between their stairs; the forge and the
-  sunk garden lie on two shelves below. West, over the birch wood on the
-  old road, is the Proving Ground: four standing stones round a small
+  great fire on it older than the town. The way in lets out at the head of
+  the old kings' hall, of which only the pillars stand, and the fire burns
+  on its floor. The first king stands over the way in. The pillars run south
+  from him in two lines, past the fire, down through the sunk garden and out
+  into the sea, where the last king stands on a rock without his head. A
+  gallery runs behind the first king, the Cloister at one end of it and the
+  Kings' Court with its shut keep at the other; the forge lies one stair
+  down from the hall and the garden two. West, by the old road over the
+  cutters' wood, is the Proving Ground: four standing stones round a small
   bonfire, each with its own land's mark, that call up the lords of that
   land to be fought. The great fire has never gone out, even the morning
   Ferrow's did, and the Grey has never got in. Nobody knows why. Edda's
@@ -64,9 +67,11 @@ brings the roll back the night the first ship puts in.
 Brenna and Hollis when the bell
   rings, Fenn once he has told what he did at Stillmere, and the rest each
   in their turn. The faithful keep to the Cloister, the soldiers to the
-  Kings' Court, the stones and the way in, the traders to the forge and the
-  mine, and those who came up out of the dark or the Grey to the garden and
-  the fire.
+  Kings' Court, the stones and the ways into the hall, the traders to the
+  forge and the mine, and those who came up out of the dark or the Grey to
+  the garden and the fire. What each brings stays: the forge is cold until
+  Brenna comes to it, the watch's boat lies off the garden once it has
+  rowed Hollis in, and Moss builds by the pool.
   Ferrow never comes; he has a fire of his own to mind. In the Kings'
   Court stand five cold bowls, one for each lord with a piece of the
   crown; each lights as its lord falls. In the garden are
@@ -74,12 +79,12 @@ Brenna and Hollis when the bell
 
   | Place in the Ingle | Its look | Why go there |
   | --- | --- | --- |
-  | The Hearth | Pillars at the corners of a lost hall, open grass | The great fire to rest at; Edda says where the road goes next. |
+  | The Hearth | Two lines of pillars, fallen drums to sit on, evening light | The great fire to rest at; Edda says where the road goes next. |
   | The Cloister | A purple chapel in a crescent of birches | The faithful. |
   | The Kings' Court | A blue keep before a crescent of firs | The five bowls, lit as the crown's lords fall; Hale. |
-  | The Cold Forge | A pine wood down the east, a furnace, cut logs | Brenna's anvil, Mags and Jory. |
-  | The Sunk Garden | A pool, a dead tree, a fisher's hut | The stones for those not seen again; Tobin, Penny and Moss. |
-  | The Old Road | A birch wood filling the hollow under it | The way between the fire and the stones. |
+  | The Cold Forge | A pine wood down the east, a furnace that is lit once Brenna stays, cut logs | Brenna's anvil, Mags and Jory. |
+  | The Sunk Garden | A pool between the pillars, a dead tree, a fisher's hut, the last king out in the sea | The stones for those not seen again; Tobin, Penny and Moss. |
+  | The Old Road | Two cutters' houses, a wood in the hollow under it | The way between the fire and the stones; the wood the great fire burns. |
   | The Proving Ground | A bonfire on a green, a gold mine, a beach | Rest between fights; Corwin, Nim and Tare. |
   | The High Halls | A black keep, gold towers, gold at the stone | The Sentinel and the Warlord. |
   | The Garrison | Barracks, guns, firs | The Bull and the Warden; Ansel. |

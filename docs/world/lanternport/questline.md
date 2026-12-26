@@ -105,7 +105,7 @@ Greets you: *"Oh! Not in front of the targets!"* Walked away from: *"Keep your h
   1. Oh, hello! I'm Wren. I've been up that path and back while you were looking at the fire.
   2. There's nothing here to shoot but pigeons, and Edda says I'm not to.
 
-### At the Ingle, the hall, over the forge stair (63, 16), once **wrenIn**
+### At the Ingle, the hall's rim, over the pool (55, 21), once **wrenIn**
 
 Hearing **torches** to its end sets **wrenIn**.
 
@@ -150,7 +150,7 @@ Greets you: *"Stand where I can see you."* Walked away from: *"As you were."*
   2. He got all that way up the Ash Road on his own.
   3. I could've let him in. I had both hands on the bar.
 
-### At the Ingle, by the way in (63, 13), once **dunnIn**
+### At the Ingle, by the way in (56, 12), once **dunnIn**
 
 Hearing **trees** to its end sets **dunnIn**.
 
@@ -224,7 +224,7 @@ Greets you: *"Mind the well's lip."* Walked away from: *"...Right. Off you go."*
   1. Oh! You m-made me jump. I'm Tobin.
   2. Mum says I can sit here till the lamps are lit. Then I've got to go back and see to my rope.
 
-### At the Ingle, the garden pool (50, 34), once **tobinIn**
+### At the Ingle, the garden pool (53, 35), once **tobinIn**
 
 Hearing **home** to its end sets **tobinIn**.
 
@@ -390,7 +390,7 @@ Greets you: *"Shut the cold out behind you."* Walked away from: *"There's room w
 
 Always by the great fire. Each station below takes over from the last, and says where the road goes next.
 
-### Home: the Ingle, by the fire (58, 15)
+### Home: the Ingle, by the fire (56, 15)
 
 - **first**
   1. Come in out of the wind. I'm Edda. I keep the Ingle.

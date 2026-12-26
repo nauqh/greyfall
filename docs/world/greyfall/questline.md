@@ -39,7 +39,7 @@ He goes home with nothing; Brenna sells his torch.
 - **paid**
   1. Three hundred and twelve. Going to have to borrow a bigger barrow.
 
-### At the Ingle, the fire's step (52, 19), once **tallyIn**
+### At the Ingle, the fire's step (49, 19), once **tallyIn**
 
 Hearing **paid** to its end sets **tallyIn**.
 

@@ -41,7 +41,7 @@ Greets you: *"Peace. Walk on the needles, not the twigs."* Walked away from: *"G
   1. With the bull dead, I expect the goblins will come out of the hollow in search of another lord.
   2. I spent the morning clearing dry needles from the trees. They will bring their torches.
 
-### At the Ingle, the Cloister (50, 9), once **fennIn**
+### At the Ingle, the Cloister (49, 10), once **fennIn**
 
 - **came**
   1. I have shut up the hut and brought my blanket down. The bears may have the bed.

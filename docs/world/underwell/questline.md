@@ -29,7 +29,7 @@ Greets you: *"...Mother?"* Walked away from: *"Don't go far..."*
   1. Ahh, you're back. I found a warm stone to wait on.
   2. A little slower, please. Let me take your hand.
 
-### At the Ingle, the Cloister, by the chapel door (48, 10), once **sisterIn**
+### At the Ingle, the Cloister, by the chapel door (49, 8), once **sisterIn**
 
 Hearing **waiting** to its end sets **sisterIn**.
 

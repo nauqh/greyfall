@@ -23,7 +23,7 @@ Sells, cheaper by Lanternport's standing: Brenna's Edge; Keener Edge (once the S
   1. Pass me that bucket, would you, love? I'm Brenna. I've the forge up in the Chapel Ward.
   2. I come down of an evening to use Edda's anvil. Mine's next to a bell that won't ring, and I keep looking up at it.
 
-### At the Ingle, the forge (65, 23), once **wardenDead**
+### At the Ingle, the forge (67, 16), once **wardenDead**
 
 - **ingle**
   1. I heard the bell go, love, and I couldn't hold the tongs still.
@@ -66,7 +66,7 @@ The bell's sexton, one of the Keepers, after Frampt: he names the wanderer's pur
   1. Thou hast brought Stiltwater's piece down from Sunhold. The city hangeth a little lower now.
   2. I wonder what the salt-weigher would give thee for it today.
 
-### At the Ingle, the Cloister (53, 9), once **crownTold** and **warlordDead**
+### At the Ingle, the Cloister (51, 9), once **crownTold** and **warlordDead**
 
 - **came**
   1. I read the roll to its end, child. There was none left to call but thee and me, so I came down.
@@ -241,7 +241,7 @@ Sells, cheaper by Lanternport's standing: Ember Shard; Smoked Haunch; Pine Resin
   2. Since the Grey came I've had to do my trade up here. I still carry the lot on my back every morning.
   3. I've a shard, a haunch and a pot of resin. One of each. Kill that brute in Emberwood and I'll get thee a warmer shard.
 
-### At the Ingle, the forge (61, 21), once **crownTold**
+### At the Ingle, the forge (63, 19), once **crownTold**
 
 - **ingle**
   1. Kee hee, there thou art, dearie. I smelt supper from the top of the Burg.
@@ -271,7 +271,7 @@ Greets you: *"Come and sit where I can see you."* Walked away from: *"Mind the b
   1. Sit a while. I'll mind the bridges.
   2. I heard your step on the bridge. Glad it was you.
 
-### At the Ingle, the Kings' Court (65, 10), once **haleIn**
+### At the Ingle, the Kings' Court, over the way in (59, 10), once **haleIn**
 
 Hearing **relief** to its end sets **haleIn**.
 
