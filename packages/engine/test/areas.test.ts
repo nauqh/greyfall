@@ -546,6 +546,16 @@ describe.each(MAPPED_AREAS)("the %s area map", (id) => {
     expect(cut).toEqual([]);
   });
 
+  it("stands its pillars and statues on open ground, no tree, ledge or water at their foot", () => {
+    const at = (c: number, r: number) => m.island.rows[Math.floor(r)]![Math.floor(c)]!;
+    const off = m.props.filter((p) => p.art === "statue" || (p.art === "column" && p.frame !== 2)).filter((p) => {
+      const own = at(p.col, p.row);
+      const half = p.art === "statue" ? 0.8 : 0.45;
+      return "T%~".includes(own) || [-half, half].some((x) => at(p.col + 0.5 + x, p.row + 1.2) !== own);
+    });
+    expect(off.map((p) => `${p.art} at ${p.col},${p.row}`)).toEqual([]);
+  });
+
   it("keeps its rocks clear of higher ground, off the edge above or beside them", () => {
     if (m.base === "rock") return;
     useIsland(m.island);

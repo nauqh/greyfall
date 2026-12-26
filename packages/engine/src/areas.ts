@@ -6714,22 +6714,24 @@ const INGLE = [
   "        ...               ###          T...........................    ",
   "                                       ..........wwwww..............   ",
   "                                        ........wwwwwww..........TT    ",
-  "                                         .......wwwwwww........TT      ",
-  "                                          ......wwwwwwww.......T       ",
+  "                                         ........wwwww.........TT      ",
+  "                                          .......wwwww.........T       ",
   "                                          ......wwwwwwwww......        ",
   "                                           ......wwww..........        ",
   "                                           .................           ",
   "                                            ......   .......           ",
-  "                                             ....     ....             ",
-  "                                                  ..                   ",
-  "                                               .  ...  .               ",
+  "                                             ..         ..             ",
+  "                                                                       ",
+  "                                              ... ... ....             ",
+  "                                             .... ... ...              ",
+  "                                                  ...                  ",
   "                                                                       ",
   "                                                                       ",
 ];
 
 /** The hub, its folk each in a place of their own. Bare grass between them is meant: one landmark to a terrace. */
 function ingle(): AreaMap {
-  const t = tierBuilder("surface", makeRng("area:ingle"), { cols: 71, rows: 39 });
+  const t = tierBuilder("surface", makeRng("area:ingle"), { cols: 71, rows: 41 });
   const { prop, who } = t;
   const pin = (art: string, col: number, row: number, more: Parameters<typeof prop>[3] = {}) => prop(art, col, row, { fixed: true, ...more });
   const blue = { color: "blue" } as const;
@@ -6749,14 +6751,14 @@ function ingle(): AreaMap {
   // The old hall, from the first king at its head to the last, headless, at its foot out in the sea: two lines of pillars
   // between them, either side of the fire and on down through the garden.
   pin("statue", 51, 6, { frame: 0, scale: 1.4 });
-  pin("statue", 51, 36, { frame: 1, scale: 1.4 });
+  pin("statue", 51, 37, { frame: 1, scale: 1.4 });
   for (const [r, west, east] of [[12, 0, 0], [16, 1, 0], [20, 0, 1], [24, 1, 0], [28, 0, 1], [32, 1, 1], [36, 0, 1]] as const) {
     pin("column", 47, r, { frame: west });
     pin("column", 55, r, { frame: east });
   }
   // The drums that fell: seats round the fire, and the rest where they came down.
-  for (const [c, r, flip] of [[48.6, 11.4, false], [48.7, 14.8, true], [50.2, 15.7, false], [52, 15.7, true], [53.5, 14.8, false], [53.6, 11.2, true], [43, 14.9, false], [51, 21.5, false], [46, 25.2, true], [56.2, 29.3, false], [48.2, 33, true]] as const) pin("column", c, r, { frame: 2, flip });
-  all("waterRock", [[51.8, 33.7], [50.6, 34.4], [49.6, 35.3], [53.3, 35.8], [46.6, 35.2], [56.4, 36.4]]);
+  for (const [c, r, flip] of [[48.6, 11.4, false], [48.7, 14.8, true], [50.2, 15.7, false], [52, 15.7, true], [53.5, 14.8, false], [53.6, 11.2, true], [43, 14.9, false], [51, 21.5, false], [46, 25.2, true], [56.2, 28.8, false], [48.2, 32.4, true]] as const) pin("column", c, r, { frame: 2, flip });
+  all("waterRock", [[51.9, 33.8], [50.3, 34.7], [53.1, 35.1], [44.3, 38], [54.1, 38.7], [57.9, 37.9]]);
   for (const c of [48, 54]) pin("brazierLit", c, 17.6);
   // The fire's store, and its carrier: out to whichever cutter's pile is full, and back with the logs.
   pin("logStack", 45.4, 12);
@@ -6844,7 +6846,9 @@ function ingle(): AreaMap {
     { at: { col: 41, row: 25 }, text: "Leave room." },
     { at: { col: 65, row: 8 }, text: "Five bowls. Count what burns." },
   ];
-  const tier = t.finish({}, [entry]);
+  const built = t.finish({}, [entry]);
+  // The islets stay bare: finish() plants any ground no walk reaches, and a birch grew through each pillar.
+  const tier = { ...built, island: { ...built.island, rows: built.island.rows.map((l, r) => (r > 35 ? l.replaceAll("T", ".") : l)) } };
   return { ...tier, area: "ingle", entry, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [], notes, roads: [] };
 }
 
