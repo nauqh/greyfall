@@ -216,7 +216,7 @@ export interface AtlasApi {
   next: () => void;
   /** At a bonfire just rested at: sit by it, the camera drawn in, or stand again; sitting gives the bonfire's name. */
   sit: (on: boolean) => string | null;
-  /** The task the compass follows, by the area it heads for; null puts the compass away. */
+  /** The task the way mark follows, by the area it heads for; null puts the mark away. */
   track: (to: AreaId | null) => void;
   /** Sat at a bonfire: the levels bought, the gold the next one costs, the gold carried and the numbers they raise. */
   levels: () => LevelView;
@@ -380,6 +380,8 @@ export interface AtlasHooks {
   onFlasks?: (n: number, most: number) => void;
   /** The captain's health and stamina, a few times a second while they change. */
   onVitals?: (v: Vitals) => void;
+  /** The way on for the tracked task, every frame; null for none. */
+  onWay?: (way: WayView | null) => void;
   /** The gold carried. */
   onGold?: (n: number) => void;
   /** The band: its order, and each companion's health, 0 for one fallen. */
@@ -505,19 +507,16 @@ export interface Vitals {
   staminaMax: number;
   /** Spirit for the skills. */
   spirit: number;
-  /** The compass: the bearing to the tracked task's way on, in degrees clockwise from up the screen, to the nearest 5. */
-  way?: number;
-  /** The minimap: the area drawn `px` pixels a tile, its size in tiles, its bonfires and ways out, where the captain
-   *  stands on it to the half tile, and the tracked task's goal, all in the chart's own tiles. */
-  chart?: { url: string; px: number; cols: number; rows: number; marks: ChartMark[]; col: number; row: number; goal?: Cell; heading: number };
   /** Writes to the save so far. */
   saves: number;
 }
 
-export interface ChartMark {
-  col: number;
-  row: number;
-  kind: "fire" | "cold" | "exit" | "back";
+/** Where the tracked task's goal stands in the view, in shares of its width and height, under 0 or over 1 out of view. */
+export interface WayView {
+  x: number;
+  y: number;
+  /** The captain is upon it. */
+  near: boolean;
 }
 
 export interface LevelView {
@@ -741,172 +740,6 @@ const MISSILE: Record<string, { key: string; file: string; frame?: number }> = {
 };
 /** What a thrown or shot missile cannot pass: anything built, a hut, a cave mouth, a dead tree. Woods are cover too. */
 const COVER_ART: ReadonlySet<string> = new Set(["castle", "monastery", "barracks", "archery", "tower", "watchtower", "house1", "house2", "house3", "goblinHut", "gnomeHut", "gnomeTower", "cave", "fishHut", "goldMine", "trollDead", "deadTree"]);
-/** The minimap's scale, in pixels a tile. */
-const CHART_PX = 5;
-/** Tiles the minimap runs on past the area's edge, each the edge tile's colour, as the game draws on its woods or sea. */
-const CHART_PAD = 20;
-const CHART_BASE: Record<AreaMap["base"], string> = { sea: "#203e49", sky: "#45556c", rock: "#1c2431" };
-// Shadow and highlight from each building set's roof.
-const ROOFS = {
-  blue: ["#4c5c8b", "#4795a7"],
-  red: ["#924159", "#de5454"],
-  yellow: ["#98694e", "#dcaa46"],
-  purple: ["#5c547e", "#a37096"],
-  black: ["#413e52", "#54667e"],
-} as const;
-
-function chart(local: AreaMap, ground: (tileset: number) => string): HTMLCanvasElement {
-  const k = CHART_PX;
-  const P = CHART_PAD;
-  const canvas = document.createElement("canvas");
-  [canvas.width, canvas.height] = [(STRAT_COLS + 2 * P) * k, (STRAT_ROWS + 2 * P) * k];
-  const g = canvas.getContext("2d")!;
-  g.translate(P * k, P * k);
-  const rock = local.base === "rock";
-  const open = (c: number, r: number): boolean => isLand(c, r) && !isForest(c, r);
-  const pen = new Phaser.Math.RandomDataGenerator(["chart"]);
-  const bar = (x: number, y: number, w: number, h: number, colour: string) => {
-    g.fillStyle = colour;
-    g.fillRect(x, y, w, h);
-  };
-  const disc = (x: number, y: number, radius: number, colour: string) => {
-    g.fillStyle = colour;
-    g.beginPath();
-    g.arc(x, y, radius, 0, Math.PI * 2);
-    g.fill();
-  };
-  g.fillStyle = CHART_BASE[local.base];
-  g.fillRect(-P * k, -P * k, canvas.width, canvas.height);
-  const shade = groundColours(local);
-  // Reading a texture back from the GPU is expensive. Sample each tileset just once.
-  const tones = new Map<number, string>();
-  const tone = (i: number): string => tones.get(i) ?? tones.set(i, ground(i)).get(i)!;
-  const floor: { x: number; y: number; colour: string }[] = [];
-  for (let r = -P; r < STRAT_ROWS + P; r++) {
-    for (let c = -P; c < STRAT_COLS + P; c++) {
-      const col = Phaser.Math.Clamp(c, 0, STRAT_COLS - 1);
-      const row = Phaser.Math.Clamp(r, 0, STRAT_ROWS - 1);
-      const x = (c + 0.5) * k;
-      const y = (r + 0.5) * k;
-      if (open(col, row)) {
-        floor.push({ x, y, colour: tone(shade[row]?.[col] ?? 4) });
-        continue;
-      }
-      if (rock) {
-        // Short strata follow the cavern walls, leaving the depths unmarked.
-        const wall = open(col - 1, row) || open(col + 1, row) || open(col, row - 1) || open(col, row + 1);
-        if (!wall) continue;
-        g.strokeStyle = "#454452";
-        g.beginPath();
-        g.moveTo(x - 5, y + 6);
-        g.lineTo(x + 5, y - 6);
-        g.stroke();
-      } else if (isForest(col, row)) {
-        const u = x + pen.between(-1, 1);
-        const v = y + pen.between(-1, 1);
-        disc(u, v, 5, "#233d35");
-        disc(u - 1, v - 1, 3.5, "#426146");
-        bar(u - 2.5, v - 3.5, 3, 1, "#668051");
-      } else if (local.base === "sea" && pen.between(0, 18) === 0) {
-        bar(x - 2.5, y - 0.5, 5, 1, "#365965");
-        bar(x + 0.5, y + 1.5, 3, 1, "#2c4c59");
-      }
-    }
-  }
-  // Round exposed corners but keep long banks straight and narrow paths connected.
-  const wash = (x: number, y: number, margin: number, colour: string) => {
-    g.fillStyle = colour;
-    g.beginPath();
-    g.roundRect(x - k / 2 - margin, y - k / 2 - margin, k + 2 * margin, k + 2 * margin, margin + 1);
-    g.fill();
-  };
-  if (local.base === "sea") {
-    for (const { x, y } of floor) wash(x, y, 5, "#336573");
-  }
-  for (const { x, y } of floor) wash(x, y, 3, rock ? "#526473" : "#abc9aa");
-  for (const { x, y, colour } of floor) wash(x, y, 1, colour);
-  if (local.streets) {
-    for (const t of local.roads) wash((t.col + 0.5) * k, (t.row + 0.5) * k, 0, "#e4c38b");
-  }
-  // Mark the centre of a three-tile causeway only where both banks run straight.
-  const crossing = (c: number, r: number, dx: number, dy: number) =>
-    local.island.rows[r - 2 * dy]?.[c - 2 * dx] === "~" && local.island.rows[r + 2 * dy]?.[c + 2 * dx] === "~" &&
-    open(c - dx, r - dy) && open(c, r) && open(c + dx, r + dy);
-  // Dark scarps stop at a stair, a plain sand ramp, so the way up reads even on pale ground.
-  for (let r = 0; r < STRAT_ROWS; r++) {
-    for (let c = 0; c < STRAT_COLS; c++) {
-      if (!open(c, r)) continue;
-      if (isSlope(c, r)) {
-        bar(c * k, r * k, k, k, "#e4c38b");
-        continue;
-      }
-      if (local.base === "sea") {
-        const vertical = crossing(c, r, 1, 0) && crossing(c, r - 1, 1, 0) && crossing(c, r + 1, 1, 0);
-        const horizontal = crossing(c, r, 0, 1) && crossing(c - 1, r, 0, 1) && crossing(c + 1, r, 0, 1);
-        if (vertical || horizontal) bar(c * k, r * k, k, k, "#e4c38b");
-      }
-      g.fillStyle = "rgba(35, 26, 23, 0.68)";
-      const cliff = (x: number, y: number) => open(x, y) && !isSlope(x, y) && level(x, y) !== level(c, r);
-      if (cliff(c + 1, r)) g.fillRect((c + 1) * k - 1, r * k, 2, k);
-      if (cliff(c, r + 1)) g.fillRect(c * k, (r + 1) * k - 1, k, 2);
-    }
-  }
-  for (const { col, row, planks } of local.decks) {
-    if (isSlope(col, row)) continue;
-    const x = col * k;
-    const y = row * k;
-    bar(x, y, k, k, planks ? "#cb965d" : "#bcb09a");
-    bar(x, y, planks === "east" ? 1 : k, planks === "east" ? k : 1, "#766051");
-  }
-  const ink = "#292638";
-  for (const p of local.props) {
-    const feet = ["tree", "rock", "bush", "waterRock"].includes(p.art);
-    g.save();
-    g.translate(Math.round((p.col + (feet ? 0 : 0.5)) * k), Math.round((p.row + (feet ? 0 : 0.95)) * k));
-    const roof = p.color ? ROOFS[p.color] : ["#74514b", "#bd8a59"] as const;
-    if (p.art === "boat") {
-      g.scale(p.flip ? -1 : 1, 1);
-      bar(-5, -2, 10, 2, ink);
-      bar(-4, 0, 7, 1, ink);
-      bar(-4, -2, 8, 2, "#bc7950");
-      bar(-2, -6, 1, 4, ink);
-      bar(-1, -6, 1, 4, "#f8dfac");
-      bar(0, -5, 1, 3, "#f8dfac");
-      bar(1, -4, 1, 2, "#d8b57d");
-      bar(2, -3, 1, 1, "#d8b57d");
-    } else if (["tree", "pine", "fir", "deadTree", "bush"].includes(p.art)) {
-      const r = p.art === "bush" ? 2 : 4;
-      bar(-1, -2, 2, 3, "#573e2f");
-      disc(0, -r, r, "#233d35");
-      disc(0, -r - 1, r - 0.7, "#426146");
-      bar(-r + 1, -r - 2, r, 2, "#82984f");
-    } else if (p.art === "cave" || p.art === "goldMine") {
-      disc(0, -2, 4, "#5b4b39");
-      disc(0, -1, 3, "#332a21");
-    } else if (/tower|castle/i.test(p.art)) {
-      bar(-4, -9, 8, 10, ink);
-      bar(-3, -5, 6, 5, "#dac79c");
-      bar(-1, -4, 2, 2, ink);
-      bar(-3, -8, 6, 3, roof[0]);
-      bar(-3, -8, 6, 1, roof[1]);
-      for (const x of [-4, -1, 2]) bar(x, -10, 2, 2, ink);
-    } else if (COVER_ART.has(p.art) && p.art !== "trollDead") {
-      const w = p.art === "house1" || p.art.endsWith("Hut") ? 4 : 5;
-      bar(1 - w, -7, 2 * w - 2, 8, ink);
-      bar(2 - w, -3, 2 * w - 4, 3, "#e9cb93");
-      bar(-1, -2, 2, 2, ink);
-      bar(-w, -5, 2 * w, 2, ink);
-      bar(1 - w, -5, 2 * w - 2, 1, roof[0]);
-      bar(2 - w, -6, 2 * w - 4, 1, roof[1]);
-    } else if (p.art === "sconce" || p.art === "flame") {
-      disc(0, -1, 1.5, "#e3aa59");
-    } else if (p.art !== "steam" && p.art !== "goldStone") {
-      disc(0, -1, 1.7, feet ? "#55534a" : "#644832");
-    }
-    g.restore();
-  }
-  return canvas;
-}
 /** Space, after Hollow Knight: the press rolls (or backsteps, standing still), kept held it runs on into a sprint. A press
  *  the hero is too busy for is kept `buffer` ms. */
 // Untouchable only `safe` ms into it, as Dark Souls' i-frames: a heavy load's longer roll ends open.
@@ -1446,8 +1279,6 @@ export class AtlasScene extends Phaser.Scene {
   private swingHit: Phaser.Time.TimerEvent | null = null;
   private vitalsAt = 0;
   private vitalsKey = "";
-  /** The way the captain last moved, in degrees clockwise from up the screen, and where it was last measured from. */
-  private heading = { deg: 90, x: 0, y: 0 };
   private bossKey = "";
   /** A boss room's fog: the cells no one crosses, and the clouds drawn on them. */
   private sealed = new Set<string>();
@@ -1464,8 +1295,6 @@ export class AtlasScene extends Phaser.Scene {
   private torchGlows: { s: Phaser.GameObjects.Sprite; glow: Phaser.GameObjects.Image }[] = [];
   /** What no one walks through: buildings, heaps, fence posts, and the boulders and trees standing in open ground. */
   private solid = new Set<string>();
-  /** The area drawn small for the minimap, as an image url. */
-  private chart: { url: string; marks: ChartMark[] } | undefined;
   /** The solid tiles that are a prop's or a rock's: the hero's feet meet the art's base there, not the whole tile. */
   private boxed = new Set<string>();
   private bases: Box[] = [];
@@ -1478,7 +1307,6 @@ export class AtlasScene extends Phaser.Scene {
   private fog = new Map<string, Phaser.GameObjects.Sprite[]>();
   /** Mist over each boss room, by its boss's kind, hiding it until the captain is inside. */
   private mist = new Map<string, { veil: Phaser.GameObjects.Container; mask: Path2D }>();
-  private chartBase?: HTMLCanvasElement;
   /** F held: the hero stands behind its shield. */
   private guarding = false;
   /** A blow pressed before the last swing was through: it goes the moment it can, not never. */
@@ -1572,11 +1400,13 @@ export class AtlasScene extends Phaser.Scene {
   private crossingFog = false;
   private heard = new Set<string>();
   private flags = new Set<WorldFlag>();
-  /** The tracked task's area, kept across crossings (the page sets it), and the compass's goal cached for this area. */
+  /** The tracked task's area, kept across crossings (the page sets it), and the way on cached for this area. */
   private wayTo: AreaId | null = null;
   private wayKey = "";
   private wayAt: Cell | null = null;
   private wayExit: Exit | null = null;
+  /** Where the way mark stands now. */
+  private wayCell: Cell | null = null;
   private dev = false;
   private free = false;
   private devGod = false;
@@ -1616,8 +1446,7 @@ export class AtlasScene extends Phaser.Scene {
     this.exitBars = [];
     this.torchGlows = [];
     this.solid = new Set();
-    this.chart = undefined;
-    this.chartBase = undefined;
+    this.wayCell = null;
     this.boxed = new Set();
     this.bases = [];
     this.walkers = [];
@@ -1881,9 +1710,6 @@ export class AtlasScene extends Phaser.Scene {
       this.spawn = near;
       for (const p of local.props) if (COVER_ART.has(p.art)) for (const c of footprint(p)) this.cover.add(`${c.col},${c.row}`);
       for (const k of solidCells(local)) this.solid.add(k);
-      const ground = (i: number) => `#${(this.textures.getPixel(80, 80, `tilesetC${i}`, "__BASE")?.color ?? 0x5a8a3a).toString(16).padStart(6, "0")}`;
-      this.chartBase = chart(local, ground);
-      this.chart = { url: "", marks: [...local.fires.map((f) => ({ col: f.col + CHART_PAD, row: f.row + CHART_PAD, kind: "fire" as const })), ...local.exits.map((e) => ({ col: e.at.col + CHART_PAD, row: e.at.row + CHART_PAD, kind: e === back && !rest ? "back" as const : "exit" as const }))] };
       for (const p of local.props) this.baseOf(p);
       const healing = maxFlasks() > 0;
       this.notes = (this.hooks.trial ? [] : (local.notes ?? [])).filter((n) => healing || !HEAL_NOTE.test(n.text));
@@ -1903,7 +1729,6 @@ export class AtlasScene extends Phaser.Scene {
         this.clearMist(foe.kind, 1);
         this.fogMouths();
       }
-      this.refreshChart();
       this.lockGates();
       if (this.hooks.dev && new URLSearchParams(window.location.search).has("walls")) this.showWalls();
       const k = this.input.keyboard;
@@ -2462,26 +2287,6 @@ export class AtlasScene extends Phaser.Scene {
     }
   }
 
-  private refreshChart(): void {
-    const base = this.chartBase;
-    if (!base || !this.chart) return;
-    if (!this.mist.size) {
-      this.chart.url = base.toDataURL();
-      this.chartBase = undefined;
-      return;
-    }
-    const canvas = document.createElement("canvas");
-    canvas.width = base.width;
-    canvas.height = base.height;
-    const g = canvas.getContext("2d")!;
-    g.drawImage(base, 0, 0);
-    g.scale(CHART_PX, CHART_PX);
-    g.translate(CHART_PAD, CHART_PAD);
-    g.fillStyle = "#979e94";
-    for (const { mask } of this.mist.values()) g.fill(mask);
-    this.chart.url = canvas.toDataURL();
-  }
-
   /** The quarter a boss room's boss stands in. */
   private roomOf(arena: Arena) {
     const home = this.local!.dwellers.find((d) => d.kind === arena.boss);
@@ -2556,10 +2361,7 @@ export class AtlasScene extends Phaser.Scene {
     if (!mist) return;
     this.tweens.add({
       targets: mist.veil, x: dc * CELL * 2, y: dr * CELL * 2, alpha: 0, duration, ease: "Sine.easeInOut",
-      onComplete: () => {
-        mist.veil.destroy();
-        this.refreshChart();
-      },
+      onComplete: () => mist.veil.destroy(),
     });
     this.mist.delete(boss);
   }
@@ -3723,7 +3525,7 @@ export class AtlasScene extends Phaser.Scene {
     this.close = at ? (keep ? "folk" : "fire") : null;
   }
 
-  /** Where the compass points for the tracked task: the way out that starts its road, its guard while that way is
+  /** Where the way mark stands for the tracked task: the way out that starts its road, its guard while that way is
    *  barred, or its keeper once there. The way out is worked out again only when the area, the task or the flags change. */
   private wayGoal(): Cell | null {
     const local = this.local;
@@ -8713,30 +8515,15 @@ export class AtlasScene extends Phaser.Scene {
         this.reachWard();
       }
       for (const b of [this.hero, ...this.foes, ...this.band]) this.drawBar(b);
+      const way = this.wayCell;
+      const view = act.worldView;
+      this.hooks.onWay?.(way && { x: ((way.col + 0.5) * CELL - view.x) / view.width, y: ((way.row + 0.5) * CELL - view.y) / view.height, near: tileDistance(way, this.hero.at) <= 2 });
       // The HUD's bars, a few times a second and only when they change.
       if (time - this.vitalsAt > 80) {
         this.vitalsAt = time;
         const v: Vitals = { hp: this.hero.hp, max: this.hero.max, stamina: Math.round(this.stamina), staminaMax: this.gear.stamina, saves, spirit: Math.round(this.spirit) };
-        const goal = this.wayGoal();
-        if (goal) v.way = (Math.round(Phaser.Math.RadToDeg(Math.atan2((goal.col + 0.5) * CELL - this.hero.s.x, -((goal.row + 0.5) * CELL - this.hero.s.y))) / 5) * 5 + 360) % 360;
-        const { x, y } = this.hero.s;
-        const h = this.heading;
-        const moved = Math.hypot(x - h.x, y - h.y);
-        // A jump of more than two tiles is a new map or a lift, not a step: start again from there, still facing as before.
-        if (moved > 2 * CELL) Object.assign(h, { x, y });
-        else if (moved > 6) Object.assign(h, { deg: (Math.round(Phaser.Math.RadToDeg(Math.atan2(x - h.x, -(y - h.y))) / 15) * 15 + 360) % 360, x, y });
-        if (this.chart) v.chart = {
-            ...this.chart,
-            marks: this.chart.marks.map((m) => (m.kind === "fire" && this.unlit.has(this.fireKey({ col: m.col - CHART_PAD, row: m.row - CHART_PAD })) ? { ...m, kind: "cold" } : m)),
-            heading: h.deg,
-            px: CHART_PX,
-            cols: STRAT_COLS + 2 * CHART_PAD,
-            rows: STRAT_ROWS + 2 * CHART_PAD,
-            col: Math.round((2 * this.hero.s.x) / CELL) / 2 + CHART_PAD,
-            row: Math.round((2 * this.hero.s.y) / CELL) / 2 + CHART_PAD,
-            ...(goal && { goal: { col: goal.col + CHART_PAD, row: goal.row + CHART_PAD } }),
-          };
-        const key = `${v.hp},${v.max},${v.stamina},${v.staminaMax},${v.spirit},${v.way},${v.saves},${v.chart?.url.length},${v.chart?.col},${v.chart?.row},${v.chart?.heading},${this.unlit.size},${goal?.col},${goal?.row}`;
+        this.wayCell = this.wayGoal();
+        const key = `${v.hp},${v.max},${v.stamina},${v.staminaMax},${v.spirit},${v.saves}`;
         if (key !== this.vitalsKey) {
           this.vitalsKey = key;
           this.hooks.onVitals?.(v);

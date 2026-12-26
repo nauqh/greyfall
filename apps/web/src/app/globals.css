@@ -1257,16 +1257,16 @@ textarea {
 	pointer-events: none;
 }
 
-/* Landed from it: health first, then the compass, then the purse, each once the area's name is up. */
+/* Landed from it: health first, then the tracker, then the purse, each once the area's name is up. */
 .worldHudArrive {
 	transition: none;
 }
 
-.worldHudArrive > :is(.vitals, .compass, .purse) {
+.worldHudArrive > :is(.vitals, .tracker, .purse) {
 	animation: hintIn 500ms ease-out 900ms both;
 }
 
-.worldHudArrive > .compass {
+.worldHudArrive > .tracker {
 	animation-delay: 1200ms;
 }
 
@@ -2151,7 +2151,7 @@ textarea {
 	align-items: center;
 }
 
-/* The minimap's rim, a size down. */
+/* A round dial rimmed in the bars' ink and wood. */
 .hudMedal {
 	position: relative;
 	z-index: 2;
@@ -2667,230 +2667,52 @@ textarea {
 	}
 }
 
-/* The compass and the tracked task as one column down the top right, after The Witcher 3's minimap and quest
-   tracker: a dial rimmed in the bars' ink and wood, the task under it in bare text. */
-.compass {
+/* The tracked task, top right, in bare text. */
+.tracker {
 	position: absolute;
-	top: 32px;
-	right: 32px;
-	display: grid;
-	justify-items: end;
-	gap: 22px;
+	top: 24px;
+	right: 28px;
 }
 
-.compassDial {
-	position: relative;
-	display: grid;
-	place-items: center;
-	width: 68px;
-	height: 68px;
-	border-radius: 50%;
-	background: #383032;
-}
-
-/* Smooth, not stepped: a pixel circle this size reads as jagged. */
-.compassDial::before {
-	content: "";
+/* The way on: a gold pin whose tip aims at the goal, over its ground in view and at the view's edge out of it. The
+   scene sets where it stands and `--aim` each frame (`onWay` in views.tsx). */
+.worldHud > .wayMark {
 	position: absolute;
-	inset: -7px;
-	border: 2px solid #161c2e;
-	border-radius: 50%;
-	box-shadow: inset 0 0 0 3px #c8a876, inset 0 2px 0 3px #efe1ab, inset 0 0 0 5px #161c2e;
-}
-
-.compass svg {
-	width: 60px;
-	height: 60px;
-}
-
-.compass g {
-	transition: rotate 300ms ease-out;
-}
-
-/* Twelve ticks round the rim, a watch's bezel. */
-.compassTicks {
-	fill: none;
-	stroke: #5d5442;
-	stroke-width: 2.5;
-	stroke-dasharray: 1 7.9;
-}
-
-.compassHead {
-	fill: #e9c46a; /* own colour: the needle's gilt, as bright as the purse's ink over the world */
-}
-
-.compassTail {
-	fill: #6b6558; /* own colour: the needle's dark half, faint on the plate */
-}
-
-.compassHub {
-	fill: #e9e2cf;
-}
-
-/* Over the map the captain is a white arrowhead ringed dark, apart from the gilt of the goal, easing round as it turns. */
-.chartMe {
-	fill: #fff;
-	stroke: #0b0c0f;
-	stroke-width: 0.5;
-	stroke-linejoin: round;
-	transition: rotate 180ms ease-out;
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.chartMe {
-		transition: none;
-	}
-}
-
-.compassDial.charted {
-	width: 170px;
-	height: 170px;
-}
-
-/* The map is clipped to the dial; the svg over it is not, so the quest's ray can stand out past the rim. */
-.chartWindow {
-	position: absolute;
-	inset: 0;
-	border-radius: 50%;
-	overflow: hidden;
-}
-
-.compassDial.charted svg {
-	position: absolute;
-	inset: 0;
-	width: 100%;
-	height: 100%;
-	overflow: visible;
-}
-
-/* The map's top left sits at the dial's centre, then slides back by the captain's place, so the captain stays centred. */
-.chart {
-	position: absolute;
-	top: 50%;
-	left: 50%;
-	transition: translate 250ms linear;
-}
-
-.chart img {
-	display: block;
-	width: 100%;
-	height: 100%;
-	max-width: none;
-	image-rendering: pixelated;
-}
-
-/* Marks over the map: plain shapes that read at a glance, after the minimap's own rule of few, clear icons. */
-.chartMark {
-	position: absolute;
-	translate: -50% -50%;
-	border-radius: 50%;
-}
-
-.chartMark.fire,
-.chartMark.cold {
-	width: 13px;
-	height: 13px;
-	background: #271e23;
-	box-shadow: 0 0 0 1px #efdab0;
-}
-
-.chartMark.fire::before,
-.chartMark.cold::before {
-	content: "";
-	position: absolute;
-	inset: 2px 3px;
-	clip-path: polygon(42% 0, 77% 34%, 74% 52%, 100% 40%, 100% 77%, 74% 100%, 23% 100%, 0 78%, 0 38%, 31% 52%);
-	background: #a49f96; /* own colour: cold ash */
-}
-
-.chartMark.fire::before {
-	background: #ffb347; /* own colour: a bonfire's flame */
-}
-
-.chartMark.fire {
-	box-shadow: 0 0 0 1px #ffcb78, 0 0 6px 2px rgb(255 150 60 / 0.7);
-}
-
-.chartMark.exit {
-	width: 8px;
-	height: 8px;
-	border-radius: 1px;
-	rotate: 45deg;
-	background: #f3ecd8;
-	box-shadow: 0 0 0 1.5px #0b0c0f;
-}
-
-/* The tracked goal on the map: the task's mark in the same gold badge the rim carries while it is off the map. */
-.chartMark.goal {
+	top: -17px;
+	left: -17px;
 	display: grid;
 	place-items: center;
-	width: 20px;
-	height: 20px;
-	background: #f2b632; /* own colour: The Witcher 3's quest gold, warmer than the needle's gilt */
-	color: #2a1a05;
-	box-shadow: 0 0 0 1.5px #2a1a05, 0 0 8px rgb(242 182 50 / 0.7);
-}
-
-/* Lift the task badge above its exact point when the captain would cover it. */
-.chartMark.goal.close {
-	translate: -50% -36px;
-}
-
-.chartMark.goal.close.below {
-	translate: -50% 16px;
-}
-
-.chartMark.goal.close.below::after {
-	top: auto;
-	bottom: 100%;
-	rotate: 180deg;
-}
-
-.chartMark.goal.close::after {
-	content: "";
-	position: absolute;
-	top: 100%;
-	border: 5px solid transparent;
-	border-top: 9px solid #f2b632;
-	filter: drop-shadow(0 1px 1px #211307);
-}
-
-/* Off the map, after The Witcher 3: the task's mark in a gold-edged badge inside the rim, and a gold ray out from it
-   past the rim, a sun's on a dial. Both turn with the needle. */
-.chartQuest {
-	position: absolute;
-	inset: 0;
-	pointer-events: none;
-	transition: rotate 300ms ease-out;
-}
-
-.chartQuest > span {
-	position: absolute;
-	top: -10px;
-	left: 50%;
-	display: grid;
-	place-items: center;
-	width: 20px;
-	height: 20px;
-	margin-left: -10px;
-	border-radius: 50%;
-	background: #f2b632;
+	width: 34px;
+	height: 34px;
 	color: #2a1a05; /* own colour: the mark's ink, dark on the gold */
-	box-shadow: 0 0 0 1.5px #2a1a05, 0 0 8px rgb(242 182 50 / 0.7);
-	transition: rotate 300ms ease-out;
+	pointer-events: none;
+	transition: opacity 300ms ease-out;
 }
 
-.chartRay {
-	fill: #f2b632;
-	stroke: #2a1a05;
-	stroke-width: 0.35;
-	stroke-linejoin: round;
-	filter: drop-shadow(0 0 1.5px rgb(242 182 50 / 0.8));
+/* A drop's tip lies at its bottom right, three eighths of a turn round from up. */
+.wayMark::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	rotate: calc(var(--aim, 180deg) - 135deg);
+	border-radius: 50% 50% 0 50%;
+	background: #f2b632; /* own colour: The Witcher 3's quest gold */
+	box-shadow: inset 0 0 0 2px #ffdf85, 0 0 0 2px #2a1a05, 0 0 10px rgb(242 182 50 / 0.6);
+}
+
+.wayMark .statIcon {
+	position: relative;
+}
+
+/* Gone once the captain is upon the goal, and through a boss's fight. */
+.worldHud > .wayMark.off,
+.worldHud:has(> .bossBar) > .wayMark {
+	opacity: 0;
 }
 
 /* After The Blood of Dawnwalker's tracker, no plate over the field: the bare name over its steps, right-aligned, the
    one it is on in full white and the rest dimmed. */
-.compassQuest {
+.trackedQuest {
 	display: grid;
 	gap: 4px;
 	justify-items: end;
@@ -2901,12 +2723,12 @@ textarea {
 	text-shadow: 0 1px 0 #0b0c0f, 0 0 4px #0b0c0f, 0 0 2px #0b0c0f;
 }
 
-.compassQuest b {
+.trackedQuest b {
 	font: 900 17px var(--display), serif;
 	color: #e9c46a;
 }
 
-.compassQuest ul {
+.trackedQuest ul {
 	display: grid;
 	justify-items: end;
 	gap: 2px;
@@ -2916,14 +2738,14 @@ textarea {
 	color: #fff;
 }
 
-.compassQuest li {
+.trackedQuest li {
 	display: flex;
 	align-items: center;
 	gap: 8px;
 	color: rgb(255 255 255 / 0.8);
 }
 
-.compassQuest li .statIcon {
+.trackedQuest li .statIcon {
 	flex: none;
 	width: 1em;
 	height: 1em;
@@ -2931,7 +2753,7 @@ textarea {
 	filter: brightness(1.8) drop-shadow(0 1px 0 #0b0c0f) drop-shadow(0 0 2px #0b0c0f);
 }
 
-.compassQuest li.now {
+.trackedQuest li.now {
 	color: #fff;
 }
 
@@ -2974,7 +2796,7 @@ textarea {
 
 /* A line drawn through the words, across each row of them in turn. */
 .questNotice s,
-.compassQuest s {
+.trackedQuest s {
 	text-decoration: none;
 	background: linear-gradient(currentColor 0 0) 0 55% / 100% 1.5px no-repeat;
 	animation: taskStruck 900ms ease-in-out 2700ms backwards;
@@ -3046,7 +2868,7 @@ textarea {
 
 	.questNotice > *,
 	.questNotice s,
-	.compassQuest s {
+	.trackedQuest s {
 		animation: none;
 	}
 }
@@ -3061,13 +2883,13 @@ textarea {
 	}
 }
 
-.compassQuest li.done {
+.trackedQuest li.done {
 	max-height: 3em;
 	overflow: hidden;
 	animation: taskCrossed 5s ease-in-out forwards;
 }
 
-.compassQuest s {
+.trackedQuest s {
 	animation-delay: 500ms;
 }
 
@@ -3088,12 +2910,12 @@ textarea {
 }
 
 /* The next task waits for the last one to be struck before it comes in. */
-.compassQuest li.done ~ li.now {
+.trackedQuest li.done ~ li.now {
 	animation: taskShown 1000ms cubic-bezier(0.22, 1, 0.36, 1) 2000ms both;
 }
 
-/* A quest newly tracked eases in rather than swapping under the needle. */
-.compassQuest {
+/* A quest newly tracked eases in rather than swapping. */
+.trackedQuest {
 	animation: taskShown 900ms ease-out 400ms both;
 }
 
@@ -3105,12 +2927,8 @@ textarea {
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.compass g {
-		transition: none;
-	}
-
-	.compassQuest,
-	.compassQuest li.done ~ li.now {
+	.trackedQuest,
+	.trackedQuest li.done ~ li.now {
 		animation: none;
 	}
 }

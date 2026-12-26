@@ -32,7 +32,7 @@ export function wayWords(from: AreaId, to: AreaId): string {
   return e ? `From ${place(from)}, take the ${e.name.replace(/^The /, "")}.` : "No road open from here yet.";
 }
 
-/** The quest the compass follows: the one picked to track while it is still open, else the first open one. "" is none. */
+/** The quest the way mark follows: the one picked to track while it is still open, else the first open one. "" is none. */
 export function trackedQuest(saved: string | null): ReturnType<typeof questLog>[number] | null {
   if (saved === "") return null;
   const open = questLog(facts()).filter((s) => !s.done);

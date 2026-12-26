@@ -520,17 +520,14 @@ crossing are gone.
 ## Playing an area map
 
 An area map is played. The hero (in blue, drawn as its class) stands where you arrived,
-and the camera holds on it 15 rows tall. A round minimap, top right after
-The Witcher 3's, draws the area five pixels a tile round the hero, a white
-dot (`chart()` in `AtlasScene.ts`). It keeps the world's own colours (each
-tile's ground sampled from its tileset, woods a shade darker, the sea's
-teal), rims each shore and cliff in dark, and draws a town's streets and
-buildings; past the edge it runs on in the edge's colour, as the woods and
-sea do on screen. Bonfires show as flames and ways out as small diamonds.
-The tracked task's goal is The Witcher 3's: a gold ring round its ground
-once it is on the map; until then a gold crescent on the rim toward
-it, the task's icon on it in a gold badge
-(dev mode shows the whole map). The hero walks at 2.8 tiles a second in straight legs
+and the camera holds on it 15 rows tall. There is no
+minimap: it reached barely past the view and only drew it again. The way on
+is marked on the field instead, as top-down games mark what is off screen: a
+gold pin with the task's icon stands over the tracked task's goal
+(`wayGoal()` in `AtlasScene.ts`), and while that is out of view it rides the
+view's edge with its tip aimed there. It goes once the captain is within two
+tiles, and through a boss's fight.
+Dev mode shows the whole map. The hero walks at 2.8 tiles a second in straight legs
 (the grid path pulled taut, `smoothPath`), at a steady speed rather than a
 hop a cell. Hold the mouse to keep walking toward it, or steer with WASD or
 the arrows, sliding along what blocks. A click on the woods or the sea

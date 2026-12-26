@@ -23,7 +23,7 @@ export const TIPS: { keys?: string[]; text: string }[] = [
   { text: "The Lane House pins notices by its door. Fell the count a notice asks, and the gold is paid at the door." },
   { text: "Folk say more when you come back to them." },
   { text: "What a hold's folk make of you sets their prices. Do right by Lanternport, and Brenna sells cheaper." },
-  { keys: ["Tab"], text: "Every road so far, and where each leads. Track one, and the compass points its way out." },
+  { keys: ["Tab"], text: "Every road so far, and where each leads. Track one, and a gold mark points its way out." },
   { text: "A bar lifted from the far side stays lifted. The long way round is long only once." },
   { text: "Stiltwater lives on salt. The Grey will not cross it." },
 ];

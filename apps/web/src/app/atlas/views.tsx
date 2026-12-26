@@ -143,7 +143,7 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
   // The field menu (the sack and the quests) open over the paused world; on the dev route, the questline board instead.
   const [packOpen, setPackOpen] = useState(false);
   const [questOpen, setQuestOpen] = useState(false);
-  // The quest picked to track, kept on this browser; the compass follows the first open one until one is picked, "" none.
+  // The quest picked to track, kept on this browser; the way mark follows the first open one until one is picked, "" none.
   const [trackSaved, setTrackSaved] = useState<string | null>(() => {
     try {
       return journeyStorage().getItem("greyfall.tracked");
@@ -171,7 +171,7 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
   // Read fresh each render: the HUD redraws often enough to catch a quest done. Told to the scene again on each crossing.
   const tracked = vitals && !trial ? trackedQuest(trackSaved) : null;
   const heads = tracked ? heading(tracked) : null;
-  // Under the minimap only the task it is on shows; one just done stays a moment, struck through, then goes.
+  // The tracker shows only the task it is on; one just done stays a moment, struck through, then goes.
   const on = tracked ? taskOn(tracked.tasks) : -1;
   const wasOn = useRef<{ quest?: string; on: number }>({ on: -1 });
   const [crossed, setCrossed] = useState<{ quest: string; task: number } | null>(null);
@@ -182,21 +182,7 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
   }, [tracked?.quest.id, on]);
   useEffect(() => api.current?.track(heads), [heads, area, !!vitals]);
   const [note, noted] = useQuestNotes(!!vitals && !trial);
-  // The needle's turn kept unwrapped, so crossing north turns it the short way round, not back through south.
-  const needle = useRef(0);
-  if (vitals?.way !== undefined) needle.current += ((((vitals.way - needle.current) % 360) + 540) % 360) - 180;
-  const chart = vitals?.chart;
-  const back = chart?.marks.find((m) => m.kind === "back");
-  const dx = chart && back ? (back.col + 0.5 - chart.col) * chart.px : 0;
-  const dy = chart && back ? (back.row + 0.5 - chart.row) * chart.px : 0;
-  const distance = Math.hypot(dx, dy);
-  const bearing = Math.atan2(dy, dx) * 180 / Math.PI + 90;
-  // The captain's cursor turns the short way round too.
-  const facing = useRef(0);
-  if (chart) facing.current += ((((chart.heading - facing.current) % 360) + 540) % 360) - 180;
-  // The goal shows on the minimap once it lies inside the dial, short of the rim; until then the rim's arrow points it.
-  const goalDistance = chart?.goal ? Math.hypot(chart.goal.col + 0.5 - chart.col, chart.goal.row + 0.5 - chart.row) * chart.px : Infinity;
-  const goalNear = goalDistance < 70;
+  const wayMark = useRef<HTMLSpanElement>(null);
   const now = useRef({ area: first, trial: firstTrial, cameFrom: undefined as AreaId | undefined, quiet: false, travelling: false, prologue: false, screen: undefined as "level" | "travel" | undefined });
   // Before the first paint: a new game from the title lands on the sheet it morphed into, never on the loader.
   useLayoutEffect(() => {
@@ -348,6 +334,22 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
     },
     onFlasks: (n, most) => setFlasks({ n, most }),
     onVitals: setVitals,
+    // Written straight to the element: it moves every frame, and a render each would be waste.
+    onWay: (way) => {
+      const el = wayMark.current;
+      if (!el) return;
+      el.classList.toggle("off", !way || way.near);
+      if (!way) return;
+      const { clientWidth: w, clientHeight: h } = el.parentElement!;
+      const [x, y] = [(way.x - 0.5) * w, (way.y - 0.5) * h];
+      // Over the name of whoever stands on the goal, or as far toward it as an ellipse inside the view.
+      const over = y - h * 0.14;
+      // Lower as it leans up and left, under the health bars.
+      const top = 44 + 68 * Math.min(1, (2 * Math.max(0, -x)) / Math.hypot(x, over));
+      const out = Math.max(1, Math.hypot(x / (w / 2 - 44), over / (h / 2 - (over < 0 ? top : 44))));
+      el.style.translate = `${w / 2 + x / out}px ${h / 2 + over / out}px`;
+      el.style.setProperty("--aim", `${Math.atan2(x - x / out, over / out - y)}rad`);
+    },
     onGold: setGold,
     onBoss: setBoss,
     onEnding: () => (now.current.trial ? setWon(true) : setEnding(true)),
@@ -771,7 +773,7 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
         <div className={intro ? "worldHud worldHudIntro" : arrive ? "worldHud worldHudArrive" : "worldHud"} hidden={!hud || drawer || !!choosing || !!firePanel || !!shopPanel || !!boardPanel || !!mapPanel}>
           {vitals && (
             // Health over stamina in one frame, after Dark Souls 1, as long as each is deep, a paler trail lingering where a
-            // blow took it; the portrait in a dial that answers the minimap's, the spirit a ring round it. After
+            // blow took it; the portrait in a dial, the spirit a ring round it. After
             // Black Myth: Wukong's gourd, the portrait is the embers: its colour drains from the top as they are spent.
             <div className={vitals.hp <= vitals.max / 4 ? "vitals low" : "vitals"} aria-label={`Health ${vitals.hp} of ${vitals.max}, stamina ${vitals.stamina}, ${flasks?.n ?? 0} embers`}>
               <Medal spirit={vitals.spirit} embers={flasks && flasks.most > 0 ? Math.min(1, flasks.n / flasks.most) : 1} />
@@ -798,70 +800,16 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
               {note.task && <span><s>{note.task}</s></span>}
             </div>
           )}
-          {vitals && (
-            // The compass, after The Witcher 3's minimap corner: a needle in a badge like the embers', turned toward the
-            // tracked quest's way on, and the quest itself under it.
-            <div className="compass" aria-label={tracked ? `The way to ${tracked.quest.title}` : undefined}>
-              <span className={chart ? "compassDial charted" : "compassDial"}>
-                {chart && (
-                  // The minimap, after The Witcher 3's: the area round the captain in the world's own colours, its bonfires
-                  // and ways out marked, and the tracked task's goal on it once it is near enough to show.
-                  <span className="chartWindow">
-                  <span className="chart" style={{ width: chart.cols * chart.px, height: chart.rows * chart.px, translate: `${-chart.px * chart.col}px ${-chart.px * chart.row}px` }}>
-                    <img src={chart.url} alt="" />
-                    {chart.marks.map((m) => m.kind !== "back" && (
-                      <i key={`${m.kind}${m.col},${m.row}`} className={`chartMark ${m.kind}`} style={{ left: (m.col + 0.5) * chart.px, top: (m.row + 0.5) * chart.px }} />
-                    ))}
-                    {goalNear && (
-                      <i className={`chartMark goal${goalDistance < 22 ? " close" : ""}${chart.goal!.row + 0.5 > chart.row ? " below" : ""}`} style={{ left: (chart.goal!.col + 0.5) * chart.px, top: (chart.goal!.row + 0.5) * chart.px }}>
-                        {tracked && <StatIcon stat={tracked.quest.tasks[taskOn(tracked.tasks)]?.icon ?? "walk"} size={14} mono />}
-                      </i>
-                    )}
-                  </span>
-                  </span>
-                )}
-                <svg viewBox="-20 -20 40 40" aria-hidden="true">
-                  {!chart && <circle className="compassTicks" r="17" />}
-                  {back && distance > 17 && (
-                    <g transform={`rotate(${bearing}) translate(0 ${-Math.min(distance, 70) / 4.2})`}>
-                      {distance > 70 && <path fill="#ffedbe" d="M-1.2 -2L0 -3.2L1.2 -2Z" />}
-                      <circle r="2" fill="#245354" stroke="#ffedbe" strokeWidth=".28" />
-                      <path transform={`rotate(${-bearing})`} d="M-.5 -1.2L-1.2 -.5L-.5 .2M-1.1 -.5H.4A.75 .75 0 0 1 .4 1H0" stroke="#ffedbe" strokeWidth=".46" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-                    </g>
-                  )}
-                  {vitals.way !== undefined && !goalNear && (
-                    // The gold pointer rides the rim with the task's mark until
-                    // the goal is on the map.
-                    <g style={{ rotate: `${needle.current}deg` }}>
-                      {chart ? (
-                        <path className="chartRay" d="M-1.5 -22L0 -24.1L1.5 -22Z" />
-                      ) : (
-                        <>
-                          <path className="compassHead" d="M0 -14 4.5 0H-4.5Z" />
-                          <path className="compassTail" d="M0 14 4.5 0H-4.5Z" />
-                        </>
-                      )}
-                    </g>
-                  )}
-                  {chart ? (
-                    // The captain as The Witcher 3 draws Geralt: a white arrowhead turned the way it last moved.
-                    <path className="chartMe" style={{ rotate: `${facing.current}deg` }} d="M0 -2.6 2 2 0 1 -2 2Z" />
-                  ) : (
-                    vitals.way !== undefined && <circle className="compassHub" r={2.2} />
-                  )}
-                </svg>
-                {chart && vitals.way !== undefined && !goalNear && tracked && (
-                  // Turned with the ray, the icon turned back so it stands upright wherever it rides.
-                  <span className="chartQuest" style={{ rotate: `${needle.current}deg` }}>
-                    <span style={{ rotate: `${-needle.current}deg` }}>
-                      <StatIcon stat={tracked.quest.tasks[taskOn(tracked.tasks)]?.icon ?? "walk"} size={14} mono />
-                    </span>
-                  </span>
-                )}
+          {vitals && tracked && (
+            <>
+              {/* The way on, after the screen-edge marks of top-down games: a pin over the goal's ground, held at the
+                  view's edge and aimed at it while it is out of view. The tracker says the same in words. */}
+              <span ref={wayMark} className="wayMark off" aria-hidden="true">
+                <StatIcon stat={tracked.quest.tasks[on]?.icon ?? "walk"} size={19} mono />
               </span>
-              {tracked && (
-                // The tracked quest: its name over its tasks, the one it is on picked out.
-                <section key={tracked.quest.id} className="compassQuest">
+              {/* The tracked quest: its name over the task it is on. */}
+              <div className="tracker">
+                <section key={tracked.quest.id} className="trackedQuest">
                   <b>{tracked.quest.title}</b>
                   <ul>
                     {tracked.quest.tasks.map((s, i) => (crossed?.quest === tracked.quest.id && crossed.task === i) || i === on ? (
@@ -872,8 +820,8 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
                     ) : null)}
                   </ul>
                 </section>
-              )}
-            </div>
+              </div>
+            </>
           )}
           {gold !== null && (
             // The souls counter's place: gold carried, bottom right.
@@ -969,7 +917,7 @@ const TRIAL_KEYS = [["WASD", "Move"], ["Space", "Dash"], ["K", "Attack"], ["L", 
 const FACE = { warrior: 1, lancer: 2, archer: 3, monk: 4 } as const;
 const faceUrl = (kind: keyof typeof FACE): string => packUrl(`${AVATARS.file}0${FACE[kind]}.png`);
 
-/** The captain's portrait in the minimap's own rim, its spirit a ring inside that, alight once full; `embers` is the
+/** The captain's portrait in a dial, its spirit a ring inside that, alight once full; `embers` is the
  *  share of them left, the portrait in colour that far up and cold above. */
 function Medal({ spirit, embers }: { spirit?: number; embers: number }) {
   return (

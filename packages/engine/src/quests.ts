@@ -10,7 +10,7 @@ import type { WorldFlag } from "./npcs.ts";
 export type Fact = WorldFlag | string;
 
 /** One act a quest asks, ticked off once any of its facts holds. Said as an aim, never the foe or the place ahead of
- *  it; `icon` marks a fight or a key, else the road. `to` is where the compass heads while it is the one on, if not the
+ *  it; `icon` marks a fight or a key, else the road. `to` is where the way mark heads while it is the one on, if not the
  *  quest's own area. */
 export interface Task {
   text: string;
@@ -489,7 +489,7 @@ export function taskOn(tasks: readonly boolean[]): number {
   return tasks.indexOf(false, tasks.lastIndexOf(true) + 1);
 }
 
-/** Where the compass heads for a quest: the area of the task it is on, else the quest's own. */
+/** Where the way mark heads for a quest: the area of the task it is on, else the quest's own. */
 export function heading(entry: { quest: Quest; tasks: readonly boolean[] }): AreaId {
   return entry.quest.tasks[taskOn(entry.tasks)]?.to ?? entry.quest.to;
 }

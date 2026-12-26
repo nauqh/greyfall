@@ -97,10 +97,15 @@ colour that is truly the screen's own carries an `/* own colour: why */` note.
 
 ## The captain's numbers
 
-The portrait stands in a dial with the minimap's rim, and the bars run out from behind it as one piece: health, and
+The portrait stands in a dial rimmed in ink and wood, and the bars run out from behind it as one piece: health, and
 stamina hung from its rim, each as long as it is deep. Spirit is a ring in the dial, not a bar.
 The portrait itself is the embers,
 after Black Myth: Wukong's gourd: its colour drains from the top as they are spent, and it is cold grey with none left.
+
+## The way on
+
+No minimap. The tracked task's goal has one gold pin (`.wayMark`): over its ground in view, at the view's edge and aimed
+at it out of view, on an ellipse that dips under the health bars. Keep it the only mark there. The task's words stand top right.
 
 ## Messages
 

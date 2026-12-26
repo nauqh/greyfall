@@ -286,7 +286,7 @@ One act a quest asks, after The Witcher 3's objectives, said as an aim ("Recover
 _Avoid_: step, objective, point
 
 **Quest log**:
-A pane opened with J, after The Witcher 3's journal: every quest shown so far, each saying where its task on hand leads. E on a quest tracks it: a compass on the HUD points at the way out that starts its road, with the quest told whole under it. "Quest" and "task" are the log's own words, for the menu and the HUD; the folk and the quests' own text never say them.
+A pane opened with J, after The Witcher 3's journal: every quest shown so far, each saying where its task on hand leads. E on a quest tracks it: a gold mark on the field points at the way out that starts its road, with the task on hand told top right. "Quest" and "task" are the log's own words, for the menu and the HUD; the folk and the quests' own text never say them.
 _Avoid_: task log, journal
 
 **Station**:
