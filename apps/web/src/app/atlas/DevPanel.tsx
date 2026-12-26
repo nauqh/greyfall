@@ -103,7 +103,7 @@ export function DevPanel({
         {tab === "Scenes" && <Scenes s={s} api={api} busy={busy} onArea={onArea} />}
       </div>
       <footer className="devFoot">
-        <kbd>`</kbd> free camera <kbd>H</kbd> hide
+        <kbd>`</kbd> free camera <kbd>V</kbd> hide
       </footer>
     </aside>
   );

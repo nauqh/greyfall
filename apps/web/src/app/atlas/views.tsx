@@ -33,7 +33,7 @@ import { LandBanner, PROVING_FIRE, TravelMap, TravelPane, ingleWay, restAt, type
 import { ARRIVE, CLICK, ERROR, HUM, loop, play, SACK } from "../sound";
 
 
-/** The HUD shown or hidden with the H key, remembered on this browser. */
+/** The HUD shown or hidden with the V key, remembered on this browser. */
 export function useHud(off = false): [boolean, () => void] {
   const [shown, setShown] = useState(true);
   useEffect(() => {
@@ -383,7 +383,7 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
       else if (!now.current.prologue) announce();
     },
   }).current;
-  // The HUD hides with H; there is no button for it on an area map.
+  // The HUD hides with V; there is no button for it on an area map.
   const [hud] = useHud();
   // Dev mode, on the dev route only: the backquote key toggles its free camera over the whole map.
   const toggleFree = (): void => {
