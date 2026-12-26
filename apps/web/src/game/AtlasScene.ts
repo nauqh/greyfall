@@ -654,7 +654,7 @@ const BASE: Record<string, { w: number; dx: number }> = {
   watchtower: { w: 42, dx: -2 },
   woodPile: { w: 47, dx: 0.5 },
   logPile: { w: 80, dx: 0 },
-  logStack: { w: 200, dx: 0 },
+  logStack: { w: 143, dx: 0 },
   tools: { w: 28, dx: 2 },
   feedTrough: { w: 58, dx: 0 },
   dryingRack: { w: 96, dx: 0 },
@@ -685,12 +685,15 @@ type Tower = Phaser.GameObjects.Image | Phaser.GameObjects.Sprite;
 const TOWER_BOW: Dweller = { kind: "archer", color: "yellow", act: "drill", col: 0, row: 0 };
 const DRILL_EVERY = 30000;
 const DRILL_FOR = 10000;
-/** A block of logs `wide` across and `high` rows up, all lying one way, each row laid square on the one below: px off its
- *  foot, in the order they go on, so it fills a row at a time from the ground up. */
-const logBlock = (wide: number, high: number, across: number, up: number): readonly [number, number][] =>
-  Array.from({ length: wide * high }, (_, n) => [((n % wide) - (wide - 1) / 2) * across, -Math.floor(n / wide) * up]);
-/** The cabins' piles, three by two, and the woodyard's stack, five by three. */
-const LOGS: Record<string, readonly [number, number][]> = { logPile: logBlock(3, 2, 29, 17), logStack: logBlock(5, 3, 34, 20) };
+/** Fill from the ground up, each log resting in the gap between two below it. */
+function logBlock(base: number, across: number, up: number): [number, number][] {
+  const logs: [number, number][] = [];
+  for (let width = base; width > 0; width--) {
+    for (let i = 0; i < width; i++) logs.push([(i - (width - 1) / 2) * across, (width - base) * up]);
+  }
+  return logs;
+}
+const LOGS: Record<string, readonly [number, number][]> = { logPile: logBlock(3, 20, 13), logStack: logBlock(5, 24, 16) };
 /** How large each pile's logs are drawn. */
 const LOG_SCALE: Record<string, number> = { logPile: 0.85, logStack: 1 };
 
