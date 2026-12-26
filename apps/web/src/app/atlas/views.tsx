@@ -29,7 +29,7 @@ import { Shop } from "./Shop";
 import { QuestMap } from "./QuestMap";
 import { trackedQuest, useQuestNotes } from "./Quests";
 import { StatIcon } from "./statIcons";
-import { LandBanner, TravelMap, TravelPane, ingleWay, restAt, type Fire } from "./TravelMap";
+import { LandBanner, PROVING_FIRE, TravelMap, TravelPane, ingleWay, restAt, type Fire } from "./TravelMap";
 import { ARRIVE, CLICK, ERROR, HUM, loop, play, SACK } from "../sound";
 
 
@@ -75,6 +75,8 @@ function markWarned(name: string): void {
 }
 
 
+/** Where a fight called up in the journey goes back to; unset for one begun at /boss. */
+const FROM_INGLE = "greyfall.fromIngle";
 const trialPath = (trial: Trial): string => (trial === "hub" ? "/boss" : `/boss?fight=${trial}`);
 
 /** One area's own map, the camera kept inside it; its exits cross to the next without leaving the page. */
@@ -86,8 +88,8 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
   /** The boss playtest: which fight, or its hub, is on; and whether its boss has just fallen. */
   const [trial, setTrial] = useState(firstTrial);
   const [won, setWon] = useState(false);
-  /** The foe first shown in a sanctuary of the playtest, while its chooser is open over the hub. */
-  const [choosing, setChoosing] = useState<Trial | null>(null);
+  /** The foes a standing stone calls up, while its chooser is open. */
+  const [choosing, setChoosing] = useState<readonly Trial[] | null>(null);
   // The name up out of the dark: the area's as you arrive, a quarter's as you walk into it.
   // `gold`: the scene's own word (a bonfire lit, a boss fallen, a thing gained), not a place.
   const [reveal, setReveal] = useState<{ text: string; gold?: boolean } | null>(null);
@@ -457,16 +459,22 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
   // The way out, at the foot of the field menu's settings.
   // The playtest's go by a full load, so its throwaway save never meets the visitor's own.
   const load = (path: string) => () => exit.leave(() => window.location.assign(path));
+  /** Back to the standing stones a fight was called up at. */
+  const toStones = (): void => {
+    const back = sessionStorage.getItem(FROM_INGLE);
+    if (back) load(back)();
+    else toTrial("hub");
+  };
   const gameMenu = trial
     ? [
-        ...(trial === "hub" ? [] : [{ label: "To the Proving Ground", go: load("/boss") }, { label: "Start the fight again", go: load(trialPath(trial)) }]),
+        ...(trial === "hub" ? [] : [{ label: "To the Proving Ground", go: toStones }, { label: "Start the fight again", go: load(trialPath(trial)) }]),
         { label: "Leave to the title", go: load("/") },
       ]
     : [
         { label: "Leave to the title", go: () => exit.leave(() => router.push("/")) },
         { label: "New game", go: () => newGame(false) },
       ];
-  const toTrial = (to: Trial): void => depart({ to: trialOf(to)?.area ?? "peak", trial: to, name: "", kind: "rest", dir: "down", x: 0.5, y: 0.5 });
+  const toTrial = (to: Trial): void => depart({ to: trialOf(to)?.area ?? "ingle", trial: to, name: "", kind: "rest", dir: "down", x: 0.5, y: 0.5 });
   // A paper card's yes or no, by key, the mouse hidden: A/D picks, E chooses, Q or Esc says no. Caught first, so the
   // captain does not walk or act behind it.
   useEffect(() => {
@@ -703,7 +711,7 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
                 <button className="btn small" type="button" onClick={() => toTrial(trial)}>
                   Fight again
                 </button>
-                <button className="btn small light" type="button" autoFocus onClick={() => toTrial("hub")}>
+                <button className="btn small light" type="button" autoFocus onClick={toStones}>
                   Pick another
                 </button>
               </div>
@@ -712,9 +720,16 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
         )}
         {choosing && (
           <Chooser
-            first={choosing}
+            foes={choosing}
             onFight={(foe) => {
               if (travel) return;
+              // Fought on the playtest's page, whose save is its own: `toTrial` here would clear the captain's journey.
+              if (!trial) {
+                restAt(PROVING_FIRE);
+                sessionStorage.setItem(FROM_INGLE, area === "ingle" && devRoute ? "/atlas/dev/ingle?rest" : "/atlas/ingle?rest");
+                return load(trialPath(foe))();
+              }
+              if (trial === "hub") sessionStorage.removeItem(FROM_INGLE);
               api.current?.sit(false);
               toTrial(foe);
             }}

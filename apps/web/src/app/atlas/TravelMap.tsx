@@ -63,7 +63,9 @@ export function restedAt(): { area: AreaId; col: number; row: number } | null {
   }
 }
 
-const INGLE = FIRES.find((f) => f.area === "ingle")!;
+const [INGLE, PROVING] = FIRES.filter((f) => f.area === "ingle") as [(typeof FIRES)[number], (typeof FIRES)[number]];
+/** The bonfire among the standing stones. */
+export const PROVING_FIRE: Fire = { ...PROVING, lit: true };
 
 /** The way between a bonfire and the Ingle: in from any other once Lanternport's fire is lit, back out to the one left. */
 export function ingleWay(area: AreaId, dev: boolean): Fire | null {

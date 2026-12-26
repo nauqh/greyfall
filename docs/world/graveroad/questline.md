@@ -20,3 +20,9 @@ Sells, the same to anyone: Smuggler's Coat; Sister's Candle (once **ysoldeDeeper
   1. Well, well. A friend of our Tobin's? Come and sit where I can see you.
   2. Jory, his big brother. He used to knock twice on the well stones every morning. My lads got to knocking back before I was up.
   3. Have a look through my stock, friend. If you see anything of yours, I'll knock a bit off.
+
+### At the Ingle, the forge (63, 24), once **weaverDead**
+
+- **ingle**
+  1. Well, well. I heard nobody gets robbed in here, friend. I'm Jory. I had to come and see it.
+  2. My lads are minding the camp. Have a look through my stock. I paid for some of it.

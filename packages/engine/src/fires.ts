@@ -56,5 +56,6 @@ export const FIRES: readonly { area: AreaId; col: number; row: number; name: str
   { area: "barrow", col: 44, row: 17, name: "The King's Stair" },
   { area: "shellisle", col: 9, row: 24, name: "The Causeway" },
   { area: "sunhall", col: 15, row: 19, name: "The West Bridge" },
-  { area: "ingle", col: 34, row: 28, name: "The Great Fire" },
+  { area: "ingle", col: 54, row: 16, name: "The Great Fire" },
+  { area: "ingle", col: 16, row: 17, name: "The Proving Ground" },
 ];

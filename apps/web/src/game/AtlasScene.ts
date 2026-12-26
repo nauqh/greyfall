@@ -35,7 +35,6 @@ import {
   areaMap,
   playMap,
   SANCTUARIES,
-  provingGround,
   mapCell,
   savedCell,
   districtOf,
@@ -140,6 +139,7 @@ import {
   heavyWait,
   nextTalk,
   talkKey,
+  visiting,
   whereabouts,
   findRoute,
   wayOn,
@@ -370,7 +370,7 @@ export interface AtlasHooks {
   /** The Lane House notices, or null when they close. */
   onBoard?: (board: BoardView | null) => void;
   /** E in a sanctuary of the boss playtest: its foes shown, this one first. */
-  onChoose?: (foe: Trial) => void;
+  onChoose?: (foes: readonly Trial[]) => void;
   /** The goods bought and kept, and the captain's numbers with them: the sack. */
   onSack?: (sack: SackView) => void;
   /** What E would do where the captain stands, other than swing: talk, or rest at a bonfire; `more` when W/S switch among several. */
@@ -571,6 +571,8 @@ const PROP: Record<string, Sheet> = {
   hornTotem: { file: "Enemy Pack/Extra/Skull decorations/Skull Spike_02.png", frame: 64, frameH: 128, anchor: 94 / 128 },
   bones: { file: "Enemy Pack/Extra/Skull decorations/Bones_02.png", frame: 64, anchor: 0.7 },
   deadTree: { file: "Enemy Pack/Extra/Dead Tree/Dead Tree.png", frame: 384, frameH: 320, anchor: 314 / 320, scale: 0.6 },
+  pine: { file: "Terrain/Resources/Wood/Trees/Tree1.png", frame: 192, frameH: 256, anchor: 0.9, scale: 0.85 },
+  fir: { file: "Terrain/Resources/Wood/Trees/Tree2.png", frame: 192, frameH: 256, anchor: 0.92, scale: 0.8 },
   trollDead: { file: "Enemy Pack/Extra/Troll Dead/Troll_Dead.png", frame: 384, anchor: 0.77 },
   goldMine: { file: "Resources/Gold Mine/GoldMine_Active.png", frame: 192, frameH: 128, anchor: 0.9, scale: 0.9 },
   goldStone: { file: "Terrain/Resources/Gold/Gold Stones/Gold Stone 4_Highlight.png", frame: 128, anchor: 0.75, scale: 0.6 },
@@ -592,9 +594,8 @@ const PROP: Record<string, Sheet> = {
   stump: { file: "Terrain/Resources/Wood/Trees/Stump 2.png", frame: 192, frameH: 256, anchor: 244 / 256, scale: 0.6 },
   boat: { file: "Enemy Pack/Extra/Boat/Boat_Idle.png", frame: 256, anchor: 0.7, scale: 0.7 },
   // The Ingle's, drawn for it in the pack's palette.
-  dais: { file: "/art/ingle/dais.png", frame: 448, frameH: 272, anchor: 0.5 },
-  wall: { file: "/art/ingle/wall.png", frame: 64, frameH: 168, anchor: 164 / 168 },
-  lintel: { file: "/art/ingle/lintel.png", frame: 216, frameH: 104, anchor: 164 / 104 },
+  // A cliff pillar cut whole from the tile sheet.
+  stone: { file: "/art/ingle/stone.png", frame: 64, frameH: 128, anchor: 1 },
   statue: { file: "/art/ingle/statue.png", frame: 80, frameH: 152, anchor: 144 / 152 },
   brazier: { file: "/art/ingle/brazier.png", frame: 56, frameH: 76, anchor: 70 / 76 },
   brazierLit: { file: "/art/ingle/brazier.png", frame: 56, frameH: 76, anchor: 70 / 76 },
@@ -612,9 +613,11 @@ const RUNE: Record<(typeof SANCTUARIES)[number]["name"], { colour: number; cut: 
   "The Underneath": { colour: 0xd49cff, cut: [".###.", "#####", "#.#.#", "#####", ".###.", ".#.#."] },
 };
 
+type Hall = { name: keyof typeof RUNE; stone: Cell; foes: readonly Trial[] };
+
 /** Something E does on the ground besides swing. */
 type FogEntry = NonNullable<ReturnType<typeof fogEntry>>;
-type ETarget = { hall: (typeof SANCTUARIES)[number] } | { folk: Folk } | { fire: Cell } | { note: Note } | { board: true } | { exit: Exit } | { fog: FogEntry } | { lock: string } | { unbar: Lock } | { horn: Lock } | { loot: Pile };
+type ETarget = { hall: Hall } | { folk: Folk } | { fire: Cell } | { note: Note } | { board: true } | { exit: Exit } | { fog: FogEntry } | { lock: string } | { unbar: Lock } | { horn: Lock } | { loot: Pile };
 
 interface Box {
   x0: number;
@@ -642,6 +645,8 @@ const BASE: Record<string, { w: number; dx: number }> = {
   skullSpike: { w: 28, dx: 3 },
   hornTotem: { w: 28, dx: 3 },
   deadTree: { w: 85, dx: 23.5 },
+  pine: { w: 40, dx: 0 },
+  fir: { w: 40, dx: 0 },
   trollDead: { w: 140, dx: 2 },
   goldMine: { w: 163, dx: 0.5 },
   cannon: { w: 42, dx: 0 },
@@ -865,7 +870,7 @@ function chart(local: AreaMap, ground: (tileset: number) => string): HTMLCanvasE
       bar(0, -5, 1, 3, "#f8dfac");
       bar(1, -4, 1, 2, "#d8b57d");
       bar(2, -3, 1, 1, "#d8b57d");
-    } else if (p.art === "tree" || p.art === "deadTree" || p.art === "bush") {
+    } else if (["tree", "pine", "fir", "deadTree", "bush"].includes(p.art)) {
       const r = p.art === "bush" ? 2 : 4;
       bar(-1, -2, 2, 3, "#573e2f");
       disc(0, -r, r, "#233d35");
@@ -1087,6 +1092,7 @@ const ORDER_WORD: Record<BandOrder, string> = { follow: "Follow me", attack: "At
 interface Folk {
   npc: Npc;
   at: Cell;
+  talks: readonly Talk[];
   s: Phaser.GameObjects.Sprite;
   near: boolean;
   bubble: Phaser.GameObjects.Text | null;
@@ -1129,7 +1135,7 @@ const HEARD = "greyfall.heard";
 const REST = "greyfall.rest";
 /** Every bonfire rested at, `area:col,row`, the places the map can travel to. */
 const KINDLED = "greyfall.kindled";
-const INGLE_FIRE = FIRES.filter((f) => f.area === "ingle").map((f) => `${f.area}:${f.col},${f.row}`)[0]!;
+const INGLE_FIRES = FIRES.filter((f) => f.area === "ingle").map((f) => `${f.area}:${f.col},${f.row}`);
 /** Every area entered, for the quest log's places reached; a save from before it counts its bonfires' areas. */
 const VISITED = "greyfall.visited";
 /** The bonfire last rested at; none yet, and the captain wakes at the Landing's entry, by the boat. */
@@ -1675,7 +1681,7 @@ export class AtlasScene extends Phaser.Scene {
     if (data.area === "greyfall") this.flag("greyfallReached");
     if (data.area && AREAS.some((a) => a.id === data.area && a.tier !== "below")) this.flag("lanternportReached");
     // The one fire that never went out: nobody has to light it.
-    if (data.area === "ingle") remember(KINDLED, remembered(KINDLED).add(INGLE_FIRE));
+    if (data.area === "ingle") remember(KINDLED, new Set([...remembered(KINDLED), ...INGLE_FIRES]));
     if (data.area) remember(VISITED, new Set([...remembered<string>(VISITED), ...[...remembered<string>(KINDLED)].map((k) => k.split(":")[0]!), data.area]));
     for (const k of remembered<string>(SLAIN)) if (BOSS_FLAG[k]) this.flag(BOSS_FLAG[k]);
     // A save from before the flag, with Wren walking along.
@@ -1704,7 +1710,7 @@ export class AtlasScene extends Phaser.Scene {
   preload(): void {
     if (this.hooks.area) {
       // One area's map stands in for every tier; only its own is built.
-      this.local = this.gated(this.hooks.trial === "hub" ? provingGround() : playMap(this.hooks.area));
+      this.local = this.gated(playMap(this.hooks.area));
       this.map = { tiers: { sky: this.local, surface: this.local, below: this.local }, areas: [...AREAS], lifts: [] };
     } else {
       const { tiers, ...m } = atlasMap();
@@ -1720,7 +1726,6 @@ export class AtlasScene extends Phaser.Scene {
       if (this.textures.exists(key)) return;
       this.load.spritesheet(key, s.file.startsWith("/") ? s.file : packUrl(s.file), { frameWidth: s.frame, frameHeight: s.frameH ?? s.frame });
     };
-    for (const p of this.local?.floor ?? []) sheet(`prop_${p.art}`, PROP[p.art]!);
     for (const tier of new Set(Object.values(this.map.tiers))) {
       for (const p of tier.props) {
         if (p.color) this.load.image(this.buildingKey(p), packUrl(`Buildings/${COLOR_DIR[p.color]} Buildings/${BUILDING_FILE[p.art]}`));
@@ -1866,7 +1871,7 @@ export class AtlasScene extends Phaser.Scene {
       const back = local.exits.find((e) => e.to === this.hooks.from && e.name === via && `${e.at.col},${e.at.row}` !== left) ?? local.exits.find((e) => e.to === this.hooks.from);
       const foe = local.dwellers.find((d) => d.kind === this.hooks.trial);
       this.trialRoom = foe && districtOf(local, Math.round(foe.col), Math.round(foe.row));
-      const at = foe ? { col: Math.round(foe.col), row: Math.round(foe.row) + (BOSS_KITS[foe.kind]?.drops ? 1 : 4) } : (fire ?? back?.arrive ?? back?.at ?? local.entry);
+      const at = foe ? { col: Math.round(foe.col), row: Math.round(foe.row) + (BOSS_KITS[foe.kind]?.drops ? 1 : 4) } : (fire ?? (this.hooks.trial === "hub" ? local.fires[1] : undefined) ?? back?.arrive ?? back?.at ?? local.entry);
       const open = (c: Cell): boolean => (!this.trialRoom || districtOf(local, c.col, c.row) === this.trialRoom) && isWalkable(c.col, c.row) && !isSlope(c.col, c.row) && !(fire && c.col === fire.col && c.row === fire.row);
       const near = open(at) ? at : (findRoute(at, open)?.at(-1) ?? local.entry);
       this.spawn = near;
@@ -3405,10 +3410,10 @@ export class AtlasScene extends Phaser.Scene {
     const at = this.hero!.at;
     if (this.hooks.trial) {
       if (this.hooks.trial !== "hub") return [];
-      const hall = SANCTUARIES.find((s) => tileDistance(s.stone, at) <= 2);
+      const hall = this.halls().find((s) => tileDistance(s.stone, at) <= 2);
       return hall ? [{ hall }] : [];
     }
-    const all: ETarget[] = [];
+    const all: ETarget[] = this.halls().filter((s) => tileDistance(s.stone, at) <= 2).map((hall) => ({ hall }));
     const folk = this.folk.filter((f) => f.near && !f.leading).sort((a, b) => tileDistance(a.at, at) - tileDistance(b.at, at))[0];
     if (folk && tileDistance(folk.at, at) <= 1) all.push({ folk });
     const fire = this.fireNear();
@@ -6135,11 +6140,6 @@ export class AtlasScene extends Phaser.Scene {
     const sceneryStart = this.children.list.length;
     this.dress(tier, roads, ground);
     const towers: Tower[] = [];
-    for (const p of this.local?.floor ?? []) {
-      const { frame, frameH, anchor } = PROP[p.art]!;
-      const [x, y] = [(p.col + 0.5) * CELL, (p.row + 0.95) * CELL];
-      this.track(this.add.sprite(x, y - (anchor - 0.5) * (frameH ?? frame), `prop_${p.art}`, p.frame ?? 0).setDepth(DEPTH.ground + 2));
-    }
     for (const p of tier.props) this.addProp(p, tier.base, towers);
     for (const f of tier.fences) this.fence(f.col, f.row, f.w, f.h, f.gate, f.gateW);
     for (const g of tier.gates) this.gatehouse(g.kind, g.cells);
@@ -6149,7 +6149,7 @@ export class AtlasScene extends Phaser.Scene {
       o.depth >= DEPTH.unit && o.blendMode === Phaser.BlendModes.NORMAL && o.texture.key !== "fire",
     ) : [];
     for (const s of scenery) if (this.textures.exists(`${s.texture.key}Cavern`)) s.setTexture(`${s.texture.key}Cavern`);
-    if (this.hooks.trial === "hub") this.lightStones();
+    for (const hall of this.halls()) this.lightStone(hall);
     for (const f of tier.fires) this.bonfire(f, !!this.local && !this.hooks.trial && !remembered(KINDLED).has(this.fireKey(f)), true);
     // A walker goes round a building as round a fence: never through its walls, though into a cave. A house's or a mine's
     // art spans half of each tile beside its own and the row behind, wider than its footprint: a walker keeps off it all.
@@ -6205,7 +6205,6 @@ export class AtlasScene extends Phaser.Scene {
 
   /** Trees, undergrowth, rocks, bones and stumps, by each area's own taste. */
   private dress(tier: AtlasTier, roads: ReadonlySet<number>, ground: Phaser.GameObjects.RenderTexture[]): void {
-    const floor = new Set(this.local?.floor?.map((p) => p.row * STRAT_COLS + p.col));
     let seed = tier.id.length * 7919;
     const r01 = (): number => {
       // A fixed sequence, so the atlas is dressed the same every visit.
@@ -6446,7 +6445,7 @@ export class AtlasScene extends Phaser.Scene {
             continue;
           }
         }
-        if (!isWalkable(c, r) || isSlope(c, r) || isSlope(c, r - 1) || roads.has(r * STRAT_COLS + c) || floor.has(r * STRAT_COLS + c)) {
+        if (!isWalkable(c, r) || isSlope(c, r) || isSlope(c, r - 1) || roads.has(r * STRAT_COLS + c)) {
           continue;
         }
         if (this.local && districtOf(this.local, c, r)?.crops) {
@@ -6677,16 +6676,26 @@ export class AtlasScene extends Phaser.Scene {
     const y = (f.row + 0.8) * CELL;
     // In the Deeps the camps burn ghost-green, corpse-candles; a bonfire to rest at burns as any other.
     const ghost = !rest && this.local && savedCell(this.local, f).area === "deeps";
-    // The Ingle's is the great one, on a dais of its own.
-    const size = this.local?.area === "ingle" ? 2 : 1;
+    // The Ingle's first is the great one: a pit ringed in the pack's own rocks, logs across it, three flames.
+    const at = this.local && savedCell(this.local, f);
+    const great = !!at && `${at.area}:${at.col},${at.row}` === INGLE_FIRES[0];
+    const size = great ? 2 : 1;
     const glow = this.add.image(x, y - 24, "glow").setBlendMode(Phaser.BlendModes.ADD).setAlpha(0.55 / size).setScale(1.3 * size).setDepth(this.lightDepth());
     if (ghost) glow.setTint(0x7cf0b0);
     const breathe = (): void => void this.tweens.add({ targets: glow, scale: 1.5 * size, alpha: 0.75 / size, duration: 900 + Math.random() * 400, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
-    for (let i = 0; i < 5 && size === 1; i++) {
+    for (let i = 0; i < 5 && !great; i++) {
       const a = (i / 5) * Math.PI * 2;
       this.add.ellipse(x + Math.cos(a) * 26, y + Math.sin(a) * 12, 16, 10, 0x8b8f99).setStrokeStyle(2, 0x3a3f4a).setDepth(standing(y) - 1);
     }
-    const fire = this.add.sprite(x, y, "fire").setOrigin(0.5, FIRE.anchor).setScale(0.7 * size).setDepth(standing(y));
+    if (great) {
+      for (let i = 0; i < 12; i++) {
+        const a = ((i + 0.5) / 12) * Math.PI * 2;
+        addDecor(this, "rock", x + Math.cos(a) * 74, y + Math.sin(a) * 40, i % 3 ? 0.8 : 1, `hearth${i}`);
+      }
+      for (const [dx, dy, a] of [[-24, 6, 0.3], [24, 6, -0.9], [0, 12, -0.3]] as const) this.add.image(x + dx, y + dy, "log").setRotation(a).setDepth(standing(y) - 1);
+      for (const dx of [-26, 26]) this.loop(this.add.sprite(x + dx, y + 2, "fire").setOrigin(0.5, FIRE.anchor).setScale(0.7).setDepth(standing(y)), "fire");
+    }
+    const fire = this.add.sprite(x, y, "fire").setOrigin(0.5, FIRE.anchor).setScale(great ? 1 : 0.7).setDepth(standing(y));
     if (ghost) fire.setTint(0x8cffc0);
     this.loop(fire, "fire");
     // Tracked at full size, so the culling bounds hold once it is lit.
@@ -6937,32 +6946,36 @@ export class AtlasScene extends Phaser.Scene {
     return made;
   }
 
+  /** The standing stones here and what each calls up: every boss in the playtest, in the Ingle only those already felled. */
+  private halls(): Hall[] {
+    // The Ingle's map is framed three tiles deep.
+    return this.local?.area === "ingle" ? SANCTUARIES.map((s) => ({ ...s, stone: { col: s.stone.col + 3, row: s.stone.row + 3 } })) : [];
+  }
+
   /** The Proving Ground's stones: a rune cut in each face, lit in its land's colour, its light on the grass and
    *  motes off it, between two small stones with a ring of pebbles laid before them. */
-  private lightStones(): void {
+  private lightStone({ name, stone }: Hall): void {
     const size = 6;
-    for (const { name, stone } of SANCTUARIES) {
-      const { colour, cut } = RUNE[name];
-      const [x, y] = [(stone.col + 0.5) * CELL, (stone.row + 1.45) * CELL];
-      const depth = standing((stone.row + 2) * CELL) - 1;
-      for (const [dx, dy, k] of [[-0.85, 0.5, 0.9], [0.85, 0.5, 0.9], [-1.4, 1, 0.4], [-0.85, 1.4, 0.4], [0, 1.55, 0.4], [0.85, 1.4, 0.4], [1.4, 1, 0.4]] as const)
-        addDecor(this, "rock", x + dx * CELL, y + dy * CELL, k, `stone${name}${dx}`);
-      // Under the rune, whose colour it would wash out.
-      const glow = this.add.image(x, y, "glow").setBlendMode(Phaser.BlendModes.ADD).setTint(colour).setAlpha(0.3).setScale(1.1).setDepth(depth);
-      this.tweens.add({ targets: glow, alpha: 0.5, duration: 1700, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
-      const rune = this.add.graphics().setDepth(depth);
-      cut.forEach((line, r) => [...line].forEach((ch, c) => {
-        if (ch !== "#") return;
-        const [px, py] = [x + (c - 2.5) * size, y + (r - 3) * size];
-        rune.fillStyle(0x16202c).fillRect(px - size / 2, py - size / 2, size * 2, size * 2);
-      }));
-      const lit = this.add.graphics().setDepth(depth);
-      cut.forEach((line, r) => [...line].forEach((ch, c) => ch === "#" && lit.fillStyle(colour).fillRect(x + (c - 2.5) * size, y + (r - 3) * size, size, size)));
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches) continue;
-      for (let i = 0; i < 6; i++) {
-        const mote = this.add.rectangle(x + (i - 2.5) * 15, y + 14, 4, 4, colour).setDepth(depth).setAlpha(0);
-        this.tweens.add({ targets: mote, y: y - 70 - (i % 3) * 14, alpha: { from: 0.9, to: 0 }, duration: 2300 + i * 170, delay: i * 420, repeat: -1 });
-      }
+    const { colour, cut } = RUNE[name];
+    const [x, y] = [(stone.col + 0.5) * CELL, (stone.row + 1.45) * CELL];
+    const depth = standing((stone.row + 2) * CELL) - 1;
+    for (const [dx, dy, k] of [[-0.85, 0.5, 0.9], [0.85, 0.5, 0.9], [-1.4, 1, 0.4], [-0.85, 1.4, 0.4], [0, 1.55, 0.4], [0.85, 1.4, 0.4], [1.4, 1, 0.4]] as const)
+      addDecor(this, "rock", x + dx * CELL, y + dy * CELL, k, `stone${name}${dx}`);
+    // Under the rune, whose colour it would wash out.
+    const glow = this.add.image(x, y, "glow").setBlendMode(Phaser.BlendModes.ADD).setTint(colour).setAlpha(0.3).setScale(1.1).setDepth(depth);
+    this.tweens.add({ targets: glow, alpha: 0.5, duration: 1700, yoyo: true, repeat: -1, ease: "Sine.easeInOut" });
+    const rune = this.add.graphics().setDepth(depth);
+    cut.forEach((line, r) => [...line].forEach((ch, c) => {
+      if (ch !== "#") return;
+      const [px, py] = [x + (c - 2.5) * size, y + (r - 3) * size];
+      rune.fillStyle(0x16202c).fillRect(px - size / 2, py - size / 2, size * 2, size * 2);
+    }));
+    const lit = this.add.graphics().setDepth(depth);
+    cut.forEach((line, r) => [...line].forEach((ch, c) => ch === "#" && lit.fillStyle(colour).fillRect(x + (c - 2.5) * size, y + (r - 3) * size, size, size)));
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    for (let i = 0; i < 6; i++) {
+      const mote = this.add.rectangle(x + (i - 2.5) * 15, y + 14, 4, 4, colour).setDepth(depth).setAlpha(0);
+      this.tweens.add({ targets: mote, y: y - 70 - (i % 3) * 14, alpha: { from: 0.9, to: 0 }, duration: 2300 + i * 170, delay: i * 420, repeat: -1 });
     }
   }
 
@@ -7418,9 +7431,8 @@ export class AtlasScene extends Phaser.Scene {
   /** The folk in this area as it was entered, with where each stands. */
   private folkHere(): [Npc, Whereabouts][] {
     return NPCS.flatMap((n): [Npc, Whereabouts][] => {
-      const w = whereabouts(n, this.seen);
-      const along = this.walking().some((k) => COMPANIONS[k].who === n.id);
-      return w && !along && this.onMap(w.area) ? [[n, { ...w, at: mapCell(w.area, w.at) }]] : [];
+      if (this.hooks.trial || this.walking().some((k) => COMPANIONS[k].who === n.id)) return [];
+      return [whereabouts(n, this.seen), visiting(n, this.seen)].flatMap((w): [Npc, Whereabouts][] => (w && this.onMap(w.area) ? [[n, { ...w, at: mapCell(w.area, w.at) }]] : []));
     });
   }
 
@@ -7439,7 +7451,7 @@ export class AtlasScene extends Phaser.Scene {
       .text(s.x, y - 1.05 * CELL, n.short ?? n.name, { fontFamily: FONT, fontSize: "20px", fontStyle: "bold", color: "#f2d48a", stroke: "#1c2634", strokeThickness: 5 })
       .setOrigin(0.5, 1)
       .setDepth(DEPTH.fx);
-    this.folk.push({ npc: n, at: w.at, s, near: false, bubble: null, tag });
+    this.folk.push({ npc: n, at: w.at, talks: w.talks, s, near: false, bubble: null, tag });
   }
 
   /** Heard out, they lead to the cold fire; cut short by a reload or a way out, they set off again when next met. */
@@ -7556,7 +7568,7 @@ export class AtlasScene extends Phaser.Scene {
       hero!.way = [];
       this.play(hero!.s, hero!.idle);
       this.closeUp({ x: (t.hall.stone.col + 0.5) * CELL, y: (t.hall.stone.row + 1) * CELL }, undefined, { x: hero!.s.x, y: hero!.s.y, near: 1.5 });
-      return this.hooks.onChoose?.(t.hall.foes[0]);
+      return this.hooks.onChoose?.(t.hall.foes);
     }
     if ("fire" in t) return this.unlit.has(this.fireKey(t.fire)) ? this.kindle(t.fire) : this.rest(t.fire);
     if ("note" in t) return this.readClue(t.note), this.read(t.note);
@@ -8325,7 +8337,7 @@ export class AtlasScene extends Phaser.Scene {
     f.bubble = null;
     f.s.setFlipX(hero.s.x < f.s.x);
     hero.s.setFlipX(f.s.x < hero.s.x);
-    const t = nextTalk(f.npc, this.heard, this.seen);
+    const t = nextTalk(f.npc, this.heard, this.seen, f.talks);
     this.stood = hero.at;
     const done = chosenDeed(t, this.flags);
     this.talk = done

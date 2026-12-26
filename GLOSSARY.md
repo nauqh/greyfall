@@ -134,7 +134,7 @@ The hub town, under Highward.
 _Avoid_: Last Harbour, the Harbour (old names)
 
 **The Ingle**:
-The cove through the rock behind Lanternport's fire square, the old kings' ruined hold round the one fire that never went out, where the folk gather. Entered from any bonfire.
+The island through the rock behind Lanternport's fire square, where the folk gather: the one fire that never went out, and the Proving Ground's standing stones. Entered from any bonfire.
 _Avoid_: hub, shrine, the Wick (Moss's husband's name)
 
 **Highward**:

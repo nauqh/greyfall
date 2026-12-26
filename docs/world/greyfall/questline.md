@@ -39,6 +39,16 @@ He goes home with nothing; Brenna sells his torch.
 - **paid**
   1. Three hundred and twelve. Going to have to borrow a bigger barrow.
 
+### At the Ingle, the fire's step (52, 19), once **tallyIn**
+
+Hearing **paid** to its end sets **tallyIn**.
+
+- **came**
+  1. Three hundred and twelve scuttles is a lot of coal for one man. Brought some down here.
+  2. Four trips with the barrow. Fire didn't need it. She thanked me every time.
+- **step**
+  1. There's a step up to that fire. Been sitting on it. Not one step down.
+
 ## Master Quill
 
 Greets you: *"Quick, shut the door!"* Walked away from: *"The door, please."*
@@ -90,6 +100,17 @@ Greets you: *"Quick, shut the door!"* Walked away from: *"The door, please."*
 - **bell** (heard to the end the first time, gives *Stilled Bell*)
   1. One of the Stilled left this bell on my sill before the thaw. They ring it to quiet the warm ones.
   2. Take it, please. Every time I open the window it rings.
+
+### At the Ingle, the hall, under the first king (52, 12), once **quillIn**
+
+Hearing **bell** to its end sets **quillIn**.
+
+- **came**
+  1. Oh, do come in. There is no door, I know. I still reach behind me to shut it.
+  2. Edda lets me keep her wood account. Eleven logs yesterday. I have it down in ink.
+- **names**
+  1. I am writing out the last shift, as much of it as I can call to mind.
+  2. I have nineteen of them. One came to me this morning while I was counting logs.
 
 ## Passing through
 

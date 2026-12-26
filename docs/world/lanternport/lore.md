@@ -46,22 +46,45 @@ brings the roll back the night the first ship puts in.
   off to the Gallows Yard; the few who got out sleep in the hall now, and
   the town keeps a lamp in its window for the rest.
 
-- **The Ingle.** A cove through the rock behind the fire square, and a great
-  fire in it older than the town. The way in lets out inside the old
-  kings' hall, its roof long down, and the fire burns on its floor. The
-  rest of their hold lies off it: the Archive and a cloister west, the
-  Kings' Court and the shut keep north-east, a ward of houses and the
-  watch's bastion over the cut, a forge and a sunk garden below. Half of it is
-  ruin and half is kept. It has never gone out, even the morning
+- **The Ingle.** An island through the rock behind the fire square, and a
+  great fire on it older than the town. The way in lets out beside the old
+  kings' hall, of which only the pillars stand, and the fire burns on its
+  floor. The Cloister and the Kings' Court with its shut keep stand on two
+  terraces over it, the first king between their stairs; the forge and the
+  sunk garden lie on two shelves below. West, over the birch wood on the
+  old road, is the Proving Ground: four standing stones round a small
+  bonfire, each with its own land's mark, that call up the lords of that
+  land to be fought. The great fire has never gone out, even the morning
   Ferrow's did, and the Grey has never got in. Nobody knows why. Edda's
   family has always kept it. Whoever sits at a lit bonfire anywhere can
   find the way in, and goes back out by the same fire; from the square
-  it opens on foot once Ferrow's fire is lit. It starts with Edda alone.
-  Folk come in as their own roads end: Brenna and Hollis when the bell
-  rings, Fenn once he has told what he did at Stillmere. In the Kings'
+  it opens on foot once Ferrow's fire is lit. A few come from the first to
+  sit an hour by it and go back to their posts: Brenna, Mags, Ysolde,
+  Corwin, Wren and Tobin. The rest come to stay as their own roads end:
+Brenna and Hollis when the bell
+  rings, Fenn once he has told what he did at Stillmere, and the rest each
+  in their turn. The faithful keep to the Cloister, the soldiers to the
+  Kings' Court, the stones and the way in, the traders to the forge and the
+  mine, and those who came up out of the dark or the Grey to the garden and
+  the fire.
+  Ferrow never comes; he has a fire of his own to mind. In the Kings'
   Court stand five cold bowls, one for each lord with a piece of the
-  crown; each lights as its lord falls. Below the forge is a ledge
-  of stones for those who set out and were not seen again.
+  crown; each lights as its lord falls. In the garden are
+  three stones for those who set out and were not seen again.
+
+  | Place in the Ingle | Its look | Why go there |
+  | --- | --- | --- |
+  | The Hearth | Pillars at the corners of a lost hall, open grass | The great fire to rest at; Edda says where the road goes next. |
+  | The Cloister | A purple chapel in a crescent of birches | The faithful. |
+  | The Kings' Court | A blue keep before a crescent of firs | The five bowls, lit as the crown's lords fall; Hale. |
+  | The Cold Forge | A pine wood down the east, a furnace, cut logs | Brenna's anvil, Mags and Jory. |
+  | The Sunk Garden | A pool, a dead tree, a fisher's hut | The stones for those not seen again; Tobin, Penny and Moss. |
+  | The Old Road | A birch wood filling the hollow under it | The way between the fire and the stones. |
+  | The Proving Ground | A bonfire on a green, a gold mine, a beach | Rest between fights; Corwin, Nim and Tare. |
+  | The High Halls | A black keep, gold towers, gold at the stone | The Sentinel and the Warlord. |
+  | The Garrison | Barracks, guns, firs | The Bull and the Warden; Ansel. |
+  | The Wilds | A birch wood close round its clearing | The Ember Bull and Old Bamboo. |
+  | The Underneath | A pit of dead earth, skulls, a cave | The troll, the Barrow King, the Weaver and the Shell. |
 
 ## Banner
 

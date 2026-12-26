@@ -29,3 +29,13 @@ Greets you: *"Mind the scale."* Walked away from: *"Weigh twice, then."*
 - **pay**
   1. Lanternport still grumbles about us selling our piece of the crown to Sunhold. We got a fair weight for it.
   2. Last time the wreckers took an eel boat my lad was on it. Those yellow coats got him back. I count that in the bargain.
+
+### At the Ingle, the Proving Ground's shore (13, 26), once **tareIn**
+
+Hearing **gold** to its end sets **tareIn**.
+
+- **came**
+  1. Hm. I left the scale with my lad and brought the one coin.
+  2. I put it down by that fire overnight. It was still warm at noon.
+  3. It weighs right. It always did.
+- **pay**, as above, if not yet heard

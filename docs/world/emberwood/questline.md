@@ -41,10 +41,10 @@ Greets you: *"Peace. Walk on the needles, not the twigs."* Walked away from: *"G
   1. With the bull dead, I expect the goblins will come out of the hollow in search of another lord.
   2. I spent the morning clearing dry needles from the trees. They will bring their torches.
 
-### At the Ingle, the Cloister (11, 17), once **fennIn**
+### At the Ingle, the Cloister (50, 9), once **fennIn**
 
 - **came**
-  1. I shut up the hut and came to see this fire for myself.
+  1. I have shut up the hut and brought my blanket down. The bears may have the bed.
   2. I went up and told Bede what I did at Stillmere. He had been awake that night. He knew.
 - **vigil**
   1. I sit the night watch here now. I listen for the men outside getting up. There has been nobody.

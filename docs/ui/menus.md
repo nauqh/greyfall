@@ -163,7 +163,7 @@ Highward has a shop and stands near enough to everything:
 | Bonfire rest | `pnpm shot atlas/dev/burg out.png --click Rest` |
 | Settings | `pnpm shot atlas/dev/burg out.png --keys Escape` |
 | Combos | `pnpm shot boss out.png 5000 --keys c` |
-| A standing stone's foes | walk to a stone on `/boss`, E: the bonfire's panel, the picked foe's picture framed beside it (`app/boss/illustration.ts`) |
+| A standing stone's foes | walk to a stone in the Ingle's west, or at `/boss`, the same ground, E: the bonfire's panel, the picked foe's picture framed beside it (`app/boss/illustration.ts`) |
 | Tracked quest | `pnpm shot atlas/dev/burg out.png --no-dev` |
 | Field menu, quests | `pnpm shot atlas/harbour out.png 20000 --keys Tab,d` (a fresh save) |
 | Field menu, sack | `pnpm shot atlas/harbour out.png 20000 --keys Tab` |

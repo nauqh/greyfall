@@ -17,7 +17,13 @@ Sells, cheaper by Lanternport's standing: Brenna's Edge; Keener Edge (once the S
   2. My brother's still got the first sword I ever made. Twenty years he's had it.
   3. Takes it out from under the kitchen door every time I go round. Thinks I don't know.
 
-### At the Ingle, the forge (14, 35), once **wardenDead**
+### On a visit to the Ingle, same place as below, till then
+
+- **hearth**
+  1. Pass me that bucket, would you, love? I'm Brenna. I've the forge up in the Chapel Ward.
+  2. I come down of an evening to use Edda's anvil. Mine's next to a bell that won't ring, and I keep looking up at it.
+
+### At the Ingle, the forge (65, 23), once **wardenDead**
 
 - **ingle**
   1. I heard the bell go, love, and I couldn't hold the tongs still.
@@ -59,6 +65,13 @@ The bell's sexton, one of the Keepers, after Frampt: he names the wanderer's pur
 - **sky** (once, after meeting, when **sentinelDead**)
   1. Thou hast brought Stiltwater's piece down from Sunhold. The city hangeth a little lower now.
   2. I wonder what the salt-weigher would give thee for it today.
+
+### At the Ingle, the Cloister (53, 9), once **crownTold** and **warlordDead**
+
+- **came**
+  1. I read the roll to its end, child. There was none left to call but thee and me, so I came down.
+  2. Each morning I put my hand to the ground by this fire. Today I left it there a good while.
+- **barrow, web, wheel, sky**, as above, if not yet heard
 
 ## Sergeant Corwin
 
@@ -119,6 +132,24 @@ Greets you: *"Halt. Who's your sergeant?"* Walked away from: *"Dismissed."*
   1. So the Warlord's down. My hands stopped aching this morning, and I knew before anyone told me.
   2. The cold's let go a little. Tell them at the Keep to leave the gate bare for me. I've forty names to carve, and slow hands.
   3. Forty names. I'll leave a bit of room at the foot for you, Tidewashed.
+
+### On a visit to the Ingle, same place as below, till then
+
+- **hearth**
+  1. Sergeant Corwin, of the Keep. I sit down here once my boys have gone to bed.
+  2. They've broken eleven broom handles this week. I'd forty spears once that never broke one.
+
+### At the Ingle, the Proving Ground, by the bonfire (20, 17), once **corwinIn**
+
+Hearing **last** or **forty** to its end sets **corwinIn**.
+
+- **came**
+  1. Edda asked me how many for supper. I said forty before I'd thought.
+  2. She put out the one bowl and never said a word about it.
+- **letters**
+  1. I'm practising the names on a bit of plank before I take a chisel to that gate.
+  2. Dace is easy. I've spoilt two boards on Holm.
+- **done**, as above, if not yet heard
 
 ## Ansel of the Wall
 
@@ -184,6 +215,17 @@ Greets you: *"Look up."* Walked away from: *"I'll stay here a little longer."*
 
 Says nothing.
 
+### At the Ingle, the Garrison (31, 13), once **anselIn**
+
+Hearing **wall** to its end sets **anselIn**.
+
+- **came**
+  1. I came down off the wall for good. Took me all morning. I stopped at every landing to look back up at it.
+  2. You can't see Sunhold from here for the trees. I tried from every side the first day.
+- **muster**
+  1. Somebody shouts for supper at dusk. I was on my feet with my belt half done before I knew it.
+  2. I wasn't last, either.
+
 ## Mags the Peddler
 
 Greets you: *"Come see what I've got, dearie."* Walked away from: *"Mind where you keep that purse, dearie."*
@@ -198,6 +240,12 @@ Sells, cheaper by Lanternport's standing: Ember Shard; Smoked Haunch; Pine Resin
   1. Mags, dearie. I used to peddle door to door in the Burg.
   2. Since the Grey came I've had to do my trade up here. I still carry the lot on my back every morning.
   3. I've a shard, a haunch and a pot of resin. One of each. Kill that brute in Emberwood and I'll get thee a warmer shard.
+
+### At the Ingle, the forge (61, 21), once **crownTold**
+
+- **ingle**
+  1. Kee hee, there thou art, dearie. I smelt supper from the top of the Burg.
+  2. I've the same pack and the same prices. I'll not charge thee for the walk.
 
 ## Hale of the Watch
 
@@ -222,3 +270,11 @@ Greets you: *"Come and sit where I can see you."* Walked away from: *"Mind the b
 - **rest**
   1. Sit a while. I'll mind the bridges.
   2. I heard your step on the bridge. Glad it was you.
+
+### At the Ingle, the Kings' Court (65, 10), once **haleIn**
+
+Hearing **relief** to its end sets **haleIn**.
+
+- **came**
+  1. I came away without the key. I keep putting my hand to my belt for it.
+  2. There were seven of us at one table once. Edda's put me at the end of hers, where I can see who comes in.

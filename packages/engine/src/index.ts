@@ -192,14 +192,14 @@ export {
   type TierId,
 } from "./atlas.ts";
 export { fogEntry } from "./fog.ts";
-export { MAPPED_AREAS, MOVED, SANCTUARIES, TRIALS, provingGround, areaMap, cavernDepth, DESCENTS, SEA_MOUTH, playMap, playMapId, mapCell, savedCell, districtOf, fireName, groundColours, type AreaExit, type AreaMap, type Arena, type District, type Note } from "./areas.ts";
+export { MAPPED_AREAS, MOVED, SANCTUARIES, TRIALS, areaMap, cavernDepth, DESCENTS, SEA_MOUTH, playMap, playMapId, mapCell, savedCell, districtOf, fireName, groundColours, type AreaExit, type AreaMap, type Arena, type District, type Note } from "./areas.ts";
 export { edges, height, illSeated, standsWell, stairsUnderHigh, sunkWoods, unreached, walked } from "./survey.ts";
 export { FIRES } from "./fires.ts";
 export { bossStep, bossWindupMs } from "./bosses/tactics.ts";
 export { RECKONING, RECKONINGS, reckoningDue, reckoningRow, reckoningStep } from "./bosses/reckoning.ts";
 export { FINDS } from "./finds.ts";
 export { FOES, SECOND, secondNext, type SecondBlow, AREA_WEIGHT, weighed, GOLD_STONE, REST_CLEAR, HERO, PACE, breaksWindup, BOSS_KITS, bossAim, vary, type BossKit, type BossMove, mayEngage, STAMINA, PARRY, parries, BLOW, FLURRY, flurryFor, POISE, poiseBack, bodily, SLIP, slips, COUNTER, block, canAct, swingCost, clearLine, canReach, clearShot, comboStep, recover, spend, drink, foeIntent, swingWait, HEAVY, heavyBlow, heavyCost, heavyWait, STRIKES, type Strike, strikeFor, SPIRIT, SKILLS, type Skill, type Special, TAUGHT, knows, skillFor, CHARGE, chargeLevel, titleOf, attributes, routeToward, smoothPath, struck, throughGuard, type FoeStats, type Intent, ITEMS, GIFTS, LENT, LOOT, lootDrop, type LootName, kit, onOffer, slotOf, toggleWorn, wearIfFree, baneOf, type Bane, CHARM_SLOTS, NOTHING_WORN, WEIGHT, type Arms, type Slot, type Worn, type ItemName, type Kit, type Stock, LEVEL_UP, NO_LEVELS, SOFT_CAP, ATTRIBUTES, type Attribute, savedLevels, heroLevel, levelXp, xpLevel, xpAt, killXp, type Levels } from "./hero.ts";
-export { NPCS, TALK_RANGE, nextTalk, talkKey, whereabouts, chosenDeed, type Deed, type Npc, type Station, type Talk, type Voice, type Whereabouts, type WorldFlag } from "./npcs.ts";
+export { NPCS, TALK_RANGE, nextTalk, talkKey, visiting, whereabouts, chosenDeed, type Deed, type Npc, type Station, type Talk, type Voice, type Whereabouts, type WorldFlag } from "./npcs.ts";
 export { HOLDS, RANKS, OFF, standings, holdOf, rankIn, price, greeting, type Hold, type Standing } from "./standing.ts";
 export { FAMILIES, BEASTS, KNOWN, LORE, statsOf, oilFor, bestiaryPage, bestiary, bites, type Family, type BestiaryPage } from "./bestiary.ts";
 export { NOTICES, LANE_HOUSE, stepNotice, noticeState, clueShown, beastOut, noticeFacts, type Notice, type Contract, type NoticeState } from "./notices.ts";

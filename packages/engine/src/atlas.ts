@@ -424,9 +424,9 @@ export const AREAS: readonly AtlasArea[] = [
     tier: "surface",
     name: "The Ingle",
     land: "Lanternport",
-    blurb: "Through the rock behind Lanternport's fire square lies a cove, and a fire in it older than the town. The old kings built round it. The Grey has never got in. The way is open on foot from the square, and from any bonfire you sit at.",
+    blurb: "Through the rock behind Lanternport's fire square lies an island, and a fire on it older than the town. The old kings built round it. The Grey has never got in. The way is open on foot from the square, and from any bonfire you sit at.",
     palette: [5, 5, 5],
-    mood: 0xe4dcf0,
+    mood: 0xfff8e6,
     label: { col: 38, row: 59 },
   },
 ];
@@ -530,7 +530,7 @@ export function footprint(p: Placed, ring = false): Cell[] {
 
 /** Props walked over, not into: gold to pick up, ore nuggets, bones in the grass, a torch on the wall, whatever floats,
  *  and what is too small to read as in the way: a bush, a stump, a rack of tools. */
-const UNDERFOOT: ReadonlySet<string> = new Set(["lintel", "skyFlowers", "goldStone", "ore1", "ore2", "ore3", "bones", "sconce", "boat", "pirateTowerWater", "bush", "waterRock", "stump", "tools", "steam"]);
+const UNDERFOOT: ReadonlySet<string> = new Set(["skyFlowers", "goldStone", "ore1", "ore2", "ore3", "bones", "sconce", "boat", "pirateTowerWater", "bush", "waterRock", "stump", "tools", "steam"]);
 
 /** A pebble's scale, and the least a rock is drawn at and stands in the way: any smaller is walked over. */
 export const PEBBLE = 0.6;

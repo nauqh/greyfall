@@ -99,6 +99,24 @@ Greets you: *"Oh! Not in front of the targets!"* Walked away from: *"Keep your h
   1. Penny's gone from behind the butts. She used to sit there and count crows.
   2. Tell her I've kept her barrel for her, will you? I haven't moved a single counting stone.
 
+### On a visit to the Ingle, same place as below, till then
+
+- **hearth**
+  1. Oh, hello! I'm Wren. I've been up that path and back while you were looking at the fire.
+  2. There's nothing here to shoot but pigeons, and Edda says I'm not to.
+
+### At the Ingle, the hall, over the forge stair (63, 16), once **wrenIn**
+
+Hearing **torches** to its end sets **wrenIn**.
+
+- **came**
+  1. Oh, there you are! I walked behind you as far as the trees and you never once turned round.
+  2. There's a good long shot from here down to the water. I've paced it.
+- **string**
+  1. Edda gave me some of her thread for my bowstrings. It smells of onions.
+  2. It holds, though. I've had it wet twice.
+- **penny**, as above, if not yet heard
+
 ## Dunn of the Gate Watch
 
 Greets you: *"Stand where I can see you."* Walked away from: *"As you were."*
@@ -131,6 +149,17 @@ Greets you: *"Stand where I can see you."* Walked away from: *"As you were."*
   1. The key was on the bull? The goblins' bull?
   2. He got all that way up the Ash Road on his own.
   3. I could've let him in. I had both hands on the bar.
+
+### At the Ingle, by the way in (63, 13), once **dunnIn**
+
+Hearing **trees** to its end sets **dunnIn**.
+
+- **came**
+  1. Hm. No gate on this place. I've walked right round it twice, looking.
+  2. I sleep here by the way in. Anybody knocks, I'll be up before they've finished.
+- **nobody**
+  1. Nobody's knocked. I get up and look all the same.
+- **bull**, as above, if not yet heard
 
 ## Tobin
 
@@ -189,6 +218,21 @@ Greets you: *"Mind the well's lip."* Walked away from: *"...Right. Off you go."*
   1. Oh, it's you. I can lean right over the well now. See?
   2. Mum asked if he'd grown. I'd been practising what to tell her all the way up and she asked me that.
 
+### On a visit to the Ingle, same place as below, till then
+
+- **hearth**
+  1. Oh! You m-made me jump. I'm Tobin.
+  2. Mum says I can sit here till the lamps are lit. Then I've got to go back and see to my rope.
+
+### At the Ingle, the garden pool (50, 34), once **tobinIn**
+
+Hearing **home** to its end sets **tobinIn**.
+
+- **came**
+  1. Oh, it's you! Mum s-sent me over with a loaf for Edda and I stayed to supper.
+  2. I knocked on the stones by the pool, just to try them. Twice.
+  3. A frog got up and left.
+
 ## Mother Ysolde
 
 Greets you: *"Peace on thee, child."* Walked away from: *"May the Hearth keep thee."*
@@ -236,6 +280,23 @@ Greets you: *"Peace on thee, child."* Walked away from: *"May the Hearth keep th
   1. I thought when the beast died my sisters would rise. I can see the bones of their hands now, folded one over the other.
   2. I can leave bones, child. I could not leave them kneeling.
   3. Take my candle. Light it for those thou losest. May the Hearth keep thee.
+
+### On a visit to the Ingle, same place as below, till then
+
+- **hearth**
+  1. I am Mother Ysolde, child. The Order's fire in the town is mine to keep.
+  2. When I have banked it I come and sit by this one. Edda will not let me carry so much as a log.
+
+### At the Ingle, the Cloister (45, 9), once **ysoldeIn**
+
+Hearing **ash** to its end sets **ysoldeIn**.
+
+- **came**
+  1. I have come to stay, child. I counted the steps aloud on the way, as we did for the youngest.
+  2. This fire asketh no candle of me. I sit by the wall and let my hands lie in my lap.
+- **prayer**
+  1. I still wake at the hour. Now I listen who else is awake, and then I sleep again.
+  2. May the Hearth keep thee.
 
 ## The Moor Watchman
 
@@ -314,13 +375,22 @@ Greets you: *"Shh!"* Walked away from: *"Don't tell them I'm here!"*
   1. Mum baked this in the ashes for the walk home. She says you're to have half.
   2. We're going slowly. Mum wants to stop whenever she likes now. Even if there's nothing to look at.
 
+### At the Ingle, the garden, by the dead tree (48, 28), once **pennyIn**
+
+Hearing **bread** or **home** to its end sets **pennyIn**.
+
+- **came**
+  1. I came in right behind you! You never hear me, do you?
+  2. There's one crow here. I count him every day. He's always one.
+  3. Mum says I can stop till supper.
+
 ## Edda of the Ingle
 
 Greets you: *"Shut the cold out behind you."* Walked away from: *"There's room when you want it."*
 
 Always by the great fire. Each station below takes over from the last, and says where the road goes next.
 
-### Home: the Ingle, by the fire (38, 27)
+### Home: the Ingle, by the fire (58, 15)
 
 - **first**
   1. Come in out of the wind. I'm Edda. I keep the Ingle.

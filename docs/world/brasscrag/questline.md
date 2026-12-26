@@ -17,6 +17,12 @@ Sells, cheaper by Tinker Town's standing: Gnome Powder; Tinker's Buckler; Salt O
   2. Nim, tinker. I work in brass. Powder too, which is why I like folk to stand on the rock.
   3. I charge the old rate in gold. The gnome-kings set it before they took the lot up the lift.
 
+### At the Ingle, the Proving Ground, by the mine (23, 21), once **bambooDead**
+
+- **ingle**
+  1. Mind that crate. I was told to keep my powder away from the fire. I have only been doing it all my life.
+  2. The old rate, in gold. The gnome-kings are not here to change it.
+
 ## Moss, the Lift-Keeper's Wife
 
 Greets you: *"Wick?"* Walked away from: *"If you see him..."*
@@ -53,3 +59,12 @@ Greets you: *"Wick?"* Walked away from: *"If you see him..."*
   1. You put the planks down up there? Wick and I watched them try to bring that ward down onto the rock.
   2. He was to signal how far the watch end dropped. Six feet. I had the observatory end. Mine never moved an inch.
   3. We had such a row over it. Ate our dinner at opposite ends of the bench.
+
+### At the Ingle, the garden (61, 28), once **mossIn**
+
+Hearing **up** to its end sets **mossIn**.
+
+- **came**
+  1. I left Wick's coat on the wheel, with a note in the pocket to say where I am.
+  2. He'll find it. He never put that coat on in his life without going through the pockets first.
+- **span**, as above, if not yet heard

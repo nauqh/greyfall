@@ -17,17 +17,17 @@ function Illustration({ kind }: { kind: string }) {
 }
 
 /** Rested at a standing stone: its foes in the bonfire's list, the one picked shown in a picture beside it. */
-export function Chooser({ first, onFight, onBack }: { first: Trial; onFight: (foe: Trial) => void; onBack: () => void }) {
-  const hall = SANCTUARIES.find((s) => (s.foes as readonly string[]).includes(first))!;
+export function Chooser({ foes, onFight, onBack }: { foes: readonly Trial[]; onFight: (foe: Trial) => void; onBack: () => void }) {
+  const hall = SANCTUARIES.find((s) => (s.foes as readonly string[]).includes(foes[0]!))!;
   const [pick, setPick] = useState(0);
-  const foe = hall.foes[pick]!;
-  useEffect(() => hall.foes.forEach(warmScene), [hall]);
+  const foe = foes[pick]!;
+  useEffect(() => foes.forEach(warmScene), [foes]);
   // Caught first, so the captain does not walk or act behind it.
   useEffect(() => {
     const key = (e: KeyboardEvent): void => {
       const k = e.key.toLowerCase();
       const move = k === "w" || k === "arrowup" ? -1 : k === "s" || k === "arrowdown" ? 1 : 0;
-      if (move) setPick((pick + move + hall.foes.length) % hall.foes.length);
+      if (move) setPick((pick + move + foes.length) % foes.length);
       else if (k === "e" || k === "enter") !e.repeat && onFight(foe);
       else if (k === "escape" || k === "q") onBack();
       else if (k !== "tab") return;
@@ -47,10 +47,10 @@ export function Chooser({ first, onFight, onBack }: { first: Trial; onFight: (fo
           kicker="Standing stone"
           name={hall.name}
           badge={<Avatar key={foe} kind={foe} size={72} />}
-          options={hall.foes.map((f) => ({ label: BEASTS[f]!.name }))}
+          options={foes.map((f) => ({ label: BEASTS[f]!.name }))}
           pick={pick}
           onPick={setPick}
-          onChoose={(i) => onFight(hall.foes[i]!)}
+          onChoose={(i) => onFight(foes[i]!)}
           cursor={useCursor(pick)}
           className="bonfirePanel foePanel"
           foot={<KeyHints className="panelKeys" keys="W/S navigate   E select   Q back" onKey={{ E: () => onFight(foe), Q: onBack }} />}

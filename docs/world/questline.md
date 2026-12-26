@@ -48,11 +48,14 @@ After Dark Souls, the wanderer never speaks. After The Witcher, a few talks end 
 | sentinelDead | the Sun Sentinel (kind `sunSentinel`) slain, raised on entering any area |
 | monkFreed | hearing the Drowned Sister's second talk to its end; the Monk joins the band at once |
 | tobinDown, tobinDeeper, ysoldeDeeper, sistersStair, anselRoused, watchmanOut, pennyFollows, wageOwed | hearing a talk to its end (marked below) |
+| corwinIn, wrenIn, dunnIn, tobinIn, ysoldeIn, sisterIn, pennyIn, tallyIn, quillIn, anselIn, haleIn, mossIn, tareIn | hearing the last talk of that one's own road to its end: they come to stay at the Ingle |
 | anselAhead, anselHeld | Ansel's `ahead` talk: *Step aside*, or *Stand in his road* |
 | ledgerSaved, ledgerBurned | Quill's `ledger` talk: *Carry it to Tally*, or *Feed it to the stove* |
 | tobinStays, tobinHome | Tobin's `stay` talk: *Leave him to his counting*, or *Walk him back up* |
 
 ## At a glance
+
+Everyone here but Ferrow and the Watchman comes to stay at the Ingle once their own road has ended, as Ends has it: heard out at their last post (the `...In` flags), Bede once the Warlord falls, and the merchants once their land's lord does (Mags once Bede has spoken, Jory at **weaverDead**, Nim at **bambooDead**). Whoever is dead, or chose to stay (Ansel gone ahead, Ysolde kneeling, Tobin with his brother, Tally unpaid), never comes to stay. Six are there from the first, any fire being a way in, and keep their post at home till then (`hearth`): Brenna, Mags, Ysolde, Corwin, Wren and Tobin.
 
 | Who | Moved on by | Turns up | Ends |
 | --- | --- | --- | --- |
@@ -69,12 +72,12 @@ After Dark Souls, the wanderer never speaks. After The Witcher, a few talks end 
 | Dunn of the Gate Watch | the Ember Gate opened from the wood | Emberwood, the Palisade, at the gate | Finds the steward's note, and stands the gate he barred on him |
 | Brother Fenn | his remark on Bede's hope (`rounds`) | Lanternport, the Ingle, the Cloister | Points the way to the Drawn Plank and the East Bridge from Old Pines; then sits the night watch above the Ingle's fire |
 | Edda of the Ingle | | | Always by the Ingle's fire; says where the road goes next |
-| Hollis the Castaway | the Stone Warden dead, the bell rung | Lanternport, the Ingle, the watch's bastion | Carried up from Tidewake once he has heard the bell |
+| Hollis the Castaway | the Stone Warden dead, the bell rung | Lanternport, the Ingle, the hall's gate | Carried up from Tidewake once he has heard the bell |
 | Brenna the Smith | the Stone Warden dead, the bell rung | Lanternport, the Ingle, the forge | Brings her tools down and sells the same goods there |
 | Old Ferrow | the Harbour's fire lit | Lanternport, beside the fire | Walks you to the cold fire and stays by it, and remarks on the folk's news; tells of the Grey Gate once Bede has spoken |
-| Bede the Sexton | | | Stays by the Keep's fire; names the crown's pieces, and remarks on each one taken |
-| Brenna, Mags, Jory, Nim | | | Merchants: one talk each, and only Brenna moves; their stock is what the questlines turn up |
-| Hale | | | Stays at his post in the Burg |
+| Bede the Sexton | the Warlord dead | Lanternport, the Ingle, the Cloister | By the Keep's fire till then; names the crown's pieces, and remarks on each one taken |
+| Mags, Jory, Nim | crownTold; the Weaver dead; Old Bamboo dead | Lanternport, the Ingle: the forge, Nim by the mine | Merchants: one talk each at either post, the same stock; it is what the questlines turn up |
+| Hale | the Warlord dead, his relief told | Lanternport, the Ingle, the Kings' Court | At his post in the Burg till then |
 | Moss | Old Bamboo dead | Brasscrag, Tinker Peak, at the Gnome Lift's head | Keeps the lift in Wick's place; gives the Wheel Cog. Remembers the failed landing once the Broken Span is down |
 
 ## Forks

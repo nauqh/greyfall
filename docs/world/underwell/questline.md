@@ -28,3 +28,11 @@ Greets you: *"...Mother?"* Walked away from: *"Don't go far..."*
 - **waiting**
   1. Ahh, you're back. I found a warm stone to wait on.
   2. A little slower, please. Let me take your hand.
+
+### At the Ingle, the Cloister, by the chapel door (48, 10), once **sisterIn**
+
+Hearing **waiting** to its end sets **sisterIn**.
+
+- **came**
+  1. Ahh, is it you? I came in by myself. Nobody had bolted anything.
+  2. There's a place by the chapel wall that gets the sun first. I was late for it this morning, and it was still there.

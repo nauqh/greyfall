@@ -65,6 +65,20 @@ export type WorldFlag =
   | "ysoldeDeeper"
   // Fenn has told what he did at Stillmere, and goes to sit by a fire that stays lit.
   | "fennIn"
+  // Their own road ended, each has told the last of it and comes to the Ingle.
+  | "corwinIn"
+  | "wrenIn"
+  | "dunnIn"
+  | "tobinIn"
+  | "ysoldeIn"
+  | "sisterIn"
+  | "pennyIn"
+  | "tallyIn"
+  | "quillIn"
+  | "anselIn"
+  | "haleIn"
+  | "mossIn"
+  | "tareIn"
   | "anselRoused"
   | "anselAhead"
   // Chosen at the end of a talk (a deed): Ansel turned back to his wall, the Cut's ledger fed to Quill's stove, Tobin
@@ -163,6 +177,8 @@ export interface Npc {
   /** How their talk types out, there being no voice to hear: left out, an even, unremarkable pace. */
   voice?: Voice;
   talks: readonly Talk[];
+  /** Said at the Ingle on a visit: for the few with a place by its fire from the first, till a station brings them to stay. */
+  hearth?: Talk;
   /** Where the questline takes them; until any applies they stand at home, above. */
   later?: readonly Station[];
 }
@@ -304,6 +320,16 @@ const ferrowTalks: readonly Talk[] = [
   },
 ];
 
+// Said wherever they stand when the news comes: at their last post, or at the Ingle after it.
+const dunnBull: Talk = { id: "bull", when: "trollKey", lines: ["The key was on the bull? The goblins' bull?", "He got all that way up the Ash Road on his own.", "I could've let him in. I had both hands on the bar."] };
+const mossSpan: Talk = { id: "span", when: "brokenSpanDown", lines: ["You put the planks down up there? Wick and I watched them try to bring that ward down onto the rock.", "He was to signal how far the watch end dropped. Six feet. I had the observatory end. Mine never moved an inch.", "We had such a row over it. Ate our dinner at opposite ends of the bench."] };
+const tarePay: Talk = { id: "pay", lines: ["Lanternport still grumbles about us selling our piece of the crown to Sunhold. We got a fair weight for it.", "Last time the wreckers took an eel boat my lad was on it. Those yellow coats got him back. I count that in the bargain."] };
+const bedeBarrow: Talk = { id: "barrow", when: "hornedKey", lines: ["Kingsrest's piece. The eldest warden used to bring it out on feast days and let the children hold it.", "He made us wash our hands first. I had forgotten that."] };
+const bedeWeb: Talk = { id: "web", when: "weaverDead", lines: ["So it came up from the Old Well after all. Lanternport's own piece.", "Speak softly of it at Ferrow's fire. I think he knoweth already."] };
+const bedeWheel: Talk = { id: "wheel", when: "bambooDead", lines: ["There is the Citadel's piece. The gnomes had it in the wheel of their lift.", "They must wind it by hand now."] };
+const bedeSky: Talk = { id: "sky", when: "sentinelDead", lines: ["Thou hast brought Stiltwater's piece down from Sunhold. The city hangeth a little lower now.", "I wonder what the salt-weigher would give thee for it today."] };
+const magsHearth: Talk = { id: "ingle", lines: ["Kee hee, there thou art, dearie. I smelt supper from the top of the Burg.", "I've the same pack and the same prices. I'll not charge thee for the walk."] };
+
 export const NPCS: readonly Npc[] = [
   {
     id: "ferrow",
@@ -351,7 +377,7 @@ export const NPCS: readonly Npc[] = [
     name: "Edda of the Ingle",
     short: "Edda",
     area: "ingle",
-    at: { col: 38, row: 27 },
+    at: { col: 58, row: 15 },
     kind: "pawn",
     flip: true,
     greet: "Shut the cold out behind you.",
@@ -366,7 +392,7 @@ export const NPCS: readonly Npc[] = [
       {
         when: ["wardenDead"],
         area: "ingle",
-        at: { col: 38, row: 27 },
+        at: { col: 58, row: 15 },
         flip: true,
         talks: [
           { id: "bell", lines: ["I heard the bell. I'd a cup in my hand and I let go of it.", "Brenna came down with her tools, and they've carried Hollis in. Go and say hello."] },
@@ -376,7 +402,7 @@ export const NPCS: readonly Npc[] = [
       {
         when: ["trollKey"],
         area: "ingle",
-        at: { col: 38, row: 27 },
+        at: { col: 58, row: 15 },
         flip: true,
         talks: [
           { id: "ember", lines: ["Is that the Ember Key? It's making my eyes water from here.", "The Keep Gate's up past the Burg. They had a sexton in there. He'll be old now."] },
@@ -385,7 +411,7 @@ export const NPCS: readonly Npc[] = [
       {
         when: ["crownTold"],
         area: "ingle",
-        at: { col: 38, row: 27 },
+        at: { col: 58, row: 15 },
         flip: true,
         talks: [
           { id: "bound", lines: ["Ferrow's told me where you're bound. The Grey Gate, he says, and two locks on it.", "One key's out in the barrows and the other's down the Old Well. I couldn't tell you which is the shorter road."] },
@@ -394,7 +420,7 @@ export const NPCS: readonly Npc[] = [
       {
         when: ["greyfallReached"],
         area: "ingle",
-        at: { col: 38, row: 27 },
+        at: { col: 58, row: 15 },
         flip: true,
         talks: [
           { id: "ash", lines: ["Leave your boots by the wall, would you? That's Greyfall ash.", "Eat something before you go back up. I've kept a place for you by the fire."] },
@@ -403,7 +429,7 @@ export const NPCS: readonly Npc[] = [
       {
         when: ["warlordDead"],
         area: "ingle",
-        at: { col: 38, row: 27 },
+        at: { col: 58, row: 15 },
         flip: true,
         talks: [
           { id: "warm", lines: ["I've had to move my stool back. It's warm right down to the water now.", "Stay or go, as you like. I'll be here seeing to the fire."] },
@@ -430,6 +456,7 @@ export const NPCS: readonly Npc[] = [
     greets: ["Back already? Let's see what you've done to it.", "I've heard about you up in the Ward. Come in, love.", "I put some good iron aside for you. I'll let you have it cheap."],
     part: "Come back with gold, y' hear?",
     voice: { letter: 26, stop: 300, comma: 130, hum: ["high", 1.1] },
+    hearth: { id: "hearth", lines: ["Pass me that bucket, would you, love? I'm Brenna. I've the forge up in the Chapel Ward.", "I come down of an evening to use Edda's anvil. Mine's next to a bell that won't ring, and I keep looking up at it."] },
     talks: [
       {
         id: "first",
@@ -444,7 +471,7 @@ export const NPCS: readonly Npc[] = [
       {
         when: ["wardenDead"],
         area: "ingle",
-        at: { col: 14, row: 35 },
+        at: { col: 65, row: 23 },
         talks: [
           { id: "ingle", lines: ["I heard the bell go, love, and I couldn't hold the tongs still.", "So I packed the small anvil and came down. It's a good steady fire for iron, this.", "Same goods as before. Mind the sparks."] },
         ],
@@ -461,6 +488,7 @@ export const NPCS: readonly Npc[] = [
     greet: "Halt. Who's your sergeant?",
     part: "Dismissed.",
     voice: { letter: 30, stop: 480, comma: 140, hum: ["low", 1.4] },
+    hearth: { id: "hearth", lines: ["Sergeant Corwin, of the Keep. I sit down here once my boys have gone to bed.", "They've broken eleven broom handles this week. I'd forty spears once that never broke one."] },
     talks: [
       {
         id: "first",
@@ -493,7 +521,7 @@ export const NPCS: readonly Npc[] = [
         when: ["hornedKey"],
         area: "barrowmoor",
         at: { col: 29, row: 22 },
-        talks: [...corwinDig, { id: "last", lines: ["Thirty-nine, and I've turned every barrow on the field for the fortieth.", "I keep getting to thirty-nine. Some nights I count myself just to get it over with."] }, corwinDone],
+        talks: [...corwinDig, { id: "last", sets: "corwinIn", lines: ["Thirty-nine, and I've turned every barrow on the field for the fortieth.", "I keep getting to thirty-nine. Some nights I count myself just to get it over with."] }, corwinDone],
       },
       {
         when: ["hornedKey", "watchmanOut"],
@@ -503,6 +531,7 @@ export const NPCS: readonly Npc[] = [
           ...corwinDig,
           {
             id: "forty",
+            sets: "corwinIn",
             gives: "The Forty's Banner",
             lines: [
               "Forty. I found the last of them this morning. He'd gone back to lie with the others.",
@@ -511,6 +540,17 @@ export const NPCS: readonly Npc[] = [
               "I'd like it to get a little further this time.",
             ],
           },
+          corwinDone,
+        ],
+      },
+      {
+        when: ["corwinIn"],
+        area: "ingle",
+        at: { col: 20, row: 17 },
+        flip: true,
+        talks: [
+          { id: "came", lines: ["Edda asked me how many for supper. I said forty before I'd thought.", "She put out the one bowl and never said a word about it."] },
+          { id: "letters", lines: ["I'm practising the names on a bit of plank before I take a chisel to that gate.", "Dace is easy. I've spoilt two boards on Holm."] },
           corwinDone,
         ],
       },
@@ -525,6 +565,7 @@ export const NPCS: readonly Npc[] = [
     greet: "Oh! Not in front of the targets!",
     part: "Keep your head down!",
     voice: { letter: 22, stop: 260, comma: 120, hum: ["high", 1.4] },
+    hearth: { id: "hearth", lines: ["Oh, hello! I'm Wren. I've been up that path and back while you were looking at the fire.", "There's nothing here to shoot but pigeons, and Edda says I'm not to."] },
     talks: [
       {
         id: "first",
@@ -556,7 +597,17 @@ export const NPCS: readonly Npc[] = [
               "Somebody else can sew up the targets for a change.",
             ],
           },
-          { id: "torches", lines: ["Torches first. Always torches first. Didn't I tell you?"] },
+          { id: "torches", sets: "wrenIn", lines: ["Torches first. Always torches first. Didn't I tell you?"] },
+          wrenPenny,
+        ],
+      },
+      {
+        when: ["wrenIn"],
+        area: "ingle",
+        at: { col: 63, row: 16 },
+        talks: [
+          { id: "came", lines: ["Oh, there you are! I walked behind you as far as the trees and you never once turned round.", "There's a good long shot from here down to the water. I've paced it."] },
+          { id: "string", lines: ["Edda gave me some of her thread for my bowstrings. It smells of onions.", "It holds, though. I've had it wet twice."] },
           wrenPenny,
         ],
       },
@@ -606,16 +657,19 @@ export const NPCS: readonly Npc[] = [
               "I keep the note tucked in my glove. The writing's wearing off.",
             ],
           },
-          { id: "trees", lines: ["Watch the trees. The goblins sleep up in them, with their spears beside them."] },
-          {
-            id: "bull",
-            when: "trollKey",
-            lines: [
-              "The key was on the bull? The goblins' bull?",
-              "He got all that way up the Ash Road on his own.",
-              "I could've let him in. I had both hands on the bar.",
-            ],
-          },
+          { id: "trees", sets: "dunnIn", lines: ["Watch the trees. The goblins sleep up in them, with their spears beside them."] },
+          dunnBull,
+        ],
+      },
+      {
+        when: ["dunnIn"],
+        area: "ingle",
+        at: { col: 63, row: 13 },
+        flip: true,
+        talks: [
+          { id: "came", lines: ["Hm. No gate on this place. I've walked right round it twice, looking.", "I sleep here by the way in. Anybody knocks, I'll be up before they've finished."] },
+          { id: "nobody", lines: ["Nobody's knocked. I get up and look all the same."] },
+          dunnBull,
         ],
       },
     ],
@@ -675,9 +729,9 @@ export const NPCS: readonly Npc[] = [
       {
         when: ["fennIn"],
         area: "ingle",
-        at: { col: 11, row: 17 },
+        at: { col: 50, row: 9 },
         talks: [
-          { id: "came", lines: ["I shut up the hut and came to see this fire for myself.", "I went up and told Bede what I did at Stillmere. He had been awake that night. He knew."] },
+          { id: "came", lines: ["I have shut up the hut and brought my blanket down. The bears may have the bed.", "I went up and told Bede what I did at Stillmere. He had been awake that night. He knew."] },
           { id: "vigil", lines: ["I sit the night watch here now. I listen for the men outside getting up. There has been nobody.", "Go softly. May the Hearth keep you."] },
         ],
       },
@@ -692,6 +746,7 @@ export const NPCS: readonly Npc[] = [
     greet: "Mind the well's lip.",
     part: "...Right. Off you go.",
     voice: { letter: 30, stop: 420, comma: 220, hum: ["low", 1.85] },
+    hearth: { id: "hearth", lines: ["Oh! You m-made me jump. I'm Tobin.", "Mum says I can sit here till the lamps are lit. Then I've got to go back and see to my rope."] },
     talks: [
       {
         id: "first",
@@ -784,8 +839,17 @@ export const NPCS: readonly Npc[] = [
         talks: [
           {
             id: "home",
+            sets: "tobinIn",
             lines: ["Oh, it's you. I can lean right over the well now. See?", "Mum asked if he'd grown. I'd been practising what to tell her all the way up and she asked me that."],
           },
+        ],
+      },
+      {
+        when: ["tobinIn"],
+        area: "ingle",
+        at: { col: 50, row: 34 },
+        talks: [
+          { id: "came", lines: ["Oh, it's you! Mum s-sent me over with a loaf for Edda and I stayed to supper.", "I knocked on the stones by the pool, just to try them. Twice.", "A frog got up and left."] },
         ],
       },
     ],
@@ -816,6 +880,16 @@ export const NPCS: readonly Npc[] = [
         ],
       },
     ],
+    later: [
+      {
+        when: ["weaverDead"],
+        area: "ingle",
+        at: { col: 63, row: 24 },
+        talks: [
+          { id: "ingle", lines: ["Well, well. I heard nobody gets robbed in here, friend. I'm Jory. I had to come and see it.", "My lads are minding the camp. Have a look through my stock. I paid for some of it."] },
+        ],
+      },
+    ],
   },
   {
     id: "ysolde",
@@ -827,6 +901,7 @@ export const NPCS: readonly Npc[] = [
     greet: "Peace on thee, child.",
     part: "May the Hearth keep thee.",
     voice: { letter: 46, stop: 600, comma: 260, hum: ["high", 1.05] },
+    hearth: { id: "hearth", lines: ["I am Mother Ysolde, child. The Order's fire in the town is mine to keep.", "When I have banked it I come and sit by this one. Edda will not let me carry so much as a log."] },
     talks: [
       {
         id: "first",
@@ -904,6 +979,7 @@ export const NPCS: readonly Npc[] = [
         talks: [
           {
             id: "ash",
+            sets: "ysoldeIn",
             gives: "Sister's Candle",
             lines: [
               "I thought when the beast died my sisters would rise. I can see the bones of their hands now, folded one over the other.",
@@ -911,6 +987,15 @@ export const NPCS: readonly Npc[] = [
               "Take my candle. Light it for those thou losest. May the Hearth keep thee.",
             ],
           },
+        ],
+      },
+      {
+        when: ["ysoldeIn"],
+        area: "ingle",
+        at: { col: 45, row: 9 },
+        talks: [
+          { id: "came", lines: ["I have come to stay, child. I counted the steps aloud on the way, as we did for the youngest.", "This fire asketh no candle of me. I sit by the wall and let my hands lie in my lap."] },
+          { id: "prayer", lines: ["I still wake at the hour. Now I listen who else is awake, and then I sleep again.", "May the Hearth keep thee."] },
         ],
       },
     ],
@@ -951,7 +1036,15 @@ export const NPCS: readonly Npc[] = [
         when: ["monkFreed"],
         area: "undercroft",
         at: { col: 51, row: 55 },
-        talks: [{ id: "waiting", lines: ["Ahh, you're back. I found a warm stone to wait on.", "A little slower, please. Let me take your hand."] }],
+        talks: [{ id: "waiting", sets: "sisterIn", lines: ["Ahh, you're back. I found a warm stone to wait on.", "A little slower, please. Let me take your hand."] }],
+      },
+      {
+        when: ["sisterIn"],
+        area: "ingle",
+        at: { col: 48, row: 10 },
+        talks: [
+          { id: "came", lines: ["Ahh, is it you? I came in by myself. Nobody had bolted anything.", "There's a place by the chapel wall that gets the sun first. I was late for it this morning, and it was still there."] },
+        ],
       },
     ],
   },
@@ -1056,7 +1149,7 @@ export const NPCS: readonly Npc[] = [
         at: { col: 68, row: 71 },
         talks: [
           { id: "mum", lines: ["Mum came home! On her own feet!", "Mum says the grey men went all still and she walked right between them. She's told me twice already."] },
-          { id: "bread", gives: "Mum's Bread", lines: ["Mum's made bread. I had the heel. That's the bit you get to eat while it's hot.", "This bit's yours. I did the scraping."] },
+          { id: "bread", sets: "pennyIn", gives: "Mum's Bread", lines: ["Mum's made bread. I had the heel. That's the bit you get to eat while it's hot.", "This bit's yours. I did the scraping."] },
         ],
       },
       {
@@ -1068,7 +1161,15 @@ export const NPCS: readonly Npc[] = [
             id: "free",
             lines: ["They stopped! One was halfway through tying a knot and he just stopped!", "Mum says thank you. I said I'd told you but she made me come back."],
           },
-          { id: "home", gives: "Mum's Bread", lines: ["Mum baked this in the ashes for the walk home. She says you're to have half.", "We're going slowly. Mum wants to stop whenever she likes now. Even if there's nothing to look at."] },
+          { id: "home", sets: "pennyIn", gives: "Mum's Bread", lines: ["Mum baked this in the ashes for the walk home. She says you're to have half.", "We're going slowly. Mum wants to stop whenever she likes now. Even if there's nothing to look at."] },
+        ],
+      },
+      {
+        when: ["pennyIn"],
+        area: "ingle",
+        at: { col: 48, row: 28 },
+        talks: [
+          { id: "came", lines: ["I came in right behind you! You never hear me, do you?", "There's one crow here. I count him every day. He's always one.", "Mum says I can stop till supper."] },
         ],
       },
     ],
@@ -1138,7 +1239,16 @@ export const NPCS: readonly Npc[] = [
               "And there's his name, right across the bottom. Here, take my torch. I'll need both hands for the barrow.",
             ],
           },
-          { id: "paid", lines: ["Three hundred and twelve. Going to have to borrow a bigger barrow."] },
+          { id: "paid", sets: "tallyIn", lines: ["Three hundred and twelve. Going to have to borrow a bigger barrow."] },
+        ],
+      },
+      {
+        when: ["tallyIn"],
+        area: "ingle",
+        at: { col: 52, row: 19 },
+        talks: [
+          { id: "came", lines: ["Three hundred and twelve scuttles is a lot of coal for one man. Brought some down here.", "Four trips with the barrow. Fire didn't need it. She thanked me every time."] },
+          { id: "step", lines: ["There's a step up to that fire. Been sitting on it. Not one step down."] },
         ],
       },
     ],
@@ -1223,6 +1333,7 @@ export const NPCS: readonly Npc[] = [
           },
           {
             id: "bell",
+            sets: "quillIn",
             gives: "Stilled Bell",
             lines: [
               "One of the Stilled left this bell on my sill before the thaw. They ring it to quiet the warm ones.",
@@ -1247,12 +1358,23 @@ export const NPCS: readonly Npc[] = [
           },
           {
             id: "bell",
+            sets: "quillIn",
             gives: "Stilled Bell",
             lines: [
               "One of the Stilled left this bell on my sill before the thaw. They ring it to quiet the warm ones.",
               "Take it, please. Every time I open the window it rings.",
             ],
           },
+        ],
+      },
+      {
+        when: ["quillIn"],
+        area: "ingle",
+        at: { col: 52, row: 12 },
+        flip: true,
+        talks: [
+          { id: "came", lines: ["Oh, do come in. There is no door, I know. I still reach behind me to shut it.", "Edda lets me keep her wood account. Eleven logs yesterday. I have it down in ink."] },
+          { id: "names", lines: ["I am writing out the last shift, as much of it as I can call to mind.", "I have nineteen of them. One came to me this morning while I was counting logs."] },
         ],
       },
     ],
@@ -1357,6 +1479,7 @@ export const NPCS: readonly Npc[] = [
           },
           {
             id: "wall",
+            sets: "anselIn",
             gives: "Ansel's Edge",
             lines: [
               "I can see Sunhold again today. I hadn't thought to look for a while.",
@@ -1367,6 +1490,15 @@ export const NPCS: readonly Npc[] = [
         ],
       },
       { when: ["anselAhead"], area: "greyfall", at: { col: 95, row: 27 }, dead: true },
+      {
+        when: ["anselIn"],
+        area: "ingle",
+        at: { col: 31, row: 13 },
+        talks: [
+          { id: "came", lines: ["I came down off the wall for good. Took me all morning. I stopped at every landing to look back up at it.", "You can't see Sunhold from here for the trees. I tried from every side the first day."] },
+          { id: "muster", lines: ["Somebody shouts for supper at dusk. I was on my feet with my belt half done before I knew it.", "I wasn't last, either."] },
+        ],
+      },
     ],
   },
   {
@@ -1390,6 +1522,7 @@ export const NPCS: readonly Npc[] = [
     greets: ["Back for another look, dearie?", "I've heard good things of thee in the Burg, dearie.", "For thee I'll open the bottom drawer. A little off the price, too."],
     part: "Mind where you keep that purse, dearie.",
     voice: { letter: 28, stop: 360, comma: 150, hum: ["high", 1.2] },
+    hearth: magsHearth,
     talks: [
       {
         id: "first",
@@ -1397,6 +1530,16 @@ export const NPCS: readonly Npc[] = [
           "Mags, dearie. I used to peddle door to door in the Burg.",
           "Since the Grey came I've had to do my trade up here. I still carry the lot on my back every morning.",
           "I've a shard, a haunch and a pot of resin. One of each. Kill that brute in Emberwood and I'll get thee a warmer shard.",
+        ],
+      },
+    ],
+    later: [
+      {
+        when: ["crownTold"],
+        area: "ingle",
+        at: { col: 61, row: 21 },
+        talks: [
+          magsHearth,
         ],
       },
     ],
@@ -1429,6 +1572,7 @@ export const NPCS: readonly Npc[] = [
       },
       {
         id: "relief",
+        sets: "haleIn",
         when: "warlordDead",
         lines: [
           "I went round to all six posts this morning. Told each man in turn he was relieved.",
@@ -1436,6 +1580,16 @@ export const NPCS: readonly Npc[] = [
         ],
       },
       { id: "rest", lines: ["Sit a while. I'll mind the bridges.", "I heard your step on the bridge. Glad it was you."] },
+    ],
+    later: [
+      {
+        when: ["haleIn"],
+        area: "ingle",
+        at: { col: 65, row: 10 },
+        talks: [
+          { id: "came", lines: ["I came away without the key. I keep putting my hand to my belt for it.", "There were seven of us at one table once. Edda's put me at the end of hers, where I can see who comes in."] },
+        ],
+      },
     ],
   },
   {
@@ -1486,10 +1640,24 @@ export const NPCS: readonly Npc[] = [
           "He let the fire go out a little before dawn. When the feet outside fell still, I lay there and thanked the Hearth.",
         ],
       },
-      { id: "barrow", when: "hornedKey", lines: ["Kingsrest's piece. The eldest warden used to bring it out on feast days and let the children hold it.", "He made us wash our hands first. I had forgotten that."] },
-      { id: "web", when: "weaverDead", lines: ["So it came up from the Old Well after all. Lanternport's own piece.", "Speak softly of it at Ferrow's fire. I think he knoweth already."] },
-      { id: "wheel", when: "bambooDead", lines: ["There is the Citadel's piece. The gnomes had it in the wheel of their lift.", "They must wind it by hand now."] },
-      { id: "sky", when: "sentinelDead", lines: ["Thou hast brought Stiltwater's piece down from Sunhold. The city hangeth a little lower now.", "I wonder what the salt-weigher would give thee for it today."] },
+      bedeBarrow,
+      bedeWeb,
+      bedeWheel,
+      bedeSky,
+    ],
+    later: [
+      {
+        when: ["crownTold", "warlordDead"],
+        area: "ingle",
+        at: { col: 53, row: 9 },
+        talks: [
+          { id: "came", lines: ["I read the roll to its end, child. There was none left to call but thee and me, so I came down.", "Each morning I put my hand to the ground by this fire. Today I left it there a good while."] },
+          bedeBarrow,
+          bedeWeb,
+          bedeWheel,
+          bedeSky,
+        ],
+      },
     ],
   },
   {
@@ -1547,7 +1715,7 @@ export const NPCS: readonly Npc[] = [
       {
         when: ["wardenDead"],
         area: "ingle",
-        at: { col: 58, row: 46 },
+        at: { col: 45, row: 14 },
         flip: true,
         talks: [
           { id: "rung", lines: ["That was you on the bell. I heard it from the beach.", "Two lads from the watch rowed out for me that same night. They'd heard it too. They carried me up here on a door."] },
@@ -1580,6 +1748,16 @@ export const NPCS: readonly Npc[] = [
           "Stop there. See that little brass spring under your heel? Ease over onto the rock.",
           "Nim, tinker. I work in brass. Powder too, which is why I like folk to stand on the rock.",
           "I charge the old rate in gold. The gnome-kings set it before they took the lot up the lift.",
+        ],
+      },
+    ],
+    later: [
+      {
+        when: ["bambooDead"],
+        area: "ingle",
+        at: { col: 23, row: 21 },
+        talks: [
+          { id: "ingle", lines: ["Mind that crate. I was told to keep my powder away from the fire. I have only been doing it all my life.", "The old rate, in gold. The gnome-kings are not here to change it."] },
         ],
       },
     ],
@@ -1645,16 +1823,17 @@ export const NPCS: readonly Npc[] = [
               "Wick kept a spare and I've fitted it now. You can have this one.",
             ],
           },
-          { id: "up", lines: ["Step in, if you're going up.", "Twenty winters he kept that lift for the kings. I never heard one of them thank him."] },
-          {
-            id: "span",
-            when: "brokenSpanDown",
-            lines: [
-              "You put the planks down up there? Wick and I watched them try to bring that ward down onto the rock.",
-              "He was to signal how far the watch end dropped. Six feet. I had the observatory end. Mine never moved an inch.",
-              "We had such a row over it. Ate our dinner at opposite ends of the bench.",
-            ],
-          },
+          { id: "up", sets: "mossIn", lines: ["Step in, if you're going up.", "Twenty winters he kept that lift for the kings. I never heard one of them thank him."] },
+          mossSpan,
+        ],
+      },
+      {
+        when: ["mossIn"],
+        area: "ingle",
+        at: { col: 61, row: 28 },
+        talks: [
+          { id: "came", lines: ["I left Wick's coat on the wheel, with a note in the pocket to say where I am.", "He'll find it. He never put that coat on in his life without going through the pockets first."] },
+          mossSpan,
         ],
       },
     ],
@@ -1698,6 +1877,7 @@ export const NPCS: readonly Npc[] = [
       },
       {
         id: "gold",
+        sets: "tareIn",
         when: "sentinelDead",
         afterTalk: "tare.ask",
         lines: [
@@ -1706,9 +1886,17 @@ export const NPCS: readonly Npc[] = [
           "I could send the chest back. Come Friday, though, I've got a whole fort to pay.",
         ],
       },
+      tarePay,
+    ],
+    later: [
       {
-        id: "pay",
-        lines: ["Lanternport still grumbles about us selling our piece of the crown to Sunhold. We got a fair weight for it.", "Last time the wreckers took an eel boat my lad was on it. Those yellow coats got him back. I count that in the bargain."],
+        when: ["tareIn"],
+        area: "ingle",
+        at: { col: 13, row: 26 },
+        talks: [
+          { id: "came", lines: ["Hm. I left the scale with my lad and brought the one coin.", "I put it down by that fire overnight. It was still warm at noon.", "It weighs right. It always did."] },
+          tarePay,
+        ],
       },
     ],
   },
@@ -1720,8 +1908,7 @@ export const talkKey = (npc: Npc, talk: Talk): string => `${npc.id}.${talk.id}`;
  * What a dweller says when talked to: a remark on something new in the world once it has met the wanderer, else the
  * next unheard conversation, else the last one again.
  */
-export function nextTalk(npc: Npc, heard: ReadonlySet<string>, flags: ReadonlySet<WorldFlag>): Talk {
-  const talks = whereabouts(npc, flags)?.talks ?? npc.talks;
+export function nextTalk(npc: Npc, heard: ReadonlySet<string>, flags: ReadonlySet<WorldFlag>, talks = whereabouts(npc, flags)?.talks ?? npc.talks): Talk {
   const plain = talks.filter((t) => !t.when);
   const unheard = (t: Talk): boolean => !heard.has(talkKey(npc, t));
   if (!unheard(plain[0]!)) {
@@ -1741,4 +1928,12 @@ export function whereabouts(npc: Npc, flags: ReadonlySet<WorldFlag>): Whereabout
   const s = [...(npc.later ?? [])].reverse().find((s) => s.when.every((f) => flags.has(f)));
   if (!s) return { area: npc.area, at: npc.at, flip: !!npc.flip, dead: false, talks: npc.talks };
   return s.area && s.at ? { area: s.area, at: s.at, flip: !!s.flip, dead: !!s.dead, talks: s.talks ?? [] } : null;
+}
+
+/** Their place at the Ingle on a visit, any fire being a way in: none for the dead or gone, or once there to stay. */
+export function visiting(npc: Npc, flags: ReadonlySet<WorldFlag>): Whereabouts | null {
+  const w = whereabouts(npc, flags);
+  const s = npc.later?.find((s) => s.area === "ingle");
+  if (!npc.hearth || !s?.at || !w || w.dead || w.area === "ingle") return null;
+  return { area: "ingle", at: s.at, flip: !!s.flip, dead: false, talks: [npc.hearth] };
 }

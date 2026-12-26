@@ -1,16 +1,20 @@
 import { expect, it } from "vitest";
 
-import { FOES, SANCTUARIES, TRIALS, districtOf, findPath, playMap, provingGround, solidCells, useIsland } from "../src/index.ts";
+import { FOES, areaMap, SANCTUARIES, TRIALS, districtOf, findPath, playMap, solidCells, useIsland } from "../src/index.ts";
 
-it("walks from the Proving Ground's fire to every standing stone", () => {
-  const m = provingGround();
+it("walks from the Proving Ground's fire, and from the way in, to every standing stone", () => {
+  const m = areaMap("ingle");
   useIsland(m.island);
   const solid = solidCells(m);
-  const way = (to: { col: number; row: number }) => findPath(m.entry, to, (c) => solid.has(`${c.col},${c.row}`));
+  const way = (from: { col: number; row: number }, to: { col: number; row: number }) => findPath(from, to, (c) => solid.has(`${c.col},${c.row}`));
   for (const { name, stone } of SANCTUARIES) {
-    expect(way({ col: stone.col, row: stone.row + 2 }), name).toBeTruthy();
+    const at = { col: stone.col + 3, row: stone.row + 3 };
+    const before = { col: at.col, row: at.row + 2 };
+    expect(m.props.some((p) => p.art === "stone" && p.col === at.col && p.row === at.row + 1), name).toBe(true);
+    expect(way(m.entry, before), name).toBeTruthy();
+    expect(way({ col: m.fires[1]!.col, row: m.fires[1]!.row + 1 }, before), name).toBeTruthy();
     // The stone itself stands there: no one walks onto it.
-    expect(way(stone), name).toBeFalsy();
+    expect(way(m.entry, { col: at.col, row: at.row + 1 }), name).toBeFalsy();
   }
   expect(SANCTUARIES.flatMap((s) => [...s.foes]).sort()).toEqual(TRIALS.map((t) => t.kind).sort());
 });

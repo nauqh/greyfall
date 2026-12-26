@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { footprint } from "../src/atlas.ts";
 import { FINDS, GIFTS, ITEMS, areaMap, findPath, isWalkable, onOffer, useIsland } from "../src/index.ts";
-import { NPCS, chosenDeed, nextTalk, talkKey, whereabouts, type Npc, type WorldFlag } from "../src/npcs.ts";
+import { NPCS, chosenDeed, nextTalk, talkKey, visiting, whereabouts, type Npc, type WorldFlag } from "../src/npcs.ts";
 
 const ferrow = NPCS.find((n) => n.id === "ferrow")!;
 const heardAll = (ids: string[]): Set<string> => new Set(ids.map((id) => `ferrow.${id}`));
@@ -177,15 +177,44 @@ describe("the questline", () => {
     const there = (...f: WorldFlag[]) => NPCS.filter((n) => whereabouts(n, flags(...f))?.area === "ingle").map((n) => n.id);
     expect(there()).toEqual(["edda"]);
     expect(there("wardenDead").sort()).toEqual(["brenna", "edda", "hollis"]);
-    expect(there("wardenDead", "crownTold", "fennIn").sort()).toEqual(["brenna", "edda", "fenn", "hollis"]);
-    expect(whereabouts(npc("edda"), flags("wardenDead", "trollKey", "warlordDead"))?.talks[0]!.id).toBe("warm");
+    expect(there("wardenDead", "crownTold", "fennIn").sort()).toEqual(["brenna", "edda", "fenn", "hollis", "mags"]);
+    // Every road ended well: all but Ferrow, who has his own fire, and the Watchman, who lies in Barrow Field.
+    const ended = ["wardenDead", "crownTold", "trollKey", "hornedKey", "weaverDead", "bambooDead", "sentinelDead", "shellDead", "warlordDead", "emberGateOpen", "watchmanOut", "fennIn", "monkFreed", "ysoldeDeeper", "tobinDown", "tobinDeeper", "tobinHome", "pennyFollows", "ledgerSaved", "anselRoused", "anselHeld",
+      "corwinIn", "wrenIn", "dunnIn", "tobinIn", "ysoldeIn", "sisterIn", "pennyIn", "tallyIn", "quillIn", "anselIn", "haleIn", "mossIn", "tareIn"] as const;
+    expect(NPCS.map((n) => n.id).filter((id) => !there(...ended).includes(id))).toEqual(["ferrow", "watchman"]);
+    // Two tiles between any pair at the least, so no name is written over another's.
+    const at = NPCS.map((n) => whereabouts(n, flags(...ended))!).filter((w) => w?.area === "ingle").map((w) => w.at);
+    at.forEach((a, i) => at.slice(i + 1).forEach((b) => expect(Math.hypot(a.col - b.col, a.row - b.row), `${a.col},${a.row} and ${b.col},${b.row}`).toBeGreaterThanOrEqual(2)));
   });
 
-  it("keeps the merchants to selling: one talk, never moved but Brenna to the Ingle, and Mags's lantern on sale once the Warlord falls", () => {
+  it("has a few at the Ingle from the first, and still at home, till they come to stay", () => {
+    const seen = NPCS.filter((n) => visiting(n, flags()));
+    expect(seen.map((n) => n.id).sort()).toEqual(["brenna", "corwin", "mags", "tobin", "wren", "ysolde"]);
+    expect(seen.filter((n) => whereabouts(n, flags())?.area !== n.area)).toEqual([]);
+    const wren = NPCS.find((n) => n.id === "wren");
+    expect(visiting(NPCS.find((n) => n.id === "brenna")!, flags("wardenDead"))).toBeNull();
+    // A visit says its own line, and leaves what is said at home unheard.
+    const seat = visiting(wren!, flags())!;
+    expect(nextTalk(wren!, new Set(), flags(), seat.talks).id).toBe("hearth");
+    expect(nextTalk(wren!, new Set(["wren.hearth"]), flags()).id).toBe("first");
+  });
+
+  it("moves no one to the Ingle with a gift of theirs still to give", () => {
+    for (const n of NPCS) {
+      const posts = [n.talks, ...(n.later ?? []).map((s) => s.talks ?? [])];
+      for (const { when } of (n.later ?? []).filter((s) => s.area === "ingle" && s.when[0]!.endsWith("In"))) {
+        const left = posts.filter((p) => p.some((t) => t.sets === when[0]));
+        expect(left.length, n.id).toBeGreaterThan(0);
+        // The talk that sends them off is the one that gives, or comes after it.
+        for (const p of left) expect(p.findIndex((t) => t.sets === when[0]), n.id).toBeGreaterThanOrEqual(p.findIndex((t) => t.gives));
+      }
+    }
+  });
+
+  it("keeps the merchants to selling: one talk, never moved but to the Ingle, and Mags's lantern on sale once the Warlord falls", () => {
     for (const n of NPCS.filter((n) => n.shop)) {
       expect(n.talks.length, n.id).toBe(1);
-      if (n.id === "brenna") expect(n.later!.map((s) => [s.area, s.talks!.length])).toEqual([["ingle", 1]]);
-      else expect(n.later, n.id).toBeUndefined();
+      expect(n.later!.map((s) => [s.area, s.talks!.length]), n.id).toEqual([["ingle", 1]]);
     }
     const mags = npc("mags").shop!.stock;
     expect(onOffer(mags, new Set(), new Set(), flags()).map((s) => s.item)).not.toContain("Salt-Glass Lantern");
@@ -229,6 +258,19 @@ describe("the questline", () => {
       tobinHome: "tobin.stay",
       crownTold: "bede.first",
       fennIn: "fenn.rounds",
+      corwinIn: "corwin.forty",
+      wrenIn: "wren.torches",
+      dunnIn: "dunn.trees",
+      tobinIn: "tobin.home",
+      ysoldeIn: "ysolde.ash",
+      sisterIn: "sister.waiting",
+      pennyIn: "penny.home",
+      tallyIn: "tally.paid",
+      quillIn: "quill.bell",
+      anselIn: "ansel.wall",
+      haleIn: "hale.relief",
+      mossIn: "moss.up",
+      tareIn: "tare.gold",
     });
   });
 });
