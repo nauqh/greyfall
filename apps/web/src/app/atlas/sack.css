@@ -795,6 +795,8 @@
 .sackPick {
 	display: grid;
 	grid-template-columns: auto 1fr auto;
+	/* Auto rows collapse under the clipped picture when the card is short, and it covers the words. */
+	grid-auto-rows: max-content;
 	align-content: start;
 	align-self: stretch;
 	column-gap: 16px;
