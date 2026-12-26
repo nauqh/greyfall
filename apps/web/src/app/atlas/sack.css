@@ -544,8 +544,14 @@
    name over the figure, the weapon, coat and oil down its left and the charms down its right. */
 .sackCaptain {
 	align-items: center;
-	padding-top: clamp(0px, 50vh - 360px, 96px);
 	gap: clamp(12px, 2vh, 24px);
+}
+
+/* The air over the name, given up before the picked good's card is cut: the game has no scroll to reach the rest. */
+.sackCaptain::before {
+	content: "";
+	flex: 0 9999 clamp(0px, 50vh - 360px, 96px);
+	margin-bottom: calc(-1 * clamp(12px, 2vh, 24px));
 }
 
 .sackWho {
@@ -893,6 +899,18 @@
 	.sackStatus .sackStats div,
 	.sackAttrs .sackStats div {
 		padding-block: 1px;
+	}
+}
+
+/* Shorter still: the captain gives up room so the picked good's card is never cut. */
+@media (max-height: 719px) and (min-width: 960px) {
+	.sackDoll figcaption {
+		display: none;
+	}
+
+	.sackFigure {
+		scale: 1.6;
+		margin-block: -20px;
 	}
 }
 
