@@ -4,7 +4,7 @@ Who lives here, and every line they say. How talks, flags and moving on work is 
 
 ## Old Ferrow
 
-Greets you: *"Come in off the sand."* Walked away from: *"Mind the dark, then."*
+Greets you: *"Come in off the sand."* Walked away from: *"Mind the dark, then."* Calls you over for news: *"Ahh, hold on a moment."*
 
 ### Home: Lanternport, the Lower Town, on the pier where the boat comes in (65, 62)
 
@@ -42,6 +42,9 @@ Greets you: *"Come in off the sand."* Walked away from: *"Mind the dark, then."*
 - **warlord** (once, after meeting, when **warlordDead**)
   1. Hm. They're saying the Warlord's dead.
   2. It is warmer. I went out for wood this morning without my coat, and I was halfway back before I noticed.
+- **bell** (once, after meeting, when **wardenDead**)
+  1. That was Highward's bell, wasn't it? I've not heard it in three winters.
+  2. Half the town came out in their stockings and stood in the square. Nobody could think what to do next.
 - **ansel** (once, after meeting, when **anselRoused**)
   1. Ansel's left his wall. I looked up this morning and there was nobody there.
   2. I'd got used to waving at him. I hope he knows what he's about.
@@ -57,6 +60,8 @@ Greets you: *"Come in off the sand."* Walked away from: *"Mind the dark, then."*
 
 ### By the square's fire (46, 57), once **embersGiven**
 
+Here, greets you: *"Come in by the fire."*
+
 All of the above but the first, and, if you lit the fire before meeting him:
 
 - **first**
@@ -66,7 +71,7 @@ All of the above but the first, and, if you lit the fire before meeting him:
 
 ## Wren
 
-Greets you: *"Oh! Not in front of the targets!"* Walked away from: *"Keep your head down!"*
+Greets you: *"Oh! Not in front of the targets!"* Walked away from: *"Keep your head down!"* Calls you over for news: *"Oh! Come here, quick!"*
 
 ### Home: Lanternport, West Fields (27, 57)
 
@@ -80,6 +85,7 @@ Greets you: *"Oh! Not in front of the targets!"* Walked away from: *"Keep your h
 - **back**
   1. Keep five paces back from whatever you're shooting, always.
   2. I tried four paces once, with a bear. Want to see the stitches?
+  - After that: Five paces. I'm counting.
 - **wings** (once, after meeting, when **died**)
   1. Tobin sent you for a bow, didn't he? Wings, was it?
   2. See how the bats hang just out of reach? Take me along. I can get them from here.
@@ -88,6 +94,8 @@ Greets you: *"Oh! Not in front of the targets!"* Walked away from: *"Keep your h
   2. Tell her I've kept her barrel for her, will you? I haven't moved a single counting stone.
 
 ### At Emberwood, Smoke Bluff's foot (29, 44), once **trollKey**
+
+Here, greets you: *"Oh! Get down, they'll see you!"*
 
 - **bluff**
   1. Oh, you got the bull! You should've seen the goblins scatter.
@@ -104,8 +112,11 @@ Greets you: *"Oh! Not in front of the targets!"* Walked away from: *"Keep your h
 - **hearth**
   1. Oh, hello! I'm Wren. I've been up that path and back while you were looking at the fire.
   2. There's nothing here to shoot but pigeons, and Edda says I'm not to.
+  - After that: There's a really fat pigeon by that pillar. I'm only looking.
 
 ### At the Ingle, the hall's rim, over the pool (55, 21), once **wrenIn**
+
+Here, greets you: *"Oh! I heard you coming!"* Walked away from: *"Keep your head down out there!"*
 
 Hearing **torches** to its end sets **wrenIn**.
 
@@ -115,11 +126,12 @@ Hearing **torches** to its end sets **wrenIn**.
 - **string**
   1. Edda gave me some of her thread for my bowstrings. It smells of onions.
   2. It holds, though. I've had it wet twice.
+  - After that: It still smells of onions. I've stopped minding.
 - **penny**, as above, if not yet heard
 
 ## Dunn of the Gate Watch
 
-Greets you: *"Stand where I can see you."* Walked away from: *"As you were."*
+Greets you: *"Stand where I can see you."* Walked away from: *"As you were."* Calls you over for news: *"Hm. Come here a moment."*
 
 ### Home: Lanternport (30, 44)
 
@@ -149,6 +161,9 @@ Greets you: *"Stand where I can see you."* Walked away from: *"As you were."*
   1. The key was on the bull? The goblins' bull?
   2. He got all that way up the Ash Road on his own.
   3. I could've let him in. I had both hands on the bar.
+- **warlord** (once, after meeting, when **warlordDead**)
+  1. The Warlord's dead, they tell me. I've had no orders about it.
+  2. I sawed the gate's bar up this morning. It made four good logs.
 
 ### At the Ingle, by the way in (56, 12), once **dunnIn**
 
@@ -160,10 +175,13 @@ Hearing **trees** to its end sets **dunnIn**.
 - **nobody**
   1. Nobody's knocked. I get up and look all the same.
 - **bull**, as above, if not yet heard
+- **warlord** (once, after meeting, when **warlordDead**)
+  1. The Warlord's dead, they tell me. I've had no orders about it.
+  2. I sawed the gate's bar up this morning. It made four good logs.
 
 ## Tobin
 
-Greets you: *"Mind the well's lip."* Walked away from: *"...Right. Off you go."*
+Greets you: *"Mind the well's lip."* Walked away from: *"...Right. Off you go."* Calls you over for news: *"Oh! W-wait a minute!"*
 
 ### Home: Lanternport, the Lower Town, by the Old Well (44, 53)
 
@@ -178,6 +196,7 @@ Greets you: *"Mind the well's lip."* Walked away from: *"...Right. Off you go."*
   1. Sometimes I hear wings b-beating down there. Lots of them.
   2. How would you reach them with a sword?
   3. Wren could get them. She's up at the butts. Please take her with you.
+  - After that: Wren's up at the butts. She could reach those w-wings for you.
 - **chewed** (once, after meeting, when **died**)
   1. Oh, you've been b-bitten. Was it the ones with wings?
   2. I should've sent you to Wren at the butts. She can reach them with a bow.
@@ -188,6 +207,8 @@ Greets you: *"Mind the well's lip."* Walked away from: *"...Right. Off you go."*
 
 ### At Underwell, Smugglers' Nook (11, 9), once **tobinDown**
 
+Here, greets you: *"Oh! Is that y-you?"*
+
 - **nook**
   1. Oh, you d-did come this way. I climbed down after you.
   2. Smugglers keep this corner, and one of them is wearing my brother's coat.
@@ -195,8 +216,11 @@ Greets you: *"Mind the well's lip."* Walked away from: *"...Right. Off you go."*
 - **deeper** (heard to the end, sets **tobinDeeper**)
   1. I'm going on, through the cisterns.
   2. I've enough bread for three days if I leave the crusts till last.
+  - After that: I'm going. I'm just d-doing my boots up.
 
 ### At Graveroad, Robbers' Camp (7, 69), once **tobinDeeper**
+
+Here, greets you: *"Oh! Over here, b-by the fire."*
 
 - **camp**
   1. I found him. He runs this camp. He grinned at me and asked what took me so long.
@@ -217,14 +241,18 @@ Greets you: *"Mind the well's lip."* Walked away from: *"...Right. Off you go."*
 - **home**
   1. Oh, it's you. I can lean right over the well now. See?
   2. Mum asked if he'd grown. I'd been practising what to tell her all the way up and she asked me that.
+  - After that: I've b-been leaning over all morning. It's only a well.
 
 ### On a visit to the Ingle, same place as below, till then
 
 - **hearth**
   1. Oh! You m-made me jump. I'm Tobin.
   2. Mum says I can sit here till the lamps are lit. Then I've got to go back and see to my rope.
+  - After that: It's not dark yet, is it? I've got till the l-lamps.
 
 ### At the Ingle, the garden pool (53, 35), once **tobinIn**
+
+Here, greets you: *"Oh! Mind the pool's edge."*
 
 Hearing **home** to its end sets **tobinIn**.
 
@@ -232,10 +260,11 @@ Hearing **home** to its end sets **tobinIn**.
   1. Oh, it's you! Mum s-sent me over with a loaf for Edda and I stayed to supper.
   2. I knocked on the stones by the pool, just to try them. Twice.
   3. A frog got up and left.
+  - After that: The frog's come back. I've not knocked again.
 
 ## Mother Ysolde
 
-Greets you: *"Peace on thee, child."* Walked away from: *"May the Hearth keep thee."*
+Greets you: *"Peace on thee, child."* Walked away from: *"May the Hearth keep thee."* Calls you over for news: *"Child. A moment, I pray thee."*
 
 ### Home: Lanternport, The Upper Town (43, 24)
 
@@ -247,9 +276,13 @@ Greets you: *"Peace on thee, child."* Walked away from: *"May the Hearth keep th
   1. There is a stair beside the chapel. We used to climb it to the Ward for morning prayer.
   2. My knees will not bear it now. Thou canst lift the bar from this side.
   3. Take care in the cloister, child. Something walketh there.
+- **bell** (once, after meeting, when **wardenDead**)
+  1. I heard the bell, child. I was up off my knees before I remembered they are bad.
+  2. I lit every candle I had, and set the door open. It used to bring folk in.
 - **candle**
   1. One of my sisters always came late to prayer. I used to leave the bolt drawn back for her.
   2. When the hour comes I still fold my hands. Some nights I can get no further.
+  - After that: May the Hearth keep thee, child. I must see to the candles.
 
 ### At Underwell, The Drowned Chapel (49, 55), once **monkFreed**
 
@@ -262,6 +295,7 @@ Greets you: *"Peace on thee, child."* Walked away from: *"May the Hearth keep th
   1. She speaketh in her sleep. There is water beneath us, she saith, warm as a banked hearth. Gold shineth in the rock.
   2. The others went on down to it, and I must go after them.
   3. I would be glad of thy company, child. I had forgotten how far it was.
+  - After that: Go on ahead, child. I take the steps one at a time.
 
 ### At Hearthdeep, Pilgrims' Rest (94, 49), once **ysoldeDeeper**
 
@@ -273,6 +307,7 @@ Greets you: *"Peace on thee, child."* Walked away from: *"May the Hearth keep th
   1. I have stopped lighting candles.
   2. I can see their faces quite plainly from here.
   3. Taste it, child. 'Tis warm as a hearthstone. The old man at the fire above hath never tasted it.
+  - After that: Softly, child. They are at prayer.
 
 ### At Lanternport, The Upper Town (43, 24), once **ysoldeDeeper** and **shellDead**
 
@@ -280,12 +315,14 @@ Greets you: *"Peace on thee, child."* Walked away from: *"May the Hearth keep th
   1. I thought when the beast died my sisters would rise. I can see the bones of their hands now, folded one over the other.
   2. I can leave bones, child. I could not leave them kneeling.
   3. Take my candle. Light it for those thou losest. May the Hearth keep thee.
+  - After that: I have swept the step and left the door unbolted.
 
 ### On a visit to the Ingle, same place as below, till then
 
 - **hearth**
   1. I am Mother Ysolde, child. The Order's fire in the town is mine to keep.
   2. When I have banked it I come and sit by this one. Edda will not let me carry so much as a log.
+  - After that: I asked again about the log, child. She said no.
 
 ### At the Ingle, the Cloister (45, 9), once **ysoldeIn**
 
@@ -297,10 +334,11 @@ Hearing **ash** to its end sets **ysoldeIn**.
 - **prayer**
   1. I still wake at the hour. Now I listen who else is awake, and then I sleep again.
   2. May the Hearth keep thee.
+  - After that: Sit, child. I have nowhere to be until supper.
 
 ## The Moor Watchman
 
-Greets you: *"Back from the gate, you."* Walked away from: *"Back to the wall, then."*
+Greets you: *"Back from the gate, you."* Walked away from: *"Back to the wall, then."* Calls you over for news: *"You there. Come here a moment."*
 
 ### Home: Lanternport, the Moor Watch, by the Moor Gate on the hill (109, 49)
 
@@ -311,12 +349,15 @@ Greets you: *"Back from the gate, you."* Walked away from: *"Back to the wall, t
 - **barrows**
   1. There are lights out on the barrows, some nights, moving about.
   2. I keep my eyes on the wall now. Once you start watching those lights you can lose a whole night.
+  - After that: I'm looking at the wall. See?
 - **open** (once, after meeting, when **moorGateOpen**; heard to the end, sets **watchmanOut**)
   1. You came round through the barrows? I can see their lights from here.
   2. I've counted thirty-nine. I keep getting thirty-nine.
   3. I'll leave the bar where you dropped it.
 
 ### At Kingsrest, Gibbet Hill (38, 57), once **watchmanOut**
+
+Here, greets you: *"Wait. I'm counting."* Walked away from: *"Back to the lanterns, then."*
 
 - **lights**
   1. I thought I'd come out and see what those lights were. Just while the gate's open.
@@ -327,6 +368,7 @@ Greets you: *"Back from the gate, you."* Walked away from: *"Back to the wall, t
 - **spear**
   1. Sergeant Corwin. Is he still drilling boys at the Keep?
   2. Tell him I'm counting the lanterns. He always wanted a count.
+  - After that: Thirty-seven, thirty-eight. Let me finish.
 
 ### Dead at Kingsrest, Barrow Field, beside Corwin's dig (31, 23), once **watchmanOut** and **hornedKey**
 
@@ -334,7 +376,7 @@ Says nothing.
 
 ## Penny
 
-Greets you: *"Shh!"* Walked away from: *"Don't tell them I'm here!"*
+Greets you: *"Shh!"* Walked away from: *"Don't tell them I'm here!"* Calls you over for news: *"Psst! Over here!"*
 
 ### Home: Lanternport, West Fields (24, 62)
 
@@ -346,8 +388,14 @@ Greets you: *"Shh!"* Walked away from: *"Don't tell them I'm here!"*
   1. I put a stone down for every crow. When there's lots of crows it means they've brought more people.
   2. Wren says she can hear you coming from the butts. I can hear you from further.
   3. I bet I could get right up behind you without you hearing me.
+  - After that: Nineteen crows today. I've run out of good stones.
+- **bell** (once, after meeting, when **wardenDead**)
+  1. Did you hear the bell? All the crows went up at once and I lost count.
+  2. I've had to start again from one.
 
 ### At Greyfall, Gallows Yard (73, 67), once **pennyFollows** and **greyfallReached**
+
+Here, greets you: *"Psst! It's me!"* Walked away from: *"You'll come back, won't you?"*
 
 - **penned**
   1. Shh! I followed you through the gate. I just put my feet down when you did.
@@ -356,8 +404,11 @@ Greets you: *"Shh!"* Walked away from: *"Don't tell them I'm here!"*
 - **fewer**
   1. Fewer crows here today.
   2. You're killing them, aren't you? The grey ones, I mean.
+  - After that: I'm keeping my feet in. See?
 
 ### At Lanternport (68, 71), once **warlordDead**
+
+Here, greets you: *"It's you! It's you!"* Walked away from: *"Wait till I tell Mum!"*
 
 - **mum**
   1. Mum came home! On her own feet!
@@ -365,8 +416,11 @@ Greets you: *"Shh!"* Walked away from: *"Don't tell them I'm here!"*
 - **bread** (heard to the end the first time, gives *Mum's Bread*)
   1. Mum's made bread. I had the heel. That's the bit you get to eat while it's hot.
   2. This bit's yours. I did the scraping.
+  - After that: Mum's got more in. You can smell it from here.
 
 ### At Greyfall, Gallows Yard (73, 67), once **pennyFollows** and **warlordDead**
+
+Here, greets you: *"It's you! It's you!"* Walked away from: *"We'll catch you up!"*
 
 - **free**
   1. They stopped! One was halfway through tying a knot and he just stopped!
@@ -374,8 +428,11 @@ Greets you: *"Shh!"* Walked away from: *"Don't tell them I'm here!"*
 - **home** (heard to the end the first time, gives *Mum's Bread*)
   1. Mum baked this in the ashes for the walk home. She says you're to have half.
   2. We're going slowly. Mum wants to stop whenever she likes now. Even if there's nothing to look at.
+  - After that: We've stopped again. Mum's looking at a wall.
 
 ### At the Ingle, the garden, by the dead tree (48, 28), once **pennyIn**
+
+Here, greets you: *"Boo!"* Walked away from: *"I'll follow you! You won't hear me!"*
 
 Hearing **bread** or **home** to its end sets **pennyIn**.
 
@@ -383,10 +440,11 @@ Hearing **bread** or **home** to its end sets **pennyIn**.
   1. I came in right behind you! You never hear me, do you?
   2. There's one crow here. I count him every day. He's always one.
   3. Mum says I can stop till supper.
+  - After that: Still one crow. I checked.
 
 ## Edda of the Ingle
 
-Greets you: *"Shut the cold out behind you."* Walked away from: *"There's room when you want it."*
+Greets you: *"Shut the cold out behind you."* Walked away from: *"There's room when you want it."* Calls you over for news: *"Come round this side a minute."*
 
 Always by the great fire. Each station below takes over from the last, and says where the road goes next.
 
@@ -431,6 +489,154 @@ Always by the great fire. Each station below takes over from the last, and says 
 
 ### Same place, once **warlordDead**
 
+Here, greets you: *"You'll not want your coat in here."*
+
 - **warm**
   1. I've had to move my stool back. It's warm right down to the water now.
   2. Stay or go, as you like. I'll be here seeing to the fire.
+
+## The unnamed
+
+What those without a name call out as you come by: one line over their heads, never a talk. Who may say it is given as the map has them, by colour, kind and work; the taken say nothing.
+
+- blue; until **embersGiven**
+  - Ferrow's fire is out. I put my coat on twice this morning.
+  - I put my hand in the ashes over there and they were stone cold.
+- blue; once **embersGiven**; until **wardenDead**
+  - There was a queue for the fire this morning. Ferrow had us in turns.
+  - The fire's lit again! I'd got as far as packing.
+- blue pawn; until **warlordDead**
+  - I still go down every morning and look for a ship.
+  - The east lane used to keep me up at night. I'd give a lot for the noise.
+  - My soup tastes of roof now we're all on rainwater.
+  - I salt the step every night. The cat's learned to jump it.
+- blue; until **wardenDead**
+  - You've walked sand all the way up the street.
+  - If it's Highward you want, the gate's at the top of the town.
+  - There's a good smith up in the Ward, if you can get to her.
+- blue; The Northwood, Old Town; until **emberGateOpen**
+  - The Ember Gate? Dunn has it, and Dunn won't open it.
+- blue lancer or blue warrior; until **moorGateOpen**
+  - The Moor Gate's bar only lifts from the moor side.
+- blue; The Lower Town, Lookout Hill, The Upper Town; until **weaverDead**
+  - There's wings down the Old Well. Take a bow with you.
+- blue pawn; once **wardenDead**; until **warlordDead**
+  - My youngest had never heard a bell. He hid under the table.
+  - I was up to my elbows in the wash when that bell went.
+- blue lancer or blue warrior or blue archer; once **wardenDead**; until **warlordDead**
+  - I heard that bell and turned out with one boot on.
+- blue; once **emberGateOpen**; until **warlordDead**
+  - My brother was out through the Ember Gate with his axe before breakfast.
+- blue; once **moorGateOpen**; until **warlordDead**
+  - With the Moor Gate open we'll have turf to burn again.
+- blue; once **greyfallReached**; until **warlordDead**
+  - You got in to Greyfall? Did you see my sister? She'd be the one talking.
+- blue pawn; once **warlordDead**
+  - My washing dried today. I stood and watched it.
+  - The east lane's walking home and I've every pan I own on the fire.
+  - I left the step unsalted last night, and nothing came but the cat.
+- blue; once **warlordDead**
+  - There's a ship in! I went down and put my hand on it.
+  - Has it been this warm all morning?
+- blue; Lantern Point; once **warlordDead**
+  - They've lit the lighthouse. I'd got used to that corner being dark.
+- hammer; Lantern Point; once **warlordDead**
+  - This was my aunt's door. She can't come home to it in that state.
+- blue; once **embersGiven**; from Known
+  - You're the one who lit the fire. There's soup at ours if you want it.
+- blue lancer or blue warrior; from Trusted
+  - Go on through. The sergeant says you're to go where you like.
+- blue pawn; from Honoured
+  - My lad's carved you out of driftwood. It's nearly all helmet.
+- blue lancer or blue warrior; until **warlordDead**
+  - I've challenged two sheep today. One of them answered.
+  - I was told to stand here. I wasn't told till when.
+  - If somebody knocks after dusk, have them say their name first.
+- blue lancer
+  - This was my dad's spear, and I've not grown into it yet.
+- blue lancer or blue warrior; once **warlordDead**
+  - I've not been told to stand down. I'm enjoying the view.
+- blue archer
+  - I'm down to six arrows, and I know each of them by its feathers.
+- drill
+  - The sergeant shouts "again" in his sleep. I'm in the next bunk.
+  - If you're after volunteers, I've a bad arm.
+- archer; The Northwood
+  - He says to hit the middle. I've been hitting the fence.
+- archer; West Fields
+  - She says I pull to the left. I say it's the target.
+- blue tower
+  - I can see your footprints all the way back to the beach.
+  - Would you pass my supper up? It's on the bottom step.
+- tower; The Burg Gate; until **warlordDead**
+  - That's the road to Highward. I only ever see people go up it.
+- tower; The Graves; until **moorGateOpen**
+  - Most of them down there lie quiet. Watch the ones that don't.
+- fell
+  - Stand back. I've not decided which way it's falling.
+  - That's goblins you can hear. They start before we do.
+- dig
+  - It's soft ore, this. You could sign your name in it.
+- dig; Mine Hills
+  - We only work the old face now. The other one's nailed shut.
+- fetch
+  - It used to take six of us to bring this down off the hill.
+- carry
+  - I wait for a pile to fill, and then I walk. I'm good at the waiting.
+- hammer; Lantern Point, The Lower Town; until **warlordDead**
+  - I'm putting in a window. Everybody else is boarding theirs up.
+  - Hold this a moment? No, the other end.
+- wood
+  - I want this at the square before Ferrow's lad brings the wet.
+- blue gold
+  - It's half the weight it was. My back's not complaining.
+- blue meat
+  - It's mutton. It's been mutton since the roads shut.
+- pickaxe; out of any place; until **warlordDead**
+  - It's come up thin again, but the sheep haven't noticed.
+  - I had to break the frost off this row with a hammer.
+- pickaxe; out of any place; once **warlordDead**
+  - The ground's gone soft. I put the pick in and nearly followed it.
+- knife
+  - Look the other way if you're fond of sheep.
+- pickaxe; Lantern Point
+  - I've dug this one twice. He keeps getting out.
+- pickaxe; The Graves
+  - They've all stayed put this week. I've had time to tidy.
+- monk; until **wardenDead**
+  - The bell is late, child. 'Tis three winters late.
+- monk; once **wardenDead**; until **warlordDead**
+  - I was halfway up the stair, child, before I knew it was the bell.
+- monk; until **warlordDead**
+  - I say the east lane's names at dusk, child. I have them by heart.
+- yellow meat
+  - Smoked eel. It was swimming on Monday.
+- yellow meat; until **warlordDead**
+  - Everyone here asks if I've seen a ship. I came by the road.
+- yellow meat; once **warlordDead**
+  - I'd sold out before noon. That's never happened.
+- yellow lancer
+  - Every load over the bridge gets weighed. I'll let you off.
+  - There's nothing wrong with this bridge, whatever Lanternport says.
+
+### At the Ingle
+
+- anyone
+  - I only came in to get warm, and that was last winter.
+  - Is it still blowing out there? I can't hear it from here.
+- wood or carry or fell
+  - I sat down by the fire, and the next thing I knew I was fetching wood.
+- fell
+  - Edda wants a log a day from each of us. I do two. I feel the cold.
+- lancer
+  - I saluted that statue this morning. I've had worse officers.
+- monk
+  - I say a word for both sides when thou fightest, child.
+- pawn; The Proving Ground
+  - I've a loaf riding on you. Mind the big one.
+- anyone; The Sunk Garden
+  - Which king was that, out in the water? They never found the head.
+- anyone; once **wardenDead**; until **warlordDead**
+  - It's filling up in here. I'd a whole pillar to myself last week.
+- anyone; once **warlordDead**
+  - They say there's a ship in. I might go and look, once I'm warm.

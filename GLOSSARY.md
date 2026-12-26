@@ -265,11 +265,18 @@ _Avoid_: debug panel, dev menu
 ## The folk's lines
 
 **Talk**:
-One conversation with someone, a few short pages. Each talk plays their next one; the last repeats.
+One conversation with someone, a few short pages. Each talk plays their next one; the last repeats, or a short line is said in its place (`Talk.again`).
 _Avoid_: dialogue tree, quest
 
 **Remark**:
 A talk that plays once, after the first talk there, when its flag has happened.
+
+**News**:
+What one already met calls from a few steps off, once a visit, while they have a remark or a first talk at a new station to be heard. `Npc.news`; merchants have none.
+
+**Hail**:
+One line called out by one of the unnamed as the wanderer comes by, over their head and never a talk, by their work, their place and what has happened. The living look up from what they are at; the taken do neither. `packages/engine/src/hails.ts`.
+_Avoid_: bark, chatter, greeting
 
 **Flag**:
 A thing that has happened in the world, such as a boss slain or a gate opened.

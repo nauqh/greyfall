@@ -541,6 +541,10 @@ folk).
 - **The hero is Tidewashed.** Folk who name the hero at all say
   "Tidewashed", or their own word: "child" for the faithful, "dearie" for
   Mags, "friend" for Jory, "love" for Brenna.
+- **The unnamed get one line.** Under 80 characters: what they are at, or
+  what they have noticed, true of what stands round them on the map and of
+  what their hands are drawn holding. The living look up at who comes by. The
+  taken never do.
 
 | Speaker | After (Dark Souls 3) |
 | --- | --- |

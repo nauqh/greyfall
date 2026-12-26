@@ -176,6 +176,8 @@ export {
   footprint,
   inGate,
   shown,
+  beatOf,
+  inTheWay,
   solidCells,
   type AreaId,
   type AtlasArea,
@@ -199,7 +201,8 @@ export { bossStep, bossWindupMs } from "./bosses/tactics.ts";
 export { RECKONING, RECKONINGS, reckoningDue, reckoningRow, reckoningStep } from "./bosses/reckoning.ts";
 export { FINDS } from "./finds.ts";
 export { FOES, SECOND, secondNext, type SecondBlow, AREA_WEIGHT, weighed, GOLD_STONE, REST_CLEAR, HERO, PACE, breaksWindup, BOSS_KITS, bossAim, vary, type BossKit, type BossMove, mayEngage, STAMINA, PARRY, parries, BLOW, FLURRY, flurryFor, POISE, poiseBack, bodily, SLIP, slips, COUNTER, block, canAct, swingCost, clearLine, canReach, clearShot, comboStep, recover, spend, drink, foeIntent, swingWait, HEAVY, heavyBlow, heavyCost, heavyWait, STRIKES, type Strike, strikeFor, SPIRIT, SKILLS, type Skill, type Special, TAUGHT, knows, skillFor, CHARGE, chargeLevel, titleOf, attributes, routeToward, smoothPath, struck, throughGuard, type FoeStats, type Intent, ITEMS, GIFTS, LENT, LOOT, lootDrop, type LootName, kit, onOffer, slotOf, toggleWorn, wearIfFree, baneOf, type Bane, CHARM_SLOTS, NOTHING_WORN, WEIGHT, type Arms, type Slot, type Worn, type ItemName, type Kit, type Stock, LEVEL_UP, NO_LEVELS, SOFT_CAP, ATTRIBUTES, type Attribute, savedLevels, heroLevel, levelXp, xpLevel, xpAt, killXp, type Levels } from "./hero.ts";
-export { NPCS, TALK_RANGE, nextTalk, talkKey, visiting, whereabouts, chosenDeed, type Deed, type Npc, type Station, type Talk, type Voice, type Whereabouts, type WorldFlag } from "./npcs.ts";
+export { HAILS, hailsOf, living, type Hail } from "./hails.ts";
+export { NPCS, TALK_RANGE, hasNews, nextTalk, talkKey, visiting, whereabouts, chosenDeed, type Deed, type Npc, type Station, type Talk, type Voice, type Whereabouts, type WorldFlag } from "./npcs.ts";
 export { HOLDS, RANKS, OFF, standings, holdOf, rankIn, price, greeting, type Hold, type Standing } from "./standing.ts";
 export { FAMILIES, BEASTS, KNOWN, LORE, statsOf, oilFor, bestiaryPage, bestiary, bites, type Family, type BestiaryPage } from "./bestiary.ts";
 export { NOTICES, LANE_HOUSE, stepNotice, noticeState, clueShown, beastOut, noticeFacts, type Notice, type Contract, type NoticeState } from "./notices.ts";

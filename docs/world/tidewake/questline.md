@@ -4,6 +4,8 @@ Who lives here, and every line they say. How talks, flags and moving on work is 
 
 ## Hollis the Castaway
 
+Calls you over for news: *"Over here! I'd get up if I could."*
+
 ### Home: Tidewake (43, 11)
 
 - **first** (heard to the end the first time, throws down *Hollis's Gaff*)
@@ -25,8 +27,11 @@ Who lives here, and every line they say. How talks, flags and moving on work is 
 - **still**
   1. There's a trick to that bell. Give it a good hard blow and stand well back.
   2. I'd like to hear it once from this side of the water.
+  - After that: Good and hard, mind. And stand well back.
 
 ### At the Ingle, the hall's gate (47, 18), once **wardenDead**
+
+Here, greets you: *"Still got my gaff?"* Walked away from: *"I'd see you out, but for the leg."*
 
 - **rung**
   1. That was you on the bell. I heard it from the beach.
@@ -34,3 +39,7 @@ Who lives here, and every line they say. How talks, flags and moving on work is 
 - **leg**
   1. The leg's mending crooked. Edda says I'm to sit still, so I'm sitting.
   2. I slept right through last night. First time since I joined the watch.
+  - After that: Still sitting. Day nine.
+- **ship** (once, after meeting, when **warlordDead**)
+  1. There's a ship in at Lanternport, they say. The first in three winters.
+  2. Two of the lads offered to carry me down on the door again. I said I'd wait for the leg.

@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { MAPPED_AREAS, areaMap } from "../src/areas.ts";
+import { HAILS } from "../src/hails.ts";
 import { ITEMS } from "../src/hero.ts";
 import { NPCS } from "../src/npcs.ts";
 import { EPILOGUE, PROLOGUE } from "../src/prologue.ts";
@@ -18,10 +19,15 @@ const docs = readdirSync(world, { withFileTypes: true })
   .map((d) => readFileSync(join(world, d.name, "questline.md"), "utf8"))
   .join("\n");
 const said = NPCS.flatMap((n) =>
-  [n.greet, n.part, ...(n.greets ?? []), ...[n.talks, n.hearth ?? [], ...(n.later ?? []).map((s) => s.talks ?? [])].flat().flatMap((t) => [...t.lines, ...(t.deeds ?? []).flatMap((d) => [d.label, ...d.lines])])]
-    .filter(Boolean)
-    .map((line) => ({ id: n.id, line })),
-);
+  [
+    ...[n, ...(n.later ?? [])].flatMap((s) => [s.greet, s.part]),
+    n.news,
+    ...(n.greets ?? []),
+    ...[n.talks, n.hearth ?? [], ...(n.later ?? []).map((s) => s.talks ?? [])].flat().flatMap((t) => [...t.lines, t.again, ...(t.deeds ?? []).flatMap((d) => [d.label, ...d.lines])]),
+  ]
+    .filter((line) => !!line)
+    .map((line) => ({ id: n.id, line: line! })),
+).concat(Object.entries(HAILS).flatMap(([id, hails]) => hails.map(({ line }) => ({ id, line }))));
 
 describe("folk's lines", () => {
   it("are all written in their land's questline.md", () => {

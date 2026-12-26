@@ -138,6 +138,9 @@ import {
   heavyCost,
   heavyWait,
   nextTalk,
+  hasNews,
+  hailsOf,
+  living,
   talkKey,
   visiting,
   whereabouts,
@@ -154,6 +157,8 @@ import {
   footprint,
   shown,
   PEBBLE,
+  beatOf,
+  inTheWay,
   solidCells,
   inGate,
   useIsland,
@@ -925,17 +930,37 @@ const STATS: Record<keyof Kit, { label: string; words: (n: number) => string }> 
 };
 const BAND = "greyfall.band";
 const ORDER_WORD: Record<BandOrder, string> = { follow: "Follow me", attack: "Attack my target", hold: "Hold here" };
-/** One of the folk who talk, standing at their spot. */
-interface Folk {
-  npc: Npc;
-  at: Cell;
-  talks: readonly Talk[];
+/** Anyone a line is called out over. */
+interface Caller {
   s: Phaser.GameObjects.Sprite;
-  near: boolean;
   bubble: Phaser.GameObjects.Text | null;
+}
+/** One of the folk who talk, standing at their spot. */
+interface Folk extends Caller, Whereabouts {
+  npc: Npc;
+  near: boolean;
+  /** When the captain last left them, or was last called over. */
+  left: number;
+  /** Has called the captain over for news, this visit. */
+  called?: boolean;
   tag: Phaser.GameObjects.Text;
   /** Walking the captain somewhere: not to be talked to, nor turned to face them. */
   leading?: boolean;
+}
+
+/** One of the unnamed living, who looks up from what they are at as the captain comes by. */
+interface Passer extends Caller {
+  d: Dweller;
+  /** The sheet they are at, their walk and the way they face, all taken up again after a look. */
+  pose: string;
+  walk?: Phaser.Tweens.TweenChain;
+  face: boolean;
+  looking: boolean;
+  /** Has called out in this look. */
+  spoke?: boolean;
+  /** When this look is over, and when the next may be, or a glance about from a post. */
+  until: number;
+  next: number;
 }
 
 /** A lift at a way out: its platform on a rope, let into the ground at its upper end (`top`), under a winch tower but
@@ -1187,6 +1212,19 @@ interface Pile {
   shine?: Phaser.GameObjects.Image;
 }
 const FLAGS = "greyfall.flags";
+/** How near, in tiles, the captain comes before one of the unnamed looks up, and how long one with work to do looks. */
+const LOOK = 2.2;
+const LOOK_FOR = 2600;
+/** How near one already met calls the captain over for news. */
+const NEWS_RANGE = 4;
+/** How long the captain is gone, in ms, before the same one greets them again. */
+const GREET_AGAIN = 45000;
+/** When each line of the unnamed was last called out, and how long, in ms, before it may be again. */
+const hailed = new Map<string, number>();
+const HAIL_AGAIN = 600000;
+/** A sheet's own at rest: a worker with the tool held, a walker stood still. */
+const resting = (sheet: string): string => sheet.replace(/Run|Interact/, "Idle").replace(/_(attack|move)$/, "_idle");
+
 const npcLook = (n: Npc): Dweller => ({ kind: n.kind, col: n.at.col, row: n.at.row, color: n.kind === "gnome" ? undefined : (n.color ?? "blue"), act: n.act });
 /**
  * Each underground map lit its own way: the rock's own dark, how much the open floor shows unlit, the colour its
@@ -1300,6 +1338,9 @@ export class AtlasScene extends Phaser.Scene {
   private bases: Box[] = [];
   /** The townsfolk and creatures afoot, who block the hero where they stand. */
   private walkers: Phaser.GameObjects.Sprite[] = [];
+  private passers = new Map<Phaser.GameObjects.Sprite, Passer>();
+  /** When one of the unnamed may next call out: once the place's title is gone, at the first. */
+  private hailAt = 0;
   private logPiles: LogPile[] = [];
   /** The last quarter's former place the captain was counted as reaching. */
   private ward?: string;
@@ -1450,6 +1491,7 @@ export class AtlasScene extends Phaser.Scene {
     this.boxed = new Set();
     this.bases = [];
     this.walkers = [];
+    this.passers = new Map();
     this.logPiles = [];
     this.fog = new Map();
     this.crossingFog = false;
@@ -1566,7 +1608,11 @@ export class AtlasScene extends Phaser.Scene {
       }
       for (const d of tier.dwellers) {
         const { idle, move, work, haul, frame } = this.look(d);
-        for (const a of [idle, move, work, haul]) if (a) sheet(a.key, { file: a.file, frame, anchor: 0 });
+        for (const a of [idle, move, work, haul]) {
+          if (!a) continue;
+          sheet(a.key, { file: a.file, frame, anchor: 0 });
+          if (this.local && living(d)) sheet(resting(a.key), { file: BEAST[d.kind]?.idle ?? resting(a.file), frame, anchor: 0 });
+        }
       }
     }
     if (this.local) {
@@ -1591,7 +1637,7 @@ export class AtlasScene extends Phaser.Scene {
       }
       for (const [n] of this.folkHere()) {
         const l = this.look(npcLook(n));
-        sheet(l.idle.key, { file: l.idle.file, frame: l.frame, anchor: 0 });
+        for (const f of [(k: string) => k, resting]) sheet(f(l.idle.key), { file: f(l.idle.file), frame: l.frame, anchor: 0 });
       }
       for (const d of this.local.dwellers) {
         const b = BEAST[d.kind];
@@ -1717,6 +1763,7 @@ export class AtlasScene extends Phaser.Scene {
       this.clues.clear();
       this.placeContracts();
       this.spawnHero(near);
+      this.hailAt = this.time.now + 7000;
       if (this.hooks.carry) this.hero!.hp = Math.max(1, Math.min(this.hero!.max, this.hooks.carry.hp));
       for (const item of this.seaTook) this.time.delayedCall(1200, () => this.float(this.hero!.s.x, this.hero!.s.y - this.hero!.lift - 30, `The sea took ${item}`, "#9fc8d8", 2600));
       this.hooks.onFlasks?.(this.flasks, maxFlasks());
@@ -3918,7 +3965,7 @@ export class AtlasScene extends Phaser.Scene {
         ? {
             name: m.folk.npc.name,
             role: m.folk.npc.shop ? "Merchant" : "Companion",
-            greet: this.greetOf(m.folk.npc),
+            greet: this.greetOf(m.folk),
             standing: this.standingWord(m.folk.npc.shop?.hold),
             options: this.menuOptions(m.folk),
             pick: m.pick,
@@ -4048,9 +4095,9 @@ export class AtlasScene extends Phaser.Scene {
     return price(ITEMS[item].cost, rankIn(standings(this.deeds()), f.npc.shop?.hold));
   }
 
-  /** What a merchant calls out, by their hold's standing. */
-  private greetOf(npc: Npc): string {
-    return greeting(npc, rankIn(standings(this.deeds()), npc.shop?.hold));
+  /** What one of the folk calls out where they stand, a merchant's by their hold's standing. */
+  private greetOf({ npc, greet }: Folk): string {
+    return greeting({ ...npc, greet }, rankIn(standings(this.deeds()), npc.shop?.hold));
   }
 
   /** A merchant's hold's standing, as the shop shows it: none at Stranger or for one with no hold. */
@@ -4129,7 +4176,7 @@ export class AtlasScene extends Phaser.Scene {
     if (!m) return;
     this.menu = null;
     this.showMenu();
-    if (part) this.callOut(m.folk, m.folk.npc.part);
+    if (part) this.callOut(m.folk, m.folk.part);
   }
 
   /** Q or Esc in a menu: out of the goods to the menu, or out of the menu. */
@@ -5889,6 +5936,11 @@ export class AtlasScene extends Phaser.Scene {
   }
 
   private loop(s: Phaser.GameObjects.Sprite, key: string): void {
+    const p = this.passers.get(s);
+    if (p) {
+      p.pose = key;
+      if (p.looking) key = resting(key);
+    }
     if (this.anims.exists(`${key}_loop`)) {
       s.play(`${key}_loop`, true);
       if (s.anims.currentAnim) s.anims.setProgress(Math.random());
@@ -5957,14 +6009,7 @@ export class AtlasScene extends Phaser.Scene {
     for (const s of scenery) if (this.textures.exists(`${s.texture.key}Cavern`)) s.setTexture(`${s.texture.key}Cavern`);
     for (const hall of this.halls()) this.lightStone(hall);
     for (const f of tier.fires) this.bonfire(f, !!this.local && !this.hooks.trial && !remembered(KINDLED).has(this.fireKey(f)), true);
-    // A walker goes round a building as round a fence: never through its walls, though into a cave. A house's or a mine's
-    // art spans half of each tile beside its own and the row behind, wider than its footprint: a walker keeps off it all.
-    const posts = solidCells({ props: tier.props.filter((p) => COVER_ART.has(p.art) && p.art !== "cave"), fences: tier.fences });
-    for (const p of tier.props) {
-      if (!p.art.startsWith("house") && p.art !== "goldMine") continue;
-      const [col, row] = [Math.round(p.col), Math.round(p.row)];
-      for (let r = row - 1; r <= row; r++) for (let c = col - 1; c <= col + 1; c++) posts.add(`${c},${r}`);
-    }
+    const posts = inTheWay(tier);
     for (const d of tier.dwellers) this.addDweller(d, posts, towers);
     for (const e of this.local?.exits ?? []) this.exitMark(e);
     this.mood(tier, scenery);
@@ -6798,12 +6843,13 @@ export class AtlasScene extends Phaser.Scene {
       // The fitter can shift a tower one row from its authored post.
       const tower = towers.find((t) => t.x === x && Math.abs(t.y - (d.row + 0.7) * CELL) <= CELL);
       if (tower) {
-        this.towerArcher(tower, d, d.flip ?? Math.random() < 0.3);
+        this.addPasser(d, this.towerArcher(tower, d, d.flip ?? Math.random() < 0.3), look.idle.key);
         return;
       }
     }
     const s = this.add.sprite(x, y - (d.perch ?? 0) * CELL, look.idle.key).setOrigin(0.5, look.anchor).setScale(look.scale).setDepth(look.swim ? DEPTH.foam + 2 : standing(y));
     s.setFlipX(d.flip ?? Math.random() < 0.3);
+    this.addPasser(d, s, look.idle.key);
     this.loop(s, look.idle.key);
     if (look.fly) {
       // Hover: bob, and drift about the spot.
@@ -6814,11 +6860,7 @@ export class AtlasScene extends Phaser.Scene {
       return;
     }
     if (!look.swim && !d.perch) this.walkers.push(s);
-    // A walker keeps to the ground it can walk: round the cliffs, up and down only by the stairs, in and out of a pen by its gate.
-    // A beat may end against a wall, as it was laid.
-    const found = d.to && !look.swim ? findPath({ col: d.col, row: d.row }, d.to, (c) => posts.has(`${c.col},${c.row}`) && !(c.col === d.to!.col && c.row === d.to!.row)) : null;
-    // A beat that only goes the long way round, down one stair and up another, is not walked: it stays at its post.
-    const route = found && d.to && found.length <= 2 * (Math.abs(d.to.col - d.col) + Math.abs(d.to.row - d.row)) + 8 ? found : null;
+    const route = look.swim ? null : beatOf(d, posts);
     const cells = route ? [{ col: d.col, row: d.row }, ...route] : d.to && look.swim ? [{ col: d.col, row: d.row }, d.to] : [];
     const points = cells.map((c) => ({ x: (c.col + 0.5) * CELL, y: (c.row + 0.75) * CELL }));
     const reach = points.reduce((m, p) => Math.max(m, Math.abs(p.x - x), Math.abs(p.y - y)), 0);
@@ -6827,9 +6869,10 @@ export class AtlasScene extends Phaser.Scene {
     this.track(s, carrier ? 200 * CELL : points.length > 1 ? reach + 64 : 0);
     if (points.length < 2 && !carrier) return;
     const speed = look.swim ? 45 : 80;
+    const p = this.passers.get(s);
     const go = (way: { x: number; y: number }[], move: string | undefined, done: () => void): void => {
       if (move) this.loop(s, move);
-      this.tweens.chain({
+      const walk = this.tweens.chain({
         targets: s,
         tweens: way.slice(1).map((to, i) => ({
           x: to.x,
@@ -6838,8 +6881,14 @@ export class AtlasScene extends Phaser.Scene {
           onStart: () => to.x !== way[i]!.x && s.setFlipX(to.x < way[i]!.x),
           onUpdate: () => !look.swim && s.setDepth(standing(s.y)),
         })),
-        onComplete: done,
+        onComplete: () => {
+          if (p) p.walk = undefined;
+          done();
+        },
       });
+      if (!p) return;
+      p.walk = walk;
+      if (p.looking) walk.pause();
     };
     const { work, haul } = look;
     const toPoint = (c: Cell): { x: number; y: number } => ({ x: (c.col + 0.5) * CELL, y: (c.row + 0.75) * CELL });
@@ -7257,7 +7306,7 @@ export class AtlasScene extends Phaser.Scene {
       .text(s.x, y - 1.05 * CELL, n.short ?? n.name, { fontFamily: FONT, fontSize: "20px", fontStyle: "bold", color: "#f2d48a", stroke: "#1c2634", strokeThickness: 5 })
       .setOrigin(0.5, 1)
       .setDepth(DEPTH.fx);
-    this.folk.push({ npc: n, at: w.at, talks: w.talks, s, near: false, bubble: null, tag });
+    this.folk.push({ ...w, npc: n, s, near: false, left: -Infinity, bubble: null, tag });
   }
 
   /** Heard out, they lead to the cold fire; cut short by a reload or a way out, they set off again when next met. */
@@ -7327,14 +7376,15 @@ export class AtlasScene extends Phaser.Scene {
           this.callOut(f, "There we are. Take some embers with you.");
           const w = whereabouts(f.npc, this.flags)!;
           const post = mapCell(w.area, w.at);
+          Object.assign(f, { greet: w.greet, part: w.part, flip: w.flip });
           this.time.delayedCall(2500, () => walk(findRoute(f.at, (c) => sameCell(c, post), taken) ?? [], () => (f.leading = false), false));
         },
       });
     }, true);
   }
 
-  /** A line called out over a dweller's head: up, held, gone. */
-  private callOut(f: Folk, text: string): void {
+  /** A line called out over someone's head: up, held long enough to read, gone. */
+  private callOut(f: Caller, text: string): void {
     if (!text) return;
     f.bubble?.destroy();
     const b = this.add
@@ -7342,12 +7392,18 @@ export class AtlasScene extends Phaser.Scene {
       .setOrigin(0.5, 1)
       .setDepth(DEPTH.fx + 2)
       .setAlpha(0);
+    // As narrow as keeps its number of lines, so none ends on a lone word.
+    const lines = b.getWrappedText().length;
+    let width = 5 * CELL;
+    const fits = (w: number): boolean => ((b.style.wordWrapWidth = w), b.getWrappedText().length === lines);
+    while (width > CELL && fits(width - 16)) width -= 16;
+    b.setWordWrapWidth(width);
     f.bubble = b;
     this.tweens.chain({
       targets: b,
       tweens: [
         { alpha: 1, y: b.y - 8, duration: 260, ease: "Cubic.easeOut" },
-        { alpha: 0, duration: 400, delay: 2400, ease: "Sine.easeIn" },
+        { alpha: 0, duration: 400, delay: Math.max(2400, 60 * text.length), ease: "Sine.easeIn" },
       ],
       onComplete: () => {
         b.destroy();
@@ -8225,9 +8281,81 @@ export class AtlasScene extends Phaser.Scene {
     this.say();
   }
 
-  /** Once a frame: folk greet a captain who comes near and turn to them; one walked away from mid-talk calls after. */
+  private addPasser(d: Dweller, s: Phaser.GameObjects.Sprite, pose: string): void {
+    if (this.local && living(d)) this.passers.set(s, { d, s, pose, bubble: null, face: s.flipX, looking: false, until: 0, next: Math.random() * 9000 });
+  }
+
+  /** Once a frame: the unnamed look up as the captain comes by. A walker stops, a worker rests the tool, one at a post
+   *  turns to them; they go back to it after, and one at a post looks about now and then with nobody by. */
+  private notice(): void {
+    const hero = this.hero!;
+    const now = this.time.now;
+    for (const p of this.passers.values()) {
+      const { s, d } = p;
+      const far = Phaser.Math.Distance.Between(s.x, s.y, hero.s.x, hero.s.y) / CELL - (d.perch ?? 0);
+      const posted = !d.to && !p.walk && resting(p.pose) === p.pose;
+      if (p.looking) {
+        if (far > LOOK + 1 || (!posted && now > p.until && !p.bubble)) {
+          p.looking = false;
+          p.next = now + 15000;
+          s.setFlipX(p.face);
+          if (resting(p.pose) !== p.pose) this.loop(s, p.pose);
+          p.walk?.resume();
+        } else {
+          s.setFlipX(hero.s.x < s.x);
+          if (!p.spoke) this.hail(p);
+        }
+      } else if (far <= LOOK && (posted || now > p.next) && !hero.dead && this.freeToLook(p)) {
+        if (!posted) p.face = s.flipX;
+        Object.assign(p, { looking: true, spoke: false, until: now + LOOK_FOR });
+        if (resting(p.pose) !== p.pose) this.loop(s, p.pose);
+        p.walk?.pause();
+      } else if (posted && now > p.next && d.kind !== "monk") {
+        const away = s.flipX === p.face;
+        s.setFlipX(away ? !p.face : p.face);
+        p.next = now + (away ? 900 + Math.random() * 900 : 5000 + Math.random() * 10000);
+      }
+    }
+  }
+
+  /** Not mid-blow, not down a mine, and not walking where stopping would leave the captain no way by. */
+  private freeToLook({ s, pose, walk }: Passer): boolean {
+    if (s.alpha < 1 || /Interact Axe|_Attack|_Shoot/.test(pose)) return false;
+    if (!walk) return true;
+    const [col, row] = [Math.floor(s.x / CELL), Math.round(s.y / CELL - 0.75)];
+    const open = (dc: number, dr: number): boolean => isWalkable(col + dc, row + dr) && !this.shut({ col: col + dc, row: row + dr });
+    return !isSlope(col, row) && (open(-1, 0) || open(1, 0)) && (open(0, -1) || open(0, 1));
+  }
+
+  /** One of the unnamed calls out: one at a time, a quiet spell after, never over a talk or a fight, and what has
+   *  changed in the world before the rest. */
+  private hail(p: Passer): void {
+    const hero = this.hero!;
+    if (this.time.now < this.hailAt || this.talk || this.menu || this.board || this.reading || this.gone || this.folk.some((f) => f.near || f.bubble)) return;
+    if (this.foes.some((o) => !o.dead && tileDistance(o.at, hero.at) <= 6)) return;
+    const theirs = hailsOf(p.d, this.local!, this.flags, standings(this.deeds()));
+    const fresh = theirs.filter((h) => performance.now() - (hailed.get(h.line) ?? -Infinity) > HAIL_AGAIN);
+    const news = fresh.filter((h) => h.when);
+    const line = Phaser.Utils.Array.GetRandom(news.length ? news : fresh)?.line;
+    p.spoke = true;
+    if (!line) return;
+    hailed.set(line, performance.now());
+    this.callOut(p, line);
+    this.hailAt = this.time.now + 12000 + Math.random() * 8000;
+  }
+
+  /** One of the folk at work rests the tool while the captain is by. */
+  private tool(f: Folk, rest: boolean): void {
+    const { key } = this.look(npcLook(f.npc)).idle;
+    if (resting(key) !== key) this.loop(f.s, rest ? resting(key) : key);
+  }
+
+  /** Once a frame: folk greet a captain who comes near and turn to them; one with news calls them over, and one walked
+   *  away from mid-talk calls after. */
   private mind(): void {
     const hero = this.hero!;
+    const now = this.time.now;
+    this.notice();
     for (const f of this.folk) {
       if (f.leading) continue;
       const d = tileDistance(f.at, hero.at);
@@ -8236,16 +8364,25 @@ export class AtlasScene extends Phaser.Scene {
           this.guide(f);
           if (f.leading) continue;
         }
-        if (!f.near && this.talk?.folk !== f) this.callOut(f, this.greetOf(f.npc));
+        if (!f.near) this.tool(f, true);
+        if (!f.near && this.talk?.folk !== f && now - f.left > GREET_AGAIN) this.callOut(f, this.greetOf(f));
         f.near = true;
         f.s.setFlipX(hero.s.x < f.s.x);
-      } else if (d > TALK_RANGE + 1) f.near = false;
+      } else if (d > TALK_RANGE + 1 && f.near) {
+        Object.assign(f, { near: false, left: now });
+        f.s.setFlipX(f.flip);
+        this.tool(f, false);
+      } else if (!f.near && !f.called && f.npc.news && d <= NEWS_RANGE && !hero.dead && !this.talk && !this.menu && !this.board && !this.reading && hasNews(f.npc, this.heard, this.seen, f.talks)) {
+        // Called over is as good as greeted.
+        Object.assign(f, { called: true, left: now });
+        this.callOut(f, f.npc.news);
+      }
       // Dev mode talks from anywhere: a talk opened from afar ends on the first step, not a walk further off.
       const off = d > TALK_RANGE && !sameCell(this.stood, hero.at);
       if (this.talk?.folk === f && off) {
         this.talk = null;
         this.say();
-        this.callOut(f, f.npc.part);
+        this.callOut(f, f.part);
       }
       if (this.menu?.folk === f && off) this.closeMenu(true);
     }

@@ -16,12 +16,14 @@ Sells, cheaper by Lanternport's standing: Brenna's Edge; Keener Edge (once the S
   1. Other side of the anvil, love. I'm Brenna, smith to the Ward. Let's have a look at that edge.
   2. My brother's still got the first sword I ever made. Twenty years he's had it.
   3. Takes it out from under the kitchen door every time I go round. Thinks I don't know.
+  - After that: I'm making him a proper wedge for that door. Iron.
 
 ### On a visit to the Ingle, same place as below, till then
 
 - **hearth**
   1. Pass me that bucket, would you, love? I'm Brenna. I've the forge up in the Chapel Ward.
   2. I come down of an evening to use Edda's anvil. Mine's next to a bell that won't ring, and I keep looking up at it.
+  - After that: Pass me the other bucket, would you, love?
 
 ### At the Ingle, the forge (67, 16), once **wardenDead**
 
@@ -29,10 +31,11 @@ Sells, cheaper by Lanternport's standing: Brenna's Edge; Keener Edge (once the S
   1. I heard the bell go, love, and I couldn't hold the tongs still.
   2. So I packed the small anvil and came down. It's a good steady fire for iron, this.
   3. Same goods as before. Mind the sparks.
+  - After that: Good steady fire, this. I've not burnt a thing yet.
 
 ## Bede the Sexton
 
-Greets you: *"Ahh. Thou'rt come."* Walked away from: *"Ring true, child."*
+Greets you: *"Ahh. Thou'rt come."* Walked away from: *"Ring true, child."* Calls you over for news: *"Child. Come close."*
 
 The bell's sexton, one of the Keepers, after Frampt: he names the wanderer's purpose ([../purpose.md](../purpose.md)). The Keep Gate opens only to the Ember Key, so he is met only after the Ember Bull.
 
@@ -71,11 +74,12 @@ The bell's sexton, one of the Keepers, after Frampt: he names the wanderer's pur
 - **came**
   1. I read the roll to its end, child. There was none left to call but thee and me, so I came down.
   2. Each morning I put my hand to the ground by this fire. Today I left it there a good while.
+  - After that: The ground is warm yet, child. I have only just taken my hand from it.
 - **barrow, web, wheel, sky**, as above, if not yet heard
 
 ## Sergeant Corwin
 
-Greets you: *"Halt. Who's your sergeant?"* Walked away from: *"Dismissed."*
+Greets you: *"Halt. Who's your sergeant?"* Walked away from: *"Dismissed."* Calls you over for news: *"You. A word."*
 
 ### Home: The Keep, the Bailey, by the barracks (21, 29)
 
@@ -86,6 +90,7 @@ Greets you: *"Halt. Who's your sergeant?"* Walked away from: *"Dismissed."*
 - **drill**
   1. Point forward. Feet back.
   2. Stay close enough that I can hear you. I lost sight of the back rank out there once.
+  - After that: Point forward. Feet back.
 - **died** (once, after meeting, when **died**)
   1. Bind that arm. You haven't lifted it since you fell.
   2. Next time I'll come with you.
@@ -101,6 +106,8 @@ Greets you: *"Halt. Who's your sergeant?"* Walked away from: *"Dismissed."*
 
 ### At Kingsrest, Barrow Field (29, 22), once **hornedKey**
 
+Here, greets you: *"Mind your feet. I've men laid out here."*
+
 - **barrows**
   1. Now you've killed the Barrow King I can get a spade in the ground.
   2. My forty went in after his key. I'm bringing them out one at a time.
@@ -110,12 +117,15 @@ Greets you: *"Halt. Who's your sergeant?"* Walked away from: *"Dismissed."*
 - **last**
   1. Thirty-nine, and I've turned every barrow on the field for the fortieth.
   2. I keep getting to thirty-nine. Some nights I count myself just to get it over with.
+  - After that: Thirty-nine. I'll go round the field once more.
 - **done** (once, after meeting, when **warlordDead**)
   1. So the Warlord's down. My hands stopped aching this morning, and I knew before anyone told me.
   2. The cold's let go a little. Tell them at the Keep to leave the gate bare for me. I've forty names to carve, and slow hands.
   3. Forty names. I'll leave a bit of room at the foot for you, Tidewashed.
 
 ### At Kingsrest, Barrow Field (29, 22), once **hornedKey** and **watchmanOut**
+
+Here, greets you: *"Mind your feet. I've men laid out here."*
 
 - **barrows**
   1. Now you've killed the Barrow King I can get a spade in the ground.
@@ -128,6 +138,7 @@ Greets you: *"Halt. Who's your sergeant?"* Walked away from: *"Dismissed."*
   2. He ran the night the King came up. I saw him go and kept my mouth shut.
   3. He had our banner rolled up under him. Here, take it.
   4. I'd like it to get a little further this time.
+  - After that: Forty. I'll count them once more, for the pleasure of it.
 - **done** (once, after meeting, when **warlordDead**)
   1. So the Warlord's down. My hands stopped aching this morning, and I knew before anyone told me.
   2. The cold's let go a little. Tell them at the Keep to leave the gate bare for me. I've forty names to carve, and slow hands.
@@ -138,8 +149,11 @@ Greets you: *"Halt. Who's your sergeant?"* Walked away from: *"Dismissed."*
 - **hearth**
   1. Sergeant Corwin, of the Keep. I sit down here once my boys have gone to bed.
   2. They've broken eleven broom handles this week. I'd forty spears once that never broke one.
+  - After that: That's twelve broom handles now.
 
 ### At the Ingle, the Proving Ground, by the bonfire (20, 17), once **corwinIn**
+
+Here, greets you: *"At ease, soldier."*
 
 Hearing **last** or **forty** to its end sets **corwinIn**.
 
@@ -149,11 +163,12 @@ Hearing **last** or **forty** to its end sets **corwinIn**.
 - **letters**
   1. I'm practising the names on a bit of plank before I take a chisel to that gate.
   2. Dace is easy. I've spoilt two boards on Holm.
+  - After that: That's three boards now. It's the H.
 - **done**, as above, if not yet heard
 
 ## Ansel of the Wall
 
-Greets you: *"Look up."* Walked away from: *"I'll stay here a little longer."*
+Greets you: *"Look up."* Walked away from: *"I'll stay here a little longer."* Calls you over for news: *"Hold up. Come here a moment."*
 
 ### Home: The Keep, on the hall's terrace (43, 11)
 
@@ -172,15 +187,21 @@ Greets you: *"Look up."* Walked away from: *"I'll stay here a little longer."*
 - **watch**
   1. You can just make out Ferrow down there if you know where to look.
   2. He gives me a wave most mornings. I don't think he can see me wave back.
+  - After that: It's clear today. You can see every roof.
 - **lifted** (once, after meeting, when **watchLiftOpen**)
   1. You got up there after all. Did anyone come out to meet you?
   2. I've had nine years to think what I'd say to them. Can't remember a word of it now.
+- **sunhold** (once, after meeting, when **sentinelDead**)
+  1. You've been inside Sunhold. I always pictured the floors gold as well.
+  2. I used to plan what I'd do with my boots.
 - **roused** (once, after meeting, when **trollKey**; heard to the end, sets **anselRoused**)
   1. Is that the Ember Key? You got past the bull with that blade?
   2. I ought to see what sort of state mine's in.
   3. Last time I tried I couldn't draw it an inch. I'll take some oil up tonight.
 
 ### At Greyfall, The Ashen Approach (14, 54), once **anselRoused**
+
+Here, greets you: *"Stay behind me."* Walked away from: *"I'll go on in a moment."*
 
 - **out**
   1. Took most of the night to get the blade free.
@@ -200,6 +221,10 @@ Greets you: *"Look up."* Walked away from: *"I'll stay here a little longer."*
 - **held**
   1. You can see most of the road from here if you lean out a bit.
   2. Go on up to his hall. I'll be here when you come down.
+  - After that: Road's empty. I'm still looking.
+- **sunhold** (once, after meeting, when **sentinelDead**)
+  1. You've been inside Sunhold. I always pictured the floors gold as well.
+  2. I used to plan what I'd do with my boots.
 
 ### At The Keep, on the hall's terrace (43, 11), once **anselRoused** and **warlordDead**
 
@@ -210,12 +235,15 @@ Greets you: *"Look up."* Walked away from: *"I'll stay here a little longer."*
   1. I can see Sunhold again today. I hadn't thought to look for a while.
   2. I paid Brenna for an edge a long time ago. Here, you have it.
   3. Tell her it's from Ansel. She'll remember how long I took to pay.
+  - After that: Still there. Gold right up to the chimneys.
 
 ### Dead at Greyfall, The High City (95, 27), once **anselAhead**
 
 Says nothing.
 
 ### At the Ingle, the Garrison (31, 13), once **anselIn**
+
+Here, greets you: *"Look up. It's only trees."*
 
 Hearing **wall** to its end sets **anselIn**.
 
@@ -225,6 +253,10 @@ Hearing **wall** to its end sets **anselIn**.
 - **muster**
   1. Somebody shouts for supper at dusk. I was on my feet with my belt half done before I knew it.
   2. I wasn't last, either.
+  - After that: Supper's not till dusk. I've my belt on already.
+- **sunhold** (once, after meeting, when **sentinelDead**)
+  1. You've been inside Sunhold. I always pictured the floors gold as well.
+  2. I used to plan what I'd do with my boots.
 
 ## Mags the Peddler
 
@@ -240,16 +272,18 @@ Sells, cheaper by Lanternport's standing: Ember Shard; Smoked Haunch; Pine Resin
   1. Mags, dearie. I used to peddle door to door in the Burg.
   2. Since the Grey came I've had to do my trade up here. I still carry the lot on my back every morning.
   3. I've a shard, a haunch and a pot of resin. One of each. Kill that brute in Emberwood and I'll get thee a warmer shard.
+  - After that: My back's bad today, dearie. Buy something heavy.
 
 ### At the Ingle, the forge (63, 19), once **crownTold**
 
 - **ingle**
   1. Kee hee, there thou art, dearie. I smelt supper from the top of the Burg.
   2. I've the same pack and the same prices. I'll not charge thee for the walk.
+  - After that: Kee hee. Is there any of that supper left, dearie?
 
 ## Hale of the Watch
 
-Greets you: *"Come and sit where I can see you."* Walked away from: *"Mind the bridges."*
+Greets you: *"Come and sit where I can see you."* Walked away from: *"Mind the bridges."* Calls you over for news: *"Over here. I've kept you a seat."*
 
 ### Home: The Lower Burg, The Burg Square, by the fire (51, 32)
 
@@ -264,17 +298,111 @@ Greets you: *"Come and sit where I can see you."* Walked away from: *"Mind the b
 - **keep** (once, after meeting, when **trollKey**)
   1. Is that the Ember Key on your belt?
   2. That'll get you through the Keep Gate. Corwin's lancers ought to be inside, if any are left.
+- **bell** (once, after meeting, when **wardenDead**)
+  1. That was the bell. I took the key off my belt and stood at the barracks door, same as I used to.
+  2. The other six walked by under it. Not one of them lifted his head.
 - **relief** (once, after meeting, when **warlordDead**)
   1. I went round to all six posts this morning. Told each man in turn he was relieved.
   2. There's a hook just inside the barracks door. I'd forgotten I could leave the key there.
 - **rest**
   1. Sit a while. I'll mind the bridges.
   2. I heard your step on the bridge. Glad it was you.
+  - After that: Sit a while. I've got the bridges.
 
 ### At the Ingle, the Kings' Court, over the way in (59, 10), once **haleIn**
+
+Walked away from: *"I'll be here when you're relieved."*
 
 Hearing **relief** to its end sets **haleIn**.
 
 - **came**
   1. I came away without the key. I keep putting my hand to my belt for it.
   2. There were seven of us at one table once. Edda's put me at the end of hers, where I can see who comes in.
+  - After that: That's everybody in. I counted.
+
+## The unnamed
+
+What those without a name call out as you come by: one line over their heads, never a talk. Who may say it is given as the map has them, by colour, kind and work; the taken say nothing.
+
+- blue lancer or drill; until **warlordDead**
+  - I'm fourteen. I said sixteen.
+  - Feet back, the sergeant says. He hasn't said how far.
+- blue lancer; until **warlordDead**
+  - I broke my broom handle, so they had to give me a real spear.
+- blue lancer; The Keep; until **warlordDead**
+  - There's no one in the hall. I look in on the hour.
+- blue; The Keep Gate; until **warlordDead**
+  - Three winters without a knock at that gate, and then you.
+- tower; until **warlordDead**
+  - I watched the Burg's windows go dark from here, a street at a time.
+- tower
+  - Is that you back? I had you down for a goblin.
+- blue pawn; until **warlordDead**
+  - The steward took the key with him and left us the cat.
+  - You came up through the Burg? Is the baker's still there?
+- blue pawn or blue lancer or blue archer or tower; until **sallyPortOpen**
+  - There's a bar to lift on the lookout, if you want the Ramparts.
+- blue pawn or blue lancer or blue archer or tower; once **wardenDead**; until **warlordDead**
+  - I thought I'd dreamt that bell till I saw everyone else was up.
+- blue lancer; from Trusted
+  - We've drawn you on the barracks wall. Sorry about the nose.
+- blue knife
+  - I'm to cut for twenty, and my hands keep cutting for two hundred.
+- blue meat; The Kitchen Yard
+  - Dinner for the hall. I'll be bringing it down again in an hour.
+- blue wood
+  - I've mended every stall in here. All we want now is a horse.
+- blue fell
+  - I only take the crooked ones. They're all a bit crooked now.
+- blue hammer
+  - I've made four barrels of spearheads now, for a dozen boys.
+- blue carry; The Keep Gate
+  - You can't see the bunks in there for spears.
+- blue carry; The Bailey
+  - The steward's house gets its barley of a Tuesday, steward or no steward.
+- monk; The Bailey
+  - The forty were blessed at this door, child. I have left it on the latch.
+- monk; The Bell Stair; until **wardenDead**
+  - The bell hath a new keeper, child. It is none of ours.
+- monk; The Bell Stair; once **wardenDead**
+  - Thou must speak up, child. I was standing under it.
+- blue pawn or blue lancer or blue archer or tower; once **warlordDead**
+  - The Keep Gate's standing open and I keep going back to look at it.
+- blue pawn; once **warlordDead**
+  - They've sent bread up from the town. Soft bread.
+- blue monk; once **warlordDead**
+  - I left my gloves somewhere this morning, child. I have not missed them.
+- blue lancer; once **warlordDead**
+  - My mum's coming up to see where I've been sleeping.
+- anyone; Market Row; once **warlordDead**
+  - They've all stopped where they stood. I have to carry this round them.
+  - My dad's apron was still on the hook in there.
+- purple
+  - There were sixty of us at prayer once, child. I miss the coughing.
+  - Lie down in any of the cells, child. None of us sleepeth much.
+- purple; once **wardenDead**; until **warlordDead**
+  - The bell, child! I ran to it, and I am seventy.
+- purple; once **warlordDead**
+  - They have stopped in the cloister, child. We are leading them in.
+- pickaxe; The Garth
+  - This one is for whoever cometh next. I like to keep ahead.
+- purple hammer; The Cell Row
+  - The door is sound, child. I mend it so that there is a noise.
+- purple hammer; The Forge Yard
+  - This was a bell once. We have more need of hinges.
+- purple fell
+  - Cut it low and it cometh back. This one is on its ninth time.
+- purple dig
+  - We stop at a grave's depth, child. The rest is not ours.
+- purple wood
+  - It asketh a great deal of wood for so small a fire.
+- purple fetch; until **wardenDead**
+  - The smith wanteth more ore. She hath never yet wanted less.
+- purple fetch; once **wardenDead**
+  - The smith took the small anvil down with her and left us the big one.
+- purple gold
+  - I take this down by the lift, child. I had forgotten the sea.
+- purple monk; The Chapel
+  - Warm thy hands, child. One of us is always awake for this one.
+- purple monk; The Cell Row
+  - The stair to the town is open, child. I can smell bread.

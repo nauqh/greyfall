@@ -1396,7 +1396,7 @@ function chapel(): AreaMap {
   // The Coppice: the Keepers fell its wood and carry it down to the piles on the shelf. Its crest watches the
   // Belfry over the trees.
   for (const [c, r] of [[57, 16], [62, 16]] as const) prop("logPile", c, r);
-  fell(t, { col: 60, row: 13 }, { col: 66, row: 8 }, keeper);
+  fell(t, { col: 60, row: 13 }, { col: 68, row: 9 }, keeper);
   fell(t, { col: 63, row: 13 }, { col: 71, row: 8 }, keeper);
   fell(t, { col: 65, row: 12 }, { col: 76, row: 10 }, { ...keeper, left: true });
   fell(t, { col: 67, row: 13 }, { col: 79, row: 12 }, { ...keeper, left: true });
@@ -1810,7 +1810,7 @@ function burg(): AreaMap {
   for (const [i, [c, r]] of ([[64, 14], [49, 15], [58, 15], [65, 17], [48, 18], [69, 22], [72, 22], [75, 22], [85, 23], [71, 25], [68, 28]] as const).entries()) prop(`house${(i % 3) + 1}`, c, r, home);
   grey(51, 19, { act: "carry", to: { col: 62, row: 19 } });
   grey(56, 15, { act: "hammer" });
-  grey(73, 29, { act: "carry", to: { col: 84, row: 29 }, flip: true });
+  grey(77, 29, { act: "carry", to: { col: 84, row: 29 }, flip: true });
   grey(80, 25, { act: "hammer", flip: true });
 
   // The Garrison in one line along its north rim: a tower each end, the barracks, the stores, the butts. The watch
@@ -2895,7 +2895,7 @@ function emberwood(): AreaMap {
   heap(t, 93, 26);
   who("gnome", 94, 27, { to: { col: 91, row: 24 } });
   // The ore out of the shaft onto the heap, and the seam's stone carried down to the yard.
-  who("gnome", 96, 26, { to: { col: 90, row: 24 } });
+  who("gnome", 91, 27, { to: { col: 90, row: 24 } });
   who("gnome", 97, 21, { to: { col: 94, row: 26 } });
   prop("goblinHut", 80, 26);
   prop("goblinHut", 76, 29, pinned);
@@ -3277,9 +3277,9 @@ function crags(): AreaMap {
   // The mine cut into the back of a bay in the Works' foot, its ore carried out to the heap in the yard before it and
   // stacked for a lift that no longer takes it.
   prop("goldMine", 69, 41, pinned);
-  heap(t, 66, 44);
+  heap(t, 71, 46);
   who("golem", 72, 49, { to: { col: 75, row: 49 } });
-  for (const [c, r] of [[72, 45], [66, 46], [73, 43]] as const) who("gnome", c, r, { to: { col: 69, row: 42 } });
+  for (const [c, r, to] of [[70, 46, 70], [66, 46, 68], [70, 48, 69]] as const) who("gnome", c, r, { to: { col: to, row: 43 } });
   for (const [c, r, art] of [[64, 42, "rock"], [72, 42, "logPile"]] as const) prop(art, c, r);
 
   // The Works, the second step: the miners' huts in its bays under the Batteries' face, ore and tools by their doors, a
@@ -3461,7 +3461,7 @@ function crags(): AreaMap {
   const places: readonly (readonly [number, number, number, number])[] = [
     [10, 46, 8, 6], [20, 28, 13, 10], [12, 30, 9, 8], [36, 26, 10, 8], [42, 40, 5, 4], [48, 64, 28, 6], [50, 52, 7, 9],
     [28, 61, 2, 2], [44, 61, 2, 2], [55, 60, 2, 2], [70, 61, 2, 2],
-    [69, 46, 7, 4], [14, 58, 6, 5], [10, 54, 7, 6], [57, 75, 13, 7], [70, 83, 6, 3], [80, 64, 12, 7], [80, 52, 6, 7], [93, 44, 7, 4],
+    [69, 45, 7, 5], [14, 58, 6, 5], [10, 54, 7, 6], [57, 75, 13, 7], [70, 83, 6, 3], [80, 64, 12, 7], [80, 52, 6, 7], [93, 44, 7, 4],
     [91, 41, 3, 2], [64, 49, 3, 2], [74, 48, 3, 2], ...knolls.map(([c, r]) => [c, r, 6, 5] as const),
   ];
   const ragged = noise("crags:woods", 5);
@@ -4127,7 +4127,7 @@ function gilded(): AreaMap {
 
   // The two watchtowers and archers look down the span.
   for (const [c, r] of [[79, 28], [79, 37]] as const) prop("tower", c, r, royal);
-  for (const [c, r] of [[79, 32], [79, 35]] as const) who("archer", c, r, gold);
+  for (const [c, r] of [[79, 32], [79, 34]] as const) who("archer", c, r, gold);
   who("lancer", 78, 34, { ...gold, to: { col: 75, row: 34 } });
   for (const r of [31, 37]) prop("sconce", 79, r);
 
@@ -4881,8 +4881,8 @@ function barrowmoor(): AreaMap {
   prop("woodPile", 16, 45);
   prop("goldStone", 4, 36);
   who("lancer", 13, 44, { ...blue, to: { col: 18, row: 44 } });
-  who("pawn", 5, 42, { ...blue, act: "hammer" });
-  who("pawn", 15, 45, { ...blue, act: "wood", to: { col: 12, row: 44 } });
+  who("pawn", 4, 41, { ...blue, act: "hammer" });
+  who("pawn", 16, 46, { ...blue, act: "wood", to: { col: 12, row: 44 } });
   who("pawn", 9, 44, { ...blue, act: "meat" });
 
   // The Wayshrine: the Old Law cut in a stone on its knoll, a lantern either side; the shrine fire at the crossroads
@@ -4966,7 +4966,7 @@ function barrowmoor(): AreaMap {
   for (const [c, r] of [[91, 23], [99, 21]] as const) prop("goldStone", c, r);
   prop("tools", 89, 18);
   for (const [c, r] of [[88, 21], [96, 17]] as const) prop("woodPile", c, r);
-  for (const [c, r, to, flip] of [[90, 20, [107, 25], false], [93, 17, [107, 25], true], [95, 20, [86, 28], true], [89, 23, [86, 28], false], [99, 23, [107, 25], false]] as const)
+  for (const [c, r, to, flip] of [[91, 20, [107, 25], false], [93, 17, [107, 25], true], [95, 20, [86, 28], true], [89, 23, [86, 28], false], [99, 23, [107, 25], false]] as const)
     who("pawn", c, r, { ...paid, act: "dig", to: { col: to[0], row: to[1] }, flip });
   for (const [c, r] of [[100, 26], [98, 27]] as const) who("pawn", c, r, { ...paid, act: "fetch", to: { col: 94, row: 24 }, flip: true });
   for (const [c, r, flip] of [[91, 14, false], [95, 14, true], [105, 25, false], [88, 27, true]] as const) who("pawn", c, r, { ...paid, act: "pickaxe", flip });
@@ -5294,8 +5294,10 @@ function fen(): AreaMap {
   crowd(t, rng, "monk", { col: cx, row: cy + 2 }, 2, 1, purple);
   who("monk", cx - 5, cy + 5, { ...purple, to: { col: cx + 5, row: cy + 5 } });
   // Water carried from the coil's edge down to the sinkhole and poured in, the sisters and the fenfolk together.
-  for (const [dc, kind] of [[-2, "monk"], [2, "monk"], [0, "lizard"]] as const) who(kind, cx + dc * 3, cy + 8, { ...(kind === "monk" && purple), to: { col: cx + dc, row: cy + 5 } });
+  for (const [dc, kind] of [[2, "monk"], [0, "lizard"]] as const) who(kind, cx + dc * 3, cy + 8, { ...(kind === "monk" && purple), to: { col: cx + dc, row: cy + 5 } });
   for (const [c, r] of [[cx - 5, cy + 3], [cx + 8, cy + 6]] as const) who("lizard", c, r, { to: { col: cx + Math.sign(c - cx), row: cy + 5 } });
+  // One of them on the far bank, between the house there and the water.
+  who("monk", 38, 41, { ...purple, to: { col: 35, row: 42 } });
   who("skullGuard", cx + 4, cy + 1);
 
   // The black water: fish in the deep channels between the turns, out of the fishers' shallows.
@@ -5440,7 +5442,7 @@ function saltreach(): AreaMap {
   who("pawn", 68, 23, { ...yellow, act: "gold", to: { col: 79, row: 16 } });
   // The rakers lift the dried salt off each pan's foot and bag it by the store; one feeds the boiling.
   for (const [c, r] of [[65, 28], [71, 28]] as const) who("pawn", c + 4, r + 2, { ...yellow, act: "fetch", to: { col: c, row: r } });
-  who("pawn", 64, 29, { ...yellow, act: "wood", to: { col: 67, row: 28 } });
+  who("pawn", 65, 29, { ...yellow, act: "wood", to: { col: 70, row: 28 } });
 
   // The Net Lofts: keep the crossroad below the timber shelf and the slip open to the south.
   t.ground("saltreach", 47, 10, 12, 10);
@@ -6679,7 +6681,7 @@ function dressProving({ prop, who }: Builder): void {
   pin("fishHut", 14, 25);
   prop("boat", 20, 25);
   who("monk", 11, 14, blue);
-  who("pawn", 13, 19, blue);
+  who("pawn", 14, 21, blue);
   for (const [c, r] of [[4, 21], [6, 22]] as const) who("sheep", c, r);
 }
 

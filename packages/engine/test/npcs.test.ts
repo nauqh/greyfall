@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { footprint } from "../src/atlas.ts";
 import { FINDS, GIFTS, ITEMS, areaMap, findPath, isWalkable, onOffer, useIsland } from "../src/index.ts";
-import { NPCS, chosenDeed, nextTalk, talkKey, visiting, whereabouts, type Npc, type WorldFlag } from "../src/npcs.ts";
+import { NPCS, chosenDeed, hasNews, nextTalk, talkKey, visiting, whereabouts, type Npc, type WorldFlag } from "../src/npcs.ts";
 
 const ferrow = NPCS.find((n) => n.id === "ferrow")!;
 const heardAll = (ids: string[]): Set<string> => new Set(ids.map((id) => `ferrow.${id}`));
@@ -69,6 +69,52 @@ describe("talking", () => {
     expect(wings.id).toBe("wings");
     expect(wings.lines.join(" ")).toMatch(/Wren/);
     expect(nextTalk(tobin, new Set([...heard, "tobin.wings"]), new Set()).id).toBe("wings");
+  });
+});
+
+describe("words that fit the place", () => {
+  it("greets as their post has it, else as they always do", () => {
+    const wren = npc("wren");
+    expect(whereabouts(wren, flags())).toMatchObject({ greet: wren.greet, part: wren.part });
+    expect(whereabouts(wren, flags("trollKey"))).toMatchObject({ greet: "Oh! Get down, they'll see you!", part: wren.part });
+    // A post's own words are its alone: none are carried on to the next.
+    expect(whereabouts(npc("tally"), flags("ledgerBurned"))?.greet).toBe(npc("tally").greet);
+  });
+
+  it("opens no first talk on the words just called out", () => {
+    const start = (s: string): string => (s.toLowerCase().match(/[a-z']+/g) ?? []).slice(0, 3).join(" ");
+    for (const n of NPCS)
+      for (const s of [n, ...(n.later ?? [])]) {
+        const greet = s.greet ?? n.greet;
+        if (greet && s.talks?.length) expect(start(s.talks.find((t) => !t.when)!.lines[0]!), `${n.id}: ${greet}`).not.toBe(start(greet));
+      }
+  });
+
+  it("says a line in place of a talk all heard, but for those who tell the way on", () => {
+    const corwin = npc("corwin");
+    const all = new Set(["corwin.first", "corwin.drill"]);
+    expect(nextTalk(corwin, new Set(["corwin.first"]), flags()).lines.length).toBe(2);
+    expect(nextTalk(corwin, all, flags())).toMatchObject({ id: "drill", lines: ["Point forward. Feet back."] });
+    const whole = NPCS.flatMap((n) => stations(n).flatMap((s) => {
+      const last = (s.talks ?? []).filter((t) => !t.when).at(-1);
+      return last && !last.deeds && !last.again && last.lines.length > 1 ? [talkKey(n, last)] : [];
+    }));
+    expect(whole).toEqual(["edda.wood", "edda.ember", "edda.bound", "edda.ash", "edda.warm", "bede.where"]);
+  });
+
+  it("calls over only one already met, for what is new, till it is heard", () => {
+    const hale = npc("hale");
+    const rung = flags("wardenDead");
+    expect(hasNews(hale, new Set(), rung)).toBe(false);
+    expect(hasNews(hale, new Set(["hale.first"]), flags())).toBe(false);
+    expect(hasNews(hale, new Set(["hale.first"]), rung)).toBe(true);
+    expect(hasNews(hale, new Set(["hale.first", "hale.bell"]), rung)).toBe(false);
+    // Moved on, the first talk at the new post is news.
+    const wren = npc("wren");
+    expect(hasNews(wren, new Set(["wren.first"]), flags("trollKey"))).toBe(true);
+    // A nod at the Ingle is not having met, nor is a visit there news.
+    expect(hasNews(wren, new Set(["wren.hearth"]), flags())).toBe(false);
+    expect(hasNews(wren, new Set(["wren.first"]), flags(), visiting(wren, flags())!.talks)).toBe(false);
   });
 });
 

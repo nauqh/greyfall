@@ -13,7 +13,7 @@
 
 // areas.ts imports this module too; areaMap() is only called inside the builders, after both have loaded.
 import { areaMap, fireName } from "./areas.ts";
-import { castsCliff, cellKey, isWalkable, level, stepsFrom, useIsland, type Cell, type Island } from "./island.ts";
+import { castsCliff, cellKey, findPath, isWalkable, level, sameCell, stepsFrom, useIsland, type Cell, type Island } from "./island.ts";
 import type { WorldFlag } from "./npcs.ts";
 import { hashSeed, makeRng, type Rng } from "./rng.ts";
 
@@ -552,6 +552,26 @@ export function solidCells(t: Pick<AtlasTier, "props" | "fences">): Set<string> 
     for (let r = f.row; r < f.row + f.h; r++) for (const c of [f.col, f.col + f.w - 1]) out.add(`${c},${r}`);
   }
   return out;
+}
+
+/** What one walking a beat goes round: all that stops the captain but a cave, which they go into, and the half tile that
+ *  a house's or a mine's art spans past its base on either side and the row behind. */
+export function inTheWay(t: Pick<AtlasTier, "props" | "fences">): Set<string> {
+  const out = solidCells({ props: t.props.filter((p) => p.art !== "cave"), fences: t.fences });
+  for (const p of t.props) {
+    if (!p.art.startsWith("house") && p.art !== "goldMine") continue;
+    const [col, row] = [Math.round(p.col), Math.round(p.row)];
+    for (let r = row - 1; r <= row; r++) for (let c = col - 1; c <= col + 1; c++) out.add(`${c},${r}`);
+  }
+  return out;
+}
+
+/** The tiles walked to the far end of a beat, up and down only by the stairs, in and out of a pen by its gate. It may
+ *  end against a wall, as it was laid. Null when only the long way round leads there: they stay at their post. */
+export function beatOf(d: Dweller, posts: ReadonlySet<string>): Cell[] | null {
+  const { to } = d;
+  const way = to && findPath({ col: d.col, row: d.row }, to, (c) => posts.has(`${c.col},${c.row}`) && !sameCell(c, to));
+  return way && way.length <= 2 * (Math.abs(to.col - d.col) + Math.abs(to.row - d.row)) + 10 ? way : null;
 }
 
 /** Whether column `c` of a fence's south side is its gate. */

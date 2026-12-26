@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { FLYING, FOES, MAPPED_AREAS, NPCS, tileDistance, STRAT_COLS, canStep, clearOfHigher, SEA_KINDS, AREAS, areaMap, cavernDepth, DESCENTS, playMap, playMapId, mapCell, savedCell, districtOf, cellKey, edges, findPath, footprint, illSeated, isSlope, isWalkable, level, shown, solidCells, stairLean, stairsUnderHigh, stepsFrom, sunkWoods, unreached, useIsland, walked, type AreaId, type AreaMap, type Cell } from "../src/index.ts";
+import { FLYING, FOES, MAPPED_AREAS, NPCS, tileDistance, STRAT_COLS, canStep, clearOfHigher, SEA_KINDS, AREAS, areaMap, beatOf, cavernDepth, DESCENTS, inTheWay, playMap, playMapId, mapCell, savedCell, districtOf, cellKey, edges, findPath, footprint, illSeated, isSlope, isWalkable, level, shown, solidCells, stairLean, stairsUnderHigh, stepsFrom, sunkWoods, unreached, useIsland, walked, type AreaId, type AreaMap, type Cell } from "../src/index.ts";
 
 const reach = walked;
 
@@ -464,6 +464,14 @@ it("keeps Highward's porters on fixed routes and changes traders when the Warlor
   const traders = jobs.filter((d) => d.returnAct);
   expect(traders.filter((d) => shown(d, new Set())).map((d) => d.color)).toContain("black");
   expect(traders.filter((d) => shown(d, new Set(["warlordDead"]))).map((d) => d.color)).toEqual(["blue", "blue"]);
+});
+
+it.each([...new Set(MAPPED_AREAS.map(playMapId))])("lets all who walk in %s do it round what stands there", (id) => {
+  const m = playMap(id);
+  useIsland(m.island);
+  const posts = inTheWay(m);
+  const stood = m.dwellers.filter((d) => d.to && !FOES[d.kind] && !SEA_KINDS.has(d.kind) && !FLYING.has(d.kind) && !beatOf(d, posts));
+  expect(stood.map((d) => `${d.color} ${d.kind} at ${d.col},${d.row} to ${d.to!.col},${d.to!.row}`)).toEqual([]);
 });
 
 it("keeps Lower Burg packs together and beyond the reach of workers and traders", () => {

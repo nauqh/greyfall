@@ -11,7 +11,7 @@ Folk from elsewhere who turn up here; their lines are in their own land.
 
 ## Brother Fenn
 
-Greets you: *"Peace. Walk on the needles, not the twigs."* Walked away from: *"Go softly, Tidewashed."*
+Greets you: *"Peace. Walk on the needles, not the twigs."* Walked away from: *"Go softly, Tidewashed."* Calls you over for news: *"A word, if you would."*
 
 ### Home: Emberwood, Old Pines, by the hermit's hut (23, 64)
 
@@ -33,6 +33,7 @@ Greets you: *"Peace. Walk on the needles, not the twigs."* Walked away from: *"G
 - **pray**
   1. I pray for the pines, one tree a night. I have got as far as the ford.
   2. Go softly. May the Hearth keep you.
+  - After that: One tree a night. I am in no hurry.
 - **rounds** (once, after **bede.why**, when **crownTold**; heard to the end, sets **fennIn**)
   1. Bede still hopes to light the Hearth, does he? I used to sit the night watch with the sisters at Stillmere.
   2. Each time we built up the fire, the men outside got to their feet and began their rounds again. One walked on the stumps of his ankles.
@@ -43,9 +44,38 @@ Greets you: *"Peace. Walk on the needles, not the twigs."* Walked away from: *"G
 
 ### At the Ingle, the Cloister (49, 10), once **fennIn**
 
+Here, greets you: *"Peace. Nobody has stirred."*
+
 - **came**
   1. I have shut up the hut and brought my blanket down. The bears may have the bed.
   2. I went up and told Bede what I did at Stillmere. He had been awake that night. He knew.
 - **vigil**
   1. I sit the night watch here now. I listen for the men outside getting up. There has been nobody.
   2. Go softly. May the Hearth keep you.
+  - After that: Nobody yet. Go softly.
+- **warlord** (once, after meeting, when **warlordDead**)
+  1. The Warlord is dead. The men outside will be still at last, I think.
+  2. I had meant to sleep tonight. I find I have lost the way of it.
+
+## The unnamed
+
+What those without a name call out as you come by: one line over their heads, never a talk. Who may say it is given as the map has them, by colour, kind and work; the taken say nothing.
+
+- gnome
+  - Warm rock. Good rock. Goblins say it's theirs.
+  - Nobody's come down that stair for it yet. We stack it anyway.
+  - Goblins hate the hammering. So we sing as well.
+  - Mind your great feet. That's Tuesday's pile.
+  - Stair's that way. Up, up, and then more up.
+- blue
+  - I've had my sleeves up since the gate. I'd forgotten I had elbows.
+- blue; until **trollKey**
+  - Keep off the Ash Road. That's the way they carry the meat.
+- fell
+  - There was a snail living on my axe when I came back for it.
+- blue hammer
+  - There was a goblin asleep in my hut. It had made the bed.
+  - The goblins came through this bit. I'm using longer nails.
+- blue wood or blue carry
+  - We used to float it down. Now we carry it and complain.
+  - Every night the goblins move my wood a foot to the left.
