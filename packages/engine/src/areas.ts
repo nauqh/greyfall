@@ -2989,6 +2989,9 @@ function emberwood(): AreaMap {
   const locks = [
     { name: "The Drawn Plank", cells: [{ col: 27, row: 35 }, { col: 28, row: 35 }], flag: "drawnPlankDown", from: { col: 28, row: 32 } },
     { name: "The Rockpile", cells: [38, 39].flatMap((row) => [43, 44, 45].map((col) => ({ col, row }))), flag: "rockpileDown", lever: { at: { col: 25, row: 18 }, verb: "Ring the bell" } },
+    // The crag road fenced at both ends by the goblins while their lord lives: a branch to come back for, never a way round
+    // Warren Hill.
+    { name: "The Crag Road", guard: "minotaur", cells: [...[87, 88, 89].map((col) => ({ col, row: 33 })), ...[23, 24, 25, 26].map((row) => ({ col: 69, row }))] },
   ];
   // The Run whole beside the Rockpile, so its heap is the one way over and no bank goes round it.
   t.pond(46, 38, 2, 1);
@@ -3116,7 +3119,10 @@ function emberwood(): AreaMap {
   // The ford's camp round its fire, the post at the Ash Road's foot, the steward's end, the crag road's post, the
   // prospectors' yard.
   const glades = [[48, 31, 3.8, 2.8], [58, 19.5, 3.5, 2.6], [66, 16, 2.6, 2], [78, 27, 4.5, 2.4], [93, 24.5, 5, 2.8]] as const;
+  // The crag road's two fences each fill the one gap in the wood.
+  const beside = (c: number, r: number): boolean => (c >= 68 && c <= 70 && r >= 19 && (r < 23 || r > 26)) || (c >= 90 && r >= 28 && r <= 36);
   const bank = (c: number, r: number): boolean => {
+    if (beside(c, r)) return false;
     if (glades.some(([x, y, rx, ry]) => ((c - x) / rx) ** 2 + ((r - y) / ry) ** 2 <= 1 + reach(c, r) * 0.35)) return true;
     // Along the crag road the road is the lane, and the ford's camp is its own clearing, not the maze's room.
     if (stand(c, r) ? ways.has(r * 128 + c) : lane(c, r) && (r < 22 || r > 30) && !(c < 56 && r < 38)) return true;
@@ -3131,6 +3137,38 @@ function emberwood(): AreaMap {
     if (t.at(c, r) !== "." || landforms.some(([x, y, rx, ry]) => ((c - x) / (rx + 1)) ** 2 + ((r - y) / (ry + 1)) ** 2 <= 1)) continue;
     if (!bank(c, r)) t.put(c, r, "T");
   }
+  // Nor a way round the fences by the north coast, off the Ash Road to Crag Foot's back.
+  for (let r = 4; r <= 18; r++) for (let c = 69; c <= 80; c++) if (t.at(c, r) === ".") t.put(c, r, "T");
+  // The south bank the same: the gate road, the way west through the pines to the Pine Ford, the bluff's foot and the
+  // Burn's roads, each camp its own clearing.
+  const south: [number, [number, number][]][] = [
+    [1.4, [[40, 61], [30, 64], [22, 63], [19, 56], [18, 50], [14, 46], [13, 42]]],
+    [0.8, [[14, 47], [8, 47]]],
+    [1, [[41, 51], [35, 53], [30, 54], [22, 54], [19, 52]]],
+    [1, [[18, 50], [18, 48]]],
+    [1, [[35, 53], [35, 49]]],
+    [1.2, [[92, 65], [100, 65]]],
+  ];
+  for (const [rad, pts] of south) for (let i = 1; i < pts.length; i++) {
+    const [[ax, ay], [bx, by]] = [pts[i - 1]!, pts[i]!];
+    const n = Math.ceil(Math.hypot(bx - ax, by - ay) * 2);
+    for (let j = 0; j <= n; j++) near(Math.round(ax + ((bx - ax) * j) / n), Math.round(ay + ((by - ay) * j) / n), rad);
+  }
+  for (const w of t.ways) if (w.level === 2) near(w.col, w.row, 2);
+  // The hermit's door and the lumber house's, and where Wren, Fenn and Dunn stand (npcs.ts).
+  for (const [c, r] of [[22, 60], [55, 57], [26, 41], [20, 61], [41, 65]] as const) near(c, r, 3);
+  const camps = [[42, 60, 8, 4], [68, 53, 6.5, 5], [13, 53, 3.5, 3], [99, 64, 4, 2.5]] as const;
+  for (let r = 40; r <= 70; r++) for (let c = 2; c <= 99; c++) {
+    if (t.at(c, r) !== "." || camps.some(([x, y, rx, ry]) => ((c - x) / rx) ** 2 + ((r - y) / ry) ** 2 <= 1 + reach(c, r) * 0.35)) continue;
+    const more = Math.min(0.9, Math.max(0.2, 0.3 + reach(c, r) * 0.6 + ripple(c, r) * 0.4));
+    let kept = false;
+    for (let dr = -4; dr <= 4 && !kept; dr++) for (let dc = -4; dc <= 4 && !kept; dc++) {
+      const rad = close.get((r + dr) * 128 + c + dc);
+      kept = rad !== undefined && Math.hypot(dc, dr) <= rad + more;
+    }
+    if (!kept) t.put(c, r, "T");
+  }
+  for (let r = 58; r <= 62; r++) for (let c = 19; c <= 24; c++) if (t.at(c, r) === "T") t.put(c, r, ".");
   const tier = t.finish({}, [{ col: 40, row: 64 }], clearing);
   const exits: AreaExit[] = [
     { to: "harbour", name: "Ember Gate", kind: "gate", at: { col: 40, row: 70 }, opens: "emberGateOpen" },

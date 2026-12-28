@@ -683,6 +683,21 @@ describe("the Emberwood", () => {
     expect(seen.has(cellKey(m.exits[0]!.arrive ?? m.exits[0]!.at)) || byOne(m.exits[0]!.at), "the Ember Gate").toBe(true);
   });
 
+  it("has one way to the bull past every shut way, through Warren Hill, and Crag Foot to come back for once he falls", () => {
+    useIsland(m.island);
+    const at = (name: string) => m.districts.find((d) => d.name === name)!.at;
+    const lock = (name: string) => m.locks!.find((l) => l.name === name)!;
+    const shut = [...lock("The Rockpile").cells, ...lock("The Drawn Plank").cells, ...lock("The Crag Road").cells];
+    const from = (more: Cell[]) => reach(m.entry, new Set([...shut, ...more].map(cellKey)));
+    const byOne = (seen: Set<number>, c: Cell) => [-1, 0, 1].some((dr) => [-1, 0, 1].some((dc) => seen.has(cellKey({ col: c.col + dc, row: c.row + dr }))));
+    const fog = m.arenas![0]!.gate[0]!;
+    expect(byOne(from([]), fog), "the bull's fog").toBe(true);
+    expect(byOne(from([]), at("Crag Foot")), "Crag Foot while the bull lives").toBe(false);
+    expect(lock("The Crag Road").guard).toBe("minotaur");
+    const ford = Array.from({ length: 12 }, (_, i) => ({ col: 10 + i, row: 80 }));
+    expect(byOne(from(ford), fog), "the bull with the Pine Ford shut").toBe(false);
+  });
+
   it("keeps its three ways out by name", () => {
     expect(m.exits.map((e) => [e.name, e.to])).toEqual([["Ember Gate", "harbour"], ["The Postern", "burg"], ["Crag Stair", "crags"]]);
     expect(m.exits[0]!.opens).toBe("emberGateOpen");

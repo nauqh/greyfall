@@ -47,8 +47,11 @@ fifth lead: any other game named in these docs lent one detail and nothing more.
    start, each told of and each as dangerous as it is told, and shortcuts that
    loop home. No land is reached by one boss alone where a second road can be
    had, and no foe is weakened to make a road fair: the player turns back.
-   Inside a land the same holds: one main way and its branches, never a field
-   to cross at will (`land-design.md`, "Roads, not fields").
+   Inside a land the same holds, after Black Myth: Wukong: the journey is one
+   line, and its branches start shut, to come back and open. A branch is
+   seen early, shown to be shut and told why; a boss's fall, a key, a bell or
+   its far side opens it. The land's own shape, tall or wide, is free
+   (`land-design.md`, "Roads, not fields").
 
 ### Adding something
 

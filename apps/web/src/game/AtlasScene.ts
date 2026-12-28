@@ -134,6 +134,7 @@ import {
   OFF,
   HOLDS,
   type Hold,
+  BEASTS,
   bestiaryPage,
   heavyBlow,
   heavyCost,
@@ -2463,7 +2464,17 @@ export class AtlasScene extends Phaser.Scene {
             const s = addDecor(this, "rock", (c.col + dx) * CELL, (c.row + dy) * CELL, k, `pile${c.col},${c.row},${dx}`);
             this.lockPosts.push({ lock: l, s: s.setAngle(((c.col * 7 + c.row * 13 + dx * 10) % 21) - 10) });
           }
-        } else this.lockPosts.push(...this.fence(c.col, c.row, 1, 1).map((s) => ({ lock: l, s })));
+          continue;
+        }
+        // One rail across the way, so it reads as shut: drawn from the first cell of each run, along or down.
+        const run = (dc: number, dr: number): number => {
+          let n = 0;
+          while (l.cells.some((x) => x.col === c.col + dc * n && x.row === c.row + dr * n)) n++;
+          return n;
+        };
+        const along = run(1, 0) > 1 || run(-1, 0) > 1;
+        if (along ? run(-1, 0) > 1 : run(0, -1) > 1) continue;
+        this.lockPosts.push(...this.fence(c.col, c.row, along ? run(1, 0) : 1, along ? 1 : run(0, 1)).map((s) => ({ lock: l, s })));
       }
     }
   }
@@ -3299,6 +3310,7 @@ export class AtlasScene extends Phaser.Scene {
     // A shortcut opens only from its far side: nearer `from` than the gate is.
     else if (lock?.from) all.push(tileDistance(at, lock.from) < tileDistance(lock.cells[0]!, lock.from) ? { unbar: lock } : { lock: `${lock.name}: barred from the other side` });
     else if (lock?.crown) all.push({ lock: "Too cold to go on: the crown is not whole" });
+    else if (lock?.guard) all.push({ lock: `${lock.name}: shut while the ${BEASTS[lock.guard]?.name ?? "lord here"} lives` });
     else if (lock) all.push({ lock: `${lock.name}: locked. The ${(lock.key && BOSS_KEY[lock.key]) ?? "key"} opens it` });
     if (!all.length && folk) all.push({ folk });
     return all;

@@ -84,15 +84,24 @@ between, three jobs pull them across the wood:
 
 ### Main route
 
-Postern Crag (arrive) down its three steps to the floor, west through the
-Burn's camp (or round its south edge) to the Palisade, through the Ember Gate
-(the shortcut home), then north up the gate road over the Cinder Ford to the
-bonfire, and up the Ash Road out.
+One line. In by the Ember Gate at the Palisade; the Rockpile shuts the ford
+ahead, so west through Old Pines, north over the Pine Ford, round Warren Hill
+(its bell clears the Rockpile), along to the Cinder Ford's bonfire, and up
+the Ash Road to the bull. In by the Postern instead, down the crag and west
+through the Burn, it joins the line at the Palisade.
+
+### Branches to come back for
+
+- **The Crag Road** (a `lock` on the bull, `guard: "minotaur"`): the goblins
+  fence the way to Crag Foot at both ends, on the East Bridge and by the ford,
+  and both fences are seen on the way past. The bull's fall opens them: the
+  prospectors' yard, the gold in the seams and the flooded workings behind.
+- **The Treetop Walk:** seen from Smoke Bluff early, opened from Warren Hill.
 
 ### Loops
 
-- **East loop:** the Burn north over the East Bridge into Crag Foot, west
-  along the crag road to the Cinder Ford. A second way to the bonfire that
+- **East loop**, once the bull is dead: the Burn north over the East Bridge
+  into Crag Foot, west along the crag road to the Cinder Ford. A way that
   skips the Palisade.
 - **West loop:** the Palisade west into Old Pines, north over the Pine Ford's
   stepping stones behind Warren Hill, round the hill and down its east side
@@ -113,8 +122,8 @@ bonfire, and up the Ash Road out.
 
 - **The Rockpile** (a `lock` with `lever`, flag `rockpileDown`): the
   goblins heaped boulders on the Cinder Ford's bridge to hold the crossing,
-  so the ford's fire is reached the long way round, by the Pine Ford or the
-  East Bridge. On Warren Hill's crest stands Highward's old watch keep, its
+  so the ford's fire is reached the long way round, by the Pine Ford, or once
+  the bull is dead the East Bridge. On Warren Hill's crest stands Highward's old watch keep, its
   alarm bell still hung: ring it (E) and the goblins roll the boulders into
   the Run, as they answered a horn in the shafts. The camera leaves the hero, settles on the pile, and
   watches the boulders lurch, tip off the bridge's sides one after another

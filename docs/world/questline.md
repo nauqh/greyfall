@@ -74,7 +74,7 @@ Everyone here but Ferrow and the Watchman comes to stay at the Ingle once their 
 | The Moor Watchman | his remark on the open Moor Gate | Kingsrest, Gibbet Hill, watching the lights | Lies dead in Barrow Field once the King is dead, the fortieth of Corwin's spears |
 | Wren | the Ember Key | Emberwood, at Smoke Bluff's foot | Stays, shooting; remarks on Penny gone |
 | Dunn of the Gate Watch | the Ember Gate opened, by him once the Rampart Boar is dead or from the wood | Emberwood, the Palisade, at the gate | Finds the steward's note, and stands the gate he barred on him |
-| Brother Fenn | his remark on Bede's hope (`rounds`) | Lanternport, the Ingle, the Cloister | Points the way to the Drawn Plank and the East Bridge from Old Pines; then sits the night watch above the Ingle's fire |
+| Brother Fenn | his remark on Bede's hope (`rounds`) | Lanternport, the Ingle, the Cloister | Points the way to the Drawn Plank and the ford from Old Pines; then sits the night watch above the Ingle's fire |
 | Edda of the Ingle | | | Always by the Ingle's fire; says where the road goes next |
 | Hollis the Castaway | the Stone Warden dead, the bell rung | Lanternport, the Ingle, the hall's gate | Carried up from Tidewake once he has heard the bell |
 | Brenna the Smith | the Stone Warden dead, the bell rung | Lanternport, the Ingle, the forge | Brings her tools down and sells the same goods there |
