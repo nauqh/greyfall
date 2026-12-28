@@ -3629,10 +3629,10 @@ const CITADEL = [
   "~~~~~~~###^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^44444^^^^^^^#####~~~~~~",
   "~~~~~~~###^^^^^^^^^^^^^###########^^^^^^^^^444444^^^^^^#####~~~~~~",
   "~~~~~########^^^^^^^^^^###########^^^^^^^^{444444^^^^^^######~~~~~",
-  "~~~~~########^^^^^^^^^^]#########[^^^^^^^^^444444^^^^^^######>~~~~",
+  "~~~~~########^^^^^^^^^^]#########[^^^^^^^^^444444^^^^^^######~~~~~",
   "~~~~~#######^^^^^^^^^^^###########^^^^^^^^^^4444^^^^^^^^^^###~~~~~",
   "~~~~~~######^^^^^^^^^^^###########^^^^^^^^^^^^^^^^^^^^^^^^###~~~~~",
-  "~~~~~~#####[^^^^^^^^^^^###########^^^^^^^^^^^^^^^^^^^^^^^^####~~~~",
+  "~~~~~~######^^^^^^^^^^^###########^^^^^^^^^^^^^^^^^^^^^^^^####~~~~",
   "~~~~~~######^^^^^^^^^^^###########^^^^^^^^^^^^^^^^^^^^^^^^####~~~~",
   "~~~~~~######^^^^^^^^^^^###########^^^^^^^^^^^^^^^^^^^^^^^^####~~~~",
   "~~~~~~~~####^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#####~~~~~~",
@@ -3723,6 +3723,9 @@ function greyfall(): AreaMap {
   }
   t.shapes.at(-1)!.keys.add("36,12");
   t.shapes.at(-1)!.keys.delete("42,13");
+  // A stair down off the spur into the chapel's ground: Rotfield is come to from above.
+  t.block(1, 46, 12, 1, 1);
+  t.stair(2, 46, 12, "L");
   stamp(t, CITADEL, 44, 2);
   const keepBridge = t.span(4, 79, 13, 2, 2);
   // The Pits, after Iron Keep, drawn tile by tile (PITS): the Cut's works, a rim of spoil round a bench round the floor
@@ -3795,9 +3798,11 @@ function greyfall(): AreaMap {
   }
   grey(26, 26, { act: "wood", to: { col: 26, row: 38 } });
   for (const [c, r, art] of [[27, 24, "house1"], [43, 24, "house2"], [44, 37, "house3"], [24, 37, "house1"]] as const) prop(art, c, r, black);
-  for (const [c, r] of [[45, 30], [26, 42], [44, 20], [16, 27], [40, 40]] as const) prop("deadTree", c, r, { scale: 0.7 });
-  for (const [c, r] of [[38, 42], [27, 46], [35, 38], [22, 28]] as const) prop("bones", c, r);
-  crowd(t, rng, "skull", { col: 38, row: 39 }, 3, 3);
+  for (const [c, r] of [[45, 30], [26, 42], [44, 20], [16, 27]] as const) prop("deadTree", c, r, { scale: 0.7 });
+  for (const [c, r] of [[38, 44], [27, 46], [35, 38], [22, 28]] as const) prop("bones", c, r);
+  crowd(t, rng, "skull", { col: 38, row: 37 }, 3, 3);
+  // Dead wood across the foot of the fields, but for the gate the carts went through.
+  for (let c = 33; c <= 51; c++) for (let r = 40; r <= 42; r++) if ((c < 41 || c > 43) && (r > 40 || c % 3) && t.at(c, r) === ".") t.put(c, r, "T");
   crowd(t, rng, "gnoll", { col: 45, row: 33 }, 3, 3);
   prop("trollDead", 46, 28);
   for (const [c, r] of [[32, 37], [28, 22]] as const) who("snake", c, r);
@@ -3839,8 +3844,8 @@ function greyfall(): AreaMap {
   }
   for (const c of [57, 69]) prop("woodPile", c, 43);
   prop("tools", 63, 45);
-  grey(55, 46, { act: "fetch", to: { col: 48, row: 52 } });
-  grey(67, 46, { act: "fetch", to: { col: 49, row: 52 }, flip: true });
+  grey(55, 46, { act: "fetch", to: { col: 51, row: 46 } });
+  grey(67, 46, { act: "fetch", to: { col: 52, row: 47 }, flip: true });
   for (const [c, r] of [[77, 44], [88, 44]] as const) prop("sconce", c, r);
   for (const c of [79, 86]) who("lancer", c, 45, black);
   for (const [c, r] of [[56, 51], [61, 53], [66, 51], [71, 49]] as const) prop(["house2", "house3"][c % 2]!, c, r, black);
@@ -3864,7 +3869,7 @@ function greyfall(): AreaMap {
   // Citadel's watch on it.
   prop("gnomeHut", 45, 8);
   for (const c of [42, 48]) prop("skullSpike", c, 11);
-  prop("woodPile", 47, 11);
+  prop("woodPile", 50, 11);
   // The High City, after Windhelm: towers with an archer on each at its north-east corner, on the bastions off either
   // end of its south face, and on its west buttress, a gun beside it out over Rotfield.
   for (const [c, r] of [[97, 14], [61, 39], [94, 39], [56, 27]] as const) {
@@ -4013,7 +4018,17 @@ function greyfall(): AreaMap {
     { at: { col: 37, row: 19 }, text: "Once for the warm. Twice for yourself." },
     { at: { col: 80, row: 22 }, text: "No cage comes up light." },
   ];
-  return { ...tier, area: "greyfall", entry: { col: 6, row: 44 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [...decks, ...keepBridge, ...gallery], notes };
+  // The one way up is the Approach, the Pits, the Gallows Yard, the Lower City, the bastion. Each of these is a short way
+  // back, barred on its far side.
+  const down = (col: number, row: number): Cell[] => [-1, 0, 1].map((d) => ({ col, row: row + d }));
+  const locks: AreaMap["locks"] = [
+    { name: "The Rot Bridge", cells: down(32, 44), flag: "rotBridgeOpen", from: { col: 40, row: 44 } },
+    { name: "The Ore Stair", cells: down(48, 46), flag: "oreStairOpen", from: { col: 54, row: 46 } },
+    { name: "The Field Gate", cells: [41, 42, 43].map((col) => ({ col, row: 41 })), flag: "fieldGateOpen", from: { col: 42, row: 36 } },
+    { name: "The Row Stair", cells: down(54, 18), flag: "rowStairOpen", from: { col: 60, row: 18 } },
+    { name: "The Garrison Stair", cells: down(101, 22), flag: "garrisonStairOpen", from: { col: 95, row: 22 } },
+  ];
+  return { ...tier, locks, area: "greyfall", entry: { col: 6, row: 44 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [...decks, ...keepBridge, ...gallery], notes };
 }
 
 // The two stairs off the plaza climb round the guard court and meet at the Hall.

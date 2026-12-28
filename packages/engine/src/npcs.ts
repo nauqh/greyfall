@@ -44,6 +44,12 @@ export type WorldFlag =
   | "drawnPlankDown"
   // Unbarred from the miners' side: the road over the top from the Mine Hills to the Ember Gate.
   | "hillRoadOpen"
+  // Greyfall's short ways back, each unbarred from its far side.
+  | "rotBridgeOpen"
+  | "oreStairOpen"
+  | "fieldGateOpen"
+  | "rowStairOpen"
+  | "garrisonStairOpen"
   // Dropped from the Drowned Village: the plank from its quay to the Causeway Landing.
   | "oldQuayDown"
   | "chapelWalkDown"

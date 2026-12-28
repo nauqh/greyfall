@@ -624,6 +624,22 @@ it("shuts Lanternport's hill road and cliff path, nothing but the lookout behind
   expect(lost, "ground behind the cliff path's fences").toBeLessThan(90);
 });
 
+it("has one way up Greyfall past every shut way: the Pits, the Gallows Yard, the east stair, the bastion", () => {
+  const m = areaMap("greyfall");
+  useIsland(m.island);
+  const at = (col: number, row: number) => cellKey({ col: col + 3, row: row + 3 });
+  const shut = [...blockedCells(m), ...m.locks!.flatMap((l) => l.cells.map(cellKey))];
+  const keep = at(79, 13);
+  const all = reach(m.entry, new Set(shut));
+  for (const to of [keep, ...m.fires.map(cellKey)]) expect(all.has(to), String(to)).toBe(true);
+  for (const [name, cells] of [["the Pits", [at(46, 56)]], ["the east stair", [at(104, 47)]], ["the bastion", [at(78, 42), at(87, 42)]]] as const) {
+    expect(reach(m.entry, new Set([...shut, ...cells])).has(keep), name).toBe(false);
+  }
+  // Rotfield is come to from above, by the chapel, until its gate is unbarred.
+  expect(all.has(at(42, 36))).toBe(true);
+  expect(reach(m.entry, new Set([...shut, at(46, 12)])).has(at(42, 36))).toBe(false);
+});
+
 it("carries a save's fires and gold stones from the old Lanternport onto the new", () => {
   const now = (col: number, row: number) => {
     for (const m of MOVED) if (m.from === "harbour" && (!m.box || (col >= m.box.x && col < m.box.x + m.box.w && row >= m.box.y && row < m.box.y + m.box.h))) [col, row] = [col + m.dc, row + m.dr];

@@ -84,6 +84,21 @@ garrison still fights. The rest do not look up.
   keep Lanternport's east lane, and the gibbets for the ones who would not
   walk.
 
+### The way up
+
+One line: the Grey Gate, the Ashen Approach, through the Pits, the Gallows
+Yard, up the east stair into the Lower City, the bastion, the High City, the
+Hall, the Keep. The Sky Bridge joins it at the Lower City. Every shorter way
+is seen on the way past and barred on its far side.
+
+| Barred | Seen from | Unbarred from | What it gives |
+| --- | --- | --- | --- |
+| The Rot Bridge | The Ashen Approach | The Pits' east foot | Past the Pits, to the Approach's fire |
+| The Ore Stair | The Pits' east foot | The Lower City | Past the Gallows Yard |
+| The Field Gate | The Pits' east foot | Rotfield | Out of Rotfield, a branch come to from above: the wall walk, the spur's fire, the stair by the chapel |
+| The Row Stair | The wall walk | Lords' Row | The High City to the spur's fire |
+| The Garrison Stair | The east ledge | The Garrison | The High City to the east stair |
+
 | Place | What was done there | What is left doing it |
 | --- | --- | --- |
 | The Ashen Approach | Highward's last sortie died before the walls. | The dead in their line, the dogs at them. |
