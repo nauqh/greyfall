@@ -1184,6 +1184,7 @@ function rehome(): void {
     store(TAKEN, stored<string[]>(TAKEN, []).map(key));
     store(REST, cell(stored<{ area: string; col: number; row: number } | null>(REST, null)));
     store(LOST, cell(stored<Lost | null>(LOST, null)));
+    store(THROWN, stored<Thrown[]>(THROWN, []).map(cell));
   }
   store(MOVES, MOVED.length);
 }
@@ -1792,8 +1793,13 @@ export class AtlasScene extends Phaser.Scene {
       k?.on("keyup-SPACE", () => (this.spaceDown = false));
       // The gold left at the last death waits where it fell, glowing, until it is picked up or the hero dies again.
       const lost = stored<Lost | null>(LOST, null);
-      if (lost && this.onMap(lost.area)) this.dropGold(mapCell(lost.area, lost), lost.gold, { lost: true, xp: lost.xp });
-      for (const t of stored<Thrown[]>(THROWN, [])) if (this.onMap(t.area)) this.piles.push({ at: mapCell(t.area, t), gold: 0, item: t.item, s: this.drawStaff(mapCell(t.area, t)) });
+      // A map redrawn since can have put water or a wall there: then the open cell nearest.
+      const lies = (x: { area: AreaId; col: number; row: number }): Cell => {
+        const at = mapCell(x.area, x);
+        return isWalkable(at.col, at.row) ? at : (this.standNear(at) ?? at);
+      };
+      if (lost && this.onMap(lost.area)) this.dropGold(lies(lost), lost.gold, { lost: true, xp: lost.xp });
+      for (const t of stored<Thrown[]>(THROWN, [])) if (this.onMap(t.area)) this.piles.push({ at: lies(t), gold: 0, item: t.item, s: this.drawStaff(lies(t)) });
       for (const f of FINDS) if (this.onMap(f.area) && !remembered(BOUGHT).has(f.item)) this.layFind(mapCell(f.area, f.at), f.item);
       for (const { boss } of local.arenas ?? []) {
         const at = local.bosses.find((b) => local.dwellers.some((d) => d.kind === boss && Math.abs(d.col - b.col) + Math.abs(d.row - b.row) < 2)) ?? local.bosses[0];

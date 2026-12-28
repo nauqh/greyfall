@@ -365,7 +365,7 @@ export const NPCS: readonly Npc[] = [
     id: "ferrow",
     name: "Old Ferrow",
     area: "harbour",
-    at: { col: 65, row: 62 },
+    at: { col: 41, row: 94 },
     kind: "pawn",
     greet: "Come in off the sand.",
     part: "Mind the dark, then.",
@@ -387,7 +387,7 @@ export const NPCS: readonly Npc[] = [
       {
         when: ["embersGiven"],
         area: "harbour",
-        at: { col: 46, row: 57 },
+        at: { col: 22, row: 89 },
         greet: "Come in by the fire.",
         talks: [
           {
@@ -600,7 +600,7 @@ export const NPCS: readonly Npc[] = [
     id: "wren",
     name: "Wren",
     area: "harbour",
-    at: { col: 27, row: 57 },
+    at: { col: 27, row: 109 },
     kind: "archer",
     greet: "Oh! Not in front of the targets!",
     part: "Keep your head down!",
@@ -662,7 +662,7 @@ export const NPCS: readonly Npc[] = [
     name: "Dunn of the Gate Watch",
     short: "Dunn",
     area: "harbour",
-    at: { col: 30, row: 44 },
+    at: { col: 14, row: 75 },
     kind: "lancer",
     greet: "Stand where I can see you.",
     part: "As you were.",
@@ -800,7 +800,7 @@ export const NPCS: readonly Npc[] = [
     id: "tobin",
     name: "Tobin",
     area: "harbour",
-    at: { col: 44, row: 53 },
+    at: { col: 20, row: 85 },
     kind: "pawn",
     greet: "Mind the well's lip.",
     part: "...Right. Off you go.",
@@ -899,7 +899,7 @@ export const NPCS: readonly Npc[] = [
       {
         when: ["tobinHome"],
         area: "harbour",
-        at: { col: 44, row: 53 },
+        at: { col: 20, row: 85 },
         talks: [
           {
             id: "home",
@@ -964,7 +964,7 @@ export const NPCS: readonly Npc[] = [
     name: "Mother Ysolde",
     short: "Ysolde",
     area: "harbour",
-    at: { col: 43, row: 24 },
+    at: { col: 19, row: 56 },
     kind: "monk",
     greet: "Peace on thee, child.",
     part: "May the Hearth keep thee.",
@@ -1054,7 +1054,7 @@ export const NPCS: readonly Npc[] = [
       {
         when: ["ysoldeDeeper", "shellDead"],
         area: "harbour",
-        at: { col: 43, row: 24 },
+        at: { col: 19, row: 56 },
         talks: [
           {
             id: "ash",
@@ -1137,7 +1137,7 @@ export const NPCS: readonly Npc[] = [
     id: "watchman",
     name: "The Moor Watchman",
     area: "harbour",
-    at: { col: 109, row: 49 },
+    at: { col: 85, row: 99 },
     kind: "archer",
     flip: true,
     greet: "Back from the gate, you.",
@@ -1190,7 +1190,7 @@ export const NPCS: readonly Npc[] = [
     id: "penny",
     name: "Penny",
     area: "harbour",
-    at: { col: 24, row: 62 },
+    at: { col: 24, row: 114 },
     kind: "pawn",
     greet: "Shh!",
     part: "Don't tell them I'm here!",
@@ -1247,7 +1247,7 @@ export const NPCS: readonly Npc[] = [
       {
         when: ["warlordDead"],
         area: "harbour",
-        at: { col: 68, row: 71 },
+        at: { col: 44, row: 103 },
         greet: "It's you! It's you!",
         part: "Wait till I tell Mum!",
         talks: [

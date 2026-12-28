@@ -68,7 +68,7 @@ export function beastOut(n: Notice, read: number | undefined, felled: number | "
 }
 
 /** The Lane House door, at the head of the east lane: the notices are read there. */
-export const LANE_HOUSE: { area: AreaId; at: Cell } = { area: "harbour", at: { col: 73, row: 15 } };
+export const LANE_HOUSE: { area: AreaId; at: Cell } = { area: "harbour", at: { col: 49, row: 47 } };
 
 export const NOTICES: Notice[] = [
   {

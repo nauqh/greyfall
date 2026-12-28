@@ -2,9 +2,9 @@
 import type { AreaId } from "./atlas.ts";
 
 export const FIRES: readonly { area: AreaId; col: number; row: number; name: string }[] = [
-  { area: "harbour", col: 49, row: 56, name: "The Lower Town" },
-  { area: "harbour", col: 33, row: 18, name: "The Northwood" },
-  { area: "harbour", col: 93, row: 74, name: "Lantern Point" },
+  { area: "harbour", col: 25, row: 88, name: "The Lower Town" },
+  { area: "harbour", col: 38, row: 18, name: "The Northwood" },
+  { area: "harbour", col: 69, row: 124, name: "Lantern Point" },
   { area: "emberwood", col: 117, row: 97, name: "Postern Crag" },
   { area: "emberwood", col: 51, row: 71, name: "Cinder Ford" },
   { area: "emberwood", col: 31, row: 49, name: "Warren Hill" },

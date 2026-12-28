@@ -547,7 +547,7 @@ What those without a name call out as you come by: one line over their heads, ne
   - Has it been this warm all morning?
 - blue; Lantern Point; once **warlordDead**
   - They've lit the lighthouse. I'd got used to that corner being dark.
-- hammer; Lantern Point; once **warlordDead**
+- hammer; The Docks; once **warlordDead**
   - This was my aunt's door. She can't come home to it in that state.
 - blue; once **embersGiven**; from Known
   - You're the one who lit the fire. There's soup at ours if you want it.
@@ -590,7 +590,7 @@ What those without a name call out as you come by: one line over their heads, ne
   - It used to take six of us to bring this down off the hill.
 - carry
   - I wait for a pile to fill, and then I walk. I'm good at the waiting.
-- hammer; Lantern Point, The Lower Town; until **warlordDead**
+- hammer; The Docks, The Lower Town; until **warlordDead**
   - I'm putting in a window. Everybody else is boarding theirs up.
   - Hold this a moment? No, the other end.
 - wood

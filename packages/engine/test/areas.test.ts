@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { FLYING, FOES, MAPPED_AREAS, NPCS, tileDistance, STRAT_COLS, canStep, clearOfHigher, SEA_KINDS, AREAS, areaMap, beatOf, cavernDepth, DESCENTS, inTheWay, playMap, playMapId, mapCell, savedCell, districtOf, cellKey, edges, findPath, footprint, illSeated, isSlope, isWalkable, level, shown, solidCells, stairLean, stairsUnderHigh, stepsFrom, sunkWoods, unreached, useIsland, walked, type AreaId, type AreaMap, type Cell } from "../src/index.ts";
+import { FLYING, FOES, MAPPED_AREAS, NPCS, tileDistance, STRAT_COLS, canStep, clearOfHigher, SEA_KINDS, AREAS, areaMap, beatOf, cavernDepth, DESCENTS, inTheWay, playMap, playMapId, mapCell, savedCell, districtOf, cellKey, edges, findPath, footprint, illSeated, isSlope, isWalkable, level, shown, solidCells, stairLean, stairsUnderHigh, stepsFrom, sunkWoods, unreached, useIsland, walked, type AreaId, type AreaMap, type Cell, MOVED } from "../src/index.ts";
 
 const reach = walked;
 
@@ -602,6 +602,18 @@ it("keeps Lanternport to its roads: no level ground clear over ten tiles a side"
     }
   }
   expect(widest).toBeLessThanOrEqual(10);
+});
+
+it("carries a save's fires and gold stones from the old Lanternport onto the new", () => {
+  const now = (col: number, row: number) => {
+    for (const m of MOVED) if (m.from === "harbour" && (!m.box || (col >= m.box.x && col < m.box.x + m.box.w && row >= m.box.y && row < m.box.y + m.box.h))) [col, row] = [col + m.dc, row + m.dr];
+    return `${col},${row}`;
+  };
+  const m = areaMap("harbour");
+  expect(([[49, 56], [33, 18], [93, 74]] as const).map(([c, r]) => now(c, r))).toEqual(m.fires.map((f) => `${f.col},${f.row}`));
+  const stones = new Set(m.props.filter((p) => p.art === "goldStone").map((p) => `${p.col},${p.row}`));
+  const old = [[79, 24], [90, 41], [92, 41], [91, 38], [88, 41], [19, 40], [100, 65], [99, 44], [111, 76]] as const;
+  expect(old.map(([c, r]) => now(c, r)).filter((k) => !stones.has(k))).toEqual([]);
 });
 
 describe("the Harbour's stairs", () => {

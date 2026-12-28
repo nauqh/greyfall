@@ -521,6 +521,19 @@ export const MOVED: readonly { from: string; to: string; dc: number; dr: number;
   { from: "burg", to: "burg", dc: 0, dr: -35 },
   // The Ring Gate's fire gone: a rest there is a rest at the Castaway's Camp.
   { from: "landing", to: "landing", dc: -23, dr: -18, box: { x: 69, y: 28, w: 1, h: 1 } },
+  // Lanternport stood upright. Lifted clear first, so no part is moved twice: the Graves and the point, the miners' camp,
+  // the Mine Hills, the Northwood and its fire, the toll, the west road, the farm in two, then the town itself.
+  { from: "harbour", to: "harbour", dc: 0, dr: 1000 },
+  { from: "harbour", to: "harbour", dc: -24, dr: -950, box: { x: 89, y: 1043, w: 60, h: 60 } },
+  { from: "harbour", to: "harbour", dc: -18, dr: -1005, box: { x: 87, y: 1038, w: 60, h: 5 } },
+  { from: "harbour", to: "harbour", dc: -21, dr: -1008, box: { x: 89, y: 1000, w: 60, h: 38 } },
+  { from: "harbour", to: "harbour", dc: 5, dr: -1000, box: { x: 33, y: 1018, w: 1, h: 1 } },
+  { from: "harbour", to: "harbour", dc: 0, dr: -1000, box: { x: 0, y: 1000, w: 35, h: 40 } },
+  { from: "harbour", to: "harbour", dc: -7, dr: -968, box: { x: 0, y: 1040, w: 20, h: 8 } },
+  { from: "harbour", to: "harbour", dc: -16, dr: -968, box: { x: 20, y: 1040, w: 13, h: 8 } },
+  { from: "harbour", to: "harbour", dc: 0, dr: -948, box: { x: 0, y: 1048, w: 33, h: 60 } },
+  { from: "harbour", to: "harbour", dc: 0, dr: -948, box: { x: 33, y: 1061, w: 9, h: 60 } },
+  { from: "harbour", to: "harbour", dc: -24, dr: -968, box: { x: 0, y: 1000, w: 200, h: 200 } },
 ];
 
 function pad(m: AreaMap, n: number): AreaMap {
@@ -1892,32 +1905,33 @@ function burg(): AreaMap {
  */
 function harbour(): AreaMap {
   const rng = makeRng("area:harbour");
-  const t = tierBuilder("surface", rng, { cols: 112, rows: 80 });
+  const t = tierBuilder("surface", rng, { cols: 94, rows: 132 });
   const { prop, who } = t;
   const blue = { color: "blue" } as const;
 
   // Land to the frame's edge, as the atlas packs its areas: only the bay, a creek and the coves are water.
-  for (const [x, y, rx, ry] of [[56, 40, 54, 38], [14, 14, 14, 12], [98, 14, 14, 12], [14, 66, 14, 12], [98, 66, 14, 12], [56, 6, 30, 6]] as const) t.blob("harbour", x, y, rx, ry);
-  lake(t, 54, 64, 14, 7);
-  t.pond(50, 70, 8, 8);
-  lake(t, 4, 40, 4, 6);
-  lake(t, 110, 30, 3, 5);
-  // Lantern Point's inlet: water from the Moor Watch's foot to the bay, so the shore path is the one way west.
-  lake(t, 81, 64, 5, 6.5);
-  t.pond(83, 56, 4, 10);
+  for (const [x, y, rx, ry] of [[36, 30, 34, 28], [34, 60, 31, 28], [34, 86, 31, 20], [40, 114, 36, 14], [16, 14, 14, 12], [75, 18, 16, 18], [60, 72, 14, 15], [11, 88, 9, 18], [16, 112, 14, 16], [75, 101, 15, 18], [70, 120, 16, 9], [50, 7, 15, 6], [6, 118, 5, 4]] as const) t.blob("harbour", x, y, rx, ry);
+  lake(t, 30, 96, 12, 7);
+  // The inlet between the village and the Graves, so the point is the one way round to them.
+  lake(t, 58, 98, 4, 8);
 
   // One climb from the bonfire, after Firelink's stair: the bowl's north stairs onto Old Town, the Upper Town above
   // it, and the Burg Gate, Highward's gatehouse, on the hill's crown, its door facing the climb.
-  t.shape(2, 57, 23, 21, 18, 0.3, "Old Town");
-  t.shape(2, 70, 11, 8, 5, 0.3, "Old Town");
-  t.shape(2, 56, 6, 16, 5, 0.2, "Old Town");
-  stamp(t, UPPER_TOWN, 40, 4);
+  t.shape(2, 33, 55, 21, 18, 0.3, "Old Town");
+  t.shape(2, 46, 43, 8, 5, 0.3, "Old Town");
+  t.shape(2, 32, 38, 16, 5, 0.2, "Old Town");
+  // Low ground at the foot of the landing's west stair and of the ring's, and over the Old Lift.
+  for (const sh of t.shapes) for (const k of [...sh.keys]) {
+    const [c, r] = k.split(",").map(Number) as [number, number];
+    if (c >= 55 || (c <= 27 && r >= 70) || (c >= 38 && r >= 72)) sh.keys.delete(k);
+  }
+  stamp(t, UPPER_TOWN, 16, 36);
   // The gatehouse's one bridge, over the moat from the Wind Ward onto the ledge under its stair.
-  const keepBridge = t.span(4, 61, 13, 2, 2);
+  const keepBridge = t.span(4, 37, 45, 2, 2);
   // Behind the citadel, and north of the east lane's head, is only woods: nothing to find round there.
-  t.block(1, 30, 0, 57, 4);
-  t.block(1, 70, 4, 17, 4);
-  for (let r = 0; r < 8; r++) for (let c = 30; c < 87; c++) if (t.at(c, r) === "." && (r < 4 || c >= 70 || t.drawn.has(`${c},${r}`))) t.put(c, r, "T");
+  t.block(1, 6, 32, 57, 4);
+  t.block(1, 46, 36, 17, 4);
+  for (let r = 32; r < 40; r++) for (let c = 27; c < 54; c++) if (t.at(c, r) === "." && (r < 36 || c >= 46 || t.drawn.has(`${c},${r}`))) t.put(c, r, "T");
   // The Northwood: a wooded upland west of the castle, the lookout crag on its crown, the empty cabins on a ledge
   // of their own by the Ember Gate road.
   stamp(t, [
@@ -1975,7 +1989,7 @@ function harbour(): AreaMap {
     "~~~~~~~############~~~~~~~~~",
     "~~~~~~~~~########~~~~~~~~~~~",
     "~~~~~~~~~~~####~~~~~~~~~~~~~",
-  ], 82, 11);
+  ], 61, 3);
   // The Moor Watch, Lantern Point's hill: the graves on its slope, the old watchtower on its crest, and sunk in the crest
   // the Charnel, where the hill's dead were stacked, two heights down. Up from the lychgate, onto the shoulder at its
   // south-west corner and the crest above it; then down off the crest's north wall onto the Charnel's ledge and down
@@ -2010,12 +2024,13 @@ function harbour(): AreaMap {
     "~.......................",
     "........................",
   ];
-  stamp(t, graves, 86, 39);
+  stamp(t, graves, 62, 89);
+  graves.forEach((l, r) => r < 21 && t.pond(62 + l.search(/[.~]*$/), 89 + r, 30, 1));
   // The hill names its district, so the Graves' colour runs to its edges rather than meeting Mine Hills' by distance.
-  t.shapes.push({ level: 2, keys: new Set(graves.flatMap((l, r) => [...l].flatMap((ch, c) => (".~".includes(ch) ? [] : [`${86 + c},${39 + r}`])))), owner: "The Graves" });
+  t.shapes.push({ level: 2, keys: new Set(graves.flatMap((l, r) => [...l].flatMap((ch, c) => (".~".includes(ch) ? [] : [`${62 + c},${89 + r}`])))), owner: "The Graves" });
   // West Fields steps down to the bay: the farmhouse on its knoll, the wheat on the terrace under it, the pastures at
   // the foot, a way down at either end.
-  for (const [level, x0, y0, rows] of [[2, 4, 53, [
+  for (const [level, x0, y0, rows] of [[2, 4, 105, [
     ".........#######.......",
     "........##########.....",
     ".......###########.....",
@@ -2031,68 +2046,63 @@ function harbour(): AreaMap {
     ".######################",
     "..........#############",
     "............###########",
-  ]], [3, 13, 54, ["..#####.", ".#######", "########", ".######."]]] as const) t.shapes.push({ level, keys: new Set(rows.flatMap((l, r) => [...l].flatMap((ch, c) => (ch === "#" ? [`${x0 + c},${y0 + r}`] : [])))), owner: "West Fields" });
-  for (const [c, r, side] of [[23, 57, "R"], [27, 67, "R"], [4, 65, "L"]] as const) t.stair(2, c, r, side);
+  ]], [3, 13, 106, ["..#####.", ".#######", "########", ".######."]]] as const) t.shapes.push({ level, keys: new Set(rows.flatMap((l, r) => [...l].flatMap((ch, c) => (ch === "#" ? [`${x0 + c},${y0 + r}`] : [])))), owner: "West Fields" });
+  for (const [c, r, side] of [[23, 109, "R"], [27, 119, "R"], [4, 117, "L"]] as const) t.stair(2, c, r, side);
   // The Lower Town is the title screen's island, its beach on the bay: the first thing seen from the fire.
   // Widened from the title's island to span the bowl from the fields to the bend where the coast turns south.
-  const [X0, W] = [30, 39];
+  const [X0, W] = [6, 39];
   const sx = (c: number) => X0 + (c * W) / LOWER_TOWN[0]!.length;
   // Notches cut into the widened cliffs, top and foot, so no edge runs on straight.
   const ground = widen(LOWER_TOWN, W).map((l) => [...l]);
-  for (const [c, r, ch] of [[47, 43, "."], [48, 43, "."], [54, 43, "."], [55, 43, "."], [41, 46, "^"], [42, 46, "^"], [48, 48, "#"], [49, 48, "#"], [53, 51, "."], [54, 51, "."], [39, 45, "^"], [39, 46, "{"], [40, 46, "4"], [41, 46, "4"], [42, 46, "4"]] as const) ground[r - 43]![c - X0] = ch;
+  for (const [c, r, ch] of [[23, 75, "."], [24, 75, "."], [30, 75, "."], [31, 75, "."], [17, 78, "^"], [18, 78, "^"], [24, 80, "#"], [25, 80, "#"], [29, 83, "."], [30, 83, "."], [15, 77, "^"], [15, 78, "{"], [16, 78, "4"], [17, 78, "4"], [18, 78, "4"]] as const) ground[r - 75]![c - X0] = ch;
   // Lookout Hill's foot runs on west and down the bay's west shore toward West Fields, its stair moved to the new end,
   // and a height higher over the mine on its shelf, a stair up its west end off the shelf.
-  for (const [r, line] of [[46, "...##^^"], [47, "..##[^^^"], [48, ".<######"], [49, "..#######"], [50, "..#######"], [51, ".######"], [52, "#####"], [53, "###"], [54, "###"], [55, "###"], [56, "##"]] as const) {
-    [...line].forEach((ch, i) => ch === "." || (ground[r - 43]![i] = ch));
+  for (const [r, line] of [[78, "...##^^"], [79, "..##[^^^"], [80, ".<######"], [81, "..#######"], [82, "..#######"], [83, ".######"], [84, "#####"], [85, "###"], [86, "###"], [87, "###"], [88, "##"]] as const) {
+    [...line].forEach((ch, i) => ch === "." || (ground[r - 75]![i] = ch));
   }
-  stamp(t, ground.map((l) => l.join("")), X0, 43);
+  stamp(t, ground.map((l) => l.join("")), X0, 75);
 
   // Paved only where the town is: the high street from the first houses along the bowl's foot to the Old
   // Lift, turning down into the fire square, and the castle's climb off it. Out in the country the ways are tracks,
   // kept clear but grass: the Ember Gate road north through the wood, and the farm road down between the fields.
-  t.road([34, 42], [58, 42]);
+  t.road([10, 74], [34, 74]);
   // East of the deck it starts at the foot of the landing's stair, never under its head.
-  t.road([64, 42], [72, 42]);
-  t.road([71, 42], [71, 50]);
-  t.track([28, 44], [33, 38], [34, 30], [28, 4], [26, 1]);
-  t.track([28, 44], [25, 50], [27, 57], [27, 66], [3, 66]);
-  t.track([15, 66], [15, 61]);
+  t.road([40, 74], [48, 74]);
+  t.road([47, 74], [47, 82]);
+  t.track([15, 118], [15, 113]);
   // The citadel's terraces go unpaved: only the east ring's town keeps its streets, the alley between its two rows of
   // houses.
-  t.road([73, 10], [73, 29]);
+  t.road([49, 42], [49, 61]);
   // The village's shore street, straight from the fire square down between its houses, round the inlet's
   // head and along the burned east lane to the Shore Road off Lantern Point's tip. The track out to the mine, and the
   // climb up the Graves to the Moor Gate, stay grass.
-  t.road([71, 50], [71, 70]);
-  t.road([71, 70], [77, 70], [77, 73], [95, 73], [95, 78]);
-  t.track([71, 47], [78, 44], [83, 39], [86, 34]);
-  t.track([95, 73], [96, 71], [97, 66], [97, 64]);
-  t.track([98, 63], [99, 58], [101, 54], [104, 51], [108, 49]);
-  t.bridge({ col: 95, row: 76 }, { col: 95, row: 78 }, 3);
-  t.bridge({ col: 8, row: 42 }, { col: 1, row: 42 }, 3);
-  t.bridge({ col: 28, row: 7 }, { col: 26, row: 1 }, 3);
-  t.bridge({ col: 62, row: 58 }, { col: 62, row: 62 });
+  t.road([47, 82], [47, 102]);
+  t.road([47, 102], [47, 118], [53, 118], [53, 123], [71, 123], [71, 128]);
+  t.bridge({ col: 71, row: 126 }, { col: 71, row: 128 }, 3);
+  t.bridge({ col: 9, row: 74 }, { col: 1, row: 74 }, 3);
+  t.bridge({ col: 36, row: 7 }, { col: 36, row: 1 }, 3);
+  t.bridge({ col: 38, row: 86 }, { col: 38, row: 94 });
   // The climb starts at the fire: a landing at the foot of the bowl's north wall, a tile wider than the wall over it
   // and a stair up each of its outer ends onto Old Town, the castle above.
-  t.block(2, 52, 40, 10, 1);
-  t.stair(2, 51, 40, "L");
+  t.block(2, 28, 72, 10, 1);
+  t.stair(2, 27, 72, "L");
   // The east end steps down two rows onto the high street, its stair on the lower; the Old Lift lands in the corner
   // over it, by the watch tower.
-  t.block(2, 61, 41, 1, 1);
-  t.block(2, 61, 42, 2, 1);
-  t.stair(2, 63, 42, "R");
+  t.block(2, 37, 73, 1, 1);
+  t.block(2, 37, 74, 2, 1);
+  t.stair(2, 39, 74, "R");
   // Old Town goes unpaved, so the only streets on the heights are the east ring's crossroads. Off the landing a bridge
   // deck crosses the high street onto the island's east rim, so the two first heights meet; a walker along the street
   // goes up the landing's stairs and over.
-  t.road([48, 41], [51, 41]);
-  const decks = t.span(2, 59, 41, 2, 4);
+  t.road([24, 73], [27, 73]);
+  const decks = t.span(2, 35, 73, 2, 4);
   // A gate tower at the mouth of each pass, so from the fire the bowl's sides read as its ways out.
-  for (const [c, r] of [[43, 44], [69, 45], [60, 52]] as const) prop("watchtower", c, r);
+  for (const [c, r] of [[19, 76], [45, 77], [36, 84]] as const) prop("watchtower", c, r);
   // Copses on the rim and in the bowl's corners, so the hollow is green round the fire.
-  for (const [x, y, rx, ry, d] of [[44, 39.5, 2, 1.5, 0.6], [65.5, 39.5, 1.5, 1, 0.7]] as const) t.grove(x, y, rx, ry, d);
+  for (const [x, y, rx, ry, d] of [[20, 71.5, 2, 1.5, 0.6], [41.5, 71.5, 1.5, 1, 0.7]] as const) t.grove(x, y, rx, ry, d);
 
   // The Harbour's one bonfire, first, so a fall at the Ring wakes here: on the Lower Town's shore under the Old Well.
-  t.fires.push({ col: 46, row: 53 }, { col: 30, row: 15 }, { col: 90, row: 71 });
+  t.fires.push({ col: 22, row: 85 }, { col: 35, row: 15 }, { col: 66, row: 121 });
 
   // The Upper Town, after Whiterun, drawn tile by tile (UPPER_TOWN), three districts each a height up: the wide lower
   // circle with the gate, the chapel and the garrison; the Wind Ward's horseshoe round a moat; and on its own crag in
@@ -2102,30 +2112,30 @@ function harbour(): AreaMap {
   // Watchtowers round the outer wall and the town, and one at the crown's east front corner.
   // Each with its archer: on the platform of the crown's and of the outer towers, walking the foot of the rest. A
   // perched archer stands a quarter tile in front of its tower's base, so it draws over the tower.
-  const watch = [[72, 8], [67, 29], [60, 39], [42, 32], [66, 11], [65, 18], [46.5, 23], [60, 29], [58, 9]] as const;
-  const atop = new Set(["72,8", "60,39", "58,9", "46.5,23"]);
+  const watch = [[48, 40], [43, 61], [36, 71], [18, 64], [42, 43], [41, 50], [22.5, 55], [36, 61], [34, 41]] as const;
+  const atop = new Set(["48,40", "36,71", "34,41", "22.5,55"]);
   // The landing's pinned against its stair's head, the first thing seen coming up it; the square's west corner tower
   // on the lip over the stair below, in line with the lancers' barracks, too tight a corner for the ground a tower keeps.
-  const pinnedTowers = new Set(["60,39", "46.5,23"]);
+  const pinnedTowers = new Set(["36,71", "22.5,55"]);
   for (const [c, r] of watch) prop("tower", c, r, pinnedTowers.has(`${c},${r}`) ? { ...blue, fixed: true } : blue);
   for (const [c, r] of watch) {
     if (atop.has(`${c},${r}`)) who("archer", c, r + 0.25, { ...blue, perch: 1.85 });
     else who("archer", c - 1, r + 1, { ...blue, to: { col: c + 1, row: r + 1 } });
   }
-  for (const [c, r] of [[49, 32], [61, 32]] as const) prop("sconce", c, r);
-  for (const [c, r] of [[52, 32], [58, 32]] as const) who("lancer", c, r, blue);
+  for (const [c, r] of [[25, 64], [37, 64]] as const) prop("sconce", c, r);
+  for (const [c, r] of [[28, 64], [34, 64]] as const) who("lancer", c, r, blue);
   // The west wedge, between the rim and the Wind Ward, is the Chapel Close, run out west into the Chapel Spur: the
   // almshouse at the spur's root, the pilgrims' walk along its ridge between churchyard trees on the valley side, the
   // chapel alone at its tip.
-  prop("monastery", 37, 21, blue);
-  for (const x of [41.4, 44.4, 47.4]) prop("tree", x, 19.6, { fixed: true });
+  prop("monastery", 13, 53, blue);
+  for (const x of [17.4, 20.4, 23.4]) prop("tree", x, 51.6, { fixed: true });
   // Under the spur: the sisters' headstones in a row along the ledge; their pool at the foot, and the door under the
   // altar staked shut till Ysolde tells of the way.
-  for (const x of [36.4, 37.8, 41.2, 44.2]) prop("rock", x, 26.4, { scale: 0.55, fixed: true });
-  for (const [c, r] of [[37, 30], [42, 28]] as const) prop("bush", c, r);
-  prop("bones", 44, 30);
-  prop("skullSpike", 35, 28, { fixed: true, unless: "sistersStair" });
-  who("warrior", 41, 10, { ...blue, to: { col: 45, row: 12 } });
+  for (const x of [12.4, 13.8, 17.2, 20.2]) prop("rock", x, 58.4, { scale: 0.55, fixed: true });
+  for (const [c, r] of [[13, 62], [18, 60]] as const) prop("bush", c, r);
+  prop("bones", 20, 62);
+  prop("skullSpike", 11, 60, { fixed: true, unless: "sistersStair" });
+  who("warrior", 17, 42, { ...blue, to: { col: 21, row: 44 } });
   // The Chapel Spur: a blade of rock run west off the Close over the valley, the pilgrims' walk along its ridge to the
   // chapel alone at its tip. The Sisters' Stair folds back under it: off the tip onto a ledge of the sisters' graves
   // along its south flank, down at the ledge's east end, and west along its foot past their pool to the door cut in the
@@ -2147,128 +2157,125 @@ function harbour(): AreaMap {
     "..#.....",
     ".##.....",
     ".##...ww",
-    "..#....w",
+    ".......w",
     "..######",
-  ], 32, 15);
-  // The Northwood's plateau bridged over the Ember Gate track onto the spur's landing; the track climbs over it, up the
-  // plateau's stair and down the landing's.
-  const sistersBridge = t.span(2, 29, 21, 4, 2);
+  ], 8, 47);
   // The gate square is the garrison's training ground, a watchtower either side of its foot: its barracks on the east
   // rim and the lancers' in the south-west corner, pinned. The troops idle by their barracks till the drill is called,
   // then fall in: swordsmen sparring in pairs, a block of lancers at the thrust. Their sergeant walks the ranks. The
   // archers' range is behind the church, the butts on the meadow under the spur.
-  prop("barracks", 64, 22, { ...blue, fixed: true });
-  prop("barracks", 47, 30, { ...blue, fixed: true });
-  prop("archery", 38, 12, { ...blue, fixed: true });
+  prop("barracks", 40, 54, { ...blue, fixed: true });
+  prop("barracks", 23, 62, { ...blue, fixed: true });
+  prop("archery", 14, 44, { ...blue, fixed: true });
   const drill = { ...blue, act: "drill" } as const;
-  const swordPosts = [[58, 22], [59, 22], [61, 22], [58, 23], [61, 23], [62, 23], [58, 24], [61, 24]] as const;
-  const swordSpots = [52, 55].flatMap((c) => [22, 24].flatMap((r) => [[c, r, false], [c + 1, r, true]] as const));
+  const swordPosts = [[34, 54], [35, 54], [37, 54], [34, 55], [37, 55], [38, 55], [34, 56], [37, 56]] as const;
+  const swordSpots = [28, 31].flatMap((c) => [54, 56].flatMap((r) => [[c, r, false], [c + 1, r, true]] as const));
   swordSpots.forEach(([c, r, flip], i) => who("warrior", swordPosts[i]![0], swordPosts[i]![1], { ...drill, flip, to: { col: c, row: r } }));
-  const lancePosts = [[48, 27], [49, 26], [51, 27], [50, 28], [51, 30], [52, 31]] as const;
-  const lanceSpots = [53, 55, 57].flatMap((c) => [[c, 28], [c, 30]] as const);
+  const lancePosts = [[24, 59], [25, 58], [27, 59], [26, 60], [27, 62], [28, 63]] as const;
+  const lanceSpots = [29, 31, 33].flatMap((c) => [[c, 60], [c, 62]] as const);
   lanceSpots.forEach(([c, r], i) => who("lancer", lancePosts[i]![0], lancePosts[i]![1], { ...drill, flip: false, to: { col: c, row: r } }));
-  const bowPosts = [[35, 15], [34, 16], [36, 16], [33, 17], [35, 17], [37, 16]] as const;
-  const bowSpots = [[34, 10], [34, 12], [34, 14], [32, 11], [32, 13], [32, 15]] as const;
+  const bowPosts = [[11, 47], [10, 48], [12, 48], [9, 49], [11, 49], [13, 48]] as const;
+  const bowSpots = [[10, 42], [10, 44], [10, 46], [8, 43], [8, 45], [8, 47]] as const;
   bowSpots.forEach(([c, r], i) => who("archer", bowPosts[i]![0], bowPosts[i]![1], { ...drill, flip: false, to: { col: c, row: r } }));
   // The sergeant's beat stops the day the Warlord falls.
-  who("warrior", 51, 26, { ...blue, unless: "warlordDead", to: { col: 57, row: 26 } });
+  who("warrior", 27, 58, { ...blue, unless: "warlordDead", to: { col: 33, row: 58 } });
   // The Wind Ward, after Whiterun's: the town's great tree on a plaza facing the keep's bridge, and its drinkers; the
   // captains' houses out on the horseshoe's two arms, and a lancer at each stair head.
-  prop("tree", 57.5, 17.4, { scale: 1.6, fixed: true });
-  who("warrior", 52, 20, { ...blue, to: { col: 54, row: 20 } });
-  prop("house2", 66, 7, blue);
+  prop("tree", 33.5, 49.4, { scale: 1.6, fixed: true });
+  who("warrior", 28, 52, { ...blue, to: { col: 30, row: 52 } });
+  prop("house2", 42, 39, blue);
   // The west arm is the town's woodyard: the Northwood's logs in one stack in a pen fenced close round it, and in the
   // arm's north-east corner behind it the yard's office, where the carrier waits and reports each full pile it brings
   // up from the cabins. A one-tile gate in the middle leaves a rail and a post either side of it, as the farm's pens
   // have. The office stands wholly on the plateau, the wood at its back, so it is pinned, the corner being too tight
   // for the clear ground a house keeps; the pen keeps a row off it, as that ground may not take a post.
-  t.fences.push({ col: 41, row: 7, w: 5, h: 3, gate: 2, gateW: 1 });
-  prop("logStack", 43, 8.3);
-  prop("house1", 44, 5, { ...blue, fixed: true });
-  who("pawn", 46, 6, { ...blue, act: "carry" });
-  for (const [c, r] of [[44, 14], [59, 18], [61, 15]] as const) who("lancer", c, r, blue);
-  who("lancer", 63, 14, { ...blue, to: { col: 66, row: 14 } });
+  t.fences.push({ col: 17, row: 39, w: 5, h: 3, gate: 2, gateW: 1 });
+  prop("logStack", 19, 40.3);
+  prop("house1", 20, 37, { ...blue, fixed: true });
+  who("pawn", 22, 38, { ...blue, act: "carry" });
+  for (const [c, r] of [[20, 46], [35, 50], [37, 47]] as const) who("lancer", c, r, blue);
+  who("lancer", 39, 46, { ...blue, to: { col: 42, row: 46 } });
   // The crown, after Dragonsreach: the keep behind a forecourt, the guardhouse on its west side and a tower at its east
   // corner, a garden either side, and off the south-west corner a porch over the drop where the watch looks down the
   // whole climb to the bay. The guardhouse is pinned against the crown's west edge, a row clear of the keep and the
   // gate's lancers: the crown is too narrow there for the ground a barracks keeps round it.
-  prop("castle", 55, 7, blue);
-  prop("barracks", 50, 10, { ...blue, fixed: true });
-  for (const [c, r] of [[51.4, 5.6], [52.2, 6.8], [59.6, 6.6]] as const) prop("tree", c, r, { fixed: true });
-  for (const [c, r] of [[50, 7], [61, 8]] as const) prop("bush", c, r);
-  who("archer", 52, 13, blue);
-  who("lancer", 62, 12, blue);
+  prop("castle", 31, 39, blue);
+  prop("barracks", 26, 42, { ...blue, fixed: true });
+  for (const [c, r] of [[27.4, 37.6], [28.2, 38.8], [35.6, 38.6]] as const) prop("tree", c, r, { fixed: true });
+  for (const [c, r] of [[26, 39], [37, 40]] as const) prop("bush", c, r);
+  who("archer", 28, 45, blue);
+  who("lancer", 38, 44, blue);
   // The Burg Gate stands open: a lancer either side of its door, the guard in the forecourt.
-  for (const [c, r] of [[54, 10], [58, 11]] as const) who("lancer", c, r, blue);
-  for (const c of [54, 57]) who("lancer", c, 9, blue);
+  for (const [c, r] of [[30, 42], [34, 43]] as const) who("lancer", c, r, blue);
+  for (const c of [30, 33]) who("lancer", c, 41, blue);
 
   // Old Town: the busiest ground in Aurum. The market under the terraces, a smithy corner, cottages on every
   // spare ledge, folk at their trades, and the watch walking the stairs between the tiers.
   // Houses either side of the market row at the stairs' head.
-  for (const [c, r, art] of [[44, 34, "house1"], [48, 35, "house3"], [64, 36, "house2"], [67, 35, "house1"]] as const) prop(art, c, r, blue);
+  for (const [c, r, art] of [[20, 66, "house1"], [24, 67, "house3"], [40, 68, "house2"], [43, 67, "house1"]] as const) prop(art, c, r, blue);
   // The east ring's town: the east lane as its alley, a terrace of six houses down each side, and the ring's market
   // halfway along, a paved square with a street out of each side: the alley north and south, a stair east down to the
   // back street, a stair west up into the garrison's ward.
   // The terrace's head house is a hall under the east lane's tower: the Lane House, where the east lane's last folk
   // sleep. Pinned, as the strip between the rock and the road is its own width and no wider.
   // The east row is pinned a tile off the road, along the ring's lip.
-  for (const [r, west, east] of [[12, "barracks", "house1"], [15, "house3", "house2"], [18, "house1", "house3"], [23, "house2", "house1"], [26, "house1", "house3"], [29, "house3", "house2"]] as const) {
-    prop(west, 70, r, r === 12 ? { ...blue, fixed: true } : blue);
-    prop(east, 76, r, { ...blue, fixed: true });
+  for (const [r, west, east] of [[44, "barracks", "house1"], [47, "house3", "house2"], [50, "house1", "house3"], [55, "house2", "house1"], [58, "house1", "house3"], [61, "house3", "house2"]] as const) {
+    prop(west, 46, r, r === 44 ? { ...blue, fixed: true } : blue);
+    prop(east, 52, r, { ...blue, fixed: true });
   }
-  prop("goldStone", 76, 21);
-  who("pawn", 75, 21, { color: "yellow", act: "meat", flip: true });
-  who("pawn", 81, 20, { ...blue, act: "carry", to: { col: 82, row: 30 } });
+  prop("goldStone", 52, 53);
+  who("pawn", 51, 53, { color: "yellow", act: "meat", flip: true });
+  who("pawn", 57, 52, { ...blue, act: "carry", to: { col: 58, row: 62 } });
   // The ring's east lip pushed out under the right-hand row, stepping as it goes.
-  for (const [r, c] of [[14, 78], [15, 77], [15, 78], [16, 78], [17, 78], [28, 78], [29, 78], [30, 78]] as const) t.block(2, c, r, 1, 1);
+  for (const [r, c] of [[46, 54], [47, 53], [47, 54], [48, 54], [49, 54], [60, 54], [61, 54], [62, 54]] as const) t.block(2, c, r, 1, 1);
   // Off the market a cross street down a stair off the ring to a back street along the lowland under it, a row of houses
   // down each side, the west row broken where the stair comes down.
-  for (const [c, r, art] of [[80, 14, "house1"], [80, 17, "house3"], [80, 23, "house2"], [80, 26, "house1"], [80, 29, "house3"]] as const) prop(art, c, r, blue);
+  for (const [c, r, art] of [[56, 46, "house1"], [56, 49, "house3"], [56, 55, "house2"], [56, 58, "house1"], [56, 61, "house3"]] as const) prop(art, c, r, blue);
   // The east row stands only where the Mine Hills' foot leaves it room: the lower two pinned against it, clear of the
   // street, and last the Weighhouse, where the hill's loads are weighed before the castle road, clear of the landing
   // under the bench stair.
-  t.ground("harbour", 85, 13, 1, 1);
-  for (const [r, art] of [[14, "house2"], [17, "house1"], [20, "house3"]] as const) prop(art, 83, r, { ...blue, fixed: true });
-  prop("barracks", 84, 30, { ...blue, fixed: true });
-  t.block(1, 79, 20, 1, 1);
-  t.stair(2, 79, 20, "R");
-  t.road([82, 13], [82, 21], [82, 29]);
-  t.road([80, 20], [82, 20]);
+  t.ground("harbour", 61, 45, 1, 1);
+  for (const [r, art] of [[46, "house2"], [49, "house1"], [52, "house3"]] as const) prop(art, 59, r, { ...blue, fixed: true });
+  prop("barracks", 60, 62, { ...blue, fixed: true });
+  t.block(1, 55, 52, 1, 1);
+  t.stair(2, 55, 52, "R");
+  t.road([58, 45], [58, 53], [58, 61]);
+  t.road([56, 52], [58, 52]);
 
   // The Lower Town, as clusters each with its own life (after the Witcher's Oxenfurt): the paved market round the fire,
   // the Old Well in the hill's cave west of the square (up is the castle and the sky, down is the drowned), the west quarter's houses thinning out toward the archery butts, the east quarter's smithy,
   // garden and garrison, and the docks on the shore; a watchtower at each gate. Folk walk between them at their work.
-  prop("goldStone", 61, 48);
+  prop("goldStone", 37, 80);
   // The work is done out where its stuff is, the woods, the hills, the farm and the village's houses; the market
   // keeps a trader. The crowd that stood here once drew from rng, drawn still so the woods grown after keep their places.
   for (let i = 0; i < 10; i++) rng.next();
-  who("pawn", 58, 47, { color: "yellow", act: "meat", to: { col: 54, row: 47 } });
+  who("pawn", 34, 79, { color: "yellow", act: "meat", to: { col: 30, row: 79 } });
   // The west quarter: close round the square, sparser toward the fields.
-  for (const [c, r, art] of [[47, 44, "house2"], [44, 44, "house1"], [40, 44, "house3"], [36, 44, "house2"], [48, 50, "house3"], [45, 50, "house2"], [35, 50, "house1"], [48, 53, "house1"], [45, 53, "house3"], [51, 53, "house2"], [36, 54, "house3"]] as const) prop(art, c, r, blue);
+  for (const [c, r, art] of [[23, 76, "house2"], [20, 76, "house1"], [16, 76, "house3"], [12, 76, "house2"], [24, 82, "house3"], [21, 82, "house2"], [11, 82, "house1"], [24, 85, "house1"], [21, 85, "house3"], [27, 85, "house2"], [12, 86, "house3"]] as const) prop(art, c, r, blue);
   // Wren's butts: once the troll is dead Wren goes shooting in the Emberwood, and the target stands alone.
-  prop("archery", 22, 50, blue);
-  who("archer", 24, 52, { ...blue, unless: "trollKey" });
-  prop("watchtower", 19, 43);
-  who("lancer", 20, 41, { ...blue, to: { col: 24, row: 42 } });
+  prop("archery", 22, 102, blue);
+  who("archer", 24, 104, { ...blue, unless: "trollKey" });
+  prop("watchtower", 8, 77);
+  who("lancer", 10, 75, { ...blue, to: { col: 15, row: 75 } });
   // The east quarter, where the shore street leaves the square: houses on the inlet's shore, the barracks, the gate's
   // watchtower.
-  for (const [c, r, art] of [[81, 51, "house2"], [84, 51, "house1"], [78, 55, "house3"], [82, 55, "house2"]] as const) prop(art, c, r, blue);
-  prop("barracks", 77, 52, blue);
-  who("warrior", 75, 50, { ...blue, to: { col: 80, row: 50 } });
-  prop("watchtower", 82, 43);
+  for (const [c, r, art] of [[57, 83, "house2"], [60, 83, "house1"], [54, 87, "house3"], [58, 87, "house2"]] as const) prop(art, c, r, blue);
+  prop("barracks", 53, 84, blue);
+  who("warrior", 51, 82, { ...blue, to: { col: 56, row: 82 } });
+  prop("watchtower", 58, 75);
   // The watch along the main way.
-  who("warrior", 66, 49, { ...blue, to: { col: 75, row: 49 } });
+  who("warrior", 42, 81, { ...blue, to: { col: 51, row: 81 } });
 
   // The Docks: fish huts along both shores of the bay, boats out on the water.
-  for (const [c, r] of [[42, 58], [47, 59]] as const) prop("fishHut", c, r);
-  for (const [c, r] of [[46, 65], [62, 66], [56, 69], [60, 61]] as const) prop("boat", c, r, { flip: c > 56 });
+  for (const [c, r] of [[18, 90], [23, 91]] as const) prop("fishHut", c, r);
+  for (const [c, r] of [[22, 97], [38, 98], [32, 101], [36, 93]] as const) prop("boat", c, r, { flip: c > 32 });
   // The boat to the sea cave, moored at the pier's end.
-  prop("boat", 64, 62);
+  prop("boat", 40, 94);
   // The merchant berth, empty three winters: the first ship ties up once the Warlord falls.
-  prop("boat", 66, 66, { when: "warlordDead" });
-  who("pawn", 45, 61, { ...blue, act: "meat" });
-  who("turtle", 44, 60);
-  who("rubberDuck", 52, 66);
+  prop("boat", 42, 98, { when: "warlordDead" });
+  who("pawn", 21, 93, { ...blue, act: "meat" });
+  who("turtle", 20, 92);
+  who("rubberDuck", 28, 98);
 
   // The Northwood: woodcutters' cabins in the trees, a lookout on the crag.
   prop("house1", 22, 24, blue);
@@ -2294,7 +2301,7 @@ function harbour(): AreaMap {
   for (let r = 10; r <= 24; r++) for (let c = 20; c <= 25; c++) if (t.grid[r]![c] === "T") t.grid[r]![c] = ".";
   for (const [c, r] of [[26, 25], [27, 25], [28, 25], [27, 26]] as const) t.grid[r]![c] = ".";
   // The lumber camp at the wood's foot by the Ember Gate road, the cabins' logs stacked for the road.
-  prop("logPile", 24, 38);
+  prop("logPile", 11, 68);
 
   // The goblins' camp in the meadow behind the Northwood: Emberwood's raiders dug in on the Harbour's side of the
   // Ember Gate, out of the town's sight.
@@ -2303,76 +2310,76 @@ function harbour(): AreaMap {
   for (const [c, r] of [[4, 9], [8, 9]] as const) who("torch", c, r, { unless: "emberGateOpen" });
   who("spear", 6, 10, { unless: "emberGateOpen" });
   // The gate open, the town keeps a watch on it.
-  who("warrior", 27, 4, gateOpen);
+  who("warrior", 37, 4, gateOpen);
 
   // The Mine Hills, the outside of a working mine: a mine cut into each bench's corner and the crag's face, the gold dug
   // out of sight inside, and diggers in and out of the doors with it, down the stairs to the stockpile at the camp. The
   // workings' grey spoil lies by each door. The deep face's cave under the crest is boarded up since its ore came up grey.
-  prop("cave", 100, 20, { fixed: true });
+  prop("cave", 79, 12, { fixed: true });
   // The upper bench: the old mine in the crest's face, in its west corner.
-  prop("goldMine", 91, 21, { fixed: true });
-  for (const [c, r, scale] of [[88.4, 22.3, 1], [93.3, 22.3, 0.6]] as const) prop("rock", c, r, { scale, fixed: true });
+  prop("goldMine", 70, 13, { fixed: true });
+  for (const [c, r, scale] of [[67.4, 14.3, 1], [72.3, 14.3, 0.6]] as const) prop("rock", c, r, { scale, fixed: true });
   // The draws of the crowd that stood here once, so the woods grown after keep their places.
   for (let i = 0; i < 12; i++) rng.next();
   // The crest, split by a gully under the crag: its west half up the west stair, its east half only by the long way round
   // to the east stair, a mine cut into the crag's face on each, and the lookout on the crag's peak, up its stair off the
   // west half, over the sea the ships stopped coming in on.
-  prop("watchtower", 97, 13, { fixed: true });
-  who("archer", 97, 13.25, { ...blue, perch: 1.85 });
-  for (const c of [93, 99]) prop("goldMine", c, 17, { fixed: true });
-  for (const [c, r] of [[90.6, 18.4], [101.4, 18.4]] as const) prop("rock", c, r, { fixed: true });
+  prop("watchtower", 76, 5, { fixed: true });
+  who("archer", 76, 5.25, { ...blue, perch: 1.85 });
+  for (const c of [72, 78]) prop("goldMine", c, 9, { fixed: true });
+  for (const [c, r] of [[69.6, 10.4], [80.4, 10.4]] as const) prop("rock", c, r, { fixed: true });
   // The lower bench: the new mine in the corner between the upper bench's face and the sea, and a shed for the tools.
-  prop("goldMine", 98, 26, { fixed: true });
-  for (const [c, r] of [[95.6, 26.4], [96.3, 27.3]] as const) prop("rock", c, r, { fixed: true });
-  prop("house3", 99, 29, blue);
+  prop("goldMine", 77, 18, { fixed: true });
+  for (const [c, r] of [[74.6, 18.4], [75.3, 19.3]] as const) prop("rock", c, r, { fixed: true });
+  prop("house3", 78, 21, blue);
   // The far shelf down the east stair, a step off the lower bench's corner: a mine over the sea.
-  prop("goldMine", 104, 24, { fixed: true });
-  prop("rock", 106.4, 24.4, { fixed: true });
+  prop("goldMine", 83, 16, { fixed: true });
+  prop("rock", 85.4, 16.4, { fixed: true });
   // Trees in clumps where the work leaves room: on the crag and its north slope, the east crest's end, the upper bench
   // below the cave, and the lower bench's corners.
-  for (const [c, r] of [[95, 12], [99.2, 12.3], [93, 12], [101.6, 13.3], [101, 15], [102.2, 15.3], [101, 22], [102.3, 22.4], [99.2, 23.1],
-    [89, 26], [90.2, 26.4], [89.4, 27.2], [101, 28], [102.4, 28.3], [102, 29.2], [93, 32], [94.3, 32.3], [93.6, 33.1]] as const)
+  for (const [c, r] of [[74, 4], [78.2, 4.3], [72, 4], [80.6, 5.3], [80, 7], [81.2, 7.3], [80, 14], [81.3, 14.4], [78.2, 15.1],
+    [68, 18], [69.2, 18.4], [68.4, 19.2], [80, 20], [81.4, 20.3], [81, 21.2], [72, 24], [73.3, 24.3], [72.6, 25.1]] as const)
     prop("tree", c, r, { fixed: true });
   // The miners' camp at the foot of the bench stair: their houses, the stockpile the diggers bring the gold down to,
   // and a carrier taking it on up the castle road to the forge. The one heap of gold on the hill is here.
-  for (const [c, r, art] of [[92, 39, "house1"], [96, 38, "house2"]] as const) prop(art, c, r, blue);
-  heap(t, 87, 37);
-  for (const [c, r] of [[87, 38], [89, 38], [88, 35], [85, 38]] as const) prop("goldStone", c, r);
+  for (const [c, r, art] of [[74, 34, "house1"], [78, 33, "house2"]] as const) prop(art, c, r, blue);
+  heap(t, 69, 32);
+  for (const [c, r] of [[69, 33], [71, 33], [70, 30], [67, 33]] as const) prop("goldStone", c, r);
   // Each digger rests somewhere of its own about the camp between trips, not in a row.
-  who("pawn", 86, 36, { ...blue, act: "dig", to: { col: 91, row: 22 } });
-  who("pawn", 90, 35, { ...blue, act: "dig", to: { col: 98, row: 27 }, flip: true });
-  who("pawn", 84, 38, { ...blue, act: "dig", to: { col: 104, row: 25 } });
-  who("pawn", 89, 39, { ...blue, act: "dig", to: { col: 93, row: 18 }, flip: true });
-  who("pawn", 94, 37, { ...blue, act: "dig", to: { col: 99, row: 18 }, flip: true });
-  who("pawn", 56, 30, { ...blue, act: "fetch", to: { col: 92, row: 37 }, flip: true });
+  who("pawn", 68, 31, { ...blue, act: "dig", to: { col: 70, row: 14 } });
+  who("pawn", 72, 30, { ...blue, act: "dig", to: { col: 77, row: 19 }, flip: true });
+  who("pawn", 66, 33, { ...blue, act: "dig", to: { col: 83, row: 17 } });
+  who("pawn", 71, 34, { ...blue, act: "dig", to: { col: 72, row: 10 }, flip: true });
+  who("pawn", 76, 32, { ...blue, act: "dig", to: { col: 78, row: 10 }, flip: true });
+  who("pawn", 32, 62, { ...blue, act: "fetch", to: { col: 74, row: 32 }, flip: true });
 
   // The Old Bridge: Saltreach's toll and trade post, its yellow militia looking over every load that crosses, the
   // carriers waiting their turn.
-  prop("fishHut", 14, 39);
-  prop("goldStone", 16, 37);
-  who("lancer", 10, 43, { color: "yellow", to: { col: 10, row: 41 } });
-  who("pawn", 13, 41, { color: "yellow", act: "meat" });
-  who("pawn", 15, 43, { ...blue, act: "gold", flip: true });
+  prop("fishHut", 4, 70);
+  prop("goldStone", 9, 69);
+  who("lancer", 3, 75, { color: "yellow", to: { col: 3, row: 73 } });
+  who("pawn", 6, 73, { color: "yellow", act: "meat" });
+  who("pawn", 8, 75, { ...blue, act: "gold", flip: true });
 
   // West Fields: a farm on the farm road. The farmstead on its knoll with a copse beside it, paddocks of sheep and
   // pigs, and below them fenced fields in crop rows and fenced pastures, worked by farmhands.
-  prop("house3", 16, 55, blue);
-  prop("house1", 26, 58, blue);
-  t.grove(25, 51, 2.5, 2, 0.9);
-  t.fences.push({ col: 8, row: 46, w: 6, h: 4, gate: 2 }, { col: 15, row: 47, w: 5, h: 4, gate: 2 });
-  for (const [c, r] of [[9, 47], [11, 48], [10, 48]] as const) who("sheep", c, r);
-  for (const [c, r] of [[16, 48], [17, 49]] as const) who("pig", c, r);
+  prop("house3", 16, 107, blue);
+  prop("house1", 26, 110, blue);
+  t.grove(25, 103, 2.5, 2, 0.9);
+  t.fences.push({ col: 8, row: 98, w: 6, h: 4, gate: 2 }, { col: 15, row: 99, w: 5, h: 4, gate: 2 });
+  for (const [c, r] of [[9, 99], [11, 100], [10, 100]] as const) who("sheep", c, r);
+  for (const [c, r] of [[16, 100], [17, 101]] as const) who("pig", c, r);
   // The pastures, fenced to the fields' own edges, the flocks grazing in them. Every pen on the farm is gated at its foot.
-  t.fences.push({ col: 4, row: 68, w: 10, h: 6, gate: 4 }, { col: 15, row: 69, w: 8, h: 5, gate: 3 });
-  t.fences.push({ col: 6, row: 60, w: 8, h: 5, gate: 3 }, { col: 16, row: 61, w: 10, h: 5, gate: 4 }, { col: 28, row: 61, w: 9, h: 5, gate: 3 });
-  for (const [c, r] of [[8, 71], [10, 70], [7, 72]] as const) who("sheep", c, r);
-  butcher(t, 5, 70);
-  butcher(t, 12, 72, true);
-  for (const [c, r] of [[18, 71], [20, 72], [21, 71]] as const) who("pig", c, r);
+  t.fences.push({ col: 4, row: 120, w: 10, h: 6, gate: 4 }, { col: 15, row: 121, w: 8, h: 5, gate: 3 });
+  t.fences.push({ col: 6, row: 112, w: 8, h: 5, gate: 3 }, { col: 16, row: 113, w: 10, h: 5, gate: 4 }, { col: 28, row: 113, w: 9, h: 5, gate: 3 });
+  for (const [c, r] of [[8, 123], [10, 122], [7, 124]] as const) who("sheep", c, r);
+  butcher(t, 5, 122);
+  butcher(t, 12, 124, true);
+  for (const [c, r] of [[18, 123], [20, 124], [21, 123]] as const) who("pig", c, r);
   // Feed put out for the stock, and a hand hoeing each field.
-  for (const [c, r] of [[9, 69], [19, 70], [12, 47], [18, 48]] as const) prop("feedTrough", c, r, { fixed: true });
-  for (const [c, r] of [[8, 62], [22, 64], [31, 63]] as const) who("pawn", c, r, { ...blue, act: "pickaxe" });
-  who("pawn", 26, 66, { ...blue, act: "meat", to: { col: 26, row: 60 } });
+  for (const [c, r] of [[9, 121], [19, 122], [12, 99], [18, 100]] as const) prop("feedTrough", c, r, { fixed: true });
+  for (const [c, r] of [[8, 114], [22, 116], [31, 115]] as const) who("pawn", c, r, { ...blue, act: "pickaxe" });
+  who("pawn", 26, 118, { ...blue, act: "meat", to: { col: 26, row: 112 } });
 
   // The Graves, after Firelink's graveyard on the slope behind the shrine: the path up from the point crosses the town's
   // own dead and goes down into the Charnel, the Moor Gate at its seaward end, shut from this side. The Grey's dogs,
@@ -2383,61 +2390,61 @@ function harbour(): AreaMap {
   const held = { unless: "moorGateOpen" } as const;
   // The foot: a lantern either side of the lychgate where the road starts up, the gravedigger's cottage and yard, and a
   // grave half dug.
-  for (const [c, r] of [[94, 66], [99, 66]] as const) prop("sconce", c, r);
-  prop("house2", 103, 66, blue);
-  prop("woodPile", 106, 65);
-  prop("tools", 100, 68);
-  prop("bones", 99, 67);
-  who("pawn", 101, 68, { ...blue, act: "pickaxe", unless: "moorGateOpen" });
+  for (const [c, r] of [[70, 116], [75, 116]] as const) prop("sconce", c, r);
+  prop("house2", 79, 116, blue);
+  prop("woodPile", 82, 115);
+  prop("tools", 76, 118);
+  prop("bones", 75, 117);
+  who("pawn", 77, 118, { ...blue, act: "pickaxe", unless: "moorGateOpen" });
   // The town's dead on the slope, a plot either side of the road up: a stake at each grave's head in rows, as every
   // graveyard in the pack's art is marked, a gap between to walk them, bones the dead left climbing out, and a lantern
   // on up to the shoulder. No trees on the hill: a dead tree's art spans a tile each side, over the stakes and the cliffs.
-  for (const [c, r] of [[90, 58], [92, 58], [94, 58], [92, 60], [94, 60], [99, 58], [101, 58], [103, 58], [105, 58], [99, 60], [101, 60], [103, 60], [105, 60]] as const) prop("skullSpike", c, r, { fixed: true });
-  for (const [c, r] of [[93, 59], [100, 59], [104, 59]] as const) prop("bones", c, r);
-  for (const [c, r] of [[100, 61], [91, 56]] as const) prop("sconce", c, r);
+  for (const [c, r] of [[66, 108], [68, 108], [70, 108], [68, 110], [70, 110], [75, 108], [77, 108], [79, 108], [81, 108], [75, 110], [77, 110], [79, 110], [81, 110]] as const) prop("skullSpike", c, r, { fixed: true });
+  for (const [c, r] of [[69, 109], [76, 109], [80, 109]] as const) prop("bones", c, r);
+  for (const [c, r] of [[76, 111], [67, 106]] as const) prop("sconce", c, r);
   // The dead walk the plots.
-  who("skull", 95, 61, { ...held, to: { col: 100, row: 62 } });
-  who("skull", 92, 62, { ...held, to: { col: 95, row: 62 } });
-  who("gnoll", 100, 55, { ...held, to: { col: 103, row: 55 } });
-  prop("goldStone", 97, 62);
+  who("skull", 71, 111, { ...held, to: { col: 76, row: 112 } });
+  who("skull", 68, 112, { ...held, to: { col: 71, row: 112 } });
+  who("gnoll", 76, 105, { ...held, to: { col: 79, row: 105 } });
+  prop("goldStone", 73, 112);
   // The crest: the old watch still held, its tower and beacon the highest thing east of the castle, so the fire square
   // sees it, the last of the Moor Watch's bows on its roof, skulls staked at the head of the stair down.
-  prop("tower", 100, 44, blue);
-  who("archer", 100, 44.25, { ...blue, perch: 1.85 });
-  prop("sconce", 103, 44);
-  for (const [c, r] of [[107, 45], [108, 46]] as const) prop("skullSpike", c, r);
-  who("bat", 97, 45, held);
+  prop("tower", 76, 94, blue);
+  who("archer", 76, 94.25, { ...blue, perch: 1.85 });
+  prop("sconce", 79, 94);
+  for (const [c, r] of [[83, 95], [84, 96]] as const) prop("skullSpike", c, r);
+  who("bat", 73, 95, held);
   // The back shelf, under the crest's west wall: the hill's oldest dead along it, bones the walking dead dropped, and at
   // its dead end the crypt of the house that kept the Watch, its plot before it, one grave robbed and its gold left lying,
   // and one of the Watch's dead still crouched behind his shield over it.
-  prop("house1", 99, 41, { color: "black", fixed: true });
-  for (const [c, r] of [[92, 49], [92, 50], [93, 52], [95, 41], [97, 41]] as const) prop("skullSpike", c, r, { fixed: true });
-  for (const [c, r] of [[95, 43], [93, 46], [94, 51]] as const) prop("bones", c, r);
-  who("skullGuard", 94, 41);
-  prop("goldStone", 96, 41);
-  who("skull", 94, 49, { ...held, to: { col: 94, row: 43 } });
+  prop("house1", 75, 91, { color: "black", fixed: true });
+  for (const [c, r] of [[68, 99], [68, 100], [69, 102], [71, 91], [73, 91]] as const) prop("skullSpike", c, r, { fixed: true });
+  for (const [c, r] of [[71, 93], [69, 96], [70, 101]] as const) prop("bones", c, r);
+  who("skullGuard", 70, 91);
+  prop("goldStone", 72, 91);
+  who("skull", 70, 99, { ...held, to: { col: 70, row: 93 } });
   // Below the shelf on the west, the last two graves dug before the Grey by the stair down, and up the strip the dead
   // who keep them, crouched at their shields with a lane either side.
-  for (const r of [44, 48]) who("skullGuard", 90, r);
-  for (const [c, r] of [[89, 53], [91, 53]] as const) prop("skullSpike", c, r, { fixed: true });
-  for (const [c, r] of [[91, 43], [89, 54]] as const) prop("bones", c, r);
+  for (const r of [94, 98]) who("skullGuard", 66, r);
+  for (const [c, r] of [[65, 103], [67, 103]] as const) prop("skullSpike", c, r, { fixed: true });
+  for (const [c, r] of [[67, 93], [65, 104]] as const) prop("bones", c, r);
   // Behind the crest, the paupers' field: one row of graves with no names, dug up by robbers come over the moor with
   // the dogs, their hide hut pitched at the far end; gone with the dogs when the gate is opened.
-  for (const c of [101, 103, 105]) prop("skullSpike", c, 41, { fixed: true });
-  for (const c of [102, 104]) prop("bones", c, 42);
-  prop("goblinHut", 107, 42, { ...held, fixed: true });
-  who("thief", 101, 42, { ...held, to: { col: 105, row: 42 } });
+  for (const c of [77, 79, 81]) prop("skullSpike", c, 91, { fixed: true });
+  for (const c of [78, 80]) prop("bones", c, 92);
+  prop("goblinHut", 83, 92, { ...held, fixed: true });
+  who("thief", 77, 92, { ...held, to: { col: 81, row: 92 } });
   // The Charnel: the dogs' den on its floor, graves dug up for the rings and bones flung about. The Moor Gate's
   // barricade at its seaward end, timber stacked by it and a skull staked either side for its posts.
-  for (const [c, r] of [[101, 50], [104, 49], [106, 51], [104, 52]] as const) prop("bones", c, r);
+  for (const [c, r] of [[77, 100], [80, 99], [82, 101], [80, 102]] as const) prop("bones", c, r);
   // Their den a hide hut in the floor's west corner, gone with them when the gate is opened.
-  prop("goblinHut", 99, 50, { ...held, fixed: true });
-  for (const [c, r] of [[103, 51], [106, 50]] as const) who("gnoll", c, r, held);
-  who("shaman", 104, 50, held);
-  prop("woodPile", 106, 49);
-  for (const c of [107, 109]) prop("skullSpike", c, 50, { fixed: true });
+  prop("goblinHut", 75, 100, { ...held, fixed: true });
+  for (const [c, r] of [[79, 101], [82, 100]] as const) who("gnoll", c, r, held);
+  who("shaman", 80, 100, held);
+  prop("woodPile", 82, 99);
+  for (const c of [83, 85]) prop("skullSpike", c, 100, { fixed: true });
   // The gate open, the dead put back and the gravedigger at the plots.
-  who("pawn", 96, 60, { ...blue, act: "pickaxe", when: "moorGateOpen", to: { col: 97, row: 62 } });
+  who("pawn", 72, 110, { ...blue, act: "pickaxe", when: "moorGateOpen", to: { col: 73, row: 112 } });
 
   // Lantern Point, the lighthouse on the south-east headland at the Graves road's foot, the cove's gold behind it. Dark
   // three winters, with no ship to light in; lit again the day the Warlord falls.
@@ -2452,186 +2459,193 @@ function harbour(): AreaMap {
     "~~wwwwwww",
     "~~wwwwwww",
     "~~~wwwwww",
-  ], 97, 69);
-  prop("tower", 101, 71, { ...blue, fixed: true });
-  prop("sconce", 99, 72, { when: "warlordDead" });
-  prop("house1", 92, 69, blue);
-  prop("fishHut", 87, 71);
-  who("archer", 101, 71.25, { ...blue, perch: 1.85 });
-  for (const [c, r] of [[92, 71], [93, 72], [97, 75], [106, 74]] as const) prop("tree", c, r, { fixed: true });
-  for (const [c, r] of [[91, 78], [98, 78]] as const) prop("boat", c, r, { flip: c > 95 });
-  prop("goldStone", 108, 73);
-  t.grove(106, 71, 1.5, 1.5, 0.8);
-  t.grove(107, 68, 1.5, 1.5, 0.6);
+  ], 73, 119);
+  prop("tower", 77, 121, { ...blue, fixed: true });
+  prop("sconce", 75, 122, { when: "warlordDead" });
+  prop("house1", 68, 119, blue);
+  prop("fishHut", 63, 121);
+  who("archer", 77, 121.25, { ...blue, perch: 1.85 });
+  for (const [c, r] of [[68, 121], [69, 122], [73, 125], [82, 124]] as const) prop("tree", c, r, { fixed: true });
+  for (const [c, r] of [[67, 128], [74, 128]] as const) prop("boat", c, r, { flip: c > 71 });
+  prop("goldStone", 84, 123);
+  t.grove(82, 121, 1.5, 1.5, 0.8);
+  t.grove(83, 118, 1.5, 1.5, 0.6);
 
-  // Copses in the lowland's corners and between the clusters, so the town sits in a country, not on bare grass.
-  for (const [x, y, rx, ry, d] of [[104, 8, 5, 4, 0.7], [6, 34, 3, 3, 0.7], [81, 75.5, 3, 1, 0.6]] as const) t.grove(x, y, rx, ry, d);
-  for (const [x, y, rx, ry, d] of [[32, 72, 5, 3, 0.55], [104, 36, 3, 4, 0.6], [8, 30, 4, 4, 0.6], [80, 41, 2.5, 1.5, 0.5]] as const) t.grove(x, y, rx, ry, d);
 
   // The island is the Lower Town: what stood on its ground before goes, and its own folk and scenery come, as the
-  // title screen draws them (introAtlas.ts, widened from X0, shifted down 41).
-  const old = (c: number, r: number) => c >= X0 + 1 && c <= X0 + W - 2 && r >= 42 && r <= 59;
+  // title screen draws them (introAtlas.ts, widened from X0, shifted down 73).
+  const old = (c: number, r: number) => c >= X0 + 1 && c <= X0 + W - 2 && r >= 74 && r <= 91;
   t.props = t.props.filter((p) => !old(p.col, p.row));
   t.dwellers = t.dwellers.filter((d) => !old(d.col, d.row));
   t.fences = t.fences.filter((f) => !old(f.col, f.row));
   const pinned = { fixed: true } as const;
-  prop("tower", sx(6.9), 43.9, { ...blue, ...pinned });
-  who("archer", sx(6.9), 44.15, { ...blue, perch: 1.85 });
-  prop("cave", sx(9.5), 48.9, { ...pinned, scale: 0.85 });
+  prop("tower", sx(6.9), 75.9, { ...blue, ...pinned });
+  who("archer", sx(6.9), 76.15, { ...blue, perch: 1.85 });
+  prop("cave", sx(9.5), 80.9, { ...pinned, scale: 0.85 });
   // As the title draws the landfall now: a chapel on the ridge's first terrace, the butts a step above, the barracks on
   // the high terrace (a row down from the title's, whose top row is the high street here), a house at the climb's foot.
-  prop("monastery", sx(20), 47.85, { ...blue, ...pinned });
-  prop("barracks", sx(10.4), 43.85, { ...blue, ...pinned });
-  prop("archery", sx(15.7), 44.85, { ...blue, ...pinned });
-  prop("house1", sx(20.6), 52.85, { ...blue, ...pinned });
-  prop("house2", sx(19.1), 55.25, { ...blue, ...pinned });
-  prop("boat", sx(13.5), 55.6, pinned);
+  prop("monastery", sx(20), 79.85, { ...blue, ...pinned });
+  prop("barracks", sx(10.4), 75.85, { ...blue, ...pinned });
+  prop("archery", sx(15.7), 76.85, { ...blue, ...pinned });
+  prop("house1", sx(20.6), 84.85, { ...blue, ...pinned });
+  prop("house2", sx(19.1), 87.25, { ...blue, ...pinned });
+  prop("boat", sx(13.5), 87.6, pinned);
   // The mine on the west shelf, under the cliff the title sets it against, diggers in and out of it.
-  prop("goldMine", 36, 48.35, { ...pinned, scale: 0.89 });
-  who("pawn", 32.2, 49.6, { ...blue, act: "dig", to: { col: 36, row: 49 } });
-  who("pawn", 35, 49.7, { ...blue, act: "dig", to: { col: 37, row: 49 }, flip: true });
+  prop("goldMine", 12, 80.35, { ...pinned, scale: 0.89 });
+  who("pawn", 8.2, 81.6, { ...blue, act: "dig", to: { col: 12, row: 81 } });
+  who("pawn", 11, 81.7, { ...blue, act: "dig", to: { col: 13, row: 81 }, flip: true });
   // The terrace up the new stair, scrub and a fallen stone under the tower.
-  prop("bush", 36.2, 45.5, pinned);
-  prop("rock", 35.6, 46.6, pinned);
+  prop("bush", 12.2, 77.5, pinned);
+  prop("rock", 11.6, 78.6, pinned);
   // The title's trees and stones, less those that land on a stair here, shut a nook off or stand on the causeway; the
   // stones a row down off the cliff faces they would land on here.
-  for (const [c, r] of [[18.6, 3.5], [5.2, 6.6], [19.9, 4.8], [22.4, 6.2]] as const) prop("tree", sx(c), 41 + r, pinned);
-  for (const [c, r] of [[9.4, 10.6], [18.6, 12.5], [3.3, 12.6], [22.6, 10.6]] as const) prop("bush", sx(c), 41 + r, pinned);
-  for (const [c, r] of [[23, 13.6], [14.6, 10.3]] as const) prop("rock", sx(c), 41 + r, pinned);
-  for (const [c, r] of [[12.2, 16.8], [16.4, 16.4], [8.6, 17.4], [24.6, 17]] as const) prop("waterRock", sx(c), 41 + r, pinned);
+  for (const [c, r] of [[18.6, 3.5], [5.2, 6.6], [19.9, 4.8], [22.4, 6.2]] as const) prop("tree", sx(c), 73 + r, pinned);
+  for (const [c, r] of [[9.4, 10.6], [18.6, 12.5], [3.3, 12.6], [22.6, 10.6]] as const) prop("bush", sx(c), 73 + r, pinned);
+  for (const [c, r] of [[23, 13.6], [14.6, 10.3]] as const) prop("rock", sx(c), 73 + r, pinned);
+  for (const [c, r] of [[12.2, 16.8], [16.4, 16.4], [8.6, 17.4], [24.6, 17]] as const) prop("waterRock", sx(c), 73 + r, pinned);
   // Each at its post, as the title has them, set off their buildings here by the title's own offsets (the town is wider,
   // its buildings are not): the monk before the chapel, a warrior before the barracks, an archer at the butts, a lancer
   // at the house by the climb, a pawn idling at the cave's mouth, another raising the house by the boat.
-  who("monk", 58.6, 48.8, blue);
-  who("warrior", 45, 44.75, { ...blue, to: { col: 43, row: 44.75 } });
-  who("archer", 52.8, 45.75, blue);
-  who("lancer", 61.4, 53.75, { ...blue, to: { col: 59.9, row: 53.75 } });
-  who("pawn", 43.3, 49.85, blue);
-  who("pawn", 58.8, 55.2, { ...blue, act: "hammer", flip: true });
-  prop("fishHut", sx(9.8), 56.2, pinned);
+  who("monk", 34.6, 80.8, blue);
+  who("warrior", 21, 76.75, { ...blue, to: { col: 19, row: 76.75 } });
+  who("archer", 28.8, 77.75, blue);
+  who("lancer", 37.4, 85.75, { ...blue, to: { col: 35.9, row: 85.75 } });
+  who("pawn", 19.3, 81.85, blue);
+  who("pawn", 34.8, 87.2, { ...blue, act: "hammer", flip: true });
+  prop("fishHut", sx(9.8), 88.2, pinned);
   // The east pair a step down off the plateau, raised here where the title's is lowland.
-  for (const [c, r] of [[37.5, 53.4], [39, 53.1], [64.8, 53.2], [66, 54.2]] as const) who("sheep", c, r);
+  for (const [c, r] of [[13.5, 85.4], [15, 85.1], [40.8, 85.2], [42, 86.2]] as const) who("sheep", c, r);
   // The hill's west foot: the miners' house on the shelf, and a watchtower on the shore spur looking over the bay to the farm.
-  prop("house2", 36, 52, blue);
-  prop("watchtower", 31, 55, pinned);
-  who("archer", 31, 55.25, { ...blue, perch: 1.85 });
+  prop("house2", 12, 84, blue);
+  prop("watchtower", 7, 87, pinned);
+  who("archer", 7, 87.25, { ...blue, perch: 1.85 });
   // The island's terraces carried round the bay's upper curve, the shore left as it lies: the west terrace down to the
   // north-west corner, its stair moved to the beach, and the east plateau out to the square.
   // Each row a run of its own length, so the cliffs step in and out like the island's.
-  const raised = [[51, 36, 41], [52, 35, 40], [53, 35, 39], [54, 36, 39], [55, 37, 38], [48, 62, 64], [49, 61, 65], [50, 62, 64], [51, 63, 65]] as const;
+  const raised = [[83, 12, 17], [84, 11, 16], [85, 11, 15], [86, 12, 15], [87, 13, 14], [80, 38, 40], [81, 37, 41], [82, 38, 40], [83, 39, 41]] as const;
   const under = (c: number, r: number) => raised.some(([y, a, b]) => r === y && c >= a && c <= b);
   t.blocks = t.blocks.filter((b) => !(b.level === 1 && under(b.x, b.y)));
-  t.ways = t.ways.filter((w) => !(w.col === 38 && w.row === 51));
+  t.ways = t.ways.filter((w) => !(w.col === 14 && w.row === 83));
   for (const [y, a, b] of raised) t.block(2, a, y, b - a + 1, 1);
-  t.block(1, 40, 54, 1, 1);
-  t.stair(2, 40, 54, "R");
+  t.block(1, 16, 86, 1, 1);
+  t.stair(2, 16, 86, "R");
 
   // The fire square at the island's east foot, the hub: a lancer,
   // the shore street leaving it south.
-  t.grove(80.5, 48, 0.8, 0.6, 1);
-  who("lancer", 69, 45, blue);
+  t.grove(56.5, 80, 0.8, 0.6, 1);
+  who("lancer", 45, 77, blue);
+
+  // The lookout halfway down the cliff path: a bench of logs over the sea, and what the last watch left.
+  prop("logPile", 70, 71);
+  prop("goldStone", 71, 73);
 
   // The village down the bay's east coast, on the one shore street from the fire to the lighthouse, lit by lanterns:
   // its head between a house and the garrison, houses down both sides, the docks, the market and Maren's pier on the
   // bay side, and the burned east lane where it turns for the point.
-  for (const [c, r] of [[73, 52], [73, 57], [72, 64], [76, 69]] as const) prop("sconce", c, r);
-  prop("house1", 68, 53, blue);
-  prop("house3", 69, 56, blue);
-  prop("fishHut", 75, 55);
+  for (const [c, r] of [[49, 84], [49, 89], [48, 96], [49, 105]] as const) prop("sconce", c, r);
+  prop("house1", 44, 85, blue);
+  prop("house3", 45, 88, blue);
+  prop("fishHut", 51, 87);
   // A fish hut on stilts in the pond above Maren's post.
-  prop("fishHut", 64, 58, pinned);
-  for (const [c, r, art] of [[75, 58, "house2"], [75, 62, "house1"], [76, 66, "house3"]] as const) prop(art, c, r, blue);
+  prop("fishHut", 40, 90, pinned);
+  for (const [c, r, art] of [[51, 90, "house2"], [51, 94, "house1"], [52, 98, "house3"]] as const) prop(art, c, r, blue);
   // A trader for each road opened, so the market by the docks fills as the hero's work goes on: Saltreach's fish
   // once the bull is beaten, ore down from the hills once the troll is dead.
-  who("pawn", 68, 58, { color: "yellow", act: "meat", when: "bullWon", to: { col: 70, row: 58 } });
-  who("pawn", 69, 63, { ...blue, act: "gold", when: "trollKey" });
+  who("pawn", 44, 90, { color: "yellow", act: "meat", when: "bullWon", to: { col: 46, row: 90 } });
+  who("pawn", 45, 95, { ...blue, act: "gold", when: "trollKey" });
   // The village builds: hammers at the houses down the street, timber carried down to them.
-  who("pawn", 71, 56, { ...blue, act: "hammer", flip: true });
-  who("pawn", 73, 58, { ...blue, act: "hammer", flip: false });
-  who("pawn", 75, 66, { ...blue, act: "hammer", flip: true });
-  who("pawn", 73, 60, { ...blue, act: "wood", to: { col: 73, row: 55 } });
+  who("pawn", 47, 88, { ...blue, act: "hammer", flip: true });
+  who("pawn", 49, 90, { ...blue, act: "hammer", flip: false });
+  who("pawn", 51, 98, { ...blue, act: "hammer", flip: true });
+  who("pawn", 49, 92, { ...blue, act: "wood", to: { col: 49, row: 87 } });
 
   // The east lane, the village's last houses before the point, taken in the first nights: the taken carried its folk
   // off to the Gallows Yard and burned what they left. Its doors stay shut and no one walks it; the Warlord dead, they
   // come home.
-  for (const [c, r, art] of [[65, 69, "house1"], [69, 69, "house2"], [67, 72, "house3"]] as const) prop(art, c, r, blue);
-  for (const [c, r, art] of [[79, 70, "house1"], [83, 70, "house3"]] as const) prop(art, c, r, blue);
+  for (const [c, r, art] of [[41, 101, "house1"], [45, 101, "house2"], [43, 104, "house3"]] as const) prop(art, c, r, blue);
+  for (const [c, r, art] of [[43, 108, "house1"], [52, 106, "house3"]] as const) prop(art, c, r, blue);
   const home = { ...blue, when: "warlordDead" } as const;
-  who("pawn", 66, 70, home);
-  who("pawn", 70, 71, { ...home, act: "hammer", flip: true });
+  who("pawn", 42, 102, home);
+  who("pawn", 46, 103, { ...home, act: "hammer", flip: true });
 
   const exits: AreaExit[] = [
-    { to: "saltreach", name: "Old Bridge", kind: "open", at: { col: 1, row: 42 } },
-    { to: "barrowmoor", name: "Moor Gate", kind: "shortcut", at: { col: 108, row: 49 }, shut: "moorGateOpen" },
-    { to: "emberwood", name: "Ember Gate", kind: "gate", at: { col: 26, row: 1 }, shut: "emberGateOpen" },
-    { to: "burg", name: "The Old Lift", kind: "shortcut", at: { col: 63, row: 41 }, shut: "oldLiftDown" },
-    { to: "burg", name: "The Sisters' Stair", kind: "gate", at: { col: 36, row: 28 }, shut: "sistersStair" },
-    { to: "burg", name: "Burg Gate", kind: "open", at: { col: 55, row: 8 } },
-    { to: "undercroft", name: "The Old Well", kind: "drop", at: { col: Math.round(sx(10)), row: 50 } },
-    { to: "ingle", name: "The Ingle", kind: "open", at: { col: 47, row: 50 }, shut: "embersGiven" },
+    { to: "saltreach", name: "Old Bridge", kind: "open", at: { col: 1, row: 74 } },
+    { to: "barrowmoor", name: "Moor Gate", kind: "shortcut", at: { col: 84, row: 99 }, shut: "moorGateOpen" },
+    { to: "emberwood", name: "Ember Gate", kind: "gate", at: { col: 36, row: 1 }, shut: "emberGateOpen" },
+    { to: "burg", name: "The Old Lift", kind: "shortcut", at: { col: 39, row: 73 }, shut: "oldLiftDown" },
+    { to: "burg", name: "The Sisters' Stair", kind: "gate", at: { col: 12, row: 60 }, shut: "sistersStair" },
+    { to: "burg", name: "Burg Gate", kind: "open", at: { col: 31, row: 40 } },
+    { to: "undercroft", name: "The Old Well", kind: "drop", at: { col: Math.round(sx(10)), row: 82 } },
+    { to: "ingle", name: "The Ingle", kind: "open", at: { col: 23, row: 82 }, shut: "embersGiven" },
   ];
   // One shade by height over the whole Harbour, as the title paints its island: salt grass by the sea, greening up the
   // hills to a gold capital. Only the fenced crops and the Graves keep colours of their own.
   const ramp = [5, 3, 2, 1, 1];
   const districts: District[] = [
-    { name: "The Upper Town", at: { col: 55, row: 28 }, levels: [2, 3], palette: ramp, dress: "harbour", decor: 2 },
-    { name: "Old Town", at: { col: 60, row: 39 }, levels: [2], palette: ramp, dress: "harbour", decor: 2 },
-    { name: "The Chapel Close", at: { col: 45, row: 22 }, levels: [3], palette: ramp, dress: "burg", decor: 1.5 },
-    { name: "The Lower Town", at: { col: Math.round(sx(13)), row: 53 }, levels: [1], palette: ramp, dress: "harbour", decor: 0 },
-    { name: "Lookout Hill", at: { col: Math.round(sx(13)), row: 46 }, levels: [2, 3, 4, 5], palette: ramp, dress: "harbour", decor: 0 },
-    { name: "The Docks", at: { col: 56, row: 75 }, levels: [1], palette: ramp, dress: "saltreach", decor: 2 },
-    { name: "West Fields", at: { col: 16, row: 60 }, palette: ramp, dress: "harbour", decor: 1 },
+    { name: "The Upper Town", at: { col: 31, row: 60 }, levels: [2, 3], palette: ramp, dress: "harbour", decor: 2 },
+    { name: "Old Town", at: { col: 36, row: 71 }, levels: [2], palette: ramp, dress: "harbour", decor: 2 },
+    { name: "The Chapel Close", at: { col: 21, row: 54 }, levels: [3], palette: ramp, dress: "burg", decor: 1.5 },
+    { name: "The Lower Town", at: { col: Math.round(sx(13)), row: 85 }, levels: [1], palette: ramp, dress: "harbour", decor: 0 },
+    { name: "Lookout Hill", at: { col: Math.round(sx(13)), row: 78 }, levels: [2, 3, 4, 5], palette: ramp, dress: "harbour", decor: 0 },
+    { name: "The Docks", at: { col: 44, row: 98 }, levels: [1], palette: ramp, dress: "saltreach", decor: 2 },
+    { name: "West Fields", at: { col: 16, row: 112 }, palette: ramp, dress: "harbour", decor: 1 },
     // The fields and pastures, on the farm's own green (painted patches read as flat colour): the fields drawn in crop
     // rows, each fenced, a track between; unnamed, so no label sits on them.
-    ...([[6, 60, 8, 5, true], [16, 61, 10, 5, true], [28, 61, 9, 5, true], [4, 68, 10, 6, false], [15, 69, 8, 5, false]] as const).map(([x, y, w, h, crops]): District => ({ name: "", at: { col: x + (w >> 1), row: y + (h >> 1) }, palette: [3], dress: "harbour", decor: 0.4, crops, box: { x, y, w, h } })),
+    ...([[6, 112, 8, 5, true], [16, 113, 10, 5, true], [28, 113, 9, 5, true], [4, 120, 10, 6, false], [15, 121, 8, 5, false]] as const).map(([x, y, w, h, crops]): District => ({ name: "", at: { col: x + (w >> 1), row: y + (h >> 1) }, palette: [3], dress: "harbour", decor: 0.4, crops, box: { x, y, w, h } })),
     { name: "The Northwood", at: { col: 18, row: 30 }, levels: [1, 2, 3], palette: ramp, dress: "emberwood", decor: 1.5, groves: true },
-    { name: "Mine Hills", at: { col: 95, row: 26 }, levels: [1, 2, 3, 4], palette: ramp, dress: "crags", decor: 2.5, trees: 0.06 },
-    { name: "Lantern Point", at: { col: 97, row: 71 }, levels: [1, 2], palette: ramp, dress: "saltreach", decor: 1.5 },
-    { name: "The Burg Gate", at: { col: 55, row: 11 }, levels: [2, 3, 4, 5], palette: ramp, dress: "harbour", decor: 0 },
+    { name: "Mine Hills", at: { col: 74, row: 18 }, levels: [1, 2, 3, 4], palette: ramp, dress: "crags", decor: 2.5, trees: 0.06 },
+    { name: "Lantern Point", at: { col: 73, row: 121 }, levels: [1, 2], palette: ramp, dress: "saltreach", decor: 1.5 },
+    { name: "The Burg Gate", at: { col: 31, row: 43 }, levels: [2, 3, 4, 5], palette: ramp, dress: "harbour", decor: 0 },
+    // The cliff path keeps the town's green, or the Graves' dead grass runs up it; unnamed, as the fields are.
+    { name: "", at: { col: 69, row: 72 }, palette: ramp, dress: "harbour", decor: 1, box: { x: 61, y: 58, w: 20, h: 31 } },
     // Down into the Charnel the ground darkens a shade a height: the crest as the hill has it, the ledge teal, the
     // floor the web's dimmed teal (6), darker than any ground outside.
-    { name: "The Charnel", at: { col: 104, row: 49 }, palette: [6, 6, 5, 4], dress: "barrowmoor", decor: 1, trees: 0, gloom: true, box: { x: 98, y: 45, w: 12, h: 9 } },
+    { name: "The Charnel", at: { col: 80, row: 99 }, palette: [6, 6, 5, 4], dress: "barrowmoor", decor: 1, trees: 0, gloom: true, box: { x: 74, y: 95, w: 12, h: 9 } },
     // The Graves alone of the Harbour's hills keep no green: dead grass from the lychgate to the crest, the town's own
     // greens stopping at its foot.
-    { name: "The Graves", at: { col: 100, row: 56 }, levels: [1, 2, 3, 4], palette: [4], dress: "barrowmoor", decor: 1.5, trees: 0, gloom: true },
+    { name: "The Graves", at: { col: 76, row: 106 }, levels: [1, 2, 3, 4], palette: [4], dress: "barrowmoor", decor: 1.5, trees: 0, gloom: true },
   ];
   // Messages on the ground, after the Souls games: at the Old Well's cave, on the pier, at the Graves road's foot and on
   // the Watch's rock, and on the boards over the Mine Hills' deep face.
   const notes: Note[] = [
-    { at: { col: Math.round(sx(9)), row: 51 }, text: "The Old Well, sunk in the hill's cave. A rope down; no way back up." },
-    { at: { col: 63, row: 59 }, text: "Seek the stair beside the chapel. Ask the Mother." },
+    { at: { col: Math.round(sx(9)), row: 83 }, text: "The Old Well, sunk in the hill's cave. A rope down; no way back up." },
+    { at: { col: 39, row: 91 }, text: "Seek the stair beside the chapel. Ask the Mother." },
     // Shown once Ferrow's embers are carried, beside the fire they came off.
-    { at: { col: 49, row: 54 }, text: "R: Heal" },
-    { at: { col: 95, row: 67 }, text: "Our own dead ahead. Be wary of the crest." },
-    { at: { col: 102, row: 45 }, text: "Fog ahead. Mind the wick." },
-    { at: { col: 98, row: 21 }, text: "SHUT. Grey rock ahead. Do not dig. - D." },
+    { at: { col: 25, row: 86 }, text: "R: Heal" },
+    { at: { col: 71, row: 117 }, text: "Our own dead ahead. Be wary of the crest." },
+    { at: { col: 78, row: 95 }, text: "Fog ahead. Mind the wick." },
+    { at: { col: 77, row: 13 }, text: "SHUT. Grey rock ahead. Do not dig. - D." },
   ];
   // One main street, the rest branches (docs/world/lanternport/lore.md, "The ways"): each way out a lane through the
   // woods, opening on a clearing where there is something to stop for, and every other lowland tile shut by trees.
   const lanes: readonly (readonly [number, readonly (readonly [number, number])[]])[] = [
     // The main street: the pier, the fire's beach, the square, the landing's stair.
-    [2.6, [[62, 61], [61, 54], [46, 54], [41, 54]]],
-    [2.6, [[61, 54], [70, 50], [71, 43], [64, 42]]],
+    [2.6, [[38, 93], [37, 86], [22, 86], [17, 86]]],
+    [2.6, [[37, 86], [46, 82], [47, 75], [40, 74]]],
     // West to the Old Bridge.
-    [1.8, [[64, 42], [34, 42], [28, 44], [22, 40], [14, 42], [1, 42]]],
-    // North to the Ember Gate, the goblins' meadow off it, and the woodcutters' cleft up behind the cabins.
-    [2, [[28, 44], [33, 38], [34, 31], [32, 21], [28, 9], [26, 1]]],
-    [1.6, [[28, 8], [17, 4], [6, 8]]],
-    [1.1, [[31, 27], [25, 24], [21, 15], [22, 6]]],
-    [1.6, [[34, 31], [40, 30]]],
-    [1.4, [[22, 40], [17, 36], [17, 31]]],
-    // South down the farm.
-    [1.8, [[28, 44], [25, 50], [27, 57], [27, 66], [14, 67], [3, 66]]],
-    [1.4, [[25, 48], [31, 49]]],
-    // East to the miners' camp, and the back street behind the ring.
-    [2, [[71, 47], [78, 44], [83, 39], [87, 35]]],
-    [1.8, [[86, 35], [82, 30], [82, 12]]],
+    [1.8, [[40, 74], [10, 74], [1, 74]]],
+    // North round the castle's west side to the Ember Gate, the sisters' door, the goblins' meadow, the plateau's stair and
+    // the woodcutters' cleft off it.
+    [2, [[10, 74], [8, 68], [6, 60], [5, 50], [9, 42], [14, 34], [24, 33], [33, 28], [35, 15], [36, 1]]],
+    [1.6, [[6, 62], [16, 62]]],
+    [1.6, [[34, 6], [20, 4], [6, 7]]],
+    [1.4, [[17, 33], [17, 31]]],
+    [1.1, [[33, 27], [25, 24], [21, 15], [22, 6]]],
+    // South down the west shore to the farm, and round the foot of the bay to the shore street.
+    [1.8, [[9, 74], [4, 80], [4, 103], [24, 104], [27, 109], [27, 119], [3, 118]]],
+    [1.4, [[4, 82], [7, 80]]],
+    [1.6, [[27, 119], [40, 118], [47, 111]]],
+    // North up the back street behind the ring to the miners' camp and the hills, and over the top to the Ember Gate road.
+    [2, [[47, 79], [54, 76], [59, 70], [58, 62], [58, 44], [62, 37], [68, 32], [66, 27]]],
+    [1.6, [[36, 19], [46, 24], [56, 23], [66, 27]]],
+    // The cliff path, off the back street down the sea side to the village.
+    [1.5, [[59, 62], [66, 65], [69, 72], [66, 80], [60, 85]]],
     // South down the shore street to the light, and up from it to the Graves.
-    [2.2, [[71, 50], [71, 70], [77, 72], [86, 74], [95, 73], [107, 73]]],
-    [1.6, [[73, 50], [84, 53]]],
-    [1.8, [[95, 73], [97, 67], [96, 64]]],
+    [2.2, [[47, 82], [47, 118], [53, 118], [53, 123], [71, 123], [83, 123]]],
+    [1.6, [[49, 82], [60, 85]]],
+    [1.8, [[71, 123], [73, 117], [72, 114]]],
   ];
-  const clearings = [[69, 49, 5, 4], [23, 52, 3.5, 3.5], [27, 41.5, 2, 2], [11, 75, 3.5, 2.4], [45, 53, 5, 3.5], [12, 41, 4, 2.8], [30, 15, 3.5, 3.5], [6, 8, 4, 3], [38, 30, 3.5, 2.5], [88, 38, 5.5, 4.5], [70, 61, 4, 4], [92, 72, 4, 3], [101, 67, 4, 2.5]] as const;
+  const clearings = [[45, 81, 5, 4], [23, 104, 3.5, 3.5], [11, 72, 2, 2], [11, 127, 3.5, 2.4], [21, 85, 5, 3.5], [5, 73, 4, 3], [35, 15, 3.5, 3.5], [6, 8, 4, 3], [14, 62, 3.5, 2.5], [70, 33, 5.5, 4], [69, 72, 3, 3], [46, 93, 4, 4], [68, 122, 4, 3], [77, 117, 4, 2.5]] as const;
   const wander = noise("harbour:lanes", 3);
   const off = (c: number, r: number, [ax, ay]: readonly [number, number], [bx, by]: readonly [number, number]) => {
     const along = Math.max(0, Math.min(1, ((c - ax) * (bx - ax) + (r - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2)));
@@ -2661,12 +2675,12 @@ function harbour(): AreaMap {
   const shut = (c: number, r: number) => t.at(c, r) === "T" || (t.at(c, r) === "." && !kept.has(`${c},${r}`) && !open(c, r));
   const planted = t.grid.flatMap((line, r) => line.flatMap((ch, c) => (ch === "." && shut(c, r) && [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dc, dr]) => t.at(c + dc!, r + dr!) === "." && !shut(c + dc!, r + dr!)).length < 3 ? [[c, r] as const] : [])));
   for (const [c, r] of planted) t.put(c, r, "T");
-  const tier = unnotch(t.finish({}, [{ col: 71, row: 49 }]));
+  const tier = unnotch(t.finish({}, [{ col: 47, row: 81 }]));
   // The bridge is the island's own ground run out to the landing, not half Old Town's.
   const districtAt = districtGrid(tier, districts, t);
-  const rim = districtAt[45]![59]!;
+  const rim = districtAt[77]![35]!;
   for (const d of decks) districtAt[d.row] = districtAt[d.row]!.slice(0, d.col) + rim + districtAt[d.row]!.slice(d.col + 1);
-  return { ...tier, area: "harbour", entry: { col: 62, row: 61 }, exits, districts, districtAt, decks: [...decks, ...keepBridge, ...sistersBridge], streets: true, notes };
+  return { ...tier, area: "harbour", entry: { col: 38, row: 93 }, exits, districts, districtAt, decks: [...decks, ...keepBridge], streets: true, notes };
 }
 
 /**

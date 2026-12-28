@@ -1399,7 +1399,7 @@ export const LIFTS: readonly AtlasLift[] = [
     name: "Old Well",
     kind: "drop",
     note: "A dry well in the hill's cave, west of the square. A rope goes down; nothing comes back up it.",
-    up: { tier: "surface", area: "harbour", at: { col: 43, row: 48 } },
+    up: { tier: "surface", area: "harbour", at: { col: 42, row: 50 } },
     down: { tier: "below", area: "undercroft", at: { col: 45, row: 51 } },
   },
   {
@@ -1447,7 +1447,7 @@ export const LIFTS: readonly AtlasLift[] = [
     name: "The Boat",
     kind: "lift",
     note: "The fishers' boat out of the Bull's Ring, along the sea channel and round to Lanternport's docks.",
-    up: { tier: "surface", area: "harbour", at: { col: 44, row: 49 } },
+    up: { tier: "surface", area: "harbour", at: { col: 41, row: 48 } },
     down: { tier: "below", area: "ring", at: { col: 42, row: 46 } },
   },
   {
@@ -1470,7 +1470,7 @@ function surface(rng: Rng): AtlasTier {
   const LAY: [AreaId, number, number, number][] = [
     ["emberwood", 2, 2, 5], ["crags", 50, 2, 4], ["greyfall", 92, 2, 4],
     ["burg", HW.x0, HW.y0, HW.scale],
-    ["saltreach", 3, 38, 4], ["harbour", 29, 35, 4], ["barrowmoor", 62, 38, 4], ["fen", 40, 60, 4],
+    ["saltreach", 3, 38, 4], ["harbour", 30, 35, 6], ["barrowmoor", 62, 38, 4], ["fen", 40, 60, 4],
     ["peak", 80, 9, 8], ["throne", 100, 21, 8], ["ingle", 34, 56, 8],
   ];
   // The wards' and boss rooms' maps are framed in woods; the Keep west of the Burg, the Ramparts the town wall over it, the Bull's
@@ -1518,7 +1518,7 @@ function surface(rng: Rng): AtlasTier {
   t.gate("burg-gate", "Burg Gate", "open", "harbour", "burg", { col: 41, row: 35 }, hw.at(hw.exit("Burg Gate")), "Up out of Old Town, through Highward's outer wall into the Lower Burg.");
   t.gate("ember-gate", "Ember Gate", "shortcut", "harbour", "emberwood", { col: 33, row: 36 }, { col: 10, row: 23 }, "A palisade on the causeway north. The town bars it at night.");
   t.gate("crag-stair", "Crag Stair", "open", "emberwood", "crags", { col: 16, row: 3 }, { col: 55, row: 8 }, "A gnome path past the Bull, out of the steam and up to the rock.");
-  t.gate("moor-gate", "Moor Gate", "shortcut", "harbour", "barrowmoor", { col: 56, row: 47 }, { col: 63, row: 47 }, "Barred from the moor side. Whoever comes through the moor can open it, and come home the short way.");
+  t.gate("moor-gate", "Moor Gate", "shortcut", "harbour", "barrowmoor", { col: 44, row: 52 }, { col: 63, row: 47 }, "Barred from the moor side. Whoever comes through the moor can open it, and come home the short way.");
   t.gate("fen-causeway", "Fen Causeway", "open", "saltreach", "fen", { col: 16, row: 51 }, { col: 41, row: 68 }, "A long spit of shingle along the south shore.", 2);
   t.gate("barrow-path", "Barrow Path", "open", "fen", "barrowmoor", { col: 48, row: 61 }, { col: 77, row: 56 }, "Duckboards over the reeds, up onto the moor.");
   t.gate("grey-gate", "Grey Gate", "locked", "barrowmoor", "greyfall", { col: 92, row: 45 }, { col: 97, row: 18 }, "Two locks, one key from each way out of Lanternport: the Barrow King's Horned Key, and the Weaver's Silk Key from below.");
