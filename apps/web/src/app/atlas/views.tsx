@@ -29,7 +29,7 @@ import { Shop } from "./Shop";
 import { QuestMap } from "./QuestMap";
 import { trackedQuest, useQuestNotes } from "./Quests";
 import { StatIcon } from "./statIcons";
-import { LandBanner, PROVING_FIRE, TravelMap, TravelPane, ingleWay, restAt, type Fire } from "./TravelMap";
+import { LandBanner, PROVING_FIRE, TravelMap, TravelPane, canTravel, ingleWay, restAt, type Fire } from "./TravelMap";
 import { ARRIVE, CLICK, ERROR, HUM, loop, play, SACK } from "../sound";
 
 
@@ -278,6 +278,7 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
     depart({ to: f.area, name: f.name, kind: "rest", dir: "down", x: 0.5, y: 0.5 });
   };
   const way = firePanel && !trial ? ingleWay(area, devRoute) : null;
+  const carried = !!firePanel && canTravel(devRoute);
   const bonfire = level
     ? [
         ...STATS.map(({ stat }) => ({ label: stat, go: accept })),
@@ -285,8 +286,9 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
     : [
         {
           label: "Travel",
-          note: "To any bonfire you have lit",
-          go: () => setFire((f) => f && { ...f, pick: 0, screen: "travel" }),
+          note: carried ? "To any bonfire you have lit" : "The bonfires do not carry you yet",
+          dim: !carried,
+          go: () => !carried ? play(ERROR) : setFire((f) => f && { ...f, pick: 0, screen: "travel" }),
         },
         { label: "Level up", note: sat ? (sat.points > 0 ? `${sat.points} ${sat.points === 1 ? "point" : "points"} to spend` : "No points to spend") : "", go: () => setFire((f) => f && { ...f, pick: 0, screen: "level", bought: undefined }) },
         ...(way ? [{ label: area === "ingle" ? "Go back" : "Enter the Ingle", note: area === "ingle" ? `To ${way.name.replace(/^The /, "the ")}` : "The fire that never went out", go: () => (restAt(way), warpTo(way)) }] : []),
@@ -612,7 +614,7 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
                   area={AREAS.find((a) => a.id === area)?.name ?? ""}
                   view={sat}
                   flasks={flasks?.n ?? 0}
-                  options={bonfire.map((o) => ({ label: o.label, note: "note" in o ? o.note : undefined }))}
+                  options={bonfire.map((o) => ({ label: o.label, note: "note" in o ? o.note : undefined, dim: "dim" in o && o.dim }))}
                   pick={firePanel.pick}
                   onPick={(pick) => setFire({ ...firePanel, pick })}
                   onChoose={(i) => bonfire[i]!.go()}

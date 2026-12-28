@@ -649,6 +649,8 @@ describe("the Emberwood", () => {
     expect(byOne(pile.lever!.at), "the horn").toBe(true);
     expect(byOne(m.fires.find((f) => f.row < pile.cells[0]!.row && Math.abs(f.col - pile.cells[0]!.col) < 10)!), "the ford's fire").toBe(true);
     expect(byOne(m.arenas![0]!.gate[0]!), "the hollow's fog up the Ash Road").toBe(true);
+    // Come in by the Ember Gate, the Belfry never climbed, the same ground is open.
+    expect(seen.has(cellKey(m.exits[0]!.arrive ?? m.exits[0]!.at)) || byOne(m.exits[0]!.at), "the Ember Gate").toBe(true);
   });
 
   it("keeps its three ways out by name", () => {

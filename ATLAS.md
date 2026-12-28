@@ -18,7 +18,7 @@ fifth lead: any other game named in these docs lent one detail and nothing more.
 
 | Layer | Lead | We take | We leave |
 | --- | --- | --- | --- |
-| 1. The world, and what a death costs | Dark Souls | Bonfires, foes that rise at a rest, gold left where you fell, shortcuts home, a keeper on each way out, lore stated and never explained | Classes, rules the game never tells you |
+| 1. The world, and what a death costs | Dark Souls | Bonfires, foes that rise at a rest, gold left where you fell, shortcuts home, no travel between bonfires till well in, a keeper on each way out, lore stated and never explained | Classes, rules the game never tells you |
 | 2. The blade | The First Berserker: Khazan, which comes from Nioh's line | Stamina under every act; guard, parry and dash, each the answer to something; blows read off the body; spirit earned by fighting and spent on skills won from bosses | Stances, heaps of random loot, rarity colours, gear sets |
 | 3. The folk and their work | The Witcher 3 | Contracts with a trail, the bestiary, oils, the quest log, a few deeds that cost something | A hero who speaks, dialogue trees, a minimap |
 | 4. The person | Kingdom Come: Deliverance II | Standing earned by what you do, gear as plain numbers on a body, folk with work to be at | Hunger, sleep, crafting |
@@ -42,6 +42,11 @@ fifth lead: any other game named in these docs lent one detail and nothing more.
 6. **One word per thing** ([GLOSSARY.md](GLOSSARY.md)). The player's character is
    the hero. Menus may say boss, quest, task and combo; the folk, the notes and
    the item text never do.
+
+7. **Open roads, not an open world.** One hub, a few roads out of it from the
+   start, each told of and each as dangerous as it is told, and shortcuts that
+   loop home. No land is reached by one boss alone where a second road can be
+   had, and no foe is weakened to make a road fair: the player turns back.
 
 ### Adding something
 
@@ -160,6 +165,14 @@ A new game comes ashore alone.
   past him. Your carried gold and the XP you have toward the next level stay
   where you fell. Reach them again and they are yours; die on the way and they
   are gone. A level reached is never lost.
+- **Travel** between bonfires waits on the first piece of the crown, any of the
+  five, after Dark Souls' Lordvessel: until then the player walks, learns how
+  the lands join, and the shortcuts are worth opening. The Ingle is the one way
+  round it: any fire leads in, and Lanternport is a short walk out, so a long
+  road never strands anyone. Going back out by its fire returns to the one left.
+- **Three ways out of Lanternport.** Ferrow tells of them once his fire is lit,
+  and the log keeps each: Highward, the Old Bridge to the coast, the Old Well.
+  With the Cinder Troll dead, 14 of the 22 areas can be walked to.
 - **Shortcuts.** Gates and lifts that open from one side only, such as the
   Moor Gate and the Watch Lift, or the Coffin Stair from the Graves' crest
   down toward Lanternport's fire. Opening one is permanent and turns the area
@@ -348,7 +361,9 @@ BELOW     Underwell ──Cistern Run── Graveroad ──Sinking Stair── 
 - **Surface gates:**
   - Open: Old Bridge, Burg Gate, the Postern (past the Stone Warden), Crag
     Stair (past the Ember Bull), Fen Causeway, Barrow Path.
-  - Barred: the Ember Gate and the Sisters' Stair, from Lanternport's side.
+  - Barred: the Ember Gate, from Lanternport's side till the Rampart Boar falls
+    and Dunn lifts the bar; the Postern, from both sides while the Stone Warden
+    stands; and the Sisters' Stair.
   - Shortcut: the Moor Gate, the Old Lift.
   - Locked: the Grey Gate, the Grey Keep.
   - High road: the Sky Bridge.

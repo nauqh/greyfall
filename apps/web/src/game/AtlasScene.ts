@@ -145,6 +145,7 @@ import {
   talkKey,
   visiting,
   whereabouts,
+  firesCarry,
   findRoute,
   wayOn,
   foeIntent,
@@ -1034,7 +1035,7 @@ const PIECE: Partial<Record<string, string>> = { minotaur: "Highward's Piece", b
 /** All a boss drops, key and piece, as one name; empty for one that drops neither. */
 const dropName = (kind: string): string => [BOSS_KEY[kind], PIECE[kind]].filter(Boolean).join(" and ");
 /** What a boss's fall proves, raised from SLAIN on each entry so old saves have it too. */
-const BOSS_FLAG: Partial<Record<string, WorldFlag>> = { stoneWarden: "wardenDead", minotaur: "trollKey", barrowKing: "hornedKey", weaver: "weaverDead", warlord: "warlordDead", shellBelow: "shellDead", oldBamboo: "bambooDead", sunSentinel: "sentinelDead" };
+const BOSS_FLAG: Partial<Record<string, WorldFlag>> = { rampartBull: "boarDead", stoneWarden: "wardenDead", minotaur: "trollKey", barrowKing: "hornedKey", weaver: "weaverDead", warlord: "warlordDead", shellBelow: "shellDead", oldBamboo: "bambooDead", sunSentinel: "sentinelDead" };
 const BOSSES = new Set(["troll", "minotaur", "rampartBull", "stoneWarden", "barrowKing", "weaver", "shellBelow", "warlord", "oldBamboo", "sunSentinel"]);
 /** What a boss's cry throws out round it. */
 /** The skills with keys of their own, paid in spirit; the flourishes play out in the running fight. */
@@ -1142,7 +1143,7 @@ function missingKeys(e: Exit): string[] {
 function barred(e: Exit, here?: AreaId): boolean {
   if (e.shut && !remembered(FLAGS).has(e.shut)) return true;
   if (missingKeys(e).length) return true;
-  return !!e.guard && !remembered(SLAIN).has(e.guard) && (e.to === here || ![...remembered(KINDLED)].some((k) => k.startsWith(`${e.to}:`)));
+  return !!e.guard && !remembered(SLAIN).has(e.guard) && (e.held || e.to === here || ![...remembered(KINDLED)].some((k) => k.startsWith(`${e.to}:`)));
 }
 const TAKEN = "greyfall.taken";
 const LOST = "greyfall.lost";
@@ -5839,6 +5840,7 @@ export class AtlasScene extends Phaser.Scene {
   /** A boss down: it stays down for good, and its key, if it has one, is the hero's. */
   private felled(boss: Foe): void {
     const kind = boss.kind;
+    const carried = firesCarry(remembered<string>(SLAIN));
     remember(SLAIN, remembered(SLAIN).add(kind));
     this.openRoads();
     if (kind === "sunSentinel") for (const bow of this.towerBows) bow.destroy();
@@ -5857,6 +5859,7 @@ export class AtlasScene extends Phaser.Scene {
     // A beat for the body to go down before the word comes up.
     this.herald("Enemy fell", 1500);
     if (flask) this.herald("Ember gained");
+    if (!this.hooks.trial && !carried && firesCarry([kind])) this.herald("The bonfires will carry you");
     if (!this.hooks.trial) for (const [skill, { key, name }] of Object.entries(SPECIALS)) if (TAUGHT[skill as Special] === kind) (this.herald(`${name} learned`), this.herald(`Press ${key}`));
     if (kind === "warlord" || this.hooks.trial) this.time.delayedCall(6000, () => !this.hero?.dead && this.hooks.onEnding?.());
   }

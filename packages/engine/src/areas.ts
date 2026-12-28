@@ -22,6 +22,8 @@ export interface AreaExit {
   at: Cell;
   /** A boss's kind: the way stays shut while it lives. */
   guard?: string;
+  /** Its guard holds it even once a bonfire past it is lit: the land beyond has another way in, and its own side is shut too. */
+  held?: boolean;
   /** A world flag: shut from this side until it has happened, as a shortcut opened from the far side. */
   shut?: string;
   /** A world flag set by going through it: the far side's way back opens, as a ladder kicked down. */
@@ -38,6 +40,12 @@ export interface AreaExit {
 
 /** The four lords who hold a piece of the old kings' crown past the Ember Bull: the Grey Keep opens to all four. */
 export const LORDS: readonly string[] = ["barrowKing", "weaver", "oldBamboo", "sunSentinel"];
+
+/** Whether the bonfires carry the hero from one to another, after Dark Souls' Lordvessel: only once a piece of the
+ *  crown, any of the five, is won. Until then the roads and the shortcuts are the way. */
+export function firesCarry(slain: Iterable<string>): boolean {
+  return [...slain].some((k) => k === "minotaur" || LORDS.includes(k));
+}
 
 /** A quarter of an area with its own ground, dressing and name on the land. */
 export interface District {
@@ -3057,7 +3065,7 @@ function emberwood(): AreaMap {
   const tier = t.finish({}, [{ col: 40, row: 64 }], clearing);
   const exits: AreaExit[] = [
     { to: "harbour", name: "Ember Gate", kind: "gate", at: { col: 40, row: 70 }, opens: "emberGateOpen" },
-    { to: "burg", name: "The Postern", kind: "open", at: { col: 110, row: 55 } },
+    { to: "burg", name: "The Postern", kind: "open", at: { col: 110, row: 55 }, shut: "wardenDead" },
   ];
   const wood: AreaMap = { ...tier, area: "emberwood", entry: { col: 40, row: 64 }, exits, districts, districtAt: districtGrid(tier, districts, t), decks: [...treetop, ...ashWalk], notes, locks };
   // The Ash Road runs on off the wood's north shore into the hollow, the fog where it comes out of the pines.
@@ -5967,7 +5975,7 @@ function belfry(): AreaMap {
   const notes: Note[] = [{ at: { col: 27, row: 13 }, text: "Ring, and the stone sleeps. Try the joints." }];
   const exits: AreaExit[] = [
     { to: "burg", name: "The Bell Stair", kind: "open", at: { col: 28, row: 11 } },
-    { to: "emberwood", name: "The Postern", kind: "gate", at: { col: 3, row: 11 }, guard: "stoneWarden" },
+    { to: "emberwood", name: "The Postern", kind: "gate", at: { col: 3, row: 11 }, guard: "stoneWarden", held: true },
   ];
   const districts: District[] = [
     { name: "The Bell Loft", at: { col: 14, row: 11 }, palette: [5, 3, 2], dress: "barrowmoor", decor: 0.6, box: { x: 5, y: 3, w: 19, h: 15 } },

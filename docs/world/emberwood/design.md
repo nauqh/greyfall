@@ -70,8 +70,9 @@ way to earn.
 The player arrives on the Postern Crag's crown and leaves by the Ash Road. In
 between, three jobs pull them across the wood:
 
-1. **Open the way home.** The Ember Gate is barred from Lanternport's side.
-   Walking through it from the wood opens it for good (`emberGateOpen`), and
+1. **Open the way home.** The Ember Gate is barred from Lanternport's side
+   until the Rampart Boar falls and Dunn lifts the bar, so the wood has two ways
+   in: his gate, or the Postern past the Stone Warden. Walking through it from the wood opens it for good (`emberGateOpen`), and
    Lanternport's fire is then one step from the wood.
 2. **Rest before the bull.** The wood has two bonfires: one on the Postern
    Crag's crown, the rest after the Stone Warden, and the Cinder Ford's, on

@@ -142,6 +142,8 @@ paper: the kit's scroll, unrolled at the left, as tall as its words. They grow o
   Settings puts F next or R back on the sheet it turns, and the action hint on the volume sheet.
   The sack and quests show only what E does on the pick (wear, follow), under the pick's
   own telling and pressed by mouse too, and nothing when E does nothing: no W/S or Q there.
+- **The bonfire's Travel** stands dim, with a note saying why, till a piece of the
+  crown is won (`firesCarry` in the engine); E on it then only sounds the error.
 - **The bonfire's way to the Ingle** sits between Level up and Leave once
   Lanternport's fire is lit: "Enter the Ingle", or at the Ingle's own fire
   "Go back", naming the bonfire left (`ingleWay` in `TravelMap.tsx`).

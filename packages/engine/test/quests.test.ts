@@ -20,6 +20,10 @@ describe("questLog", () => {
     expect(ids(["lanternportReached", "embersGiven"])).toEqual(["highward", "emberKey", "ashore+"]);
   });
 
+  it("puts all three ways out of town in the log once Ferrow has told of them", () => {
+    expect(ids(["embersGiven", "ferrow.ways"])).toEqual(["highward", "coast", "well", "emberKey", "ashore+"]);
+  });
+
   it("gives the lords' roads only once Bede has named the crown", () => {
     expect(ids(["lanternportReached", "embersGiven", "minotaur", "keepReached"])).not.toContain("crown");
     expect(ids(["lanternportReached", "embersGiven", "minotaur", "keepReached", "bede.first"])).toEqual(expect.arrayContaining(["crown", "hornedKey", "silkKey"]));

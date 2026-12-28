@@ -31,6 +31,8 @@ After Dark Souls, the hero never speaks. After The Witcher, a few talks end on a
 | wrenJoined | taking Wren along the first time, or loading a save with her walking along |
 | embersGiven | lighting Lanternport's fire, which Ferrow walks you to: the embers carried from then on, none before but a gift's |
 | wellDescended | arriving in Underwell |
+| boarDead | the Rampart Boar (kind `rampartBull`) slain, raised on entering any area |
+| emberGateOpen | hearing Dunn's **boar** talk to its end, or coming through the Ember Gate from the wood |
 | moorGateOpen | coming into Lanternport through the Moor Gate |
 | watchLiftOpen | riding the Watch Lift from Cloudstair into the Keep |
 | greyfallReached | arriving in Greyfall |
@@ -71,7 +73,7 @@ Everyone here but Ferrow and the Watchman comes to stay at the Ingle once their 
 | Sergeant Corwin | the Barrow King dead | Kingsrest, Barrow Field, digging out his forty | Watchman heard out: finds the fortieth and gives the Forty's Banner. Otherwise: stops at thirty-nine |
 | The Moor Watchman | his remark on the open Moor Gate | Kingsrest, Gibbet Hill, watching the lights | Lies dead in Barrow Field once the King is dead, the fortieth of Corwin's spears |
 | Wren | the Ember Key | Emberwood, at Smoke Bluff's foot | Stays, shooting; remarks on Penny gone |
-| Dunn of the Gate Watch | the Ember Gate opened from the wood | Emberwood, the Palisade, at the gate | Finds the steward's note, and stands the gate he barred on him |
+| Dunn of the Gate Watch | the Ember Gate opened, by him once the Rampart Boar is dead or from the wood | Emberwood, the Palisade, at the gate | Finds the steward's note, and stands the gate he barred on him |
 | Brother Fenn | his remark on Bede's hope (`rounds`) | Lanternport, the Ingle, the Cloister | Points the way to the Drawn Plank and the East Bridge from Old Pines; then sits the night watch above the Ingle's fire |
 | Edda of the Ingle | | | Always by the Ingle's fire; says where the road goes next |
 | Hollis the Castaway | the Stone Warden dead, the bell rung | Lanternport, the Ingle, the hall's gate | Carried up from Tidewake once he has heard the bell |
@@ -103,6 +105,8 @@ The field menu's second page (`apps/web/src/app/atlas/Quests.tsx`); the list is 
 | --- | --- | --- | --- | --- |
 | Ashore | Tidewake | | `embersGiven` | hear out the castaway (`hollis.first`); leave the shore (`troll` slain, or `bullWon`); make it to Lanternport (`lanternportReached`); warm your hands at Ferrow's fire (`embersGiven`) |
 | Highward Climb | Highward | Ashore | `stoneWarden` slain | in under the walls (`burgReached`); sit with the last of the Watch (`hale.first`); top of the Ramparts (`rampartBull`); on toward the silent bell (`chapelReached`); the way out of the Belfry (`stoneWarden`) |
+| The Coast Road | Stiltwater | `ferrow.ways` | every task | over the Old Bridge (`saltreachReached`); along to the fen (`fenReached`); onto the moor (`barrowmoorReached`); home by the Moor Gate (`moorGateOpen`) |
+| The Old Well | Underwell | `ferrow.ways` | every task | down the rope (`wellDescended`); the Salt Drain opened (`saltDrainOpen`) |
 | The Ember Key | Emberwood | Ashore | every task | down into the wood (`emberwoodReached`); the road the steward took (`minotaurMet`, the Bull met in his hollow); what the steward ran off with (`minotaur`); what the key was cut for (`keepReached`); the sexton by the Keep's fire (`bede.first`) |
 | The Broken Crown | Highward | `bede.first` | every task | Kingsrest's piece (`barrowKing`); Lanternport's (`weaver`); the Citadel's (`oldBamboo`); Stiltwater's (`sunSentinel`) |
 | The Horned Key | Kingsrest | `bede.first` | `barrowKing` slain | over the water (`saltreachReached`); the causeway (`fenReached`); onto the moor (`barrowmoorReached`); the Horned Key up out of the barrow (`barrowKing`) |
@@ -121,7 +125,7 @@ Side roads:
 | Ansel of the Wall | Greyfall | `anselRoused` | `warlordDead`, or every task | Ansel out in the Grey (`ansel.out`); what he asks of you (`anselAhead` or `anselHeld`); scale the crag (`throneReached`) |
 | Wren of the Butts | Lanternport | `wren.first` | `wren.bluff`, or every task | her word on the goblins (`wren.goblins`); enlist her bow (`wrenJoined`); her new haunt (`wren.bluff`) |
 | The Cooling Gold | Stiltwater | `tare.ask` | `tare.gold` | rise to the sky city (`gildedReached`); a hand on the gold where it lies (`sentinelDead`); report to the salt-weigher (`tare.gold`) |
-| The Ember Gate | Emberwood | `dunn.first` | every task | the gate's bar from the wood (`emberGateOpen`); Dunn at his new post (`dunn.watch`); what he found in the old camp (`dunn.steward`); where the key ended up (`dunn.bull`) |
+| The Ember Gate | Emberwood | `dunn.first` | every task | the gate's bar lifted (`emberGateOpen`); Dunn at his new post (`dunn.watch`); what he found in the old camp (`dunn.steward`); where the key ended up (`dunn.bull`) |
 | The Last Ledger | Greyfall | `wageOwed` | `tally.ledger`, `ledgerBurned` or `warlordDead` | the paymaster (`quill.first`); the season never paid (`quill.ledger`); Tally's account (`tally.ledger` or `ledgerBurned`) |
 | The Gallows Yard | Greyfall | `pennyFollows` | `penny.free` or `penny.mum` | where Penny went (`penny.penned`); the ropes on the yard (`warlordDead`); Penny once it is over (`penny.free` or `penny.mum`) |
 | The Northwood Bear (a contract) | Lanternport | taken at the Lane House (`northwoodBear.taken`) | `northwoodBear.paid` | its trail (`northwoodBear.trail`); the bear (`northwoodBear.fallen`); the gold at the Lane House (`northwoodBear.paid`) |

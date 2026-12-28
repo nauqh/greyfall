@@ -194,7 +194,7 @@ export {
   type TierId,
 } from "./atlas.ts";
 export { fogEntry } from "./fog.ts";
-export { MAPPED_AREAS, MOVED, SANCTUARIES, TRIALS, areaMap, cavernDepth, DESCENTS, SEA_MOUTH, playMap, playMapId, mapCell, savedCell, districtOf, fireName, groundColours, type AreaExit, type AreaMap, type Arena, type District, type Note } from "./areas.ts";
+export { MAPPED_AREAS, MOVED, SANCTUARIES, TRIALS, areaMap, firesCarry, cavernDepth, DESCENTS, SEA_MOUTH, playMap, playMapId, mapCell, savedCell, districtOf, fireName, groundColours, type AreaExit, type AreaMap, type Arena, type District, type Note } from "./areas.ts";
 export { edges, height, illSeated, standsWell, stairsUnderHigh, sunkWoods, unreached, walked } from "./survey.ts";
 export { FIRES } from "./fires.ts";
 export { bossStep, bossWindupMs } from "./bosses/tactics.ts";

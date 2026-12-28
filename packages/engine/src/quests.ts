@@ -112,6 +112,34 @@ export const QUESTS: readonly Quest[] = [
     done: ["stoneWarden"],
   },
   {
+    id: "coast",
+    to: "barrowmoor",
+    land: "Stiltwater",
+    tasks: [
+      { text: "Cross the Old Bridge", done: ["saltreachReached"], to: "saltreach" },
+      { text: "Follow the shore to the fen", done: ["fenReached"], to: "fen" },
+      { text: "Climb to the moor", done: ["barrowmoorReached"] },
+      { text: "Find a shorter way home", done: ["moorGateOpen"] },
+    ],
+    title: "The Coast Road",
+    text: "West of Lanternport the Old Bridge led to the coast, and the coast led round to the moor. Ferrow called it harder going than Highward.",
+    more: [{ after: ["moorGateOpen"], text: "The Moor Gate was barred on the moor side. Once you had come through it, the moor was a short walk from Ferrow's fire." }],
+    after: ["ferrow.ways"],
+  },
+  {
+    id: "well",
+    to: "undercroft",
+    land: "Underwell",
+    tasks: [
+      { text: "Go down the Old Well", done: ["wellDescended"] },
+      { text: "Find another way up", done: ["saltDrainOpen"] },
+    ],
+    title: "The Old Well",
+    text: "A rope went down the Old Well, and nothing came back up it. Ferrow called it the worst of the three ways out of town.",
+    more: [{ after: ["saltDrainOpen"], text: "A drain ran out of the cisterns and came up in the sea caves, behind the boat." }],
+    after: ["ferrow.ways"],
+  },
+  {
     id: "emberKey",
     to: "emberwood",
     land: "Emberwood",
@@ -402,7 +430,7 @@ export const QUESTS: readonly Quest[] = [
     to: "emberwood",
     land: "Emberwood",
     tasks: [
-      { text: "Find a way to open the Ember Gate", done: ["emberGateOpen"] },
+      { text: "Get the Ember Gate open", done: ["emberGateOpen"] },
       { text: "Look for Dunn", done: ["dunn.watch"] },
       { text: "Ask about the night the gate closed", done: ["dunn.steward"] },
       { text: "Bring Dunn news of the steward", done: ["dunn.bull"] },

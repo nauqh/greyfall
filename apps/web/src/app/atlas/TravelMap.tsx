@@ -4,7 +4,7 @@ import { checkpoint, journeyStorage, setRest } from "../../shared/journey";
 // Travel from a bonfire: every bonfire in Aurum, lit or not, by tier and land (TravelPane), shown alone at the fire. The
 // map of Aurum beside it (TravelMap) is set aside for now, opened from the dev panel only.
 
-import { AREAS, FIRES, MAPPED_AREAS, TIERS, TIER_INFO, type AreaId, type TierId } from "@greyfall/engine";
+import { AREAS, FIRES, MAPPED_AREAS, TIERS, TIER_INFO, firesCarry, type AreaId, type TierId } from "@greyfall/engine";
 import { useEffect, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
 
 import type { AtlasApi, AtlasHooks } from "../../game/AtlasScene";
@@ -78,6 +78,15 @@ export function ingleWay(area: AreaId, dev: boolean): Fire | null {
     return dev || flags.includes("embersGiven") ? { ...INGLE, lit: true } : null;
   } catch {
     return null;
+  }
+}
+
+/** Whether a bonfire's Travel is open: always in dev mode. */
+export function canTravel(dev: boolean): boolean {
+  try {
+    return dev || firesCarry(JSON.parse(journeyStorage().getItem("greyfall.slain") ?? "[]") as string[]);
+  } catch {
+    return false;
   }
 }
 

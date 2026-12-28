@@ -57,6 +57,8 @@ export type WorldFlag =
   | "weaverDead"
   // The Stone Warden felled and the bell rung: heard as far as the Landing.
   | "wardenDead"
+  // The Rampart Boar felled: the goblins leave the Ember Gate's fence, and Dunn unbars it.
+  | "boarDead"
   // Bede has named the crown's pieces: the hero's purpose, and Ferrow's word on the Grey Gate after it.
   | "crownTold"
   // Set by a talk, not by the world.
@@ -219,6 +221,15 @@ const wrenPenny: Talk = {
 
 // Said on the pier until the fire is lit, and beside it from then on.
 const ferrowTalks: readonly Talk[] = [
+  {
+    id: "ways",
+    when: "embersGiven",
+    lines: [
+      "There are three ways out of town. Highward's at the top of the hill, and that's the one I'd take. There's a watch up there yet, of a sort.",
+      "The Old Bridge goes west to the coast, and the coast goes round to the moor. It's harder going, and nobody's come back over the bridge this month.",
+      "Then there's the Old Well. That's the worst of the three. The rope goes down, and you'd have to find your own way up.",
+    ],
+  },
   {
     id: "shore",
     lines: [
@@ -671,6 +682,15 @@ export const NPCS: readonly Npc[] = [
         lines: ["Mine, if you want to know. The goblins were right up against the fence that night.", "Somebody knocked after I dropped the bar. I stood here with my hands on it till the knocking stopped."],
       },
       { id: "barred", lines: ["Barred. Orders. Don't ask me again."] },
+      {
+        id: "boar",
+        when: "boarDead",
+        sets: "emberGateOpen",
+        lines: [
+          "Hm. The goblins have gone from the fence. Somebody killed the boar on the Ramparts, and they left with their supper still on the fire.",
+          "I've lifted the bar. No orders came. I just lifted it.",
+        ],
+      },
     ],
     later: [
       {

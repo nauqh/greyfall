@@ -272,6 +272,11 @@ describe("the questline", () => {
     expect(whereabouts(npc("dunn"), flags("emberGateOpen"))?.area).toBe("emberwood");
   });
 
+  it("has Dunn lift the Ember Gate's bar himself once the boar is down", () => {
+    const boar = npc("dunn").talks.find((t) => t.id === "boar")!;
+    expect([boar.when, boar.sets]).toEqual(["boarDead", "emberGateOpen"]);
+  });
+
   it("talks where they stand, a remark waiting on the first talk there", () => {
     const tobin = npc("tobin");
     const down = flags("wellDescended", "tobinDown");
@@ -291,6 +296,7 @@ describe("the questline", () => {
       tobinDeeper: "tobin.deeper",
       ysoldeDeeper: "ysolde.lake",
       sistersStair: "ysolde.stair",
+      emberGateOpen: "dunn.boar",
       anselRoused: "ansel.roused",
       anselAhead: "ansel.ahead",
       watchmanOut: "watchman.open",

@@ -12,6 +12,10 @@ Greets you: *"Come in off the sand."* Walked away from: *"Mind the dark, then."*
   1. Ahh, another one off the beach. You're soaked through. Tidewashed, are you?
   2. I'm Ferrow. I've minded the fire here three winters, and last night I fell asleep and let it go out.
   3. Give me a hand lighting it, will you? My fingers are no good in the cold. You can have some embers off it. Press one on a cut and it stops the bleeding.
+- **ways** (once, after meeting, when **embersGiven**)
+  1. There are three ways out of town. Highward's at the top of the hill, and that's the one I'd take. There's a watch up there yet, of a sort.
+  2. The Old Bridge goes west to the coast, and the coast goes round to the moor. It's harder going, and nobody's come back over the bridge this month.
+  3. Then there's the Old Well. That's the worst of the three. The rope goes down, and you'd have to find your own way up.
 - **shore**
   1. The last Tidewashed we had sat here drying his boots. He put them too near the coals, and in the morning he couldn't get them on.
   2. So he went east in his stocking feet. I told him to wait a day. They always go east.
@@ -144,6 +148,9 @@ Greets you: *"Stand where I can see you."* Walked away from: *"As you were."* Ca
   2. Somebody knocked after I dropped the bar. I stood here with my hands on it till the knocking stopped.
 - **barred**
   1. Barred. Orders. Don't ask me again.
+- **boar** (once, after meeting, when **boarDead**; heard to the end, sets **emberGateOpen**)
+  1. Hm. The goblins have gone from the fence. Somebody killed the boar on the Ramparts, and they left with their supper still on the fire.
+  2. I've lifted the bar. No orders came. I just lifted it.
 
 ### At Emberwood, the Palisade, at the gate (44, 68), once **emberGateOpen**
 
