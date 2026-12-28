@@ -2047,15 +2047,15 @@ function harbour(): AreaMap {
   }
   stamp(t, ground.map((l) => l.join("")), X0, 43);
 
-  // Paved only where the town is: the high street from the Old Bridge's toll post along the bowl's foot to the Old
+  // Paved only where the town is: the high street from the first houses along the bowl's foot to the Old
   // Lift, turning down into the fire square, and the castle's climb off it. Out in the country the ways are tracks,
   // kept clear but grass: the Ember Gate road north through the wood, and the farm road down between the fields.
-  t.road([1, 42], [58, 42]);
+  t.road([34, 42], [58, 42]);
   // East of the deck it starts at the foot of the landing's stair, never under its head.
   t.road([64, 42], [72, 42]);
   t.road([71, 42], [71, 50]);
-  t.track([26, 42], [33, 41], [34, 30], [28, 4], [26, 1]);
-  t.track([26, 42], [27, 54], [27, 66], [3, 66]);
+  t.track([28, 44], [33, 38], [34, 30], [28, 4], [26, 1]);
+  t.track([28, 44], [25, 50], [27, 57], [27, 66], [3, 66]);
   t.track([15, 66], [15, 61]);
   // The citadel's terraces go unpaved: only the east ring's town keeps its streets, the alley between its two rows of
   // houses.
@@ -2065,7 +2065,7 @@ function harbour(): AreaMap {
   // climb up the Graves to the Moor Gate, stay grass.
   t.road([71, 50], [71, 70]);
   t.road([71, 70], [77, 70], [77, 73], [95, 73], [95, 78]);
-  t.track([76, 46], [86, 46], [86, 34]);
+  t.track([71, 47], [78, 44], [83, 39], [86, 34]);
   t.track([95, 73], [96, 71], [97, 66], [97, 64]);
   t.track([98, 63], [99, 58], [101, 54], [104, 51], [108, 49]);
   t.bridge({ col: 95, row: 76 }, { col: 95, row: 78 }, 3);
@@ -2248,16 +2248,16 @@ function harbour(): AreaMap {
   // Wren's butts: once the troll is dead Wren goes shooting in the Emberwood, and the target stands alone.
   prop("archery", 22, 50, blue);
   who("archer", 24, 52, { ...blue, unless: "trollKey" });
-  prop("watchtower", 21, 45);
-  who("lancer", 18, 46, { ...blue, to: { col: 24, row: 47 } });
+  prop("watchtower", 19, 43);
+  who("lancer", 20, 41, { ...blue, to: { col: 24, row: 42 } });
   // The east quarter, where the shore street leaves the square: houses on the inlet's shore, the barracks, the gate's
   // watchtower.
   for (const [c, r, art] of [[81, 51, "house2"], [84, 51, "house1"], [78, 55, "house3"], [82, 55, "house2"]] as const) prop(art, c, r, blue);
   prop("barracks", 77, 52, blue);
   who("warrior", 75, 50, { ...blue, to: { col: 80, row: 50 } });
-  prop("watchtower", 85, 43);
+  prop("watchtower", 82, 43);
   // The watch along the main way.
-  who("warrior", 30, 48, { ...blue, to: { col: 82, row: 48 } });
+  who("warrior", 66, 49, { ...blue, to: { col: 75, row: 49 } });
 
   // The Docks: fish huts along both shores of the bay, boats out on the water.
   for (const [c, r] of [[42, 58], [47, 59]] as const) prop("fishHut", c, r);
@@ -2606,6 +2606,61 @@ function harbour(): AreaMap {
     { at: { col: 102, row: 45 }, text: "Fog ahead. Mind the wick." },
     { at: { col: 98, row: 21 }, text: "SHUT. Grey rock ahead. Do not dig. - D." },
   ];
+  // One main street, the rest branches (docs/world/lanternport/lore.md, "The ways"): each way out a lane through the
+  // woods, opening on a clearing where there is something to stop for, and every other lowland tile shut by trees.
+  const lanes: readonly (readonly [number, readonly (readonly [number, number])[]])[] = [
+    // The main street: the pier, the fire's beach, the square, the landing's stair.
+    [2.6, [[62, 61], [61, 54], [46, 54], [41, 54]]],
+    [2.6, [[61, 54], [70, 50], [71, 43], [64, 42]]],
+    // West to the Old Bridge.
+    [1.8, [[64, 42], [34, 42], [28, 44], [22, 40], [14, 42], [1, 42]]],
+    // North to the Ember Gate, the goblins' meadow off it, and the woodcutters' cleft up behind the cabins.
+    [2, [[28, 44], [33, 38], [34, 31], [32, 21], [28, 9], [26, 1]]],
+    [1.6, [[28, 8], [17, 4], [6, 8]]],
+    [1.1, [[31, 27], [25, 24], [21, 15], [22, 6]]],
+    [1.6, [[34, 31], [40, 30]]],
+    [1.4, [[22, 40], [17, 36], [17, 31]]],
+    // South down the farm.
+    [1.8, [[28, 44], [25, 50], [27, 57], [27, 66], [14, 67], [3, 66]]],
+    [1.4, [[25, 48], [31, 49]]],
+    // East to the miners' camp, and the back street behind the ring.
+    [2, [[71, 47], [78, 44], [83, 39], [87, 35]]],
+    [1.8, [[86, 35], [82, 30], [82, 12]]],
+    // South down the shore street to the light, and up from it to the Graves.
+    [2.2, [[71, 50], [71, 70], [77, 72], [86, 74], [95, 73], [107, 73]]],
+    [1.6, [[73, 50], [84, 53]]],
+    [1.8, [[95, 73], [97, 67], [96, 64]]],
+  ];
+  const clearings = [[69, 49, 5, 4], [23, 52, 3.5, 3.5], [27, 41.5, 2, 2], [11, 75, 3.5, 2.4], [45, 53, 5, 3.5], [12, 41, 4, 2.8], [30, 15, 3.5, 3.5], [6, 8, 4, 3], [38, 30, 3.5, 2.5], [88, 38, 5.5, 4.5], [70, 61, 4, 4], [92, 72, 4, 3], [101, 67, 4, 2.5]] as const;
+  const wander = noise("harbour:lanes", 3);
+  const off = (c: number, r: number, [ax, ay]: readonly [number, number], [bx, by]: readonly [number, number]) => {
+    const along = Math.max(0, Math.min(1, ((c - ax) * (bx - ax) + (r - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2)));
+    return Math.hypot(c - ax - along * (bx - ax), r - ay - along * (by - ay));
+  };
+  const open = (c: number, r: number): boolean =>
+    clearings.some(([x, y, rx, ry]) => ((c - x) / rx) ** 2 + ((r - y) / ry) ** 2 <= 1 + wander(c, r) * 0.3)
+    || lanes.some(([w, way]) => way.some((p, i) => i > 0 && off(c, r, way[i - 1]!, p) <= w + wander(c, r) * 0.5));
+  // Planted before finish(), whose cleared squares would leave a green round every house: the woods come up to a step
+  // off what stands there, and to the foot of no stair.
+  const kept = new Set<string>();
+  const near = (x: number, y: number, rad: number) => {
+    for (let r = Math.floor(y - rad); r <= y + rad; r++) for (let c = Math.floor(x - rad); c <= x + rad; c++) if (Math.hypot(c - x, r - y) <= rad) kept.add(`${c},${r}`);
+  };
+  for (const p of t.props) {
+    if (!/hut|house|barracks|archery/i.test(p.art)) near(Math.round(p.col), Math.round(p.row), 1.2);
+    else for (let r = p.row - 2; r <= p.row + 2; r++) for (let c = p.col - 2; c <= p.col + 2; c++) kept.add(`${Math.round(c)},${Math.round(r)}`);
+  }
+  for (const d of t.dwellers) {
+    const to = d.to ?? d;
+    const n = Math.max(1, Math.ceil(Math.hypot(to.col - d.col, to.row - d.row) * 2));
+    for (let i = 0; i <= n; i++) near(Math.round(d.col + ((to.col - d.col) * i) / n), Math.round(d.row + ((to.row - d.row) * i) / n), 1);
+  }
+  for (const w of t.ways) if (w.level === 2) near(w.col, w.row, 2.3);
+  for (const f of t.fences) for (let r = f.row - 1; r <= f.row + f.h; r++) for (let c = f.col - 1; c <= f.col + f.w; c++) kept.add(`${c},${r}`);
+  for (const k of [...t.roadSet, ...t.paths]) near(...(k.split(",").map(Number) as [number, number]), 1);
+  const shut = (c: number, r: number) => t.at(c, r) === "T" || (t.at(c, r) === "." && !kept.has(`${c},${r}`) && !open(c, r));
+  const planted = t.grid.flatMap((line, r) => line.flatMap((ch, c) => (ch === "." && shut(c, r) && [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([dc, dr]) => t.at(c + dc!, r + dr!) === "." && !shut(c + dc!, r + dr!)).length < 3 ? [[c, r] as const] : [])));
+  for (const [c, r] of planted) t.put(c, r, "T");
   const tier = unnotch(t.finish({}, [{ col: 71, row: 49 }]));
   // The bridge is the island's own ground run out to the landing, not half Old Town's.
   const districtAt = districtGrid(tier, districts, t);

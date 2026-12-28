@@ -91,6 +91,22 @@ Brenna and Hollis when the bell
   | The Wilds | A birch wood close round its clearing | The Ember Bull and Old Bamboo. |
   | The Underneath | A pit of dead earth, skulls, a cave | The troll, the Barrow King, the Weaver and the Shell. |
 
+## The ways
+
+The town is one street and its branches. The woods, the water and the cliffs
+shut the rest, and the fire square is its one wide place, with the drill yard
+under the castle.
+
+| Way | Where it runs | Why go |
+| --- | --- | --- |
+| The street | The pier, the fire, the square, Old Town, the Upper Town, the Burg Gate | The way on. |
+| West | The high street and the wood road to the Old Bridge | The coast; the militia's toll. |
+| The farm | Off the west road, down between the fields to the pastures | Wren, Penny. |
+| North | Off the west road, up through the wood to the Ember Gate | A bonfire, Dunn, the sisters' door, the goblins' meadow, the lookout's plateau. |
+| East | The square to the miners' camp, and north up the back street | The mines and the view off the crest; the Weighhouse, and the ring's market back to the castle. |
+| The shore | The square down the shore street to Lantern Point | A bonfire, the light, the cove's gold. |
+| The Graves | Up from the point | The town's dead, the crypt, the Moor Gate home. |
+
 ## Banner
 
 Lantern amber, a lantern. Named for the lantern on its harbour wall, still lit every night. The rule is in [../banners.md](../banners.md).

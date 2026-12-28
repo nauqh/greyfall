@@ -586,6 +586,24 @@ it("shuts the Keep behind its gate off the Burg until the bull's key, and its Wa
   expect(areaMap("harbour").exits.some((e) => e.to === "steps")).toBe(false);
 });
 
+it("keeps Lanternport to its roads: no level ground clear over ten tiles a side", () => {
+  const m = areaMap("harbour");
+  useIsland(m.island);
+  const [on, solid] = [walked(m.entry), solidCells(m)];
+  const rows = m.island.rows;
+  const side = rows.map((l) => [...l].map(() => 0));
+  let widest = 0;
+  for (let r = rows.length - 2; r >= 0; r--) {
+    for (let c = rows[r]!.length - 2; c >= 0; c--) {
+      if (!on.has(cellKey({ col: c, row: r })) || solid.has(`${c},${r}`)) continue;
+      const level = [[1, 0], [0, 1], [1, 1]].every(([dc, dr]) => rows[r + dr!]![c + dc!] === rows[r]![c]);
+      side[r]![c] = level ? 1 + Math.min(side[r + 1]![c]!, side[r]![c + 1]!, side[r + 1]![c + 1]!) : 1;
+      widest = Math.max(widest, side[r]![c]!);
+    }
+  }
+  expect(widest).toBeLessThanOrEqual(10);
+});
+
 describe("the Harbour's stairs", () => {
   const m = areaMap("harbour");
   const take = () => useIsland(m.island);

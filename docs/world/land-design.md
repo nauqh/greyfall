@@ -30,6 +30,8 @@ Edges and purpose are the structure, and density passing does not make up for th
 - a gallery `span` across a sunk court;
 - a spur, mine benches stepping up, a spoil ring round a crater (the Chapel Spur, the Mine Hills, the Pits).
 
+**Roads, not fields.** A land is one main way, four to six tiles wide and bending, with two to four branches, each ending in something worth the walk: loot, a person, a view, a shortcut back. A clearing eight to ten wide opens where there is a fight or a stop. Woods, water and cliffs shut the rest. `harbour()` lists its `lanes` and `clearings` and plants every other lowland tile; Stiltwater and Kingsrest are the same shape. After closing ground, check the runbacks have not grown, and lay no `track` across a whole land: districts split along it.
+
 **Narrow and packed.** Ground is ledges, terraces and alleys. A tier of open flat reads empty however many props it holds.
 
 **Buildings in rows.**
