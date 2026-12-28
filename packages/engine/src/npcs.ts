@@ -42,6 +42,8 @@ export type WorldFlag =
   // Unbarred from the Graves' crest: the stair off its south-west corner toward the fire square.
   | "coffinStairOpen"
   | "drawnPlankDown"
+  // Unbarred from the miners' side: the road over the top from the Mine Hills to the Ember Gate.
+  | "hillRoadOpen"
   // Dropped from the Drowned Village: the plank from its quay to the Causeway Landing.
   | "oldQuayDown"
   | "chapelWalkDown"

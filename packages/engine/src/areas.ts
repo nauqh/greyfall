@@ -114,8 +114,8 @@ export interface AreaMap extends AtlasTier {
   /** Ways shut until a boss's key is carried: `key` is the boss kind that drops it; `flag`, a world flag that opens it too.
    *  With `from`, a shortcut: no key, unbarred for good with E from the side nearer `from`, setting `flag`. With
    *  `lever`, a heap of boulders opened for good from somewhere else: E there (`verb` on the prompt) sets `flag`, and the
-   *  camera goes to watch them tumble off. */
-  locks?: { guard?: string; key?: string; crown?: readonly string[]; name: string; cells: Cell[]; flag?: string; from?: Cell; lever?: { at: Cell; verb: string } }[];
+   *  camera goes to watch them tumble off. `until` says, on the prompt, what sets a `flag` won in another land. */
+  locks?: { guard?: string; key?: string; crown?: readonly string[]; name: string; cells: Cell[]; flag?: string; until?: string; from?: Cell; lever?: { at: Cell; verb: string } }[];
 }
 
 export interface Note {
@@ -2537,7 +2537,7 @@ function harbour(): AreaMap {
 
   // The lookout halfway down the cliff path: a bench of logs over the sea, and what the last watch left.
   prop("logPile", 70, 71);
-  prop("goldStone", 71, 73);
+  for (const [c, r] of [[71, 73], [70, 74], [72, 72]] as const) prop("goldStone", c, r);
 
   // The village down the bay's east coast, on the one shore street from the fire to the lighthouse, lit by lanterns:
   // its head between a house and the garrison, houses down both sides, the docks, the market and Maren's pier on the
@@ -2680,7 +2680,13 @@ function harbour(): AreaMap {
   const districtAt = districtGrid(tier, districts, t);
   const rim = districtAt[77]![35]!;
   for (const d of decks) districtAt[d.row] = districtAt[d.row]!.slice(0, d.col) + rim + districtAt[d.row]!.slice(d.col + 1);
-  return { ...tier, area: "harbour", entry: { col: 38, row: 93 }, exits, districts, districtAt, decks: [...decks, ...keepBridge], streets: true, notes };
+  // Two branches to come back for. The miners bar the road over the top against the Northwood's goblins, and the bar lifts
+  // from their side; the watch fences the cliff path at both ends while the dead walk the Graves under it.
+  const locks: AreaMap["locks"] = [
+    { name: "The Hill Road", cells: [22, 23, 24, 25].map((row) => ({ col: 54, row })), flag: "hillRoadOpen", from: { col: 58, row: 24 } },
+    { name: "The Cliff Path", cells: [...[66, 67, 68, 69].map((col) => ({ col, row: 68 })), ...[65, 66, 67, 68].map((col) => ({ col, row: 79 }))], flag: "moorGateOpen", until: "the Moor Gate is open" },
+  ];
+  return { ...tier, area: "harbour", entry: { col: 38, row: 93 }, exits, districts, districtAt, decks: [...decks, ...keepBridge], streets: true, notes, locks };
 }
 
 /**

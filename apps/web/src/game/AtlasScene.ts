@@ -3310,6 +3310,7 @@ export class AtlasScene extends Phaser.Scene {
     // A shortcut opens only from its far side: nearer `from` than the gate is.
     else if (lock?.from) all.push(tileDistance(at, lock.from) < tileDistance(lock.cells[0]!, lock.from) ? { unbar: lock } : { lock: `${lock.name}: barred from the other side` });
     else if (lock?.crown) all.push({ lock: "Too cold to go on: the crown is not whole" });
+    else if (lock?.until) all.push({ lock: `${lock.name}: shut until ${lock.until}` });
     else if (lock?.guard) all.push({ lock: `${lock.name}: shut while the ${BEASTS[lock.guard]?.name ?? "lord here"} lives` });
     else if (lock) all.push({ lock: `${lock.name}: locked. The ${(lock.key && BOSS_KEY[lock.key]) ?? "key"} opens it` });
     if (!all.length && folk) all.push({ folk });
@@ -3325,7 +3326,7 @@ export class AtlasScene extends Phaser.Scene {
 
   /** What the prompt says E does. */
   private eWord(t: ETarget): string {
-    return "hall" in t ? "Rest at the stone" : "folk" in t ? "Talk" : "fire" in t ? (this.unlit.has(this.fireKey(t.fire)) ? "Light the bonfire" : "Rest at the bonfire") : "note" in t ? "Read" : "board" in t ? "Enter the Lane House" : "fog" in t ? "Traverse the fog" : "lock" in t ? t.lock : "unbar" in t ? `Unbar the ${t.unbar.name}` : "horn" in t ? t.horn.lever!.verb : "loot" in t ? `Pick up ${t.loot.item ?? t.loot.loot}` : this.exitWord(t.exit);
+    return "hall" in t ? "Rest at the stone" : "folk" in t ? "Talk" : "fire" in t ? (this.unlit.has(this.fireKey(t.fire)) ? "Light the bonfire" : "Rest at the bonfire") : "note" in t ? "Read" : "board" in t ? "Enter the Lane House" : "fog" in t ? "Traverse the fog" : "lock" in t ? t.lock : "unbar" in t ? `Unbar ${t.unbar.name.replace(/^The /, "the ")}` : "horn" in t ? t.horn.lever!.verb : "loot" in t ? `Pick up ${t.loot.item ?? t.loot.loot}` : this.exitWord(t.exit);
   }
 
   /** Gold on the ground at a cell: a nugget that pops out, or the glowing heap left at a death. */

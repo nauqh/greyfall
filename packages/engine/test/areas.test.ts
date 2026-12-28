@@ -604,6 +604,26 @@ it("keeps Lanternport to its roads: no level ground clear over ten tiles a side"
   expect(widest).toBeLessThanOrEqual(10);
 });
 
+it("shuts Lanternport's hill road and cliff path, nothing but the lookout behind them", () => {
+  const m = areaMap("harbour");
+  useIsland(m.island);
+  const lock = (name: string) => m.locks!.find((l) => l.name === name)!;
+  const steps = (from: Cell, to: Cell, shut: Cell[]) => {
+    const no = new Set(shut.map((c) => `${c.col},${c.row}`));
+    return findPath(from, to, (c) => no.has(`${c.col},${c.row}`))?.length ?? Infinity;
+  };
+  const [top, cliff] = [lock("The Hill Road"), lock("The Cliff Path")];
+  const [hills, ember] = [top.from!, m.exits.find((e) => e.name === "Ember Gate")!.at];
+  expect(steps(hills, ember, top.cells)).toBeGreaterThan(2 * steps(hills, ember, []));
+  expect(steps(hills, ember, top.cells)).toBeLessThan(Infinity);
+  const seen = reach(m.entry, new Set([...top.cells, ...cliff.cells].map(cellKey)));
+  const cut = m.props.filter((p) => p.art === "goldStone" && ![-1, 0, 1].some((dr) => [-1, 0, 1].some((dc) => seen.has(cellKey({ col: p.col + dc, row: p.row + dr })))));
+  expect(cut.map((p) => `${p.col},${p.row}`).sort()).toEqual(["73,77", "74,76", "75,75"]);
+  const open = reach(m.entry);
+  const lost = [...open].filter((k) => !seen.has(k)).length - top.cells.length - cliff.cells.length;
+  expect(lost, "ground behind the cliff path's fences").toBeLessThan(90);
+});
+
 it("carries a save's fires and gold stones from the old Lanternport onto the new", () => {
   const now = (col: number, row: number) => {
     for (const m of MOVED) if (m.from === "harbour" && (!m.box || (col >= m.box.x && col < m.box.x + m.box.w && row >= m.box.y && row < m.box.y + m.box.h))) [col, row] = [col + m.dc, row + m.dr];

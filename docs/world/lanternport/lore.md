@@ -103,8 +103,9 @@ under the castle.
 | West | The high street and the wood road to the Old Bridge | The coast; the militia's toll. |
 | The farm | Off the west road, down between the fields to the pastures | Wren, Penny. |
 | North | Off the west road, up through the wood to the Ember Gate | A bonfire, Dunn, the sisters' door, the goblins' meadow, the lookout's plateau. |
-| East | The square north up the back street to the miners' camp and the hills, and over the top to the Ember Gate road | The Weighhouse, and the ring's market back to the castle; the mines and the view off the crest. |
-| The cliff path | Off the back street, down the sea side to the village | A lookout's gold; the short way from the hills to the shore. |
+| East | The square north up the back street to the miners' camp and the hills | The Weighhouse, and the ring's market back to the castle; the mines and the view off the crest. |
+| The hill road | Over the top from the hills to the Ember Gate road; the miners bar it against the goblins, and the bar lifts from their side | The short way from the mines to the Northwood's bonfire. |
+| The cliff path | Off the back street, down the sea side to the village; the watch fences both ends until the Moor Gate is open and the dead are off the Graves | A lookout's gold; the short way from the hills to the shore. |
 | The shore | The square down the shore street to Lantern Point | A bonfire, the light, the cove's gold. |
 | The Graves | Up from the point | The town's dead, the crypt, the Moor Gate home. |
 
