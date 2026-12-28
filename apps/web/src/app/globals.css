@@ -2142,7 +2142,7 @@ textarea {
 	background-color: rgb(12 9 16 / 0.32);
 }
 
-/* The captain's portrait in its dial, its bars run out from behind it. */
+/* The hero's portrait in its dial, its bars run out from behind it. */
 .vitals {
 	position: absolute;
 	left: 20px;
@@ -2417,7 +2417,7 @@ textarea {
 	}
 }
 
-/* The band shares the captain's portrait and health bar, a size down. */
+/* The band shares the hero's portrait and health bar, a size down. */
 .worldHud > .bandPanel {
 	position: absolute;
 	left: 34px;
@@ -2704,7 +2704,7 @@ textarea {
 	position: relative;
 }
 
-/* Gone once the captain is upon the goal, and through a boss's fight. */
+/* Gone once the hero is upon the goal, and through a boss's fight. */
 .worldHud > .wayMark.off,
 .worldHud:has(> .bossBar) > .wayMark {
 	opacity: 0;

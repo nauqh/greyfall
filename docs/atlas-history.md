@@ -445,7 +445,7 @@ tests are in [atlas-map.md](atlas-map.md); the bar a land is held to now is
   Keep Gate is a lock on the Ember Key, no longer a way out. An area
   now holds any number of boss rooms (`arenas`): fog, mist and shifts
   are kept by the boss's kind, and the boss bar takes the room the
-  captain stands in. A quarter grown on keeps the place it was
+  hero stands in. A quarter grown on keeps the place it was
   (`ward`): walking into it counts that place reached (`keepReached`),
   the compass points at it while a task still wants it, and its foes
   keep that place's weight (`weight`: the Chapel Ward 1.3, the Keep

@@ -73,7 +73,7 @@ export function Lobby({
             value={name}
             maxLength={20}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Wanderer"
+            placeholder="Nameless"
           />
         </label>
 

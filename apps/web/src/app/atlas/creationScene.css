@@ -21,7 +21,7 @@
 	image-rendering: pixelated;
 }
 
-/* The captain's name on the blue ribbon over the islet, as the field menu has it. */
+/* The hero's name on the blue ribbon over the islet, as the field menu has it. */
 .crCalled {
 	--h: calc(76 * var(--u));
 	position: absolute;

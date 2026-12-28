@@ -5,7 +5,7 @@ import type { SackView } from "../../game/AtlasScene";
 import { packUrl } from "../../game/art";
 import { ITEM_ICON } from "../../game/itemIcons";
 import { useTick } from "../sound";
-import { CAPTAIN } from "./CreationScene";
+import { HERO_IDLE } from "./CreationScene";
 import { ItemIcon } from "./ItemIcon";
 import { STATS } from "./LevelUp";
 import { KeyHints } from "./SidePanel";
@@ -58,7 +58,7 @@ const SLOT_ICON = {
   charm: ITEM_ICON["Drowned Locket"],
 };
 
-/** The sack's page of the field menu, after The Witcher 3 and Kingdom Come: the goods down the left by kind, the captain in the
+/** The sack's page of the field menu, after The Witcher 3 and Kingdom Come: the goods down the left by kind, the hero in the
  *  middle with what they wear about them and the picked good told under them, their numbers on the right, each beside what the
  *  pick would make it. W/S or the arrows pick a good; E puts a charm, weapon or coat on or takes it off. */
 export function SackPage({ mark, sack, area, onWear }: { mark: string; sack: SackView; area: AreaId; onWear: (item: ItemName) => void }) {
@@ -102,7 +102,7 @@ export function SackPage({ mark, sack, area, onWear }: { mark: string; sack: Sac
   const worn = sack.items.filter((s) => s.slot === "charm" && s.worn);
   const full = good?.slot === "charm" && !good.worn && worn.length >= CHARM_SLOTS;
   const points = sack.xp.level - sack.level;
-  // Only the hold the captain stands in, as its folk's word is the one that counts here; none out in the wilds.
+  // Only the hold the hero stands in, as its folk's word is the one that counts here; none out in the wilds.
   const hold = sack.standing.find((h) => h.hold === holdOf(area));
   const gear = (["weapon", "armour", "oil"] as const).map((k) => [k, sack.items.find((s) => s.slot === k && s.worn)] as const);
   const slot = (kind: keyof typeof SLOT_WORD, s: SackView["items"][number] | undefined, key: string) => {
@@ -124,7 +124,7 @@ export function SackPage({ mark, sack, area, onWear }: { mark: string; sack: Sac
       </figure>
     );
   };
-  const name = sack.name ?? "The Wanderer";
+  const name = sack.name ?? "Nameless";
   const worth = sack.items.reduce((n, s) => n + (s.worth ?? 0) * (s.count ?? 0), 0);
   const row = (s: SackView["items"][number], i: number) => (
     <button
@@ -182,7 +182,7 @@ export function SackPage({ mark, sack, area, onWear }: { mark: string; sack: Sac
             </p>
           )}
         </section>
-        <section className="sackSheet sackCaptain" aria-label="Captain">
+        <section className="sackSheet sackHero" aria-label="Hero">
           <header className="sackWho">
             <span className="sackName">{name}</span>
             {points > 0 && <small>{points === 1 ? "1 point" : `${points} points`} to spend at a bonfire</small>}
@@ -198,7 +198,7 @@ export function SackPage({ mark, sack, area, onWear }: { mark: string; sack: Sac
             <span
               className="sackFigure"
               aria-hidden="true"
-              style={{ backgroundImage: `url("${packUrl(CAPTAIN.sheet)}")`, backgroundSize: `${CAPTAIN.frames * 192}px 192px`, "--frames": CAPTAIN.frames } as CSSProperties}
+              style={{ backgroundImage: `url("${packUrl(HERO_IDLE.sheet)}")`, backgroundSize: `${HERO_IDLE.frames * 192}px 192px`, "--frames": HERO_IDLE.frames } as CSSProperties}
             />
             {Array.from({ length: CHARM_SLOTS }, (_, i) => slot("charm", worn[i], `charm${i}`))}
           </div>

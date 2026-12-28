@@ -1,11 +1,11 @@
-/** The keys a reckoning is made of: the blade's own. */
-export const RECKONING_KEYS = ["K", "O", "L", "P", "U", "I"] as const;
+/** The keys a reckoning is made of: the blade's own, taught on the Landing. The rest are skills won later. */
+export const RECKONING_KEYS = ["K", "O", "L"] as const;
 
 /**
- * A boss's one blow no shield or dodge answers, met by a row of keys, after Audition: pressed in order, a wrong one starts
+ * A boss's one blow no shield or dash answers, met by a row of keys, after Audition: pressed in order, a wrong one starts
  * the row again. It comes as the boss falls past each `at` share of its rage line, `rest` s apart at least, with `key` s a
  * key and `lead` over. Met, the boss is struck for `blow` swings and left reeling; not met, it takes `hurt` of the
- * captain's whole health.
+ * hero's whole health.
  */
 export const RECKONING = { at: [0.8, 0.35], key: 0.55, lead: 1.2, rest: 10, blow: 4, hurt: 0.5 } as const;
 
@@ -19,7 +19,7 @@ export const RECKONINGS: Record<string, { name: string; keys: readonly [number, 
   barrowKing: { name: "A Grave Kept Open", keys: [6, 7] },
   weaver: { name: "The Last Thread", keys: [6, 7] },
   shellBelow: { name: "The Isle Turns Over", keys: [6, 8] },
-  sunSentinel: { name: "High Noon", keys: [7, 8] },
+  sunSentinel: { name: "Noon Strikes", keys: [7, 8] },
   warlord: { name: "The Crown Falls", keys: [7, 9] },
 };
 

@@ -30,7 +30,7 @@ export interface AreaExit {
   unpaved?: boolean;
   /** Bosses' kinds: shut until every key those bosses drop is carried. */
   keys?: readonly string[];
-  /** Its keys are the crown's pieces, and what turns the wanderer back is the cold, not a lock. */
+  /** Its keys are the crown's pieces, and what turns the hero back is the cold, not a lock. */
   crown?: boolean;
   /** Where a traveller come through it stands, when not on it: a way out just past a table's edge lands them on top. */
   arrive?: Cell;
@@ -1876,7 +1876,7 @@ function burg(): AreaMap {
 }
 
 /**
- * Last Harbour. Its hub is Lantern Point, after Firelink: a small headland in
+ * Lanternport. Its hub is Lantern Point, after Firelink: a small headland in
  * the south-east corner where the Shore Road from the Landing comes in, the
  * lighthouse fire its bonfire. A shore path west to the town, and the Graves
  * road north to the Moor Gate, too hard to walk early and shut at its end.
@@ -2194,7 +2194,7 @@ function harbour(): AreaMap {
   for (const [c, r] of [[54, 10], [58, 11]] as const) who("lancer", c, r, blue);
   for (const c of [54, 57]) who("lancer", c, 9, blue);
 
-  // Old Town: the busiest ground in the Reach. The market under the terraces, a smithy corner, cottages on every
+  // Old Town: the busiest ground in Aurum. The market under the terraces, a smithy corner, cottages on every
   // spare ledge, folk at their trades, and the watch walking the stairs between the tiers.
   // Houses either side of the market row at the stairs' head.
   for (const [c, r, art] of [[44, 34, "house1"], [48, 35, "house3"], [64, 36, "house2"], [67, 35, "house1"]] as const) prop(art, c, r, blue);
@@ -2368,7 +2368,7 @@ function harbour(): AreaMap {
 
   // The Graves, after Firelink's graveyard on the slope behind the shrine: the path up from the point crosses the town's
   // own dead and goes down into the Charnel, the Moor Gate at its seaward end, shut from this side. The Grey's dogs,
-  // come over the moor and not through the gate, in the Charnel, far past a new captain (three
+  // come over the moor and not through the gate, in the Charnel, far past a new hero (three
   // gnolls and a shaman, 45 hp and 9 a blow apiece, two of them throwing). Foes rise again at every rest, so the gate
   // opened from Barrowmoor is what clears the hill for good: the dogs and the walking dead go, and a gravedigger comes up
   // to put it right.
@@ -2533,7 +2533,7 @@ function harbour(): AreaMap {
   // A fish hut on stilts in the pond above Maren's post.
   prop("fishHut", 64, 58, pinned);
   for (const [c, r, art] of [[75, 58, "house2"], [75, 62, "house1"], [76, 66, "house3"]] as const) prop(art, c, r, blue);
-  // A trader for each road opened, so the market by the docks fills as the captain's work goes on: Saltreach's fish
+  // A trader for each road opened, so the market by the docks fills as the hero's work goes on: Saltreach's fish
   // once the bull is beaten, ore down from the hills once the troll is dead.
   who("pawn", 68, 58, { color: "yellow", act: "meat", when: "bullWon", to: { col: 70, row: 58 } });
   who("pawn", 69, 63, { ...blue, act: "gold", when: "trollKey" });
@@ -4277,7 +4277,7 @@ function steps(): AreaMap {
   t.road([76, 18], [64, 18]);
   t.road([31, 32], [41, 32]);
 
-  // Cloud Pier: where the rope bridge from the Gilded City lands; the guard's last post.
+  // Cloud Pier: where the rope bridge from Sunhold lands; the guard's last post.
   t.fires.push({ col: 99, row: 18 });
   prop("tower", 99, 12, { ...gold, fixed: true });
   who("archer", 99.25, 12.25, { ...gold, perch: 1.85 });
@@ -6302,7 +6302,7 @@ function peak(): AreaMap {
 }
 
 /**
- * The Sun Hall: the Sun Sentinel's room of its own, hung in the sky between the Gilded City and the Throne Isle, a
+ * The Sun Hall: the Sun Sentinel's room of its own, hung in the sky between Sunhold and the Throne Isle, a
  * land apart. In over the west bridge from the city's crown, the hall of gold between its two rows of towers, the
  * Sentinel behind its shield; out over the Gilded Span to the Throne Isle, its key in hand.
  */
@@ -6384,8 +6384,9 @@ function footed(m: AreaMap, on: readonly string[]): AreaMap {
 }
 
 /** Trees and brush planted at `spots` on a finished map's own ground, no two alike: an old giant alone, a loose few, a
- *  crooked line, a thicket, a dead trunk with saplings come up round it. Nothing goes off the spot's own table, or
- *  where it would stand on or draw over a stair, a building, a note, a fire, folk or a way out. */
+ *  crooked line, a thicket, a dead trunk with saplings come up round it. `dead` ground grows only the trunk. Nothing goes
+ *  off the spot's own table, or where it would stand on or draw over a stair, a building, a note, a fire, folk or a way
+ *  out. */
 function stands(m: AreaMap, spots: readonly (readonly [number, number])[], dead = false): void {
   const rows = m.island.rows;
   const kept: Cell[] = [...m.fires, ...m.dwellers, ...m.dwellers.flatMap((d) => d.to ?? []), ...(m.notes ?? []).map((n) => n.at), ...m.exits.map((e) => e.at)];
@@ -6418,7 +6419,7 @@ function stands(m: AreaMap, spots: readonly (readonly [number, number])[], dead 
       round("bush", 2, 1, 2.4, 0.8, 1.2);
     }
     if (kind === 3) (round("bush", 6, 0, 1.9, 0.7, 1.4), plant("tree", rng.next() - 0.5, -0.8, 0.9 + rng.next() * 0.4), round("rock", 2, 1.2, 2.4, 0.7, 1.2));
-    if (kind === 4) (plant("deadTree", 0, 0, 0.8 + rng.next() * 0.3), round("tree", 2, 1.5, 2.6, 0.65, 0.9), round("bush", 3, 1.2, 2.6, 0.7, 1.1));
+    if (kind === 4) (plant("deadTree", 0, 0, 0.8 + rng.next() * 0.3), round("tree", dead ? 0 : 2, 1.5, 2.6, 0.65, 0.9), round("bush", 3, 1.2, 2.6, 0.7, 1.1));
   });
 }
 
@@ -7063,8 +7064,7 @@ function stronghold(land: "crags" | "greyfall"): AreaMap {
   m.arenas![0]!.gate = across(upper, 46);
   if (keep) m.locks!.push({ name: "The Grey Keep", crown: LORDS, cells: across(x, 62) });
   const joined = finish();
-  if (keep) stands(joined, [[84, 52], [91, 53]], true);
-  stands(joined, keep ? [[81, 58], [92, 59], [77, 50], [97, 51], [86, 57]] : [[74, 53], [72, 57], [81, 60], [74, 65], [85, 51], [83, 48], [85, 55], [78, 62]]);
+  stands(joined, keep ? [[84, 52], [91, 53], [81, 58], [92, 59], [77, 50], [97, 51], [86, 57]] : [[74, 53], [72, 57], [81, 60], [74, 65], [85, 51], [83, 48], [85, 55], [78, 62]], keep);
   return joined;
 }
 

@@ -6,11 +6,11 @@ west off the Crag Stair out of the Ember Hollow.
 
 ## What Brasscrag is for
 
-The wanderer comes up out of the Ember Hollow with the Ember Bull behind
+The hero comes up out of the Ember Hollow with the Ember Bull behind
 them. The way on is the top of the rock: the Bridgehead on the fifth step,
 where the Sky Bridge leaves for Greyfall's wall, and above it the
 summit path up to the Tinker Peak, its own area, where Old Bamboo stands
-between the wanderer and the Gnome Lift into Sunhold.
+between the hero and the Gnome Lift into Sunhold.
 
 The story the ground tells: the gnomes worked the rock in five steps, a
 town at its foot, a mine on the second step, guns on the third, the

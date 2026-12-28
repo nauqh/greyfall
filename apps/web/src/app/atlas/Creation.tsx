@@ -32,7 +32,7 @@ function carry(el: Element, target: Element, sheet?: Element, targetSheet?: Elem
 
 /**
  * Before the prologue: a gift and a name, kept for the run. The step's question on the ribbon, its choices and what
- * the cursor is on, on one sheet at the left; the captain stands on its islet in the open sea beside
+ * the cursor is on, on one sheet at the left; the hero stands on its islet in the open sea beside
  * it. On the play keys, so it is practice.
  */
 export function Creation({ gifts: giftsNow, onBegin, onDone, onLeave }: { gifts: () => SackItem[]; onBegin: (gift: ItemName, name: string) => void; onDone: () => void; onLeave: () => void }) {
@@ -198,7 +198,7 @@ export function Creation({ gifts: giftsNow, onBegin, onDone, onLeave }: { gifts:
           {step === 1 && <span>Type a name</span>}
           <KeyHints
             className="crKeys"
-            keys={step === 0 ? "W/S move   E select   Q back" : "Enter come ashore"}
+            keys={step === 0 ? "W/S pick   E select   Q back" : "Enter come ashore"}
             onKey={{ E: pick, Enter: next, Q: () => go(-1) }}
           />
           {step === 1 && (

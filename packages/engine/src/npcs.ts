@@ -1,4 +1,4 @@
-// The folk who talk, after Dark Souls: the wanderer never speaks; each talk plays the next conversation in a few short
+// The folk who talk, after Dark Souls: the hero never speaks; each talk plays the next conversation in a few short
 // pages, the last one repeats or a line is said in its place, and something done out in the world turns up as a new thing to say. Every line keeps to
 // docs/world/reach.md "How we tell it" (its Voices too) and "Who knows what", and is copied into its land's questline.md.
 
@@ -57,7 +57,7 @@ export type WorldFlag =
   | "weaverDead"
   // The Stone Warden felled and the bell rung: heard as far as the Landing.
   | "wardenDead"
-  // Bede has named the crown's pieces: the wanderer's purpose, and Ferrow's word on the Grey Gate after it.
+  // Bede has named the crown's pieces: the hero's purpose, and Ferrow's word on the Grey Gate after it.
   | "crownTold"
   // Set by a talk, not by the world.
   | "tobinDown"
@@ -100,22 +100,22 @@ export interface Talk {
   afterTalk?: string;
   /** Heard to the end, this happens: how a questline moves on. */
   sets?: WorldFlag;
-  /** Heard to the end the first time, the wanderer is given this. */
+  /** Heard to the end the first time, the hero is given this. */
   gives?: ItemName;
-  /** Heard to the end the first time, this is thrown down near the wanderer, to be picked up. */
+  /** Heard to the end the first time, this is thrown down near the hero, to be picked up. */
   throws?: ItemName;
-  /** Heard to the end the first time, they walk the wanderer to the area's cold bonfire and have them light it. */
+  /** Heard to the end the first time, they walk the hero to the area's cold bonfire and have them light it. */
   lights?: boolean;
   /** One page each. */
   lines: readonly string[];
   /** Said in its place when, all heard, it would be told over again. */
   again?: string;
-  /** Ends on a choice, after The Witcher's: the wanderer never speaks, but does one of these. Picked, the talk is heard,
+  /** Ends on a choice, after The Witcher's: the hero never speaks, but does one of these. Picked, the talk is heard,
    *  the deed's flag happens, and they answer it. Without deeds, `sets` happens on its own. */
   deeds?: readonly Deed[];
 }
 
-/** One thing the wanderer can do at a talk's end: `label` names the act, never words said. */
+/** One thing the hero can do at a talk's end: `label` names the act, never words said. */
 export interface Deed {
   id: string;
   label: string;
@@ -175,11 +175,11 @@ export interface Npc {
   /** A merchant's goods, and what they say turning a sale down: short of gold, or already sold. `hold`: whose standing
    *  sets their prices; none for one who sells the same to anyone. */
   shop?: { stock: readonly Stock[]; poor: string; sold: string; hold?: Hold };
-  /** Called out as the wanderer comes near. */
+  /** Called out as the hero comes near. */
   greet: string;
   /** Called out instead once their hold's standing is Known, Trusted, Honoured. */
   greets?: readonly [string, string, string];
-  /** Called after a wanderer who walks off mid-talk. */
+  /** Called after a hero who walks off mid-talk. */
   part: string;
   /** Called from a few steps off once something new has happened that they have a word on. */
   news?: string;
@@ -192,7 +192,7 @@ export interface Npc {
   later?: readonly Station[];
 }
 
-/** Within this many tiles a dweller greets the wanderer and can be talked to. */
+/** Within this many tiles a dweller greets the hero and can be talked to. */
 export const TALK_RANGE = 1;
 
 // Said at more than one station, so heard once wherever it was heard.
@@ -1061,7 +1061,7 @@ export const NPCS: readonly Npc[] = [
     ],
   },
   {
-    // A sister of the Order, kept below by what she prayed to: freed, she walks with the wanderer as the Monk, and waits
+    // A sister of the Order, kept below by what she prayed to: freed, she walks with the hero as the Monk, and waits
     // where she was found when sent home.
     id: "sister",
     name: "A Drowned Sister",
@@ -1204,7 +1204,7 @@ export const NPCS: readonly Npc[] = [
         ],
       },
     ],
-    // Followed the wanderer only if talked to; never met, she stays hidden and her mother walks home to her.
+    // Followed the hero only if talked to; never met, she stays hidden and her mother walks home to her.
     later: [
       {
         when: ["pennyFollows", "greyfallReached"],
@@ -1786,7 +1786,7 @@ export const NPCS: readonly Npc[] = [
     ],
   },
   {
-    // The Landing's castaway, a knight of Lanternport washed in before the wanderer on a broken leg: drawn as a lancer,
+    // The Landing's castaway, a knight of Lanternport washed in before the hero on a broken leg: drawn as a lancer,
     // the fishers' gaff for his lance. The sack and the map are learned from him.
     id: "hollis",
     name: "Hollis the Castaway",
@@ -2047,7 +2047,7 @@ export const NPCS: readonly Npc[] = [
 export const talkKey = (npc: Npc, talk: Talk): string => `${npc.id}.${talk.id}`;
 
 /**
- * What a dweller says when talked to: a remark on something new in the world once it has met the wanderer, else the
+ * What a dweller says when talked to: a remark on something new in the world once it has met the hero, else the
  * next unheard conversation, else the last one again, or what is said in its place.
  */
 export function nextTalk(npc: Npc, heard: ReadonlySet<string>, flags: ReadonlySet<WorldFlag>, talks = whereabouts(npc, flags)?.talks ?? npc.talks): Talk {

@@ -123,7 +123,7 @@ posts. The goblins came over the east end after, with the boar.
 | The West Walk | The watch over the Keep's water, and the Keep's own door onto the wall. | A skull walking it to the west tower, the Sally Port barred in its foot. |
 | The Wall Walk | The watch over the east road, a tower and a gun on each bastion. | Goblins on the walk, and taken archers on the towers. The goblins keep off its far end by the Bull's Gate. |
 
-Why the wanderer goes to each place, and to each level in it:
+Why the hero goes to each place, and to each level in it:
 
 | Place, level | Why go there |
 | --- | --- |
@@ -161,7 +161,7 @@ Stair and did not climb it again. A few stayed, and do what Keepers do.
 - **The Alcove.** The head of the Sisters' Stair, the way the Keepers left
   by, down to the Harbour's chapel.
 
-Each place and each height in it, and why the wanderer goes there. Heights
+Each place and each height in it, and why the hero goes there. Heights
 count up from the gate court's.
 
 | Place | Height | Why go there |
@@ -272,7 +272,7 @@ kept on, short of everything but work.
   to the Ramparts' west tower, so the Keep could send men onto the wall
   without the Burg. The steward barred it with the rest.
 
-Each place and each height in it, and why the wanderer goes there. Heights
+Each place and each height in it, and why the hero goes there. Heights
 count up from the sunk yards'.
 
 | Place | Height | Why go there |
@@ -301,7 +301,7 @@ Highward blue, a ringing bell. Its watch wore the blue; it fell ward by ward aft
 | --- | --- | --- |
 | Mags the Peddler | The Lower Burg, a nook under the wall | A Stiltwater trader in Sunhold's yellow who stayed when the Burg turned. Sells everything that is not a blade. |
 | Hale of the Watch | The Lower Burg, the square | Held the square with six men; watched them turn after the bell stopped. Keeps the Burg's one fire. |
-| Brenna the Smith | The Chapel Ward, the forge yard | Highward's smith. Puts an edge on the wanderer's sword for gold and ore. |
+| Brenna the Smith | The Chapel Ward, the forge yard | Highward's smith. Puts an edge on the hero's sword for gold and ore. |
 | Sergeant Corwin | The Keep, the bailey | Led Highward's forty spears onto Kingsrest; came back alone. Hires out lancers; digs his forty out of Barrow Field once the King is dead. |
 | Ansel of the Wall | The Keep, on the wall | Once a wanderer in Highward's blue with a band and a banner; stopped going out. Roused by the bull's death, goes ahead into Greyfall and dies below the Warlord's Hall unless the Warlord falls first. |
 

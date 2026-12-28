@@ -57,7 +57,7 @@ describe("a contract", () => {
     expect(bear.contract!.beast.stats.hide).toBeLessThan(1);
   });
 
-  it.each(NOTICES.filter((n) => n.contract).map((n) => [n.id, n] as const))("lays the trail of %s, and its den, by ground the captain can walk to", (_, n) => {
+  it.each(NOTICES.filter((n) => n.contract).map((n) => [n.id, n] as const))("lays the trail of %s, and its den, by ground the hero can walk to", (_, n) => {
     const spots = [...n.contract!.clues.map((c) => c.at), n.contract!.beast.at];
     const own = areaMap(n.area);
     const world = playMap(n.area);

@@ -37,7 +37,7 @@ Sells, cheaper by Lanternport's standing: Brenna's Edge; Keener Edge (once the S
 
 Greets you: *"Ahh. Thou'rt come."* Walked away from: *"Ring true, child."* Calls you over for news: *"Child. Come close."*
 
-The bell's sexton, one of the Keepers, after Frampt: he names the wanderer's purpose ([../purpose.md](../purpose.md)). The Keep Gate opens only to the Ember Key, so he is met only after the Ember Bull.
+The bell's sexton, one of the Keepers, after Frampt: he names the hero's purpose ([../purpose.md](../purpose.md)). The Keep Gate opens only to the Ember Key, so he is met only after the Ember Bull.
 
 ### Home: The Keep, the Square, by the fire under the great oak (29, 30)
 

@@ -1,5 +1,5 @@
 /* A new game's creation: one sheet of the pack's paper at the left with the step's question and choices, the
-   captain's islet in the open sea beside it. Laid out for 1280x720 in units of `--u`, which grows with the screen; the
+   hero's islet in the open sea beside it. Laid out for 1280x720 in units of `--u`, which grows with the screen; the
    art grows by `--art` in whole steps, as nearest-neighbour at any other scale breaks its lines. */
 .creation {
 	--u: clamp(0.85px, min(100vw / 1280, 100vh / 720), 3px);

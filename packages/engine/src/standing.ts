@@ -1,4 +1,4 @@
-// Standing in a hold, after Kingdom Come: what its folk make of the wanderer, read off what the wanderer has done for
+// Standing in a hold, after Kingdom Come: what its folk make of the hero, read off what the hero has done for
 // them. It is never kept on its own: the facts the quest log reads (flags, keepers felled, talks heard, notices paid) are
 // weighed afresh each time, so it can only rise, and a merchant of the hold sells cheaper the higher it stands.
 
@@ -83,7 +83,7 @@ export function price(cost: number, rank: number): number {
   return cost <= 0 ? cost : Math.max(5, Math.round((cost * (1 - OFF[rank]!)) / 5) * 5);
 }
 
-/** A merchant's word on seeing the wanderer: the warmer one their hold's standing has earned, else their own. */
+/** A merchant's word on seeing the hero: the warmer one their hold's standing has earned, else their own. */
 export function greeting(npc: { greet: string; greets?: readonly string[] }, rank: number): string {
   return (rank > 0 && npc.greets?.[rank - 1]) || npc.greet;
 }

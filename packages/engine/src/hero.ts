@@ -25,7 +25,7 @@ export type Attribute = (typeof ATTRIBUTES)[number];
 /** Levels in each attribute. */
 export type Levels = Record<Attribute, number>;
 
-/** The captain's attributes at a new game. */
+/** The hero's attributes at a new game. */
 export const START: Levels = { vigour: 5, endurance: 4, strength: 2, agility: 2, warmth: 3, luck: 3 };
 
 /**
@@ -65,7 +65,7 @@ export interface FoeStats {
   gold: number;
   /** Tiles it strikes from, throwing or shooting; beside it (1) when unset. */
   range?: number;
-  /** On the wing: a blade cannot reach it, only a bow. */
+  /** On the wing: only what reaches past a tile hits it. */
   flies?: boolean;
   /** Not taken, only frightened: struck once, it runs off and is gone. */
   flees?: boolean;
@@ -125,7 +125,7 @@ export const FOES: Partial<Record<string, FoeStats>> = {
   // A grave totem in the King's Barrow: it never moves or strikes, only stands, and while one does the king is warded.
   graveTotem: { hp: 60, attack: 2, every: 99, windup: 1, poise: true, aggro: 0, leash: 0, speed: 0, gold: 0 },
   shaman: { hp: 52, attack: 9, every: 3.2, windup: 0.9, poise: true, aggro: 7, leash: 10, speed: 1.9, gold: 14, range: 5 },
-  // On the wing, over anything, quick: only an archer brings them down.
+  // On the wing, over anything, quick: a bow, a long blade or a skill that costs spirit brings them down.
   bat: { hp: 24, attack: 4, every: 2.2, windup: 0.5, parry: 0.14, aggro: 6, leash: 9, speed: 3, gold: 5, flies: true },
   imp: { hp: 33, attack: 6, every: 2.4, windup: 0.6, parry: 0, aggro: 6, leash: 9, speed: 3, gold: 9, flies: true },
   bee: { hp: 12, attack: 3, every: 2.0, windup: 0.45, parry: 0.12, aggro: 4, leash: 6, speed: 3.2, gold: 2, flies: true },
@@ -271,7 +271,7 @@ export interface BossKit {
   /** Stamina drawn a second from a hero within `radius` tiles, and none of it coming back there. */
   drains?: { radius: number; rate: number; raging?: number };
   /** Struck this many times, as in Hollow Knight, it reels: its blow undone, open and hurt in full a moment, the
-   *  captain's first blow on it a riposte. */
+   *  hero's first blow on it a riposte. */
   stagger?: number;
   /** The move it breaks out with when struck `FLURRY.pressed` times running in its opening. */
   answer: string;
@@ -388,7 +388,7 @@ export function mayEngage(engaged: number): boolean {
   return engaged < PACE.engage;
 }
 
-/** Whether a striker reaching `range` tiles can hit a monster: one on the wing only from afar, with a bow. */
+/** Whether a striker reaching `range` tiles can hit a monster: one on the wing only from past a tile off. */
 export function canReach(range: number, foe: FoeStats): boolean {
   return !foe.flies || range > 1;
 }
@@ -447,7 +447,7 @@ export function drink(hp: number, max: number, flasks: number, heal: number = HE
   return { hp: Math.min(max, hp + heal), flasks: flasks - 1 };
 }
 
-/** The captain's numbers that a merchant's goods raise. */
+/** The hero's numbers that a merchant's goods raise. */
 export interface Kit {
   hp: number;
   attack: number;
@@ -485,7 +485,7 @@ export interface Arms {
   reach: number;
   scales: Partial<Record<Attribute, number>>;
 }
-/** What the captain wears, by name; no weapon is the sword come ashore with. */
+/** What the hero wears, by name; no weapon is the sword come ashore with. */
 export interface Worn {
   charms: readonly string[];
   weapon?: string;
@@ -507,10 +507,10 @@ export const NO_LEVELS: Levels = { vigour: 0, endurance: 0, strength: 0, agility
  */
 export const LEVEL_UP = { hp: 10, stamina: 10, attack: 2, swing: 0.015, roll: 0.5, flask: 4, greed: 0.05, find: 0.05 } as const;
 export const SOFT_CAP = 20;
-/** The numbers at nothing in their attribute, so the captain's start is `HERO`'s. */
+/** The numbers at nothing in their attribute, so the hero's start is `HERO`'s. */
 const BASE = { hp: 50, stamina: 60, flask: 28, roll: 23 } as const;
 
-/** The captain's attributes: the start and the levels bought on top. */
+/** The hero's attributes: the start and the levels bought on top. */
 export function attributes(bought: Levels = NO_LEVELS): Levels {
   return Object.fromEntries(ATTRIBUTES.map((a) => [a, START[a] + bought[a]])) as Levels;
 }
@@ -524,7 +524,7 @@ export function savedLevels(raw: Partial<Record<string, unknown>>): Levels {
   return Object.fromEntries(ATTRIBUTES.map((a) => [a, n(raw[a] ?? raw[was[a] ?? ""])])) as Levels;
 }
 
-/** The captain's level: one, and one more for each level bought. */
+/** The hero's level: one, and one more for each level bought. */
 export function heroLevel(levels: Levels): number {
   return 1 + ATTRIBUTES.reduce((n, a) => n + levels[a], 0);
 }
@@ -564,7 +564,7 @@ export const ITEMS = {
   "Keener Edge": { cost: 800, adds: { attack: 3 }, needs: "Brenna's Edge", about: "Honed by Brenna after the Stone Warden fell. Every blow bites deeper. She's testing the edge on her other arm now." },
   "Grey-Iron Edge": { cost: 1200, adds: { attack: 4 }, needs: "Keener Edge", about: "Brenna has worked iron from a chapel bell into the edge. Every blow bites deeper. A nick in the blade shows the two metals side by side." },
   "Pine Resin": { cost: 450, adds: { flask: 15 }, about: "Pine sap from the Emberwood, boiled thick and rubbed into the embers. Each ember heals more. The pines stand only on the wood's west edge now; the rest went to jungle." },
-  "Banded Shield": { cost: 600, adds: { block: -0.36 }, about: "An oak shield bound in iron. Blocking costs less stamina. On the back, a watchman has scratched a plan of Highward's lanes." },
+  "Banded Shield": { cost: 600, adds: { block: -0.36 }, about: "An oak shield bound in iron. Guarding costs less stamina. On the back, a watchman has scratched a plan of Highward's lanes." },
   "Kindled Shard": { cost: 900, adds: { flasks: 1 }, about: "A coal from the Ember Bull's bed. Lets you carry one more ember. The goblins took turns feeding that fire. The night shift slept up against his back." },
   "Prospector's Purse": { cost: 500, adds: { greed: 0.25 }, about: "Brings in more gold from the fallen. Each pocket is marked for a different hill above Lanternport. The seams are full of grit." },
   "Gnome Powder": { cost: 500, adds: { attack: 2 }, about: "Nim's blasting powder, rubbed into the edge. Every blow bites deeper, with a crack. The gnomes below made it for Sunhold's works, and were paid in the leavings." },
@@ -587,20 +587,20 @@ export const ITEMS = {
   "Bearded Axe": { title: "Garrison Broadsword", cost: 600, slot: "weapon", adds: {}, arms: { attack: 9, swing: 1.25, reach: 1, scales: { strength: 1.5 } }, about: "A broad, heavy sword out of the Garrison. Slow to swing, every blow deep, and it grows with strength. It hung over the door there so long that the wall behind it is a different colour." },
   "Rampart Bill": { title: "Rampart Longsword", cost: 800, slot: "weapon", adds: {}, arms: { attack: 7, swing: 1.2, reach: 2, scales: { strength: 1, vigour: 0.25 } }, about: "A long sword carried by the watch on the Ramparts. Slow to swing, but strikes a step further off. The edge near the point is nicked all one way, from the rims of shields." },
   "Quilted Jack": { cost: 300, slot: "armour", adds: { hp: 15, weight: 0.1 }, about: "Linen stitched thick over wool, a watchman's coat. Raises health, and weighs little. It was cut for a broader man." },
-  "Keeper's Mail": { cost: 900, slot: "armour", adds: { hp: 40, weight: 0.3 }, about: "Iron rings riveted shut at Brenna's anvil, one at a time. Raises health a good deal; rolls come slower, and the breath after them. She made it for a Keeper who never came to fetch it." },
+  "Keeper's Mail": { cost: 900, slot: "armour", adds: { hp: 40, weight: 0.3 }, about: "Iron rings riveted shut at Brenna's anvil, one at a time. Raises health a good deal; a dash comes slower, and the breath after it. She made it for a Keeper who never came to fetch it." },
   // Found lying in the lands (finds.ts), never sold: each a trade against what a slot already holds.
-  "Stolen Boots": { cost: 0, slot: "charm", adds: { roll: -4 }, about: "Good boots, soled twice, taken off a man in the Emberwood who was let go without them. Rolling costs the bearer less stamina. The thieves had them by all winter and never put them on." },
+  "Stolen Boots": { cost: 0, slot: "charm", adds: { roll: -4 }, about: "Good boots, soled twice, taken off a man in the Emberwood who was let go without them. Dashing costs the bearer less stamina. The thieves had them by all winter and never put them on." },
   "False Weight": { cost: 0, slot: "charm", adds: { find: 0.3 }, about: "A salt-weight bored out and plugged with cork. The fallen leave more worth selling. With this in the other pan, a light sack passes for a full one." },
   "Cagewright's Harness": { cost: 0, slot: "armour", adds: { hp: 10, stamina: 20 }, about: "The straps a gnome hung in to build the lift's cages, let out for a longer back. Raises health a little and stamina more, and weighs nothing. The last cage on Brasscrag stands half built, with the tools laid by it." },
   "Barrow Blade": { cost: 0, slot: "weapon", adds: {}, arms: { attack: 8, swing: 1, reach: 1, scales: { strength: 1, warmth: 0.5 } }, about: "A short, broad sword from the kings' mounds, the edge still on it. It grows with strength and with warmth. Men dig Kingsrest for gold because the gold is warm. This is iron, and it is warm too." },
-  "Eel-Skin Coat": { cost: 0, slot: "armour", adds: { hp: 20, roll: -2 }, about: "Eel skins sewn double, the coat the fishers wear in the Eel Shallows. Raises health, and rolling costs less stamina. This one got as far as the Cold Springs, and its wearer got no further." },
+  "Eel-Skin Coat": { cost: 0, slot: "armour", adds: { hp: 20, roll: -2 }, about: "Eel skins sewn double, the coat the fishers wear in the Eel Shallows. Raises health, and dashing costs less stamina. This one got as far as the Cold Springs, and its wearer got no further." },
   "Silk Wraps": { cost: 0, slot: "charm", adds: { swing: -0.06 }, about: "Web from under the Old Well, spun to thread and wound for the wrists. Swings come quicker. Somebody sat down there long enough to spin it, and never came up to sell it." },
   "King's Arm-Ring": { cost: 0, slot: "charm", adds: { hp: 30 }, about: "A gold ring for the upper arm, from the Great Barrow. Raises the bearer's health. The kings' guard still stand their rows down there, and one of them has a bare arm." },
   "Stone Root": { cost: 0, slot: "charm", adds: { stamina: 10, block: -0.24 }, about: "A root off the Stone Grove, heavy as a fist. Raises stamina a little, and a blow taken on the shield costs less of it. The trees there went to stone standing. The cold came to them first." },
   "Bell Clapper": { cost: 0, slot: "charm", adds: { attack: 3 }, about: "The tongue of a watch bell from Cloudstair. Every blow lands harder. When one side wore flat, the watch turned it round. The other side is nearly flat now." },
   "Gilder's Wax": { cost: 0, slot: "charm", adds: { flask: 20 }, about: "Gold leaf clings to the wax. Each ember heals more. The wax set at a slant in the pot. Set it on the floor of the Fallen Quarter and it lies level." },
   "Horned Maul": { title: "Horned Greatsword", cost: 0, slot: "weapon", adds: {}, arms: { attack: 13, swing: 1.5, reach: 1, scales: { strength: 2 } }, about: "A greatsword from the Citadel, its grip cut for the hands of the horned. Slow to swing, every blow a heavy one, and it grows with strength. The horned stood over the diggers with these. They are standing there yet." },
-  // The gifts: one picked at a new game's start, come ashore with the captain; never sold.
+  // The gifts: one picked at a new game's start, come ashore with the hero; never sold.
   "Drowned Locket": { cost: 0, slot: "charm", adds: { hp: 20 }, about: "A locket washed ashore, salt in the hinge. Raises the bearer's health. The face inside has washed away. A curl of hair is still caught under the rim." },
   "Notched Whetstone": { cost: 0, slot: "charm", adds: { attack: 2 }, about: "A ship's whetstone. Every blow bites deeper. One face is hollow from years of sharpening knives. On the other, a narrow groove just fits a fishhook." },
   "Tinder Tin": { cost: 0, slot: "charm", adds: { flasks: 1 }, about: "A sailor's tin of dry tinder. Lets you carry one more ember. The strip of waxed linen round the lid held all the way to the bottom and back." },
@@ -618,7 +618,7 @@ export function titleOf(item: ItemName): string {
 }
 /** The gifts a new game offers: one taken ashore, kept for the run. */
 export const GIFTS: readonly ItemName[] = ["Drowned Locket", "Notched Whetstone", "Tinder Tin", "Gull-Picked Purse"];
-/** Lent on the Landing, to learn the sack on: gone once the captain is ashore past the Ring. */
+/** Lent on the Landing, to learn the sack on: gone once the hero is ashore past the Ring. */
 export const LENT: readonly ItemName[] = ["Hollis's Gaff"];
 
 /**
@@ -652,10 +652,10 @@ export function baneOf(worn: Worn, bought: ReadonlySet<string>): Bane | undefine
   return worn.oil && bought.has(worn.oil) ? (ITEMS[worn.oil as ItemName] as { bane?: Bane }).bane : undefined;
 }
 
-/** The sword the captain comes ashore with. */
+/** The sword the hero comes ashore with. */
 const SWORD: Arms = { attack: 6, swing: 1, reach: 1, scales: { strength: 1, agility: 0.5 } };
 
-/** The weapon worn, if owned; else the captain's own. */
+/** The weapon worn, if owned; else the hero's own. */
 function armsOf(worn: Worn, bought: ReadonlySet<string>): Arms {
   return (worn.weapon && bought.has(worn.weapon) && (ITEMS[worn.weapon as ItemName] as { arms?: Arms }).arms) || SWORD;
 }
@@ -828,7 +828,7 @@ export type Skill = keyof typeof SKILLS;
 export const TAUGHT = { emberStep: "rampartBull", emberwave: "minotaur", fallingStar: "oldBamboo", cinderStorm: "barrowKing", lastEmber: "sunSentinel" } as const satisfies Partial<Record<Skill, string>>;
 export type Special = keyof typeof TAUGHT;
 
-/** Whether `skill` is the captain's, with these bosses `slain`: the free ones always are. */
+/** Whether `skill` is the hero's, with these bosses `slain`: the free ones always are. */
 export function knows(skill: Skill, slain: ReadonlySet<string>): boolean {
   return !(skill in TAUGHT) || slain.has(TAUGHT[skill as Special]);
 }

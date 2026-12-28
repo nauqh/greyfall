@@ -1,5 +1,8 @@
 # The Barrow-warden, a class that hexes
 
+**Dropped.** The hero is always the Warrior (GRE-240, Dec 22, 2026), and the
+[Direction](../ATLAS.md#direction) leaves classes out. Kept for its canon on the masks.
+
 Nov 23, 2026
 
 ## Summary

@@ -24,7 +24,7 @@ the Hearth half out. The cold that came up is the Grey.
 Every land is a consequence of that one cut, and every faction wants
 something different from what is left of the warmth: Sunhold to keep it,
 the Warlord to wear it, Stillmere to let it go out, Lanternport to keep one
-fire lit. The wanderer is the last thing the Hearth did on its own.
+fire lit. The hero is the last thing the Hearth did on its own.
 
 ## Canon
 
@@ -74,7 +74,7 @@ that will not let it go. Folk call whoever holds one a lord, man or beast:
 - **Stiltwater's** was sold up to Sunhold for the salt contract, and lies in
   the Sun Hall's hoard behind the Sun Sentinel.
 
-The Warlord holds no piece. How the wanderer comes to hunt them is in
+The Warlord holds no piece. How the hero comes to hunt them is in
 [purpose.md](purpose.md).
 
 The land is Aurum, "gold" in the old kings' tongue. The lords say it was
@@ -199,7 +199,7 @@ is warm enough to get in, by the Keep's gate or down the Throne Stair from
 Sunhold.
 
 To end the Grey someone has to open the door Aurum shut. Not every one of
-the folk will thank the wanderer for it.
+the folk will thank the hero for it.
 
 ### Sunhold
 
@@ -255,9 +255,9 @@ Lanternport held because it is on the salt, because Highward stood
 between it and Emberwood, because it threw its piece of the crown down its
 own well, and because Old Ferrow kept its fire through three winters
 without a ship. The night he falls asleep the fire goes out. The next
-morning the tide leaves the wanderer in the caves beneath the town.
+morning the tide leaves the hero in the caves beneath the town.
 
-Hollis asks the wanderer to ring Highward's bell for the men still waiting
+Hollis asks the hero to ring Highward's bell for the men still waiting
 to be relieved. The bell once called the watch by name. In the Keep,
 past the Ember Bull, Bede the sexton names what they carry and what it is
 for. From then every road out of Lanternport ends at a lord: over Kingsrest
@@ -272,11 +272,11 @@ walking, Aurum is left to bury what it lost. That is the ending the game
 has now, and it holds without anything below. It is told as an epilogue on
 the prologue's paper, in Lanternport's voice and under its column of Who
 knows what (`EPILOGUE` in `packages/engine/src/prologue.ts`), and then the
-wanderer walks the changed world.
+hero walks the changed world.
 
 The canon leaves a further road open, for when Hearthdeep is built: the
 crown is the warmest thing in Aurum, and the Hearth is under water. Carry
-the crown down, and the Hearth may take it. Keep it, and the wanderer is the
+the crown down, and the Hearth may take it. Keep it, and the hero is the
 next one wearing it. Give it up the Throne Stair, and Sunhold rises again
 on Aurum's cold. Which roads the game offers is an open question below.
 
@@ -313,7 +313,7 @@ Rule 4 in one table: what each voice may say.
 | The Citadel's dig caused the Grey | No: "the Grey rose in the east" | Rumour, denied by the lords' men | Miners' notes in Greyfall |
 | The crown drains Aurum | No | No: they think the Warlord is the Grey | Greyfall's notes, the Throne Isle |
 | Sunhold floats on the same gold | No: "it sent no aid" | Grumbled in Stiltwater | The barge wreck, the Sun Hall |
-| The wanderer is one of the drowned | No: "a survivor" | Ferrow suspects, never says | Tidewake's notes; Hearthdeep |
+| The hero is one of the drowned | No: "a survivor" | Ferrow suspects, never says | Tidewake's notes; Hearthdeep |
 | Each hold had a piece of the crown | Yes: the prologue says it | Yes | Yes |
 | Each hold got rid of its piece, and who holds it now | No | Bede; Tare boasts of Stiltwater's price | Underwell's Dig, the Sun Hall |
 | Lanternport threw its piece down the well | No | Bede alone: Lanternport "will not say so" | A note at the Old Well's foot |
@@ -328,7 +328,7 @@ Castle, Tower, Barracks, Archery, Monastery and three houses.
 
 | Colour | People | Seen in |
 | --- | --- | --- |
-| Blue | Lanternport and Highward, and the wanderer's band | Lanternport, Highward's wards; every companion |
+| Blue | Lanternport and Highward, and the hero's band | Lanternport, Highward's wards; every companion |
 | Black | The taken, and whatever the Grey holds | The Citadel's garrison, the Grey Road, the Throne Isle, the Burned Hamlet |
 | Yellow | Sunhold, and those in its pay | Sunhold's guard; Stiltwater's militia; Mags |
 | Purple | The Order, all three ways | The Drowned Chapel, Pilgrims' Rest, Stillmere chapel, the Ruined Chapel |
@@ -390,17 +390,15 @@ them a cause. Follow-ups, in files this pass did not touch:
 - **Sunhold's refusal.** Was cowardice. Now: it floats on the same gold and
   will not spend it.
 - **The world's name.** Was the Shattered Reach. Now Aurum, "gold" in the
-  old kings' tongue. Still "the Reach" in the README,
-  ATLAS.md and some code comments (`grep -rn "Reach\b"`).
+  old kings' tongue.
 - **The Order's three ways** are named: the Keepers, the Stilled, the
   Pilgrims.
-- **The wanderer** is one of the drowned, given back by the Hearth's water.
+- **The hero** is one of the drowned, given back by the Hearth's water.
   Never stated in game.
 - **Land names.** Twelve of the fourteen lands are renamed (see The lands,
   "Was" column); Greyfall and Emberwood keep their names. Emberwood is
-  now a jungle, the old pines only on its west edge. The code, ATLAS.md, the land
-  folders (still named by area id) and every `questline.md` still use the old
-  names, and rename with the code so dialogue stays in step with `npcs.ts`.
+  now a jungle, the old pines only on its west edge. The code's area ids keep the
+  old names.
 - **Kept as is:** every boss, key and district name; the Glossary decisions
   (the Silk Key, the Grey Keep, the Diggings, the sky tier named The Sky);
   the art colours.
@@ -445,7 +443,8 @@ Its shape is taken from the strongest worlds in the genre:
 
 ### Rules
 
-Taken from Dark Souls (1) and Skyrim.
+The layers they serve are in [ATLAS.md](../../ATLAS.md#direction): how the world
+is told is Dark Souls', the folk and their work The Witcher 3's.
 
 1. **Lore is stated, never explained.** Dark Souls opens with flat facts and
    dropped names and never stops to gloss them. Name the Hearth, the Old
@@ -470,7 +469,7 @@ Taken from Dark Souls (1) and Skyrim.
    once the work is clear. Withhold the *cause*, never the *referent*: each
    sentence says plainly who did what ("dig no deeper than a grave", not "no
    deeper than a grave"); only the why stays open.
-7. **The wanderer never speaks and is never named.** Folk talk at them, judge
+7. **The hero never speaks and is never named.** Folk talk at them, judge
    them by what they have done, and never ask their name.
 8. **Places get plain English compounds.** Stiltwater, Kingsrest, Emberwood,
    the Hearth, the Old Law. No made-up words, no apostrophes. The one
@@ -492,8 +491,10 @@ Taken from Dark Souls (1) and Skyrim.
     Voices.
 12. **No outside words in player text.** No "feudal", "tutorial", "boss",
     "quest", "NPC", "zombie", "undead", "hollow" (as a state), "magic".
-    "Quest" and "task" are the quest log's own words, on its menu tab and
-    the HUD's notices only, never in a line or a quest's own text.
+    A menu may use a player's word for a player's thing: "quest" and "task"
+    on the quest log and the HUD's notices, "boss" and "combo" on the Combos
+    page, which the Landing's lesson may name. Never a line, a note, a tip, an
+    item or a quest's own text.
 13. **Claim only what we can draw.** Every people, beast and building put on
     screen must exist in `apps/web/public/tiny-swords`. The Hearth itself,
     the old kings and the gnome-kings are only ever spoken of.
@@ -525,7 +526,7 @@ folk).
   for Tobin, Wren and Quill; "Well, well" for Jory. "..." trails off where a
   speaker loses the thread, never as a beat before a punchline. A question
   tag closes ("isn't it?", "is it not?", "eh?"). ", then." is for sign-offs.
-- **Ticks to keep out.** Folk don't read the wanderer's face or tell them
+- **Ticks to keep out.** Folk don't read the hero's face or tell them
   not to speak ("Don't look at me like that", "Don't say anything"). No
   mirrored aphorisms ("the accounts keep me"). No
   one-word deflation after a line ("Mostly.", "...Much."). No moral spelled

@@ -22,7 +22,7 @@ export function Chooser({ foes, onFight, onBack }: { foes: readonly Trial[]; onF
   const [pick, setPick] = useState(0);
   const foe = foes[pick]!;
   useEffect(() => foes.forEach(warmScene), [foes]);
-  // Caught first, so the captain does not walk or act behind it.
+  // Caught first, so the hero does not walk or act behind it.
   useEffect(() => {
     const key = (e: KeyboardEvent): void => {
       const k = e.key.toLowerCase();
@@ -53,7 +53,7 @@ export function Chooser({ foes, onFight, onBack }: { foes: readonly Trial[]; onF
           onChoose={(i) => onFight(foes[i]!)}
           cursor={useCursor(pick)}
           className="bonfirePanel foePanel"
-          foot={<KeyHints className="panelKeys" keys="W/S navigate   E select   Q back" onKey={{ E: () => onFight(foe), Q: onBack }} />}
+          foot={<KeyHints className="panelKeys" keys="W/S pick   E select   Q back" onKey={{ E: () => onFight(foe), Q: onBack }} />}
         >
           <div className="foeAbout" key={foe} aria-live="polite">
             <p>{BEASTS[foe]!.about}</p>

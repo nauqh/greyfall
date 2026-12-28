@@ -1,7 +1,7 @@
 # Menus and panels
 
-How Greyfall's menus look and take keys, after Dark Souls III's system menu but
-on the game's paper and wood. The field menu (`apps/web/src/app/atlas/Pack.tsx`, styles
+How Greyfall's menus look and take keys: the "One look" of [ATLAS.md](../../ATLAS.md#direction),
+after Dark Souls III's system menu but on the game's paper and wood. The field menu (`apps/web/src/app/atlas/Pack.tsx`, styles
 in `atlas/sack.css`) is the model; build a new menu like it.
 The Dark Souls screens it answers to are in `docs/ui/refs/` (inventory, its
 annotated copy, create character, level up): open the one for your screen
@@ -12,7 +12,8 @@ it shows.
 
 - **A side panel** (the rest, the level up, a merchant) is built on `SidePanel` and
   docks left in `.sideDock`, centred top to bottom, with the HUD off under it. It keeps
-  its brown frame and its framed sheets, as Dark Souls frames its sheet.
+  its brown frame and its framed sheets, as Dark Souls frames its sheet. Its choices are the bonfire's (`.bonfirePanel` in
+  `atlas/rest.css`): flat rows on a faint rule, the picked one brown, never raised buttons.
 - **Small caps for a side panel's heads only**: a column's head and a panel's kicker, as the Dark Souls sheets label theirs. Running text,
   key strips and rows stay in sentence case.
 - **The field menu** (`.packSheet` in `atlas/sack.css`): beige over the castle for Sack and Settings, the writing desk
@@ -40,10 +41,10 @@ The menu and its key slip are laid out for 1280x720 and grow on a large screen b
 
 ## Creation
 
-`Creation.tsx` and `creation.css`: one sheet of the kit's scroll at the left, the captain's islet in the open sea beside
+`Creation.tsx` and `creation.css`: one sheet of the kit's scroll at the left, the hero's islet in the open sea beside
 it, never a boxed window. The step's question is on the ribbon, then its choices, then what the cursor is on, all on the
 one paper with no frames inside it. The keys stand under the board, on the sea. No attributes: they are the same for
-every new captain, so there is nothing in them to choose by. The picked row is the side panels' brown bar; the captain's
+every new hero, so there is nothing in them to choose by. The picked row is the side panels' brown bar; the hero's
 name stands on a ribbon over the islet and its gift lies at its feet.
 
 It is laid out for 1280x720 in `--u`, which grows with the screen, so nothing keeps a fixed size on a large one. The
@@ -63,7 +64,7 @@ Tab opens it at the sack, Esc at the settings, and Tab, Q or Esc shuts it from a
 tabs, so A/D turn them. The settings show the keys in three panes, two at a time (F slides on, R back), beside
 the volume and the way out, fixed: S steps down from the tabs onto a level, A/D set it, E runs the rest. The sack's
 columns run goods by kind (weapons, armour, charms, oils, what is kept for good, then trade goods with what they
-fetch), each row one line of what it gives and a tag when it is worn; then the captain in the middle as both games
+fetch), each row one line of what it gives and a tag when it is worn; then the hero in the middle as both games
 stand theirs between goods and numbers: name on the kit's blue ribbon and any points left to spend over the figure, weapon, armour and oil
 down its left, the charms down its right, each slot a button to its good, and the picked good told on a card under
 them with its key; then the status, each number beside what wearing the pick would make it, `--good` or `--bad`,
@@ -72,9 +73,9 @@ quests run list, the picked quest's story and tasks, then where its task on hand
 leads: the place, its land, its blurb and the road there, as The Witcher 3's
 journal names a quest's region. The bestiary runs every kind down the left under
 its family's head with how many of each are felled (a kind never felled is not listed at all), the picked one stood
-in the middle as the sack stands its captain: its name over it, the figure, its oil in a slot under it, and its numbers
+in the middle as the sack stands its hero: its name over it, the figure, its oil in a slot under it, and its numbers
 two to a line ending on the list's last line, how many more falls learn them at the right of their head. Every
-ordinary kind is drawn at one pixel scale (a goblin as tall as the sack's captain) and a keeper of a way half again;
+ordinary kind is drawn at one pixel scale (a goblin as tall as the sack's hero) and a keeper of a way half again;
 on a short pane all ordinary kinds shrink by one share, so none stands smaller than another. The right sheet
 is its page of writing (`LORE` in `bestiary.ts`) under "What is known": its line, what Lanternport
 knows of it, how it fights, and its traits once learned, as The Witcher 3's bestiary sits beside its journal. A new page here
@@ -95,7 +96,7 @@ the brown bar, with `--onPickedNote` on the second line. `pnpm --filter @greyfal
 test` (`scripts/check-colours.mjs`) enforces this and the text contrast; a
 colour that is truly the screen's own carries an `/* own colour: why */` note.
 
-## The captain's numbers
+## The hero's numbers
 
 The portrait stands in a dial rimmed in ink and wood, and the bars run out from behind it as one piece: health, and
 stamina hung from its rim, each as long as it is deep. Spirit is a ring in the dial, not a bar.
@@ -144,9 +145,9 @@ paper: the kit's scroll, unrolled at the left, as tall as its words. They grow o
 - **The bonfire's way to the Ingle** sits between Level up and Leave once
   Lanternport's fire is lit: "Enter the Ingle", or at the Ingle's own fire
   "Go back", naming the bonfire left (`ingleWay` in `TravelMap.tsx`).
-- **The keys**: A/D change (the page, or the picked level), W/S move, E select,
-  Q back. Esc backs everywhere Q does and no hint says so; the controls list names it only for opening the pause.
-  E takes the deed's own word where it spends or moves the captain (buy, sell, travel, accept, take). A talk that ends on deeds takes the same keys over the
+- **The keys**: A/D change (the page, or the picked level), W/S pick, E select,
+  Q back, in those words on every strip. Esc backs everywhere Q does and no hint says so; the controls list names it only for opening the pause.
+  E takes the deed's own word where it spends or moves the hero (buy, sell, travel, accept, take). A talk that ends on deeds takes the same keys over the
   world, under its last page: W/S pick, E select, Q leave it undecided
   (`talkDeeds` in `globals.css`), the picked deed lit by an ember from beneath. Tabs start with the pick on the tab bar; S steps down
   into the page. Arrow keys mirror WASD except on a focused slider.

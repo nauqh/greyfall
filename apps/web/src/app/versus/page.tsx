@@ -49,9 +49,9 @@ export default function VersusPage() {
             <GameCanvas bare start={startSolo} onReady={() => setReady((n) => n + 1)} />
           </div>
           <button className="pickHit" type="button" onClick={() => leave(() => router.push("/battle"))}>
-            <span className="pickTag">PvE</span>
+            <span className="pickTag">Alone</span>
             <span className="pickTitle">The clans</span>
-            <span className="pickHint">Buy, merge, and outlast three AI clans</span>
+            <span className="pickHint">Buy, merge and outlast three rival clans</span>
           </button>
         </section>
         <section className="pickPane">
@@ -59,7 +59,7 @@ export default function VersusPage() {
             <GameCanvas bare start={startOnline} onReady={() => setReady((n) => n + 1)} />
           </div>
           <button className="pickHit" type="button" onClick={() => setOnline(true)}>
-            <span className="pickTag">PvP</span>
+            <span className="pickTag">Two players</span>
             <span className="pickTitle">A rival</span>
             <span className="pickHint">One room code, one friend, one winner</span>
           </button>

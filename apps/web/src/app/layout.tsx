@@ -14,7 +14,7 @@ import "./globals.css";
 const fonts = { "--display": "'EB Garamond'", "--book": "'EB Garamond'" } as React.CSSProperties;
 
 export const metadata: Metadata = {
-  title: "Greyfall: Ashen Crown - A Dark Medieval Browser Action RPG",
+  title: "Greyfall: Ashen Crown - A Soulslike Folk Tale for the Browser",
   description: "Wake in the sea caves below Lanternport, climb to Highward's silent bell, and gather the broken crown of the old kings.",
   openGraph: { siteName: "Greyfall", type: "website" },
 };

@@ -6,7 +6,7 @@ import { LevelBadge, SidePanel, useCursor, type PanelOption } from "./SidePanel"
 import { StatIcon, type Stat } from "./statIcons";
 import "./rest.css";
 
-/** Sat at a bonfire: where, the level, what resting did, the wanderer's numbers, then travel, level up or leave. */
+/** Sat at a bonfire: where, the level, what resting did, the hero's numbers, then travel, level up or leave. */
 export function RestPanel({
   name,
   area,

@@ -50,6 +50,6 @@ Stilled violet, a fish over eggs. The Stilled's chapel, and the fenfolk's eggs i
 
 - The water the sinkhole drinks comes up warm at Tidewake. The Stilled do
   not know it. Every bucket they pour is the same water that gave the
-  wanderer back.
+  hero back.
 - The eggs are in the chapel. Whether they will hatch in the cold is not
   said.

@@ -130,7 +130,7 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
   const [atlas, setAtlas] = useState(false);
   // The class, gift and name, once per game, first of all over a Landing paused behind it.
   const [picking, setPicking] = useState(false);
-  // The opening cutscene, on the creation screen's black once the captain is made.
+  // The opening cutscene, on the creation screen's black once the hero is made.
   const [prologue, setPrologue] = useState(false);
   // The closing cutscene once the Warlord falls; the world is walked on after it.
   const [ending, setEnding] = useState(false);
@@ -211,7 +211,7 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
     // The next map is built while the dark draws in, once its fade is on the compositor.
     setTimeout(() => api.current?.warm(d.to), 100);
   };
-  // Waking after a death: the dark comes down, and the captain wakes at the bonfire.
+  // Waking after a death: the dark comes down, and the hero wakes at the bonfire.
   const wake = (to: AreaId): void => depart({ to, name: "", kind: "rest", dir: "down", x: 0.5, y: 0.5 });
   // Covered: the scene rebuilds as the next area behind the cover, and the address follows quietly.
   const covered = (d: Departure): void => {
@@ -392,7 +392,7 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
     const a = api.current;
     a?.freeCamera(!a.devState().free);
   };
-  // Every save of a run, so the captain comes ashore at the Landing again, alone; settings and the duel name stay. The
+  // Every save of a run, so the hero comes ashore at the Landing again, alone; settings and the duel name stay. The
   // dev panel's new hero asks for creation after, which the dev route otherwise skips.
   const newGame = (create: boolean): void =>
     exit.leave(() => {
@@ -417,7 +417,7 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
       window.location.assign("/atlas/landing");
     }
   };
-  // The title gone, the tide drains off the captain, the camera eases back, and the name comes up as it
+  // The title gone, the tide drains off the hero, the camera eases back, and the name comes up as it
   // settles.
   const revealLanding = (): void => {
     try {
@@ -478,7 +478,7 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
       ];
   const toTrial = (to: Trial): void => depart({ to: trialOf(to)?.area ?? "ingle", trial: to, name: "", kind: "rest", dir: "down", x: 0.5, y: 0.5 });
   // A paper card's yes or no, by key, the mouse hidden: A/D picks, E chooses, Q or Esc says no. Caught first, so the
-  // captain does not walk or act behind it.
+  // hero does not walk or act behind it.
   useEffect(() => {
     if (!warn && !wipe && !won) return;
     const key = (e: KeyboardEvent): void => {
@@ -664,7 +664,7 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
           )
         )}
         {died && (
-          // After the Souls games: the words up out of a darkening screen, then the dark closes and the captain wakes.
+          // After the Souls games: the words up out of a darkening screen, then the dark closes and the hero wakes.
           <div
             className="youDied"
             role="alert"
@@ -725,7 +725,7 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
             foes={choosing}
             onFight={(foe) => {
               if (travel) return;
-              // Fought on the playtest's page, whose save is its own: `toTrial` here would clear the captain's journey.
+              // Fought on the playtest's page, whose save is its own: `toTrial` here would clear the hero's journey.
               if (!trial) {
                 restAt(PROVING_FIRE);
                 sessionStorage.setItem(FROM_INGLE, area === "ingle" && devRoute ? "/atlas/dev/ingle?rest" : "/atlas/ingle?rest");
@@ -788,7 +788,7 @@ export function AreaView({ area: first, devRoute = false, trial: firstTrial }: {
             <div className="bossBar" role="status" aria-label={`${boss.name}, health ${boss.hp} of ${boss.max}`}>
               <span className="bossName">{boss.name}</span>
               <HudBar kind="hp" now={boss.hp} max={boss.max} />
-              {/* Fills with the captain's blows, after Sekiro's posture; full while the boss reels. */}
+              {/* Fills with the hero's blows, after Sekiro's posture; full while the boss reels. */}
               {boss.stagger !== undefined && <HudBar kind="stagger" now={boss.stagger} max={1} />}
             </div>
           )}
@@ -917,7 +917,7 @@ const TRIAL_KEYS = [["WASD", "Move"], ["Space", "Dash"], ["K", "Attack"], ["L", 
 const FACE = { warrior: 1, lancer: 2, archer: 3, monk: 4 } as const;
 const faceUrl = (kind: keyof typeof FACE): string => packUrl(`${AVATARS.file}0${FACE[kind]}.png`);
 
-/** The captain's portrait in a dial, its spirit a ring inside that, alight once full; `embers` is the
+/** The hero's portrait in a dial, its spirit a ring inside that, alight once full; `embers` is the
  *  share of them left, the portrait in colour that far up and cold above. */
 function Medal({ spirit, embers }: { spirit?: number; embers: number }) {
   return (

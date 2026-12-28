@@ -1,6 +1,6 @@
-# The wanderer's purpose
+# The hero's purpose
 
-The wanderer takes on two errands. Hollis wants his watch relieved. Bede
+The hero takes on two errands. Hollis wants his watch relieved. Bede
 wants a way into the Grey Keep. The player can do both without settling
 what brought them back to shore.
 
@@ -19,7 +19,7 @@ Key, and something warm with it. The key opens the Keep.
 The Keep is the one part of Highward that held, Highward's crown. By its
 fire under the great oak sits Bede, the bell's sexton, who came down when the
 Grey took the bell roof. He heard the bell ring, and called the roll out of habit. He names what the warm thing in the
-wanderer's sack is, and what it is for.
+hero's sack is, and what it is for.
 
 ## The four lords
 
@@ -37,9 +37,9 @@ piece. Its fall decides what Mother Ysolde sees in the water.
 
 ## The end
 
-With all five pieces the wanderer can pass the cold at the Grey Keep.
+With all five pieces the hero can pass the cold at the Grey Keep.
 Killing the Warlord stops the taken. In Lanternport, the watch calls
-the roll again. The crown stays with the wanderer. Bede's hope of
+the roll again. The crown stays with the hero. Bede's hope of
 rekindling the Hearth is not a further task.
 
 ## The pieces
@@ -81,7 +81,7 @@ have fallen:
 - the Grey Keep gate, from Greyfall's crown (`grey-keep`);
 - the Throne Stair, down from Sunhold's Throne Isle (`throne-stair`).
 
-The wanderer is turned back by the cold, not a lock: "The cold off the Keep
+The hero is turned back by the cold, not a lock: "The cold off the Keep
 turns you back. Nothing you carry is warm enough." With the fifth piece the
 same way reads "The crown's warmth carries you up into the cold." Tracked in
 the engine issue linked from GRE-174.
@@ -93,11 +93,11 @@ wants to hear the bell from the caves. [Bede](highward/questline.md) took
 up the roll at the sound of it and forgot to answer to his own name.
 
 Bede recognises Highward's piece and names the four other holds. His
-certainty ends at the Keep door. When the wanderer has heard his hope
+certainty ends at the Keep door. When the hero has heard his hope
 for the Hearth, [Fenn](emberwood/questline.md) will tell them about the
 night he let a fire die. Go back to Bede to hear who else was awake.
 
-After the Weaver falls, Bede asks the wanderer to speak softly of
+After the Weaver falls, Bede asks the hero to speak softly of
 Lanternport's piece. [Ferrow](lanternport/questline.md) helped cover the
 well. He remembers the first good night's sleep he had in weeks.
 

@@ -36,6 +36,7 @@
 }
 
 .sidePanel.compact {
+	height: auto;
 	min-height: 0;
 }
 
@@ -312,7 +313,7 @@
 	}
 }
 
-/* Where a side panel stands: at the left, as Dark Souls 1 sets its menus, the world right lit, the captain drawn right of
+/* Where a side panel stands: at the left, as Dark Souls 1 sets its menus, the world right lit, the hero drawn right of
    centre by the camera. */
 .sideDock {
 	position: absolute;

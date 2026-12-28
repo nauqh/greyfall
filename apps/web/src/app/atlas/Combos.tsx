@@ -120,7 +120,7 @@ function worth(beats: Beat[]): { blow: number; stagger: number; cost: number; ea
 
 type Sheet = Blade | "parry" | "run" | "idle";
 interface Act {
-  /** Seconds it holds the captain. */
+  /** Seconds it holds the hero. */
   len: number;
   poses: [number, Sheet, number, boolean?][];
   /** Px travelled between two moments, and the leap's height between two. */
@@ -128,7 +128,7 @@ interface Act {
   leap?: [from: number, to: number, px: number];
   /** The blade alight, filling between two moments. */
   glow?: [number, number];
-  /** When fires start to circle the captain; they burn on past the act. */
+  /** When fires start to circle the hero; they burn on past the act. */
   storm?: number;
   fx?: { at: number; art: "fire" | "blast"; x: number }[];
 }
@@ -196,10 +196,10 @@ const ART = {
   flame: ["Effects/Fire/Fire.png", 128],
 } as const;
 const [W, H, FEET, K] = [560, 320, 278, 1.6];
-/** The captain's feet in its 192 px frame. */
+/** The hero's feet in its 192 px frame. */
 const SOLE = 137;
 
-/** The captain at the picked combo, over and over, telling which act it is on; one pose held under reduced motion. */
+/** The hero at the picked combo, over and over, telling which act it is on; one pose held under reduced motion. */
 function Stage({ beats, onBeat }: { beats: Beat[]; onBeat: (i: number) => void }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const tell = useRef(onBeat);
@@ -360,7 +360,7 @@ export function CombosPage({ practice }: { practice: boolean }) {
           </section>
         ))}
       </nav>
-      <section className="sackSheet sackCaptain beastMiddle" aria-label={p.name}>
+      <section className="sackSheet sackHero beastMiddle" aria-label={p.name}>
         <header className="sackWho">
           <span className="sackName">{p.name}</span>
         </header>

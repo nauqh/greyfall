@@ -11,9 +11,9 @@ function zoom(want: number): number {
   return Math.max(1, Math.floor(want * d + 0.04)) / d;
 }
 
-/** The captain's idle sheet: `frames` square frames of `frame` px, the feet `feet` px down. */
-export const CAPTAIN = { sheet: "Units/Blue Units/Warrior/Warrior_Idle.png", frames: 8, frame: 192, feet: 136 };
-/** The captain's moves, played in turn between spells of idling: the cut and the guard. */
+/** The hero's idle sheet: `frames` square frames of `frame` px, the feet `feet` px down. */
+export const HERO_IDLE = { sheet: "Units/Blue Units/Warrior/Warrior_Idle.png", frames: 8, frame: 192, feet: 136 };
+/** The hero's moves, played in turn between spells of idling: the cut and the guard. */
 const MOVES = [
   { sheet: "Units/Blue Units/Warrior/Warrior_Attack1.png", frames: 4 },
   { sheet: "Units/Blue Units/Warrior/Warrior_Guard.png", frames: 6 },
@@ -24,14 +24,14 @@ const TILE = 64;
 
 /** The islet in 64px tiles, `.` sea and `g` grass, with a ring of sea for its foam. */
 const MAP = [".......", "..gggg.", ".ggggg.", ".gggg..", "......."];
-/** Where the captain's feet are on the islet, in art px from its map's top left: midway across, toward the front. */
+/** Where the hero's feet are on the islet, in art px from its map's top left: midway across, toward the front. */
 const HERO = { x: 224, y: 206 };
-/** The art px box that must show whole: the captain's name, the islet, its foam, and the boat. */
+/** The art px box that must show whole: the hero's name, the islet, its foam, and the boat. */
 const VIEW = { x: 224, y: 150, w: 352, h: 300 };
 
 /** What is on the islet and in the shallows: each one's sheet, its square frame and count, the row its foot is on, and
  *  where that foot stands in art px on the map, `half` drawn at half size. The boat it came in lies beached on the front
- *  corner, small beside the captain. */
+ *  corner, small beside the hero. */
 const PROPS: { sheet: string; frame: number; frames: number; foot: number; x: number; y: number; half?: boolean }[] = [
   { sheet: "Terrain/Decorations/Bushes/Bushe3.png", frame: 128, frames: 8, foot: 84, x: 170, y: 112 },
   { sheet: "Terrain/Decorations/Bushes/Bushe1.png", frame: 128, frames: 8, foot: 79, x: 346, y: 104 },
@@ -66,7 +66,7 @@ function drawIsle(g: CanvasRenderingContext2D, tiles: HTMLImageElement, foam: HT
   }
 }
 
-/** Beside the creation sheet: a small islet in the open sea, the boat beached on its corner, and the captain in its middle
+/** Beside the creation sheet: a small islet in the open sea, the boat beached on its corner, and the hero in its middle
  *  under its name, idling and now and then showing its moves, the gift at its feet. Everything at one whole scale, as
  *  large as the room beside the sheet lets it stand whole. */
 export function CreationScene({ gift, name }: { gift?: SackItem; name: string }) {
@@ -109,7 +109,7 @@ export function CreationScene({ gift, name }: { gift?: SackItem; name: string })
     const t = setTimeout(() => setBeat((b) => b + 1), IDLE_MS);
     return () => clearTimeout(t);
   }, [beat]);
-  const move = beat % 2 ? MOVES[((beat - 1) / 2) % MOVES.length]! : CAPTAIN;
+  const move = beat % 2 ? MOVES[((beat - 1) / 2) % MOVES.length]! : HERO_IDLE;
 
   return (
     <div className="crScene" aria-hidden="true">
@@ -127,12 +127,12 @@ export function CreationScene({ gift, name }: { gift?: SackItem; name: string })
             {name}
           </p>
           <div className="crStand" style={{ "--x": HERO.x, "--y": HERO.y, zIndex: HERO.y } as React.CSSProperties}>
-            {/* Every sheet stays mounted: one swapped in is fetched again as its move starts, and the captain blinks out. */}
-            {[CAPTAIN, ...MOVES].map((m) => (
+            {/* Every sheet stays mounted: one swapped in is fetched again as its move starts, and the hero blinks out. */}
+            {[HERO_IDLE, ...MOVES].map((m) => (
               <span
                 key={m.sheet}
                 className={`crFigure${m !== move ? " off" : beat % 2 ? " once" : beat === 0 ? " enter" : ""}`}
-                style={{ "--sheet": `url("${packUrl(m.sheet)}")`, "--frames": m.frames, "--frame": `${CAPTAIN.frame}px`, "--feet": `${CAPTAIN.feet}px` } as React.CSSProperties}
+                style={{ "--sheet": `url("${packUrl(m.sheet)}")`, "--frames": m.frames, "--frame": `${HERO_IDLE.frame}px`, "--feet": `${HERO_IDLE.feet}px` } as React.CSSProperties}
                 onAnimationEnd={(e) => e.animationName === "crFrames" && beat % 2 && setBeat((b) => b + 1)}
               />
             ))}

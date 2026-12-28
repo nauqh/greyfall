@@ -1,4 +1,4 @@
-/* The wanderer's numbers at a rest, two to a row. */
+/* The hero's numbers at a rest, two to a row. */
 .restStats {
 	display: grid;
 	grid-template-columns: 1fr 1fr;

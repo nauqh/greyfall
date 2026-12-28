@@ -340,7 +340,7 @@
 	}
 }
 
-/* The goods, the picked one large, and the captain's numbers, left to right as The Witcher 3 lays its inventory. */
+/* The goods, the picked one large, and the hero's numbers, left to right as The Witcher 3 lays its inventory. */
 .sackBody {
 	grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) clamp(290px, 27vw, 370px);
 }
@@ -539,16 +539,16 @@
 }
 
 /* The status sheet: who heads it, then each number on its own line beside its icon. */
-/* The captain as they stand in the field, after The Witcher 3's and Kingdom Come's figure beside the numbers. */
-/* The captain in the middle, as The Witcher 3 and Kingdom Come stand theirs between the goods and the numbers: the
+/* The hero as they stand in the field, after The Witcher 3's and Kingdom Come's figure beside the numbers. */
+/* The hero in the middle, as The Witcher 3 and Kingdom Come stand theirs between the goods and the numbers: the
    name over the figure, the weapon, coat and oil down its left and the charms down its right. */
-.sackCaptain {
+.sackHero {
 	align-items: center;
 	gap: clamp(12px, 2vh, 24px);
 }
 
 /* The air over the name, given up before the picked good's card is cut: the game has no scroll to reach the rest. */
-.sackCaptain::before {
+.sackHero::before {
 	content: "";
 	flex: 0 9999 clamp(0px, 50vh - 360px, 96px);
 	margin-bottom: calc(-1 * clamp(12px, 2vh, 24px));
@@ -587,7 +587,7 @@
 	color: var(--gold);
 }
 
-/* The standing of the hold underfoot, under the captain's name, as Kingdom Come shows a town's regard where it applies. */
+/* The standing of the hold underfoot, under the hero's name, as Kingdom Come shows a town's regard where it applies. */
 .sackHold {
 	display: flex;
 	align-items: center;
@@ -613,7 +613,7 @@
 	height: 192px;
 	background-repeat: no-repeat;
 	image-rendering: pixelated;
-	/* The frame is mostly air around the captain: grown, the figure fills the space between the slots. */
+	/* The frame is mostly air around the hero: grown, the figure fills the space between the slots. */
 	scale: 2;
 	/* Its idle sheet looped a frame at a time, at the field's 9 a second. */
 	animation: sackIdle calc(var(--frames) * 1000ms / 9) steps(var(--frames)) infinite;
@@ -797,7 +797,7 @@
 	color: var(--bark);
 }
 
-/* The picked good under the captain, on a card of its own: its picture beside its name, what it is and what it gives. */
+/* The picked good under the hero, on a card of its own: its picture beside its name, what it is and what it gives. */
 .sackPick {
 	display: grid;
 	grid-template-columns: auto 1fr auto;
@@ -884,7 +884,7 @@
 		row-gap: 6px;
 	}
 
-	.sackCaptain {
+	.sackHero {
 		gap: 12px;
 	}
 
@@ -902,7 +902,7 @@
 	}
 }
 
-/* Shorter still: the captain gives up room so the picked good's card is never cut. */
+/* Shorter still: the hero gives up room so the picked good's card is never cut. */
 @media (max-height: 719px) and (min-width: 960px) {
 	.sackDoll figcaption {
 		display: none;

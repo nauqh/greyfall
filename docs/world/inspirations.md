@@ -1,6 +1,6 @@
 # Inspirations
 
-The nearest land in Dark Souls, Elden Ring and Skyrim to each of Aurum's, matched by feel and job rather than copied. A touchstone for tone, not canon: where this and a land's `lore.md` disagree, the `lore.md` wins.
+The nearest land in Dark Souls, Elden Ring and Skyrim to each of Aurum's, matched by feel and job rather than copied. A touchstone for a land's tone, not canon and not a list of leads: the four games the design follows are in [ATLAS.md](../../ATLAS.md#direction), and where this and a land's `lore.md` disagree, the `lore.md` wins.
 
 The spine is Dark Souls 1: the Hearth is its First Flame, and the Stilled are its "let the fire go out" ending held as a faith.
 

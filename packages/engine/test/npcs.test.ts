@@ -62,7 +62,7 @@ describe("talking", () => {
     expect(nextTalk(npc("fenn"), heard, crown).id).toBe("plank");
   });
 
-  it("has Tobin warn of the flyers down the well, and point to Wren's bows, until the wanderer listens", () => {
+  it("has Tobin warn of the flyers down the well, and point to Wren's bows, until the hero listens", () => {
     const tobin = NPCS.find((n) => n.id === "tobin")!;
     const heard = new Set(["tobin.first", "tobin.rule"]);
     const wings = nextTalk(tobin, heard, new Set());
@@ -129,7 +129,7 @@ describe("the merchants", () => {
 
 describe("where the folk stand", () => {
   const spots = NPCS.flatMap((n) => stations(n).flatMap((s) => (s.area && s.at ? [{ id: n.id, area: s.area, at: s.at }] : [])));
-  it.each([...new Set(spots.map((s) => s.area))])("each on open ground the captain can walk to, in %s", (area) => {
+  it.each([...new Set(spots.map((s) => s.area))])("each on open ground the hero can walk to, in %s", (area) => {
     const map = areaMap(area);
     useIsland(map.island);
     const taken = new Set(map.props.flatMap((p) => footprint(p)).map((c) => `${c.col},${c.row}`));
@@ -336,7 +336,7 @@ describe("a deed at a talk's end", () => {
     }
   });
 
-  it("names an act, never words the wanderer says", () => {
+  it("names an act, never words the hero says", () => {
     for (const { t } of choices) for (const d of t.deeds!) expect(d.label).not.toMatch(/["'?]|^(Say|Tell|Ask)/);
   });
 

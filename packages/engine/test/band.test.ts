@@ -4,7 +4,7 @@ import { companionOf, companionPlan, foeTarget, mendTarget, willWalk } from "../
 
 const at = (col: number, row: number) => ({ col, row });
 
-describe("who walks with the captain", () => {
+describe("who walks with the hero", () => {
   it("is a person, until their own questline takes them off", () => {
     expect(companionOf("corwin")).toBe("lancer");
     expect(companionOf("brenna")).toBeUndefined();
@@ -20,44 +20,44 @@ describe("who walks with the captain", () => {
 });
 
 describe("a companion's plan", () => {
-  const captain = at(10, 10);
+  const hero = at(10, 10);
 
-  it("on follow keeps close, and fights what comes near the captain", () => {
-    expect(companionPlan(at(20, 10), "lancer", "follow", captain, -1, [], at(0, 0))).toEqual({ do: "go", to: captain });
-    expect(companionPlan(at(11, 10), "lancer", "follow", captain, -1, [], at(0, 0))).toEqual({ do: "stay" });
-    expect(companionPlan(at(11, 10), "lancer", "follow", captain, -1, [at(30, 30), at(13, 10)], at(0, 0))).toEqual({ do: "close", foe: 1 });
-    expect(companionPlan(at(12, 10), "lancer", "follow", captain, -1, [at(13, 10)], at(0, 0))).toEqual({ do: "strike", foe: 0 });
+  it("on follow keeps close, and fights what comes near the hero", () => {
+    expect(companionPlan(at(20, 10), "lancer", "follow", hero, -1, [], at(0, 0))).toEqual({ do: "go", to: hero });
+    expect(companionPlan(at(11, 10), "lancer", "follow", hero, -1, [], at(0, 0))).toEqual({ do: "stay" });
+    expect(companionPlan(at(11, 10), "lancer", "follow", hero, -1, [at(30, 30), at(13, 10)], at(0, 0))).toEqual({ do: "close", foe: 1 });
+    expect(companionPlan(at(12, 10), "lancer", "follow", hero, -1, [at(13, 10)], at(0, 0))).toEqual({ do: "strike", foe: 0 });
   });
 
-  it("Corwin leaves a nearby foe to intercept the one on the captain", () => {
+  it("Corwin leaves a nearby foe to intercept the one on the hero", () => {
     const me = at(7, 10);
     const foes = [at(6, 10), at(11, 10)];
-    expect(companionPlan(me, "lancer", "follow", captain, -1, foes, me)).toEqual({ do: "close", foe: 1 });
-    expect(companionPlan(me, "lancer", "attack", captain, 0, foes, me)).toEqual({ do: "strike", foe: 0 });
+    expect(companionPlan(me, "lancer", "follow", hero, -1, foes, me)).toEqual({ do: "close", foe: 1 });
+    expect(companionPlan(me, "lancer", "attack", hero, 0, foes, me)).toEqual({ do: "strike", foe: 0 });
   });
 
   it("Wren covers the closest threat she can shoot unless ordered onto another", () => {
     const me = at(6, 10);
     const foes = [at(6, 9), at(8, 10), at(11, 10)];
-    expect(companionPlan(me, "archer", "follow", captain, -1, foes, me)).toEqual({ do: "strike", foe: 2 });
+    expect(companionPlan(me, "archer", "follow", hero, -1, foes, me)).toEqual({ do: "strike", foe: 2 });
     foes[2] = at(12, 10);
-    expect(companionPlan(me, "archer", "attack", captain, -1, foes, me)).toEqual({ do: "strike", foe: 1 });
-    expect(companionPlan(me, "archer", "attack", captain, 2, foes, me)).toEqual({ do: "close", foe: 2 });
+    expect(companionPlan(me, "archer", "attack", hero, -1, foes, me)).toEqual({ do: "strike", foe: 1 });
+    expect(companionPlan(me, "archer", "attack", hero, 2, foes, me)).toEqual({ do: "close", foe: 2 });
   });
 
   it("shoots from range as an archer", () => {
-    expect(companionPlan(at(9, 10), "archer", "follow", captain, -1, [at(13, 10)], at(0, 0))).toEqual({ do: "strike", foe: 0 });
+    expect(companionPlan(at(9, 10), "archer", "follow", hero, -1, [at(13, 10)], at(0, 0))).toEqual({ do: "strike", foe: 0 });
   });
 
-  it("on attack goes for the captain's target, however far", () => {
-    expect(companionPlan(at(11, 10), "lancer", "attack", captain, 1, [at(12, 10), at(30, 10)], at(0, 0))).toEqual({ do: "close", foe: 1 });
+  it("on attack goes for the hero's target, however far", () => {
+    expect(companionPlan(at(11, 10), "lancer", "attack", hero, 1, [at(12, 10), at(30, 10)], at(0, 0))).toEqual({ do: "close", foe: 1 });
   });
 
   it("on hold never leaves its spot, striking only what reaches it", () => {
     const post = at(5, 5);
-    expect(companionPlan(at(7, 5), "lancer", "hold", captain, -1, [], post)).toEqual({ do: "go", to: post });
-    expect(companionPlan(post, "lancer", "hold", captain, -1, [at(8, 5)], post)).toEqual({ do: "stay" });
-    expect(companionPlan(post, "lancer", "hold", captain, -1, [at(6, 5)], post)).toEqual({ do: "strike", foe: 0 });
+    expect(companionPlan(at(7, 5), "lancer", "hold", hero, -1, [], post)).toEqual({ do: "go", to: post });
+    expect(companionPlan(post, "lancer", "hold", hero, -1, [at(8, 5)], post)).toEqual({ do: "stay" });
+    expect(companionPlan(post, "lancer", "hold", hero, -1, [at(6, 5)], post)).toEqual({ do: "strike", foe: 0 });
   });
 });
 

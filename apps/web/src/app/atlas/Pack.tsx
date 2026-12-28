@@ -31,7 +31,7 @@ const OPENED = "greyfall.sackOpened";
 /**
  * The field menu, after The Witcher 3 and Kingdom Come: Deliverance II: one screen over the paused world, the sack and
  * the quests as folder tabs on it. Tab opens it at the sack and shuts it, Esc opens it at the settings, Q or Esc shuts it, A/D turn pages, and C opens it at the combos. Without `quests`
- * (the dev route keeps its questline board on J) it is the sack alone.
+ * (the dev route keeps its questline board on Q) it is the sack alone.
  */
 export function Pack({ sack, gold, area, tracked, quests, practice, game, esc, onOpen, onTrack, onWear }: { sack: SackView; gold: number; area: AreaId; tracked: string | null; quests: boolean; practice: boolean; game: readonly { label: string; go: () => void }[]; esc: boolean; onOpen: (open: boolean) => void; onTrack: (id: string) => void; onWear: (item: ItemName) => void }) {
   const [page, setPage] = useState<Page | null>(null);

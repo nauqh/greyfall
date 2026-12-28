@@ -1,4 +1,4 @@
-// The captain's band: one companion at a time, a person met in the world, who follows, takes the captain's target, or
+// The hero's band: one companion at a time, a person met in the world, who follows, takes the hero's target, or
 // holds a spot. The scene moves them; what each does next, and who a monster goes for, come from here.
 
 import { tileDistance, type Cell } from "./island.ts";
@@ -18,9 +18,9 @@ export interface CompanionStats {
   range: number;
   /** The dweller who walks as this companion, by id. */
   who: string;
-  /** What must have happened before they will walk with the captain. */
+  /** What must have happened before they will walk with the hero. */
   from?: WorldFlag;
-  /** Once this happens their own questline takes them off, and they walk with the captain no more. */
+  /** Once this happens their own questline takes them off, and they walk with the hero no more. */
   until?: WorldFlag;
 }
 
@@ -40,7 +40,7 @@ export function companionOf(npc: string): CompanionKind | undefined {
   return (Object.keys(COMPANIONS) as CompanionKind[]).find((k) => COMPANIONS[k].who === npc);
 }
 
-/** Whether `kind` will walk with the captain, as their questline stands. */
+/** Whether `kind` will walk with the hero, as their questline stands. */
 export function willWalk(kind: CompanionKind, flags: ReadonlySet<WorldFlag>): boolean {
   const { from, until } = COMPANIONS[kind];
   return (!from || flags.has(from)) && (!until || !flags.has(until));
@@ -59,7 +59,7 @@ export function mendTarget(me: Cell, range: number, bodies: readonly { at: Cell;
   return best;
 }
 
-/** On follow, a companion defends the captain against monsters this near them, and keeps this close. */
+/** On follow, a companion defends the hero against monsters this near them, and keeps this close. */
 const GUARD = 4;
 const CLOSE = 2;
 
@@ -67,14 +67,14 @@ export type Plan = { do: "strike"; foe: number } | { do: "close"; foe: number } 
 
 /**
  * What a companion does now, `foes` being the monsters still standing (an index in it names one). Follow: fight what
- * comes near the captain, else keep close. Attack: the captain's target if there is one, else as follow. Hold: only
+ * comes near the hero, else keep close. Attack: the hero's target if there is one, else as follow. Hold: only
  * what is in reach of the spot it holds, never leaving it.
  */
 export function companionPlan(
   me: Cell,
   kind: CompanionKind,
   order: BandOrder,
-  captain: Cell,
+  hero: Cell,
   target: number,
   foes: readonly Cell[],
   post: Cell,
@@ -92,14 +92,14 @@ export function companionPlan(
     if (foe >= 0) return { do: "strike", foe };
     return tileDistance(me, post) === 0 ? { do: "stay" } : { do: "go", to: post };
   }
-  // Wren covers the captain with a shot before moving for a closer threat. Corwin intercepts it himself.
+  // Wren covers the hero with a shot before moving for a closer threat. Corwin intercepts it himself.
   let foe = order === "attack" ? target : -1;
   if (foe < 0 && kind === "archer") {
-    foe = nearest(captain, (f) => tileDistance(f, captain) <= GUARD && tileDistance(f, me) <= range);
+    foe = nearest(hero, (f) => tileDistance(f, hero) <= GUARD && tileDistance(f, me) <= range);
   }
-  if (foe < 0) foe = nearest(captain, (f) => tileDistance(f, captain) <= GUARD);
+  if (foe < 0) foe = nearest(hero, (f) => tileDistance(f, hero) <= GUARD);
   if (foe >= 0) return tileDistance(foes[foe]!, me) <= range ? { do: "strike", foe } : { do: "close", foe };
-  return tileDistance(me, captain) > CLOSE ? { do: "go", to: captain } : { do: "stay" };
+  return tileDistance(me, hero) > CLOSE ? { do: "go", to: hero } : { do: "stay" };
 }
 
 /**

@@ -34,6 +34,7 @@ import {
   MAPPED_AREAS,
   areaMap,
   playMap,
+  playMapId,
   SANCTUARIES,
   mapCell,
   savedCell,
@@ -345,7 +346,7 @@ export interface AtlasHooks {
   /** How the traveller arrived: set on a scene rebuilt by a crossing, which then opens without the veil. A rest wakes at
    *  the bonfire last rested at. */
   arrive?: Crossing;
-  /** The boss playtest: the Proving Ground, or the one boss fought. The captain is kept to its room, and E does nothing else. */
+  /** The boss playtest: the Proving Ground, or the one boss fought. The hero is kept to its room, and E does nothing else. */
   trial?: Trial;
   /** Dev: this crossing was played from the panel, which comes back once it is over. */
   tour?: boolean;
@@ -377,13 +378,13 @@ export interface AtlasHooks {
   onBoard?: (board: BoardView | null) => void;
   /** E in a sanctuary of the boss playtest: its foes shown, this one first. */
   onChoose?: (foes: readonly Trial[]) => void;
-  /** The goods bought and kept, and the captain's numbers with them: the sack. */
+  /** The goods bought and kept, and the hero's numbers with them: the sack. */
   onSack?: (sack: SackView) => void;
-  /** What E would do where the captain stands, other than swing: talk, or rest at a bonfire; `more` when W/S switch among several. */
+  /** What E would do where the hero stands, other than swing: talk, or rest at a bonfire; `more` when W/S switch among several. */
   onNear?: (action: string | null, more?: boolean) => void;
   /** The embers left. */
   onFlasks?: (n: number, most: number) => void;
-  /** The captain's health and stamina, a few times a second while they change. */
+  /** The hero's health and stamina, a few times a second while they change. */
   onVitals?: (v: Vitals) => void;
   /** The way on for the tracked task, every frame; null for none. */
   onWay?: (way: WayView | null) => void;
@@ -395,9 +396,9 @@ export interface AtlasHooks {
   onBoss?: (boss: BossView | null) => void;
   /** The Grey Warlord has fallen, or the playtest's boss: the epilogue, once the body is down and the banner read. */
   onEnding?: () => void;
-  /** Rested at a bonfire, in place: the page sits the captain at it. */
+  /** Rested at a bonfire, in place: the page sits the hero at it. */
   onRest?: (area: AreaId) => void;
-  /** Died: the page darkens and wakes the captain at the bonfire last rested at, in `area`. */
+  /** Died: the page darkens and wakes the hero at the bonfire last rested at, in `area`. */
   onDeath?: (area: AreaId) => void;
   /** A word across the screen in gold, on the area name's banner: a bonfire lit, a boss fallen, a thing gained. */
   onHerald?: (text: string) => void;
@@ -419,7 +420,7 @@ export interface Say {
   /** More pages follow. */
   more: boolean;
   voice?: Voice;
-  /** The talk ends here on a choice: what the wanderer can do, and the one picked. */
+  /** The talk ends here on a choice: what the hero can do, and the one picked. */
   deeds?: { labels: string[]; pick: number };
 }
 
@@ -429,14 +430,15 @@ export interface ShopIcon {
   y: number;
 }
 
-/** One of the captain's numbers in words: `after`, what a good would make it. */
+/** One of the hero's numbers in words: `after`, what a good would make it. */
 export interface StatLine {
   label: string;
   now: string;
   after?: string;
+  better?: boolean;
 }
 
-/** One good in the captain's sack. */
+/** One good in the hero's sack. */
 export interface SackItem<L extends string = ItemName> {
   label: L;
   /** Its name on screen, where that is not its label. */
@@ -456,9 +458,9 @@ export interface SackItem<L extends string = ItemName> {
   change?: { key: keyof Kit; after: string; better: boolean }[];
 }
 
-/** The sack: the goods kept, and every number of the captain's. */
+/** The sack: the goods kept, and every number of the hero's. */
 export interface SackView {
-  /** What the captain was called at the start; an old save's has none. */
+  /** What the hero was called at the start; an old save's has none. */
   name: string | null;
   items: SackItem<ItemName | LootName>[];
   stats: (StatLine & { key: keyof Kit })[];
@@ -483,7 +485,7 @@ export interface BoardView {
 export interface MenuView {
   name: string;
   role: string;
-  /** What they called out as the captain came near. */
+  /** What they called out as the hero came near. */
   greet: string;
   /** The merchant's hold's standing and what it takes off their prices, once it is more than a stranger's. */
   standing?: { rank: number; text: string };
@@ -493,7 +495,7 @@ export interface MenuView {
   gold: number;
   /** A merchant's goods, opened from Shop: drawn as cards rather than a list. */
   shop?: boolean;
-  /** The captain's trade goods this merchant buys, opened from Sell: the goods' cards, priced as an offer. */
+  /** The hero's trade goods this merchant buys, opened from Sell: the goods' cards, priced as an offer. */
   sell?: boolean;
 }
 
@@ -520,7 +522,7 @@ export interface Vitals {
 export interface WayView {
   x: number;
   y: number;
-  /** The captain is upon it. */
+  /** The hero is upon it. */
   near: boolean;
 }
 
@@ -529,9 +531,9 @@ export interface LevelView {
   /** Levels earned by XP and not yet spent on an attribute. */
   points: number;
   gold: number;
-  /** The captain's numbers, the embers with those the bosses gave. */
+  /** The hero's numbers, the embers with those the bosses gave. */
   kit: Kit;
-  /** The numbers the captain would have at `levels`. */
+  /** The numbers the hero would have at `levels`. */
   with: (levels: Levels) => Kit;
   /** The class's attributes at a new game, under the levels bought. */
   start: Levels;
@@ -780,7 +782,7 @@ const COMPANION_ATTACK: Record<CompanionKind, { key: string; file: string }> = {
   archer: { key: "blue_Archer/Archer_Shoot.png", file: "Units/Blue Units/Archer/Archer_Shoot.png" },
   monk: { key: "blue_Monk/Heal.png", file: "Units/Blue Units/Monk/Heal.png" },
 };
-/** The captain, drawn from the blue knight's sheets. */
+/** The hero, drawn from the blue knight's sheets. */
 const HERO_LOOK: Dweller = { kind: "warrior", col: 0, row: 0, color: "blue" };
 const heroSheet = (name: string): Art => ({ key: `blue_Warrior/Warrior_${name}.png`, file: `Units/Blue Units/Warrior/Warrior_${name}.png` });
 const HERO_ART = { attack: heroSheet("Attack1"), attack2: heroSheet("Attack2"), guard: heroSheet("Guard"), parry: heroSheet("Parry") };
@@ -892,7 +894,7 @@ function companionName(kind: CompanionKind): string {
 const BOUGHT = "greyfall.bought";
 /** The staff in a lancer's own idle frame. */
 const STAFF = { x: 114, y: 40, w: 23, h: 125 };
-/** How far over a boat's waterline the captain stands in it, px. */
+/** How far over a boat's waterline the hero stands in it, px. */
 const SEAT = 26;
 /** How far over a lift's landing its winch wheel turns and its platform's ring hangs, px. */
 const WHEEL = 134;
@@ -913,17 +915,18 @@ const ATLAS_ART = {
   wheat: "/art/props/wheat.png",
 } as const;
 const LESS_IS_BETTER: ReadonlySet<keyof Kit> = new Set(["block", "roll", "swing", "weight"]);
-/** Each of the captain's numbers, named and in words, as the sack and a good's card show it. */
+const betters = (k: keyof Kit, after: Kit, now: Kit): boolean => (LESS_IS_BETTER.has(k) ? after[k] < now[k] : after[k] > now[k]);
+/** Each of the hero's numbers, named and in words, as the sack and a good's card show it. */
 const STATS: Record<keyof Kit, { label: string; words: (n: number) => string }> = {
   hp: { label: "Health", words: String },
   attack: { label: "Attack", words: String },
   flasks: { label: "Embers", words: String },
   flask: { label: "Ember heal", words: String },
-  block: { label: "Block cost", words: (n) => `${Math.round((n / STAMINA.block) * 100)}%` },
+  block: { label: "Guard cost", words: (n) => `${Math.round((n / STAMINA.block) * 100)}%` },
   greed: { label: "Gold from kills", words: (n) => `${Math.round(n * 100)}%` },
   stamina: { label: "Stamina", words: String },
-  swing: { label: "Swing wait", words: (n) => `${Math.round(n * 100)}%` },
-  roll: { label: "Roll cost", words: String },
+  swing: { label: "Swing speed", words: (n) => `${Math.round(100 / n)}%` },
+  roll: { label: "Dash cost", words: String },
   find: { label: "Trade goods", words: (n) => `${Math.round(n * 100)}%` },
   reach: { label: "Reach", words: String },
   weight: { label: "Weight", words: (n) => `${Math.round(n * 100)}%` },
@@ -939,16 +942,16 @@ interface Caller {
 interface Folk extends Caller, Whereabouts {
   npc: Npc;
   near: boolean;
-  /** When the captain last left them, or was last called over. */
+  /** When the hero last left them, or was last called over. */
   left: number;
-  /** Has called the captain over for news, this visit. */
+  /** Has called the hero over for news, this visit. */
   called?: boolean;
   tag: Phaser.GameObjects.Text;
-  /** Walking the captain somewhere: not to be talked to, nor turned to face them. */
+  /** Walking the hero somewhere: not to be talked to, nor turned to face them. */
   leading?: boolean;
 }
 
-/** One of the unnamed living, who looks up from what they are at as the captain comes by. */
+/** One of the unnamed living, who looks up from what they are at as the hero comes by. */
 interface Passer extends Caller {
   d: Dweller;
   /** The sheet they are at, their walk and the way they face, all taken up again after a look. */
@@ -976,7 +979,7 @@ interface Hoist {
   wheel?: Phaser.GameObjects.Image;
 }
 
-/** What the captain has heard and done, kept on this browser; a blocked store only means folk repeat themselves. */
+/** What the hero has heard and done, kept on this browser; a blocked store only means folk repeat themselves. */
 function remembered<T extends string>(key: string): Set<T> {
   try {
     return new Set(JSON.parse(journeyStorage().getItem(key) ?? "[]") as T[]);
@@ -1000,7 +1003,7 @@ const KINDLED = "greyfall.kindled";
 const INGLE_FIRES = FIRES.filter((f) => f.area === "ingle").map((f) => `${f.area}:${f.col},${f.row}`);
 /** Every area entered, for the quest log's places reached; a save from before it counts its bonfires' areas. */
 const VISITED = "greyfall.visited";
-/** The bonfire last rested at; none yet, and the captain wakes at the Landing's entry, by the boat. */
+/** The bonfire last rested at; none yet, and the hero wakes at the Landing's entry, by the boat. */
 function restPoint(): { area: AreaId; col: number; row: number } | null {
   try {
     const r = JSON.parse(journeyStorage().getItem(REST) ?? "null") as { area: AreaId; col: number; row: number } | null;
@@ -1008,7 +1011,7 @@ function restPoint(): { area: AreaId; col: number; row: number } | null {
   } catch {}
   return null;
 }
-/** Gold carried, the gold stones already taken, and the gold left where the captain last died: kept on this browser. */
+/** Gold carried, the gold stones already taken, and the gold left where the hero last died: kept on this browser. */
 const GOLD = "greyfall.gold";
 /** Each notice's foes felled so far, or "paid" once its gold is taken. */
 const NOTICED = "greyfall.notices";
@@ -1088,14 +1091,14 @@ function untint(s: Phaser.GameObjects.Sprite): void {
   if (tint) s.setTint(tint);
   else s.clearTint();
 }
-/** What the captain was called at the start. Not `greyfall.name`, the duel's name, which a new game keeps. */
+/** What the hero was called at the start. Not `greyfall.name`, the duel's name, which a new game keeps. */
 const NAME = "greyfall.hero";
 /** The goods in the sack: those the save holds, and on a dev page every weapon too, never saved, as both share one save. */
 function owned(): Set<string> {
   const dev = location.pathname.startsWith("/atlas/dev") ? (Object.keys(ITEMS) as ItemName[]).filter((i) => slotOf(i) === "weapon") : [];
   return new Set([...remembered(BOUGHT), ...dev]);
 }
-/** The captain's numbers from the goods owned and the levels bought. */
+/** The hero's numbers from the goods owned and the levels bought. */
 function gearNow(): Kit {
   return kit(owned(), levels(), worn());
 }
@@ -1123,11 +1126,11 @@ function ungiven(): number {
 function bossFlasks(): number {
   return [...remembered(SLAIN)].filter((k) => BOSS_FLASK.has(k)).length;
 }
-/** One of the captain's numbers in words, with `gear`: the embers with those the bosses gave. */
+/** One of the hero's numbers in words, with `gear`: the embers with those the bosses gave. */
 function statWords(k: keyof Kit, gear: Kit): string {
   return STATS[k].words(k === "flasks" ? gear.flasks - ungiven() + bossFlasks() : gear[k]);
 }
-/** A way out shut until its guarding boss falls, or the captain has already rested on the far side; or a shortcut not
+/** A way out shut until its guarding boss falls, or the hero has already rested on the far side; or a shortcut not
  *  yet opened from the far side. */
 /** The keys a locked way still wants, by the names they carry. */
 function missingKeys(e: Exit): string[] {
@@ -1212,12 +1215,12 @@ interface Pile {
   shine?: Phaser.GameObjects.Image;
 }
 const FLAGS = "greyfall.flags";
-/** How near, in tiles, the captain comes before one of the unnamed looks up, and how long one with work to do looks. */
+/** How near, in tiles, the hero comes before one of the unnamed looks up, and how long one with work to do looks. */
 const LOOK = 2.2;
 const LOOK_FOR = 2600;
-/** How near one already met calls the captain over for news. */
+/** How near one already met calls the hero over for news. */
 const NEWS_RANGE = 4;
-/** How long the captain is gone, in ms, before the same one greets them again. */
+/** How long the hero is gone, in ms, before the same one greets them again. */
 const GREET_AGAIN = 45000;
 /** When each line of the unnamed was last called out, and how long, in ms, before it may be again. */
 const hailed = new Map<string, number>();
@@ -1342,11 +1345,11 @@ export class AtlasScene extends Phaser.Scene {
   /** When one of the unnamed may next call out: once the place's title is gone, at the first. */
   private hailAt = 0;
   private logPiles: LogPile[] = [];
-  /** The last quarter's former place the captain was counted as reaching. */
+  /** The last quarter's former place the hero was counted as reaching. */
   private ward?: string;
   /** Each living boss's fog, by its kind. */
   private fog = new Map<string, Phaser.GameObjects.Sprite[]>();
-  /** Mist over each boss room, by its boss's kind, hiding it until the captain is inside. */
+  /** Mist over each boss room, by its boss's kind, hiding it until the hero is inside. */
   private mist = new Map<string, { veil: Phaser.GameObjects.Container; mask: Path2D }>();
   /** F held: the hero stands behind its shield. */
   private guarding = false;
@@ -1392,7 +1395,7 @@ export class AtlasScene extends Phaser.Scene {
   private stepped = 0;
   /** Till when the drill ground's clash of blades is already sounding. */
   private drillUntil = 0;
-  /** Stops the bonfire's crackle, while the captain sits by one. */
+  /** Stops the bonfire's crackle, while the hero sits by one. */
   private crackle: (() => void) | null = null;
   /** Ground the Ring's troll has walked since his last footfall sounded. */
   private trollStepped = 0;
@@ -1403,7 +1406,7 @@ export class AtlasScene extends Phaser.Scene {
   /** MET, read once an area is entered. */
   private met = new Set<string>();
   private talk: { folk: Folk; lines: readonly string[]; key: string; sets?: WorldFlag; gives?: ItemName; throws?: ItemName; page: number; deeds?: readonly Deed[]; pick: number } | null = null;
-  /** The flags as the area was entered: who stands where, and what they say, holds until the captain leaves and comes back. */
+  /** The flags as the area was entered: who stands where, and what they say, holds until the hero leaves and comes back. */
   private seen = new Set<WorldFlag>();
   private nearName: string | null = null;
   /** How many things E could do here, and which one W/S has picked. */
@@ -1414,19 +1417,19 @@ export class AtlasScene extends Phaser.Scene {
   /** Open with someone who hires out: Talk, Hire, Leave. */
   /** `shopping`: a merchant's goods are open, picked from the menu's Shop. */
   private menu: { folk: Folk; pick: number; shopping?: boolean; selling?: boolean } | null = null;
-  /** Where the captain stood as a talk or menu opened: stepping off it, out of talk range, walks away from it. */
+  /** Where the hero stood as a talk or menu opened: stepping off it, out of talk range, walks away from it. */
   private stood: Cell = { col: 0, row: 0 };
   private board: { pick: number } | null = null;
   /** The camera in close: at a bonfire, or on a merchant through their menu and the talks it opens. */
   private close: "fire" | "folk" | null = null;
   private seaTook: ItemName[] = [];
   private flasks: number = HERO.flasks;
-  /** The captain's numbers with the goods bought. */
+  /** The hero's numbers with the goods bought. */
   private gear: Kit = kit(new Set());
   private gold = 0;
   private band: Companion[] = [];
   private bandOrder: BandOrder = "follow";
-  /** The monster the captain last struck: on "attack my target", the band goes for it. */
+  /** The monster the hero last struck: on "attack my target", the band goes for it. */
   private lastHit: Foe | null = null;
   private piles: Pile[] = [];
   /** When the banner on screen goes, so the next waits its turn. */
@@ -1434,7 +1437,7 @@ export class AtlasScene extends Phaser.Scene {
   /** The tiles under what a missile cannot pass, as "col,row". */
   private cover = new Set<string>();
   private readonly blocks = (c: Cell): boolean => this.cover.has(`${c.col},${c.row}`) || isForest(c.col, c.row);
-  /** The captain stepping to their seat by a bonfire. */
+  /** The hero stepping to their seat by a bonfire. */
   private settling: Phaser.Tweens.Tween | null = null;
   /** Resting or dead: the page is darkening and nothing more is done here. */
   private gone = false;
@@ -1786,7 +1789,7 @@ export class AtlasScene extends Phaser.Scene {
       for (const key of ["Q", "ESC"]) k?.on(`keydown-${key}`, (e: KeyboardEvent) => !e.repeat && this.back());
       k?.on("keydown-SPACE", (e: KeyboardEvent) => !e.repeat && ((this.spaceDown = true), (this.rollAsked = this.time.now), this.dodge(this.time.now)));
       k?.on("keyup-SPACE", () => (this.spaceDown = false));
-      // The gold left at the last death waits where it fell, glowing, until it is picked up or the captain dies again.
+      // The gold left at the last death waits where it fell, glowing, until it is picked up or the hero dies again.
       const lost = stored<Lost | null>(LOST, null);
       if (lost && this.onMap(lost.area)) this.dropGold(mapCell(lost.area, lost), lost.gold, { lost: true, xp: lost.xp });
       for (const t of stored<Thrown[]>(THROWN, [])) if (this.onMap(t.area)) this.piles.push({ at: mapCell(t.area, t), gold: 0, item: t.item, s: this.drawStaff(mapCell(t.area, t)) });
@@ -2005,7 +2008,7 @@ export class AtlasScene extends Phaser.Scene {
     const hero = this.hero!;
     this.gone = true;
     hero.way = [];
-    // On out past the gate the way it leads, wherever the captain stood: never back onto its tile from beyond it. A door
+    // On out past the gate the way it leads, wherever the hero stood: never back onto its tile from beyond it. A door
     // or an arch in the map's middle is gone into, up from its step.
     const [dc, dr] = this.goesIn(e) ? [0, -0.6] : this.outward(e);
     const [x, y] = [(e.at.col + 0.5 + 2 * dc) * CELL, (e.at.row + 0.75 + 2 * dr) * CELL];
@@ -2085,7 +2088,7 @@ export class AtlasScene extends Phaser.Scene {
     }
   }
 
-  /** The captain on a lift's platform, from one height to another. */
+  /** The hero on a lift's platform, from one height to another. */
   private haul(l: Hoist, from: number, to: number, ms: number, ease: string, done?: () => void): void {
     const hero = this.hero!.s;
     hero.setDepth(standing(l.feet));
@@ -2166,7 +2169,7 @@ export class AtlasScene extends Phaser.Scene {
     return c;
   }
 
-  /** The captain's leap to a spot, over `ms`. */
+  /** The hero's leap to a spot, over `ms`. */
   private hop(x: number, y: number, ms: number, done: () => void): void {
     const s = this.hero!.s;
     const [x0, y0] = [s.x, s.y];
@@ -2183,18 +2186,18 @@ export class AtlasScene extends Phaser.Scene {
     });
   }
 
-  /** The captain carried in a boat to `x`, a wake behind it. */
+  /** The hero carried in a boat to `x`, a wake behind it. */
   private sail(boat: Phaser.GameObjects.Sprite, x: number, ms: number, ease: string, done?: () => void): void {
     const hero = this.hero!.s;
     const dir = x < boat.x ? -1 : 1;
     boat.setFlipX(dir < 0);
     hero.setFlipX(dir < 0).setDepth(standing(boat.y));
-    // The boat's near side again, over the captain's feet.
+    // The boat's near side again, over the hero's feet.
     const side = this.add.image(boat.x, boat.y, boat.texture.key, 0).setOrigin(boat.originX, boat.originY).setScale(boat.scaleX, boat.scaleY).setFlipX(boat.flipX).setCrop(0, 148, 256, 26).setDepth(standing(boat.y) + 1);
     const ride = (): void => {
       side.setPosition(boat.x, boat.y);
       hero.setPosition(boat.x, boat.y - SEAT);
-      // The boat lies under the cave's light and this side over it: shaded as the captain is, less what brightens them.
+      // The boat lies under the cave's light and this side over it: shaded as the hero is, less what brightens them.
       const c = Phaser.Display.Color.IntegerToColor(hero.tintTopLeft);
       const dim = (v: number): number => Phaser.Math.Clamp((v - 80) / 0.68, 0, 255);
       side.setTint(Phaser.Display.Color.GetColor(dim(c.red), dim(c.green), dim(c.blue)));
@@ -2240,7 +2243,7 @@ export class AtlasScene extends Phaser.Scene {
     return true;
   }
 
-  /** In off the water in the boat moored by where the captain lands, which is left at the shore. */
+  /** In off the water in the boat moored by where the hero lands, which is left at the shore. */
   private disembark(): void {
     const hero = this.hero!;
     const boat = this.moored(hero.at);
@@ -2345,7 +2348,7 @@ export class AtlasScene extends Phaser.Scene {
     return this.local?.arenas?.find((a) => a.boss === kind);
   }
 
-  /** The boss room the captain stands in, else the one nearest. */
+  /** The boss room the hero stands in, else the one nearest. */
   private arenaHere(): Arena | undefined {
     const hero = this.hero;
     const arenas = this.local?.arenas ?? [];
@@ -2392,7 +2395,7 @@ export class AtlasScene extends Phaser.Scene {
     remember(VISITED, new Set([...remembered<string>(VISITED), ward]));
   }
 
-  /** Once the captain stands in a boss room, by the fog or by the road from the far side, its mist parts. */
+  /** Once the hero stands in a boss room, by the fog or by the road from the far side, its mist parts. */
   private partMist(): void {
     if (this.mist.size === 0 || this.gone) return;
     const hero = this.hero!;
@@ -2434,7 +2437,7 @@ export class AtlasScene extends Phaser.Scene {
     return this.outside(c) || this.sealed.has(k) || this.locked.has(k) || this.solid.has(k) || this.broken.has(k);
   }
 
-  /** A gate across each locked way, until its key is carried or the captain has come through from the far side. */
+  /** A gate across each locked way, until its key is carried or the hero has come through from the far side. */
   private lockGates(locks = this.local?.locks ?? []): void {
     const keys = remembered(KEYS);
     for (const l of locks) {
@@ -2447,7 +2450,7 @@ export class AtlasScene extends Phaser.Scene {
       for (const c of l.cells) {
         this.locked.add(`${c.col},${c.row}`);
         if (gate) continue;
-        // A lever's way is heaped shut: two boulders a tile, big enough to stand over the captain, set at odd angles.
+        // A lever's way is heaped shut: two boulders a tile, big enough to stand over the hero, set at odd angles.
         if (l.lever) {
           for (const [dx, dy, k] of [[0.3, 0.55, 2.4], [0.75, 0.95, 2.1]] as const) {
             const s = addDecor(this, "rock", (c.col + dx) * CELL, (c.row + dy) * CELL, k, `pile${c.col},${c.row},${dx}`);
@@ -2476,7 +2479,7 @@ export class AtlasScene extends Phaser.Scene {
     this.lockPosts = this.lockPosts.filter((p) => p.lock !== l);
   }
 
-  /** E at a lock's lever, away from it: the way opens for good, and the camera leaves the captain to watch it go, as
+  /** E at a lock's lever, away from it: the way opens for good, and the camera leaves the hero to watch it go, as
    *  a boss is met; nothing strikes or is hurt meanwhile. */
   private pullLever(l: Lock): void {
     const hero = this.hero!;
@@ -2543,7 +2546,7 @@ export class AtlasScene extends Phaser.Scene {
     });
   }
 
-  /** The locked way beside the captain, if any. */
+  /** The locked way beside the hero, if any. */
   private lockNear(): Lock | undefined {
     const at = this.hero!.at;
     return this.local?.locks?.find((l) => l.cells.some((c) => this.locked.has(`${c.col},${c.row}`) && tileDistance(c, at) <= 1));
@@ -3058,7 +3061,7 @@ export class AtlasScene extends Phaser.Scene {
       this.stamina = b.stamina;
       this.spentAt = now;
       if (b.broken) {
-        // Too little stamina to take it on the shield: the guard breaks, the blow lands whole, the captain staggers.
+        // Too little stamina to take it on the shield: the guard breaks, the blow lands whole, the hero staggers.
         blocked = false;
         this.guardBroken = now + 900;
         to.busy = Math.max(to.busy, now + 900);
@@ -3135,7 +3138,7 @@ export class AtlasScene extends Phaser.Scene {
       this.mending = null;
       this.float(to.s.x, to.s.y - to.lift - 70, "Ember lost", "#ffc078");
     }
-    // A blow taken whole stops the captain's swing short, unless a strong attack is winding up.
+    // A blow taken whole stops the hero's swing short, unless a strong attack is winding up.
     if (to === this.hero && !blocked && !open && to.hp > 0 && now >= this.armoured) {
       this.swingHit?.remove();
       this.swingHit = null;
@@ -3194,7 +3197,7 @@ export class AtlasScene extends Phaser.Scene {
     return m;
   }
 
-  /** Blades at drill, heard from up to 14 tiles off and louder the nearer the captain stands. */
+  /** Blades at drill, heard from up to 14 tiles off and louder the nearer the hero stands. */
   private clash(at: Phaser.GameObjects.Sprite): void {
     const hero = this.hero;
     const near = hero && at.active ? 1 - Math.hypot(at.x - hero.s.x, at.y - hero.s.y) / (14 * CELL) : 0;
@@ -3208,7 +3211,7 @@ export class AtlasScene extends Phaser.Scene {
     b.bar.clear();
     this.tweens.killTweensOf(b.s);
     if (this.band.includes(b as Companion)) {
-      // A fallen companion lies where it fell until the captain rests.
+      // A fallen companion lies where it fell until the hero rests.
       b.way = [];
       b.s.stop();
       b.s.setTexture(b.idle, 0).setAngle(b.s.flipX ? -90 : 90).setAlpha(0.6).setTint(0x8a8f99);
@@ -3235,7 +3238,7 @@ export class AtlasScene extends Phaser.Scene {
     this.flag("died");
     runDeath((by as Foe | undefined)?.kind ?? "unknown");
     this.gone = true;
-    // All the gold carried and the XP into the next level stay where the captain fell, never a level reached; whatever
+    // All the gold carried and the XP into the next level stay where the hero fell, never a level reached; whatever
     // was left at the last death is gone.
     const { into } = xpLevel(xp());
     store(LOST, this.gold > 0 || into > 0 ? { ...savedCell(this.local!, hero.at), gold: this.gold, xp: into } : null);
@@ -3244,7 +3247,7 @@ export class AtlasScene extends Phaser.Scene {
     this.emitSack();
     hero.way = [];
     this.tweens.add({ targets: b.s, alpha: 0.25, duration: 600 });
-    // Felled by the boss guarding a way out, as at the Landing's end: the captain wakes past it, at the far side's first fire.
+    // Felled by the boss guarding a way out, as at the Landing's end: the hero wakes past it, at the far side's first fire.
     const kind = (by as Foe | undefined)?.kind;
     const past = kind === "troll" && this.local!.area === "ring" && this.local!.exits.find((e) => e.guard === kind);
     if (past) {
@@ -3253,7 +3256,7 @@ export class AtlasScene extends Phaser.Scene {
       // Woken there, but washed up at the boat's pier, the fire still cold for Maren to light.
       store(REST, { area: past.to, ...areaMap(past.to).fires[0]! });
     }
-    // The page says so, darkens, and wakes the captain at the bonfire last rested at, the monsters back at their posts.
+    // The page says so, darkens, and wakes the hero at the bonfire last rested at, the monsters back at their posts.
     this.time.delayedCall(900, () => this.hooks.onDeath?.(restPoint()?.area ?? "landing"));
   }
 
@@ -3377,7 +3380,7 @@ export class AtlasScene extends Phaser.Scene {
     this.piles.push({ at: { ...at }, gold: 0, item, s });
   }
 
-  /** One of the folk leans back and throws a good to land on bare ground two tiles from the captain, away from them and
+  /** One of the folk leans back and throws a good to land on bare ground two tiles from the hero, away from them and
    *  off any fire or note. */
   private throwDown(f: Folk, item: ItemName): void {
     const hero = this.hero!;
@@ -3435,7 +3438,7 @@ export class AtlasScene extends Phaser.Scene {
     this.hooks.onGold?.(n);
   }
 
-  /** Once a frame: gold within a tile of the captain is picked up. */
+  /** Once a frame: gold within a tile of the hero is picked up. */
   private gather(): void {
     const hero = this.hero!;
     if (hero.dead || this.gone) return;
@@ -3464,14 +3467,14 @@ export class AtlasScene extends Phaser.Scene {
     }
   }
 
-  /** The bonfire the captain stands beside, if any, and only with no monster near it: by a camp still held, E fights. */
+  /** The bonfire the hero stands beside, if any, and only with no monster near it: by a camp still held, E fights. */
   private fireNear(): Cell | undefined {
     const at = this.hero!.at;
     const fire = this.local?.fires.find((f) => tileDistance(f, at) <= 1);
     return fire && !this.foes.some((f) => !f.dead && tileDistance(f.at, fire) <= REST_CLEAR) ? fire : undefined;
   }
 
-  /** E at a bonfire: rest, in place. Resting saves the spot, makes the captain and the band whole, and the monsters come back. */
+  /** E at a bonfire: rest, in place. Resting saves the spot, makes the hero and the band whole, and the monsters come back. */
   private rest(fire: Cell): void {
     const hero = this.hero!;
     try {
@@ -3511,7 +3514,7 @@ export class AtlasScene extends Phaser.Scene {
     return true;
   }
 
-  /** Where the captain sits by a fire: level with it on its nearer open side, or null with neither open or in easy reach. */
+  /** Where the hero sits by a fire: level with it on its nearer open side, or null with neither open or in easy reach. */
   private seat(fire: Cell): { x: number; y: number } | null {
     const { x: hx, y: hy } = this.hero!.s;
     const others = [...this.walkers, ...[...this.folk, ...this.foes, ...this.band].map((b) => b.s)];
@@ -3545,7 +3548,7 @@ export class AtlasScene extends Phaser.Scene {
       hero.at = { col: Math.floor(x / CELL), row: fire.row };
       this.settling = this.tweens.add({ targets: hero.s, x, y, duration: 450, ease: "Sine.easeInOut", onUpdate: () => hero.s.setDepth(standing(hero.s.y)) });
     }
-    // The pair framed, the captain's middle and the flames', not the feet.
+    // The pair framed, the hero's middle and the flames', not the feet.
     this.closeUp(on ? { x: (x + (fire.col + 0.5) * CELL) / 2, y: (y - hero.lift / 2 + (fire.row + 0.5) * CELL) / 2 } : null, undefined, { x, y, near: 1.5 });
     return fireName(this.local, fire) || null;
   }
@@ -3553,7 +3556,7 @@ export class AtlasScene extends Phaser.Scene {
   /**
    * The camera in close, for a rest or a merchant: a whole-number zoom so the pixel art lands crisp, `at` in the middle of
    * what the side panel on the left leaves clear. The folk step out of the shot, all but `keep`. `from` is where the
-   * captain will stand in it, and how near it draws in.
+   * hero will stand in it, and how near it draws in.
    */
   private closeUp(at: { x: number; y: number } | null, keep?: Folk, from: { x: number; y: number; near?: number } = this.hero!.s): void {
     const cam = this.active;
@@ -3581,7 +3584,7 @@ export class AtlasScene extends Phaser.Scene {
       if (local.area === "harbour" && !this.flags.has("embersGiven")) {
         const fire = local.fires.find((f) => this.unlit.has(this.fireKey(f)));
         if (fire) {
-          // The troll can leave the captain beside the fire instead of on Ferrow's pier.
+          // The troll can leave the hero beside the fire instead of on Ferrow's pier.
           if (this.heard.has("ferrow.first") || tileDistance(this.hero!.at, fire) <= 3) return fire;
           return this.folk.find((f) => f.npc.id === "ferrow")?.at ?? fire;
         }
@@ -3636,7 +3639,7 @@ export class AtlasScene extends Phaser.Scene {
     this.tweens.add({ targets: o, x, y, duration, ease: "Sine.easeInOut" });
   }
 
-  /** The opening shot: in close on the captain waking, then easing back to the play view; the map is never shown whole. */
+  /** The opening shot: in close on the hero waking, then easing back to the play view; the map is never shown whole. */
   private intro(hold: number, fly: number, done: () => void): void {
     const hero = this.hero;
     if (!hero || !this.local || this.free) return done();
@@ -3702,7 +3705,7 @@ export class AtlasScene extends Phaser.Scene {
     this.float(x, y - hero.lift - 10, `+${hero.hp - was}`, "#ffc078");
   }
 
-  /** A companion beside the captain, at `hp` (carried across a crossing; 0 lies fallen), else whole. */
+  /** A companion beside the hero, at `hp` (carried across a crossing; 0 lies fallen), else whole. */
   private addCompanion(kind: CompanionKind, hp?: number): void {
     const hero = this.hero!;
     const free = (c: Cell): boolean =>
@@ -3754,7 +3757,7 @@ export class AtlasScene extends Phaser.Scene {
       if (plan.do === "stay") c.way = [];
       else if (time - c.planned > 400) {
         c.planned = time;
-        // Not onto the captain or another companion: a band stands round its captain, not on them.
+        // Not onto the hero or another companion: a band stands round the hero, not on them.
         const taken = (cell: Cell): boolean =>
           (cell.col === hero.at.col && cell.row === hero.at.row) || this.shut(cell) || this.band.some((o) => o !== c && !o.dead && o.at.col === cell.col && o.at.row === cell.row);
         const goal =
@@ -3806,7 +3809,7 @@ export class AtlasScene extends Phaser.Scene {
     return f.npc.shop ? onOffer(f.npc.shop.stock, remembered(BOUGHT), remembered(SLAIN), this.seen).map((s) => s.item) : [];
   }
 
-  /** At a merchant's menu: a good, for gold, once, and kept; what it gives is the captain's at once. */
+  /** At a merchant's menu: a good, for gold, once, and kept; what it gives is the hero's at once. */
   private buyHere(item: ItemName): void {
     const f = this.menu!.folk;
     const shop = f.npc.shop!;
@@ -3821,7 +3824,7 @@ export class AtlasScene extends Phaser.Scene {
     this.showMenu();
   }
 
-  /** A good bought or given: kept, and the captain's at once. */
+  /** A good bought or given: kept, and the hero's at once. */
   private gain(item: ItemName): void {
     const bought = remembered(BOUGHT);
     if (bought.has(item)) return;
@@ -3832,7 +3835,7 @@ export class AtlasScene extends Phaser.Scene {
     this.float(hero.s.x, hero.s.y - hero.lift - 30, `${titleOf(item)} gained`, "#f4cf6b");
   }
 
-  /** The captain with `gift` in the sack and called `name`, kept for the run. */
+  /** The hero with `gift` in the sack and called `name`, kept for the run. */
   private begin(gift: ItemName, name: string): void {
     store(NAME, name);
     remember(BOUGHT, remembered<ItemName>(BOUGHT).add(gift));
@@ -3863,14 +3866,14 @@ export class AtlasScene extends Phaser.Scene {
     const level = heroLevel(lv);
     const change = (item: ItemName) => {
       const after = kit(bought, lv, toggleWorn(on, item));
-      return (Object.keys(STATS) as (keyof Kit)[]).filter((k) => statWords(k, after) !== statWords(k, this.gear)).map((k) => ({ key: k, after: statWords(k, after), better: LESS_IS_BETTER.has(k) ? after[k] < this.gear[k] : after[k] > this.gear[k] }));
+      return (Object.keys(STATS) as (keyof Kit)[]).filter((k) => statWords(k, after) !== statWords(k, this.gear)).map((k) => ({ key: k, after: statWords(k, after), better: betters(k, after, this.gear) }));
     };
     const goods = (Object.entries(held()) as [LootName, number][]).filter(([, n]) => n > 0).map(([loot, n]) => ({ label: loot, icon: ITEM_ICON[loot], count: n, worth: LOOT[loot].worth, gives: `${LOOT[loot].worth} gold each to ${NPCS.find((m) => m.id === LOOT[loot].buyer)?.name}`, about: LOOT[loot].about }));
     const standing = standings(this.deeds()).map((h) => ({ hold: h.hold, name: h.name, rank: RANKS[h.rank]!, level: h.rank, off: OFF[h.rank]!, next: h.next }));
     this.hooks.onSack?.({ name: stored<string | null>(NAME, null), items: [...items.map((i) => ({ ...sackItem(i), ...(slotOf(i) && { slot: slotOf(i), worn: isOn(i), ...(!isOn(i) && { change: change(i) }) }) })), ...goods], stats, level, xp: xpLevel(xp()), attributes: attributes(lv), standing });
   }
 
-  /** Who walks with the captain: the one companion stored, while their questline still lets them (older saves kept three). */
+  /** Who walks with the hero: the one companion stored, while their questline still lets them (older saves kept three). */
   private walking(): CompanionKind[] {
     return stored<CompanionKind[]>(BAND, []).filter((k) => willWalk(k, this.flags)).slice(-1);
   }
@@ -3881,7 +3884,7 @@ export class AtlasScene extends Phaser.Scene {
     return kind && willWalk(kind, this.flags) && !this.walking().includes(kind) ? kind : undefined;
   }
 
-  /** `kind` walks with the captain, or no one does: whoever walked before goes home, and stands there if it is here. */
+  /** `kind` walks with the hero, or no one does: whoever walked before goes home, and stands there if it is here. */
   private walkWith(kind: CompanionKind | null): void {
     const hero = this.hero!;
     const left = this.band.map((c) => c.kind);
@@ -3907,7 +3910,7 @@ export class AtlasScene extends Phaser.Scene {
     if (word) this.float(hero.s.x, hero.s.y - hero.lift - 30, word, "#9cc4e8", 1800);
   }
 
-  /** At a companion's Take along: they walk with the captain. */
+  /** At a companion's Take along: they walk with the hero. */
   private joinHere(): void {
     const kind = this.menu && this.walker(this.menu.folk.npc);
     if (!kind) return;
@@ -3945,7 +3948,7 @@ export class AtlasScene extends Phaser.Scene {
         const sold = bought.has(item);
         const after = kit(new Set([...owned(), item]), levels(), wearIfFree(worn(), item));
         const changed: (keyof Kit)[] = slotOf(item) === "weapon" ? ["attack", "swing", "reach"] : (Object.keys(ITEMS[item].adds) as (keyof Kit)[]);
-        const change = changed.map((k) => ({ label: STATS[k].label, now: statWords(k, this.gear), after: statWords(k, after) }));
+        const change = changed.map((k) => ({ label: STATS[k].label, now: statWords(k, this.gear), after: statWords(k, after), better: betters(k, after, this.gear) }));
         const cost = this.priceAt(f, item);
         return { label: titleOf(item), note: `${cost}`, icon: ITEM_ICON[item], gives: gives(item), sold, about: ITEMS[item].about, afford: !sold && this.gold >= cost, change };
       });
@@ -4491,7 +4494,7 @@ export class AtlasScene extends Phaser.Scene {
       }
       // Far from the hero and at home, a monster rests.
       if (tileDistance(f.at, hero.at) > 14 && f.at.col === f.home.col && f.at.row === f.home.row && f.way.length === 0) return;
-      // Its mark: the captain or a companion it can see, a Lancer first.
+      // Its mark: the hero or a companion it can see, a Lancer first.
       const marks: Body[] = [...(hero.dead || this.gone ? [] : [hero]), ...this.band.filter((c) => !c.dead)];
       const m = foeTarget(f.at, f.stats.aggro, marks.map((b) => ({ at: b.at, draws: (b as Companion).kind === "lancer" })));
       const mark = marks[m] ?? hero;
@@ -4668,7 +4671,7 @@ export class AtlasScene extends Phaser.Scene {
     return tileDistance(f.at, mark.at) <= 1 && Math.hypot(mark.s.x - f.s.x, mark.s.y - f.s.y) < 1.6 * CELL;
   }
 
-  /** Whether the captain's parry caught `f`'s blow: pressed within its window before the strike frame, facing it, in reach. */
+  /** Whether the hero's parry caught `f`'s blow: pressed within its window before the strike frame, facing it, in reach. */
   private caught(f: Foe, w: NonNullable<Foe["windup"]>): boolean {
     const mark = w.mark;
     if (!w.parry || mark !== this.hero) return false;
@@ -4704,7 +4707,7 @@ export class AtlasScene extends Phaser.Scene {
     play(CLICK, 0.35);
   }
 
-  /** A blow caught on the shield: sparks, its striker knocked off its swing and open to a riposte, the captain free at
+  /** A blow caught on the shield: sparks, its striker knocked off its swing and open to a riposte, the hero free at
    *  once. A shield boss reels outright; other bosses count the parry toward their stagger. */
   private parried(f: Foe, time: number, running = false): void {
     const hero = this.hero!;
@@ -4834,7 +4837,7 @@ export class AtlasScene extends Phaser.Scene {
     });
   }
 
-  /** A boss met for the first time, after the Souls games: the bars come in and the camera leaves the captain for it,
+  /** A boss met for the first time, after the Souls games: the bars come in and the camera leaves the hero for it,
    *  the room dark round it while it makes its own entrance. Then its cry, with its name under it, and the fight opens.
    *  A sleeping one is only looked on. Nothing strikes or is hurt meanwhile. `pan` is the ms the camera takes to it. */
   private meet(f: Foe, pan = 1100): void {
@@ -5274,7 +5277,7 @@ export class AtlasScene extends Phaser.Scene {
     this.dust(f.at, 8, 1.4);
   }
 
-  /** A boss's reckoning, if one is due and it can reach the captain: the fight stands still, the boss is on them, and only a
+  /** A boss's reckoning, if one is due and it can reach the hero: the fight stands still, the boss is on them, and only a
    *  row of keys turns its blows. Whether it has begun. */
   private reckon(f: Foe, time: number): boolean {
     const hero = this.hero!;
@@ -5287,7 +5290,7 @@ export class AtlasScene extends Phaser.Scene {
     if (kit.wards && this.foes.some((o) => o.kind === kit.wards && !o.dead)) return false;
     const far = tileDistance(f.at, hero.at);
     const free = (c: Cell): boolean => isWalkable(c.col, c.row) && !this.shut(c);
-    // Level with the captain if it can be, on its own side first, so neither hides the other.
+    // Level with the hero if it can be, on its own side first, so neither hides the other.
     const level = [f.at.col < hero.at.col ? -1 : 1, f.at.col < hero.at.col ? 1 : -1].map((d) => ({ col: hero.at.col + d, row: hero.at.row })).find((c) => free(c) && clearLine(hero.at, c));
     const to = far > 1 && !clearShot(f.at, hero.at, (c) => !free(c)) ? undefined : level ?? (far > 1 ? bossAim({ shape: "line", windup: 0, damage: 0, tiles: far - 1 }, f.at, hero.at, free).at(-1) : f.at);
     if (!to || tileDistance(to, hero.at) > 1) return false;
@@ -5697,7 +5700,7 @@ export class AtlasScene extends Phaser.Scene {
     (this.arenaOf(f.kind)!.shifts ?? []).forEach((s, i) => {
       if (this.shifted.has(`${f.kind}:${i}`) || f.hp > f.max * s.at) return;
       this.shifted.add(`${f.kind}:${i}`);
-      // No reckoning till it has gone: held still for one, the captain could not step off.
+      // No reckoning till it has gone: held still for one, the hero could not step off.
       f.reckonAt = Math.max(f.reckonAt ?? 0, this.time.now + SHIFT_WARN + 300);
       const cells = [...(s.fall ?? []), ...(s.rise ?? [])];
       const art = this.rubble;
@@ -5833,7 +5836,7 @@ export class AtlasScene extends Phaser.Scene {
     return remembered(SLAIN).has(d.kind) && !!this.local?.bosses.some((b) => tileDistance(b, d) <= 2);
   }
 
-  /** A boss down: it stays down for good, and its key, if it has one, is the captain's. */
+  /** A boss down: it stays down for good, and its key, if it has one, is the hero's. */
   private felled(boss: Foe): void {
     const kind = boss.kind;
     remember(SLAIN, remembered(SLAIN).add(kind));
@@ -5878,7 +5881,7 @@ export class AtlasScene extends Phaser.Scene {
     return false;
   }
 
-  /** A health bar over a companion or a monster once it is hurt; the captain's own health is in the HUD. */
+  /** A health bar over a companion or a monster once it is hurt; the hero's own health is in the HUD. */
   private drawBar(b: Body): void {
     b.bar.clear();
     if (b.dead || b === this.hero || b.hp === b.max) return;
@@ -6122,6 +6125,8 @@ export class AtlasScene extends Phaser.Scene {
     const clump = (c: number, r: number): number => (Math.sin(c * 0.8 + Math.sin(r * 0.5) * 2) + Math.sin(r * 0.85 + Math.sin(c * 0.45) * 2) + 2) / 4;
     // Broader than a grove's clumps: a dead wood's stands of rock and of living pine, a few tiles across each.
     const stand = (c: number, r: number): number => (Math.sin(c * 0.6 + Math.sin(r * 0.45) * 2) + Math.sin(r * 0.65 + Math.sin(c * 0.37) * 2) + 2) / 4;
+    // Nothing grows on the Citadel's ground: what would be living wood elsewhere stands dead.
+    const dead = !!this.local && playMapId(this.local.area) === "greyfall";
     // The Emberwood's trees are its walls: a wood's tile beside open ground stands its tree square in the tile, so no crown
     // reads as wall over a lane, and a tree means a wall wherever it stands.
     const walled = this.local?.area === "emberwood";
@@ -6194,7 +6199,8 @@ export class AtlasScene extends Phaser.Scene {
         if (isForest(c, r)) {
           if (hedge) {
             // Small trees along the line, not full ones piled into a wall; never bushes, which are walked over.
-            decor("tree", (c + 0.4 + r01() * 0.2) * CELL, (r + 0.85) * CELL, 0.7);
+            if (dead) spot(c, r, "prop_deadTree", { ...PROP.deadTree!, scale: 0.36 }, 0, true);
+            else decor("tree", (c + 0.4 + r01() * 0.2) * CELL, (r + 0.85) * CELL, 0.7);
           } else if (burg) {
             // Keep the tall canopy behind the verge so it cannot hide the road or the gate.
             const verge = isWalkable(c, r - 1) || isWalkable(c, r - 2) || isWalkable(c, r - 3);
@@ -6233,7 +6239,7 @@ export class AtlasScene extends Phaser.Scene {
             if (m > 0.7 && clearOfHigher(c, r)) {
               for (let i = 0; i < 3; i++) decor("rock", (c + 0.15 + r01() * 0.7) * CELL, (r + 0.4 + r01() * 0.5) * CELL, 1.1 + r01() * 0.5);
               if (r01() < 0.5) decor("bush", (c + r01()) * CELL, (r + 0.9) * CELL, 0.8);
-            } else if (m < 0.34) {
+            } else if (m < 0.34 && !dead) {
               decor("tree", (c + 0.3 + r01() * 0.4) * CELL, (r + 0.75 + r01() * 0.3) * CELL);
               if (r01() < 0.3) decor("tree", (c + r01()) * CELL, (r + 0.45) * CELL);
             } else {
@@ -7274,7 +7280,7 @@ export class AtlasScene extends Phaser.Scene {
     this.heedStanding();
     this.openRoads();
     if (!this.hero) return;
-    // Freed, the sister walks with the captain in place of whoever did; a questline moving on takes its companion off.
+    // Freed, the sister walks with the hero in place of whoever did; a questline moving on takes its companion off.
     if (f === "monkFreed") this.walkWith("monk");
     else if (this.band.some((c) => !willWalk(c.kind, this.flags))) this.walkWith(null);
   }
@@ -7314,7 +7320,7 @@ export class AtlasScene extends Phaser.Scene {
     return !this.flags.has("embersGiven") && !this.talk && f.npc.talks.some((t) => t.lights && this.heard.has(talkKey(f.npc, t)));
   }
 
-  /** One of the folk walks the captain to this area's cold bonfire, has them light it and goes to where they stand from then on. */
+  /** One of the folk walks the hero to this area's cold bonfire, has them light it and goes to where they stand from then on. */
   private guide(f: Folk): void {
     const fire = this.local!.fires.find((c) => this.unlit.has(this.fireKey(c)));
     const taken = (c: Cell): boolean => this.shut(c) || this.folk.some((o) => o !== f && o.at.col === c.col && o.at.row === c.row);
@@ -7329,9 +7335,9 @@ export class AtlasScene extends Phaser.Scene {
         pose(look.idle.key);
         return done();
       }
-      // Walking with the captain: a step ahead at most, waiting whenever they fall behind, not when they run on.
-      const captain = this.hero!.at;
-      if (wait && tileDistance(f.at, captain) > 2 && tileDistance(captain, fire) > tileDistance(f.at, fire)) {
+      // Walking with the hero: a step ahead at most, waiting whenever they fall behind, not when they run on.
+      const hero = this.hero!.at;
+      if (wait && tileDistance(f.at, hero) > 2 && tileDistance(hero, fire) > tileDistance(f.at, fire)) {
         pose(look.idle.key);
         this.time.delayedCall(300, () => walk(way, done, wait));
         return;
@@ -7359,7 +7365,7 @@ export class AtlasScene extends Phaser.Scene {
     this.callOut(f, "This way.");
     walk(there, () => {
       f.s.setFlipX(fire.col < f.at.col);
-      // The captain lights it, not the guide: told to, and told again while it stays cold.
+      // The hero lights it, not the guide: told to, and told again while it stays cold.
       let told = -Infinity;
       const ask = this.time.addEvent({
         delay: 300,
@@ -7957,7 +7963,7 @@ export class AtlasScene extends Phaser.Scene {
     this.tweens.add({ targets: glow, alpha: 0, duration: 600, onComplete: () => glow.destroy() });
   }
 
-  /** The Cinder Storm lit: its fires set round the captain, or lit afresh if they still burn. */
+  /** The Cinder Storm lit: its fires set round the hero, or lit afresh if they still burn. */
   private kindleStorm(): void {
     const { burns, every } = SKILLS.cinderStorm;
     const now = this.time.now;
@@ -7969,7 +7975,7 @@ export class AtlasScene extends Phaser.Scene {
     this.storm = { fires, from: this.storm?.from ?? now, tick: now, until: now + (burns - 0.5) * every * 1000 };
   }
 
-  /** The storm's fires, round the captain wherever they go, drawn in as they spend; all near burn on each beat, and a burn
+  /** The storm's fires, round the hero wherever they go, drawn in as they spend; all near burn on each beat, and a burn
    *  takes no opening and earns no spirit. */
   private whirlFires(time: number): void {
     const st = this.storm;
@@ -7996,7 +8002,7 @@ export class AtlasScene extends Phaser.Scene {
     }
   }
 
-  /** Fire in a ring `r` tiles round the captain, `n` tongues of it. */
+  /** Fire in a ring `r` tiles round the hero, `n` tongues of it. */
   private fireRing(r: number, n: number): void {
     const { x, y } = this.hero!.s;
     for (let i = 0; i < n; i++) {
@@ -8005,7 +8011,7 @@ export class AtlasScene extends Phaser.Scene {
     }
   }
 
-  /** The ember wave: fire run along the ground from the captain, stopped by a wall, burning each foe it passes once. */
+  /** The ember wave: fire run along the ground from the hero, stopped by a wall, burning each foe it passes once. */
   private fireLine(dx: number, dy: number, attack: number, stagger: number): void {
     const hero = this.hero!;
     const { x, y } = hero.s;
@@ -8051,7 +8057,7 @@ export class AtlasScene extends Phaser.Scene {
     else this.flourish(skill, time);
   }
 
-  /** The last ember: the room goes dark and embers gather on the blade held overhead; the captain is through the foe from
+  /** The last ember: the room goes dark and embers gather on the blade held overhead; the hero is through the foe from
    *  side to side, a cut each way, then up, and down on it with all of that at once. As at a boss's entrance the fight
    *  stands still meanwhile, so nothing lands on either till the last blow. */
   private lastEmber(time: number): void {
@@ -8158,7 +8164,7 @@ export class AtlasScene extends Phaser.Scene {
     at(hit + rest, () => !hero.dead && !this.gone && (this.play(s, hero.idle), s.setDepth(standing(s.y))));
   }
 
-  /** The captain off the ground for `ms`, as in the leap into a boat. Only drawn higher, by its origin, so its feet stay
+  /** The hero off the ground for `ms`, as in the leap into a boat. Only drawn higher, by its origin, so its feet stay
    *  where blows are measured; its shadow is left under it. */
   private vault(ms: number, high: number, s = this.hero!.s): void {
     const y = s.originY;
@@ -8285,7 +8291,7 @@ export class AtlasScene extends Phaser.Scene {
     if (this.local && living(d)) this.passers.set(s, { d, s, pose, bubble: null, face: s.flipX, looking: false, until: 0, next: Math.random() * 9000 });
   }
 
-  /** Once a frame: the unnamed look up as the captain comes by. A walker stops, a worker rests the tool, one at a post
+  /** Once a frame: the unnamed look up as the hero comes by. A walker stops, a worker rests the tool, one at a post
    *  turns to them; they go back to it after, and one at a post looks about now and then with nobody by. */
   private notice(): void {
     const hero = this.hero!;
@@ -8318,7 +8324,7 @@ export class AtlasScene extends Phaser.Scene {
     }
   }
 
-  /** Not mid-blow, not down a mine, and not walking where stopping would leave the captain no way by. */
+  /** Not mid-blow, not down a mine, and not walking where stopping would leave the hero no way by. */
   private freeToLook({ s, pose, walk }: Passer): boolean {
     if (s.alpha < 1 || /Interact Axe|_Attack|_Shoot/.test(pose)) return false;
     if (!walk) return true;
@@ -8344,13 +8350,13 @@ export class AtlasScene extends Phaser.Scene {
     this.hailAt = this.time.now + 12000 + Math.random() * 8000;
   }
 
-  /** One of the folk at work rests the tool while the captain is by. */
+  /** One of the folk at work rests the tool while the hero is by. */
   private tool(f: Folk, rest: boolean): void {
     const { key } = this.look(npcLook(f.npc)).idle;
     if (resting(key) !== key) this.loop(f.s, rest ? resting(key) : key);
   }
 
-  /** Once a frame: folk greet a captain who comes near and turn to them; one with news calls them over, and one walked
+  /** Once a frame: folk greet the hero coming near and turn to them; one with news calls them over, and one walked
    *  away from mid-talk calls after. */
   private mind(): void {
     const hero = this.hero!;
@@ -8508,7 +8514,7 @@ export class AtlasScene extends Phaser.Scene {
     this.clearMist(kind, 300);
     this.addFoe(d);
     const at = { col: Math.round(d.col), row: Math.round(d.row) };
-    // One that drops comes down once the captain is under it.
+    // One that drops comes down once the hero is under it.
     const drops = this.aloft?.kind === kind;
     // At the play zoom at once: the scene takes its own zoom from it.
     this.setFree(false, { col: at.col, row: at.row + (drops ? 1 : 4) }, true);
@@ -8536,7 +8542,7 @@ export class AtlasScene extends Phaser.Scene {
     if (!at || !this.hero || this.hero.dead || this.gone || remembered(SLAIN).has(kind)) return;
     this.flyTo({ col: at.col + 0.5, row: at.row + 0.5 }, AREA_ROWS);
     this.time.delayedCall(1100, () => {
-      // One that waits overhead for the captain has no body yet.
+      // One that waits overhead for the hero has no body yet.
       if (this.aloft?.kind === kind) {
         this.addFoe(this.aloft, true);
         this.aloft = null;
@@ -8666,7 +8672,7 @@ export class AtlasScene extends Phaser.Scene {
           this.hooks.onVitals?.(v);
         }
         if (this.dev) this.emitDev();
-        // A boss shows its bar as its fight opens: a room's boss once the captain stands in its room, mist parted, and has it
+        // A boss shows its bar as its fight opens: a room's boss once the hero stands in its room, mist parted, and has it
         // in view; any other within its leash.
         const hero = this.hero;
         const arena = this.arenaHere();

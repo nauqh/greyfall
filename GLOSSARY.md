@@ -30,7 +30,7 @@ _Avoid_: shard, fragment, relic
 
 **A lord**:
 Whoever holds a piece now, man or beast: the Ember Bull, the Barrow King, the Weaver, Old Bamboo, the Sun Sentinel. Also the old rulers of the holds.
-_Avoid_: Lord Soul, lordling, boss
+_Avoid_: Lord Soul, lordling, boss (in player text)
 
 **The Deep Cut**, **the Cut**:
 The Citadel's last shaft, into the Hearth.
@@ -181,15 +181,15 @@ Tobin's brother's camp in Graveroad.
 ## Play
 
 **Hero**:
-The player's character in docs and code; a survivor in narration. The folk never say its name.
-_Avoid_: the wanderer, the chosen, the player character
+The player's character in docs and code, always the Warrior; a survivor in narration. The folk never say its name.
+_Avoid_: the wanderer, the captain, the chosen, the player character
 
 **Tidewashed**:
 What folk call the hero to its face, for the tide that brought it: one more washed up at Lanternport. Never more than that.
 _Avoid_: the drowned, the chosen, the Unkindled
 
 **Nameless**:
-The hero's name when none was given. A save from before the name was asked is named the Wanderer.
+The hero's name when none was given.
 
 **The band**:
 The hero's companion: one at a time, a person met in the world, never a hired hand.
@@ -214,14 +214,30 @@ _Avoid_: souls, coins, money
 What a foe gives when it falls (twice its gold). Each level XP reaches is a point, spent on an attribute at rest. Shown on the field menu's head and nowhere in a line of the folk's (`xpLevel`, `killXp` in `hero.ts`).
 
 **Boss**:
-A keeper of a way out of a land, fought in its own arena.
+A keeper of a way out of a land, fought in its own arena. A menu's word: the folk, the notes, the tips and the item text say a keeper, a great foe or its name.
+
+**Dash**:
+The move on Space that carries the hero through a blow. Timed as the blow lands, it is an **evade**.
+_Avoid_: roll, dodge (in player text)
+
+**Guard**:
+The shield held up on O. The press that raises it, timed as a blow lands, is a **parry**.
+_Avoid_: block (in player text)
+
+**Spirit**:
+What fighting fills and the skills won from bosses spend: the blue ring round the portrait.
+_Avoid_: mana, magic
+
+**Reckoning**:
+The one blow of a boss's that no shield or dash answers, met by a row of the keys K, O and L pressed in order.
+_Avoid_: quick-time event
 
 **Notice**:
 A note pinned up in the Lane House in Lanternport, read at its door: a foe, how many of it, where, and the gold paid at the door once that many have fallen. Nothing is taken up or tracked; read it, go, come back.
 _Avoid_: quest, bounty, task, job
 
 **Bestiary**:
-The field menu's third page (B), after The Witcher 3's: a page for each kind felled, its numbers learned once three have fallen (a keeper of a way, once), and its family. `packages/engine/src/bestiary.ts`.
+The field menu's third page, after The Witcher 3's: a page for each kind felled, its numbers learned once three have fallen (a keeper of a way, once), and its family. `packages/engine/src/bestiary.ts`.
 _Avoid_: monster book, codex, encyclopedia
 
 **Oil**:
@@ -229,11 +245,11 @@ A good rubbed on the blade from the sack, one at a time: kept once bought, it la
 _Avoid_: potion, poison, buff
 
 **Deed**:
-What the wanderer does at the end of a few talks, after The Witcher's choices: two acts, never words (Ansel's *Step aside* or *Stand in his road*, Quill's *Carry it to Tally* or *Feed it to the stove*, Tobin's *Leave him to his counting* or *Walk him back up*). Each sets a world flag the questlines follow. `Talk.deeds` in `packages/engine/src/npcs.ts`; the forks are in `docs/world/questline.md`.
+What the hero does at the end of a few talks, after The Witcher's choices: two acts, never words (Ansel's *Step aside* or *Stand in his road*, Quill's *Carry it to Tally* or *Feed it to the stove*, Tobin's *Leave him to his counting* or *Walk him back up*). Each sets a world flag the questlines follow. `Talk.deeds` in `packages/engine/src/npcs.ts`; the forks are in `docs/world/questline.md`.
 _Avoid_: dialogue option, choice, reply
 
 **Standing**:
-What a hold's folk make of the wanderer, after Kingdom Come: Stranger, Known, Trusted, Honoured, read afresh from what has been done for them (keepers felled, gates opened, forks that ended well, notices paid), so it only rises. Lanternport (Brenna, Mags) and Tinker Town (Nim) sell 5, 10 and 20% cheaper by it and greet warmer; Jory sells the same to anyone. `packages/engine/src/standing.ts`.
+What a hold's folk make of the hero, after Kingdom Come: Stranger, Known, Trusted, Honoured, read afresh from what has been done for them (keepers felled, gates opened, forks that ended well, notices paid), so it only rises. Lanternport (Brenna, Mags) and Tinker Town (Nim) sell 5, 10 and 20% cheaper by it and greet warmer; Jory sells the same to anyone. `packages/engine/src/standing.ts`.
 _Avoid_: reputation, karma, fame, renown
 
 **Contract**:
@@ -259,7 +275,7 @@ Dev mode's view of a whole area map, loose of the hero, who stands still while i
 _Avoid_: whole map, dev view
 
 **Dev panel**:
-Dev mode's tools, in four tabs: Go, World, Hero and Screens.
+Dev mode's tools, in four tabs: Go, Hero, Screens and Scenes.
 _Avoid_: debug panel, dev menu
 
 ## The folk's lines
@@ -275,7 +291,7 @@ A talk that plays once, after the first talk there, when its flag has happened.
 What one already met calls from a few steps off, once a visit, while they have a remark or a first talk at a new station to be heard. `Npc.news`; merchants have none.
 
 **Hail**:
-One line called out by one of the unnamed as the wanderer comes by, over their head and never a talk, by their work, their place and what has happened. The living look up from what they are at; the taken do neither. `packages/engine/src/hails.ts`.
+One line called out by one of the unnamed as the hero comes by, over their head and never a talk, by their work, their place and what has happened. The living look up from what they are at; the taken do neither. `packages/engine/src/hails.ts`.
 _Avoid_: bark, chatter, greeting
 
 **Flag**:
@@ -293,7 +309,7 @@ One act a quest asks, after The Witcher 3's objectives, said as an aim ("Recover
 _Avoid_: step, objective, point
 
 **Quest log**:
-A pane opened with J, after The Witcher 3's journal: every quest shown so far, each saying where its task on hand leads. E on a quest tracks it: a gold mark on the field points at the way out that starts its road, with the task on hand told top right. "Quest" and "task" are the log's own words, for the menu and the HUD; the folk and the quests' own text never say them.
+The field menu's second page, after The Witcher 3's journal: every quest shown so far, each saying where its task on hand leads. E on a quest tracks it: a gold mark on the field points at the way out that starts its road, with the task on hand told top right. "Quest" and "task" are the log's own words, for the menu and the HUD; the folk and the quests' own text never say them.
 _Avoid_: task log, journal
 
 **Station**:

@@ -14,7 +14,7 @@ kept the fire. No ship has put in for three winters.
 
 The town was named for the lantern on its harbour wall, lit every night for
 ships. It is still lit. The lamp on the wall and the fire in the square
-have separate watches. On the morning the wanderer wakes, Ferrow falls
+have separate watches. On the morning the hero wakes, Ferrow falls
 asleep and the fire goes out for the first time.
 
 At dusk Highward's bell used to call the town watch to the square. At
@@ -99,12 +99,12 @@ Lantern amber, a lantern. Named for the lantern on its harbour wall, still lit e
 
 | Who | Where | Their place in it |
 | --- | --- | --- |
-| Old Ferrow | Lanternport, by the fire | Kept the watch when the town held; keeps the fire now. Sends the wanderer on and says why the Keep is shut. |
+| Old Ferrow | Lanternport, by the fire | Kept the watch when the town held; keeps the fire now. Sends the hero on and says why the Keep is shut. |
 | Edda | The Ingle, by the great fire | Keeps the fire that never went out, as her gran did. Says where the road goes next. |
 | Tobin | Lanternport, by the Old Well | His brother went down the well after a coin. Follows him down to Graveroad and stays to count what he steals. |
 | Mother Ysolde | Lanternport, the Upper Town | A Keeper of the Order. Her sisters went the Pilgrims' way, down to the Drowned Chapel; she follows the one freed down to Hearthdeep, where the rest kneel drowned by the warm water. |
 | Wren | Lanternport, the butts in West Fields | Hires out Lanternport's bows. Goes shooting goblins in Emberwood once the Ember Bull is dead. |
 | The Moor Watchman | Lanternport, the Moor Watch | Keeps the Moor Gate onto Kingsrest barred on orders. Once it is opened from the moor, goes to look at the lights, and into the barrows. |
-| Penny | Lanternport, hiding in West Fields | Escaped when the east lane was taken. Follows the wanderer to the Gallows Yard to be with her mum; freed when the Warlord falls. |
+| Penny | Lanternport, hiding in West Fields | Escaped when the east lane was taken. Follows the hero to the Gallows Yard to be with her mum; freed when the Warlord falls. |
 
 Their lines are in [questline.md](questline.md).

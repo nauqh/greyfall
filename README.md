@@ -2,7 +2,7 @@
 
 # Greyfall
 
-**The Atlas: a dark medieval action RPG in Aurum.**
+**A top-down Soulslike told like a folk tale, in a bright world going cold.**
 
 [![CI](https://github.com/nauqh/greyfall/actions/workflows/ci.yml/badge.svg)](https://github.com/nauqh/greyfall/actions/workflows/ci.yml)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)
@@ -15,13 +15,16 @@ Aurum is going cold. The Grey rose in the east, and Sunhold, the city in the
 sky, sent no aid. The morning Lanternport's fire goes out, a nameless
 survivor wakes in the sea caves beneath the town.
 
-The Atlas is the focus: a Souls-structured action RPG in Aurum.
+The Atlas is the focus. Its world and its losses are after Dark Souls, its
+blade after The First Berserker: Khazan, its folk and their work after The
+Witcher 3, and its hero after Kingdom Come: Deliverance II.
+
 Come ashore at Lanternport and climb Highward to ring the watch bell for
 a stranded knight. In the Keep, the sexton recognises a piece of the old
 kings' crown in your sack. The other four are scattered across Aurum.
-You need all five to reach the Grey Warlord. The design is in
-[ATLAS.md](ATLAS.md); the world and its folk are in
-[docs/world](docs/world/README.md).
+You need all five to reach the Grey Warlord. The direction every choice is
+checked against, and the design under it, are in [ATLAS.md](ATLAS.md); the
+world and its folk are in [docs/world](docs/world/README.md).
 
 Greyfall is played in the browser, drawn entirely with Pixel Frog's
 [Tiny Swords](https://pixelfrog-assets.itch.io/tiny-swords) pack, and headed
@@ -48,8 +51,8 @@ against one over a room code. The design is in
 
 ## Current state
 
-The Atlas is the focus, and the whole of it is built: all 27 areas, Tidewake to
-the Grey Keep, with every boss in place and the folk's questlines, forks and
+The Atlas is the focus, and the whole of it is built: all 22 areas in 14 lands,
+Tidewake to the Grey Keep, with every boss in place and the folk's questlines, forks and
 contracts. The numbers are still the starting values. Next is tuning them from
 a full run, logged area by area at `/atlas/run`.
 
@@ -73,19 +76,22 @@ planning phase lasts 30s and ends early once both players are ready.
 
 | Mode | Route | |
 | --- | --- | --- |
-| Atlas | `/atlas` | The focus: the Souls action RPG in Aurum |
+| Atlas | `/atlas` | The focus: the Soulslike in Aurum |
 | Play | `/map` | The real-time war against the AI |
 | Versus | `/versus` | Auto chess, solo (`/battle`) or online over a room code |
 | Run log | `/atlas/run` | The current Atlas run, area by area: time, deaths, gold and level on arrival, for tuning |
 
-The Atlas controls are in [ATLAS.md](ATLAS.md). The war uses left click to
-select and right click to order; **H** opens the field guide.
+The Atlas plays on the keyboard or a gamepad; its Settings page lists the keys.
+The war uses left click to select and right click to order; **H** opens the
+field guide.
 
 ## Docs
 
 | Doc | What it is |
 | --- | --- |
-| [ATLAS.md](ATLAS.md) | The Atlas: the game, the world, the areas, the opening. |
+| [ATLAS.md](ATLAS.md) | The Atlas: the direction every choice is checked against, then the game, the world and its areas. |
+| [docs/combat.md](docs/combat.md) | The fight: the rules now, then how each came to be. |
+| [docs/ui/menus.md](docs/ui/menus.md) | Menus and panels: how they look and take keys. |
 | [docs/atlas-map.md](docs/atlas-map.md) | The map reference: terrain, buildings, tests, dressing. |
 | [docs/atlas-history.md](docs/atlas-history.md) | How each area map was built, rework by rework. |
 | [docs/world/](docs/world/README.md) | The world: its lore, its folk's questlines and its bosses, a folder per land. |

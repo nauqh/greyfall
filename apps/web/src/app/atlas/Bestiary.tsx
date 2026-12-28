@@ -67,8 +67,8 @@ export function Avatar({ kind, size }: { kind: string; size: number }) {
   );
 }
 
-/** Every kind is drawn at one scale to its pixel, so the art's own sizes hold between them: the captain's 1.6, grown
- *  until a goblin stands as tall as the sack's captain, whose figure fills more of its frame. A keeper of a way half
+/** Every kind is drawn at one scale to its pixel, so the art's own sizes hold between them: the hero's 1.6, grown
+ *  until a goblin stands as tall as the sack's hero, whose figure fills more of its frame. A keeper of a way half
  *  again, up to `MOST`. The canvas is cut to the figure and its shadow, so only a figure too tall for the pane shrinks. */
 const MOST = 440;
 /** The tallest ordinary kind's canvas (the spear goblin's, spear and all): on a pane too short for it every ordinary
@@ -263,7 +263,7 @@ export function BestiaryPage({ mark }: { mark: string }) {
           ))}
         </nav>
         {p && (
-          <section className="sackSheet sackCaptain beastMiddle" key={`${p.kind}-middle`} aria-label={p.name}>
+          <section className="sackSheet sackHero beastMiddle" key={`${p.kind}-middle`} aria-label={p.name}>
             <header className="sackWho">
               <span className="sackName">{p.name}</span>
               <small>{`${p.family}, felled ${p.kills}`}</small>

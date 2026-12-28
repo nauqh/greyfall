@@ -51,7 +51,7 @@ Salt white, two fish. Salt and fish are its whole trade, and the Grey will not c
 ## For writers only
 
 - Sunhold pays out its cold coin first. Tare suspects the journey until
-  the wanderer has felt a coin in the Hall. She can refuse the next
+  the hero has felt a coin in the Hall. She can refuse the next
   payment, but the militia is due its wages out of the same chest.
 - The finfolk pull the drowned out of the warm water at Tidewake; the
   pirates have heard of it from them. A pirate may hint, never say.

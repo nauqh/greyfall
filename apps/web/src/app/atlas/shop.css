@@ -1,60 +1,12 @@
-/* A merchant on the panels' paper, after Elden Ring's purchase screen: slots on the left, the picked good on the right. */
-.shop {
-	display: flex;
-	flex-direction: column;
-	gap: 12px;
-	width: min(440px, calc(100vw - 32px));
-	max-height: calc(100vh - 32px);
-	padding: 20px 20px 16px;
-	overflow: hidden;
-	color: var(--bark);
-	font-family: var(--book), serif;
-	font-weight: 700;
-	font-size: 15px;
-	border: 2px solid var(--brown);
-	border-radius: 4px;
-	background: var(--parchmentPane);
-}
-
+/* A merchant's goods on the bonfire's panel, after Elden Ring's purchase screen: the list at the left, the picked good at the
+   right. */
 .shop.goods {
 	width: min(760px, calc(100vw - 32px));
-	height: min(560px, calc(100vh - 32px));
 }
 
 .shop img {
 	flex: none;
 	image-rendering: pixelated;
-}
-
-.shopTop {
-	display: flex;
-	justify-content: space-between;
-	align-items: flex-start;
-	gap: 12px;
-	padding-bottom: 8px;
-	border-bottom: 2px solid rgb(107 87 64 / 0.22);
-}
-
-.shopWho {
-	display: flex;
-	flex-direction: column;
-	min-width: 0;
-}
-
-.shopKicker {
-	font-family: var(--display), serif;
-	font-weight: 800;
-	font-size: 12px;
-	letter-spacing: 0.2em;
-	text-transform: uppercase;
-	color: var(--gold);
-}
-
-.shopName {
-	font-family: var(--display), serif;
-	font-weight: 800;
-	font-size: 24px;
-	line-height: 1.15;
 }
 
 .shopPurse {
@@ -84,83 +36,6 @@
 
 .shop .panelHeading {
 	margin-bottom: 6px;
-}
-
-/* The talk: the greeting, then the choices as framed rows. */
-.shopGreet {
-	position: relative;
-	margin: 0;
-	padding: 10px 14px;
-	border-left: 3px solid var(--goldLine);
-	background: linear-gradient(90deg, rgb(242 212 138 / 0.35), rgb(242 212 138 / 0));
-	font-weight: 600;
-	font-size: 14px;
-	font-style: italic;
-	line-height: 1.4;
-}
-
-.shopChoices {
-	display: flex;
-	flex-direction: column;
-	gap: 10px;
-}
-
-.shopChoice {
-	display: flex;
-	align-items: center;
-	gap: 12px;
-	padding: 8px 14px;
-	border: 3px solid var(--brown);
-	border-radius: 14px;
-	background: var(--paperRaised);
-	box-shadow: 3px 4px 0 var(--brown);
-	color: inherit;
-	font: inherit;
-	text-align: left;
-	cursor: pointer;
-	transition: background 120ms ease-out, color 120ms ease-out, box-shadow 90ms ease-out, transform 90ms ease-out;
-}
-
-.shopChoice img {
-	opacity: 0.55;
-	transition: opacity 120ms ease-out;
-}
-
-.shopChoice.picked {
-	background: var(--brown);
-	color: var(--onPicked);
-}
-
-.shopChoice:active {
-	transform: translate(3px, 4px);
-	box-shadow: 0 0 0 var(--brown);
-}
-
-.shopChoice.picked img {
-	opacity: 1;
-}
-
-.shopChoiceText {
-	display: flex;
-	flex-direction: column;
-	min-width: 0;
-}
-
-.shopChoiceText b,
-.shopChoice.back b {
-	font-size: 15px;
-	letter-spacing: 0.06em;
-	text-transform: uppercase;
-}
-
-.shopChoiceText small {
-	font-size: 12px;
-	font-weight: 600;
-	color: var(--mute);
-}
-
-.shopChoice.picked small {
-	color: var(--onPickedNote);
 }
 
 /* The goods, laid out as the sack: the list in its sheet, the picked good and the sum in theirs beside it. */
@@ -409,15 +284,6 @@
 	font-variant-numeric: tabular-nums;
 }
 
-.shopArrow {
-	color: var(--mute);
-}
-
-.shopStats b {
-	color: var(--good);
-}
-
-
 .shopLedger > :last-child {
 	padding-top: 2px;
 	border-top: 1px solid rgb(107 87 64 / 0.2);
@@ -432,35 +298,14 @@
 	color: var(--bad);
 }
 
-.shopChoice.back {
-	align-self: flex-end;
-	padding: 6px 14px;
-}
-
-.shopKeys {
-	align-self: center;
-	display: flex;
-	flex-wrap: wrap;
-	justify-content: center;
-	gap: 4px 18px;
-	font: 800 14px var(--display), serif;
-	letter-spacing: 0.02em;
-	color: var(--bark);
+/* The way back, a row as the goods are. */
+.shopBack {
+	height: auto;
+	padding-block: 8px;
 }
 
 /* Narrow screens: the panel is the foot of the screen, the slots over the good, the about left out. */
 @media (max-width: 640px) {
-	.shop {
-		gap: 8px;
-		max-height: 80vh;
-		border-width: 22px;
-		border-image-width: 22px;
-	}
-
-	.shopName {
-		font-size: 20px;
-	}
-
 	.shopBody {
 		grid-template-columns: minmax(0, 1fr);
 		gap: 10px;
@@ -474,15 +319,12 @@
 		height: 40vh;
 	}
 
-	.shopAbout,
-	.shopKeys {
+	.shopAbout {
 		display: none;
 	}
 }
 
 @media (prefers-reduced-motion: reduce) {
-	.shopChoice,
-	.shopChoice img,
 	.shopRow {
 		transition: none;
 	}

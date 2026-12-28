@@ -226,7 +226,7 @@ export function bestiaryPage(kind: string, kills: number): BestiaryPage | null {
         `Winds up ${s.windup} s before it strikes`,
         s.parry ? `A parry catches its blow in the last ${s.parry} s` : s.parry === 0 ? "No blade: a parry cannot catch it" : "",
         s.range ? `Throws from ${s.range} tiles off` : "",
-        s.flies ? "Flies: only an arrow reaches it" : "",
+        s.flies ? "Flies: only an arrow, a longsword or a spirit skill reaches it" : "",
         s.poise && !BOSS_KITS[kind] ? "Does not flinch; a strong attack breaks its wind-up" : "",
         s.hide !== undefined ? "Its hide turns a plain swing; a strong attack lands whole" : "",
         oil ? `${oil} bites deeper into it` : "",

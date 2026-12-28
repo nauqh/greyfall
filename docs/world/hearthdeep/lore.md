@@ -42,7 +42,7 @@ Hearth rose, a shell. The Hearth's glow under the water, and the Shell Below asl
 
 ## For writers only
 
-- Here the wanderer sees the same warm water they woke in. That is the
+- Here the hero sees the same warm water they woke in. That is the
   whole of the reveal; nothing says it.
 - If the crown is ever carried down (see The end in [../reach.md](../reach.md)),
   it is carried here.

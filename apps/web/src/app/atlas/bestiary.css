@@ -1,5 +1,5 @@
 /* The bestiary, after The Witcher 3's: the kinds down the left under framed family bars, the picked one in the middle
-   as the sack stands its captain, its page of writing on the right. */
+   as the sack stands its hero, its page of writing on the right. */
 .packBody.bestiary {
 	/* Where the list stops short of the sheet's foot; the middle's numbers end on the same line. */
 	grid-template-columns: clamp(250px, 17vw, 320px) minmax(0, 1fr) clamp(360px, 27vw, 520px);
@@ -94,7 +94,7 @@
 	margin: -8%;
 }
 
-/* The kind in the middle as the sack's captain: its name over it, the same box for every kind, its numbers under it
+/* The kind in the middle as the sack's hero: its name over it, the same box for every kind, its numbers under it
    two to a line. */
 .beastMiddle {
 	padding-bottom: 0;
@@ -123,7 +123,7 @@
 }
 
 /* The numbers sit right under the figure, centred with it, not down at the foot. */
-/* Its oil in a slot under it, the slot's name beside it, as the sack's slots stand by the captain. */
+/* Its oil in a slot under it, the slot's name beside it, as the sack's slots stand by the hero. */
 .beastMiddle .beastBane {
 	display: flex;
 	align-items: center;

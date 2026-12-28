@@ -22,6 +22,6 @@ as drawn are in `apps/web/src/app/atlas/banners.ts`.
 
 - **Brasscrag** is being reworked (GRE-2): brass, a cog, for now, and its
   Banner section waits on that lore.
-- **Grey as a state:** does every banner hang grey until the wanderer lights
+- **Grey as a state:** does every banner hang grey until the hero lights
   the land's first bonfire, or beats its keeper, and only Greyfall's stays
   grey?

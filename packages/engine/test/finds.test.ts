@@ -10,7 +10,7 @@ it("lays each find once, a land each, never for sale", () => {
   for (const { item } of FINDS) expect(ITEMS[item].cost === 0 && !sold.has(item), item).toBe(true);
 });
 
-it.each(FINDS.map((f) => [f.item, f] as const))("leaves the %s on open ground the captain can walk to, watched and away from any fire", (_, { area, at }) => {
+it.each(FINDS.map((f) => [f.item, f] as const))("leaves the %s on open ground the hero can walk to, watched and away from any fire", (_, { area, at }) => {
   const m = areaMap(area);
   useIsland(m.island);
   const solid = new Set(m.props.flatMap((p) => footprint(p)).map((c) => `${c.col},${c.row}`));
@@ -19,7 +19,7 @@ it.each(FINDS.map((f) => [f.item, f] as const))("leaves the %s on open ground th
   expect(findPath(m.entry, at)).not.toBeNull();
   expect(m.dwellers.some((d) => FOES[d.kind] && !FLYING.has(d.kind) && tileDistance(d, at) <= 6)).toBe(true);
   expect(m.fires.every((f) => tileDistance(f, at) > 6)).toBe(true);
-  // The same cell on the joined map the captain walks.
+  // The same cell on the joined map the hero walks.
   const p = playMap(area);
   useIsland(p.island);
   const there = mapCell(area, at);

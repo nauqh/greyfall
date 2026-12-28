@@ -17,7 +17,7 @@ the fishers have not had their boat back. And sometimes the water brings in
 someone it took, warm and breathing, with no name to give.
 
 - **Tidewake.** The sea cave itself: the grotto where the tide leaves the
-  wanderer by the boat, the goblins' rooms, the castaway's camp with the first
+  hero by the boat, the goblins' rooms, the castaway's camp with the first
   fire and the cleft of gold beside it, the flooded gallery, and the antechamber where the
   bones of the ones who went on before lie short of the Ring. The walls are
   scratched with notes by those who woke here before, each where its lesson
@@ -46,7 +46,7 @@ Sea teal, a breaking wave. The warm water that comes up the sea cave and gives b
 
 | Who | Where | Their place in it |
 | --- | --- | --- |
-| Hollis the Castaway | Tidewake, his camp | A knight of Lanternport's watch, washed in before the wanderer on a broken leg, his sword lost to the sea. Keeps his fire, teaches the sack and the map, lends the gaff the fishers left in the cave, his lance since. Does not ask where he was before the tide brought him; does not ask the wanderer either. |
+| Hollis the Castaway | Tidewake, his camp | A knight of Lanternport's watch, washed in before the hero on a broken leg, his sword lost to the sea. Keeps his fire, teaches the sack and the map, lends the gaff the fishers left in the cave, his lance since. Does not ask where he was before the tide brought him; does not ask the hero either. |
 
 Their lines are in [questline.md](questline.md).
 
@@ -54,7 +54,7 @@ Their lines are in [questline.md](questline.md).
 
 Never stated in game (see Who knows what in [../reach.md](../reach.md)):
 
-- Hollis and the wanderer are both the drowned, given back warm by the
+- Hollis and the hero are both the drowned, given back warm by the
   Hearth's water. "Another one off the tide" is as near as he comes to it.
 - The bones in the antechamber are the drowned who went on and met the
   troll. The notes are the ones who got past him.

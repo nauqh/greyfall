@@ -3,7 +3,7 @@ type Entry = { href?: string; action?: "new" | "journey"; disabled?: boolean; la
 export const MENU: readonly Entry[] = [
   { action: "journey", label: "Journey", hint: "Wake in the sea caves below Lanternport and climb to Highward's silent bell." },
   { href: "/map", off: true, label: "War", hint: "Real-time war on one island: dig gold, raise an army, bring down the red hall." },
-  { href: "/versus", off: true, label: "Versus", hint: "Auto chess. Buy, merge and place your band, then outlast AI clans or friends." },
+  { href: "/versus", off: true, label: "Versus", hint: "Auto chess. Buy, merge and place your band, then outlast rival clans or a friend." },
   { label: "Settings", off: true, hint: "Keys and mouse for every mode." },
 ];
 
@@ -16,4 +16,4 @@ export function journeyMenu(saved: boolean): readonly Entry[] {
 }
 
 /** The title's keys, on the slip in its corner. */
-export const TITLE_KEYS = "W/S navigate   E select";
+export const TITLE_KEYS = "W/S pick   E select";

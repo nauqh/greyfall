@@ -1,7 +1,7 @@
 /**
- * The Atlas: the whole Shattered Reach, in three tiers on one grid. The
+ * The Atlas: the whole of Aurum, in three tiers on one grid. The
  * Surface is seven areas, each its own landmass, joined only at named gates
- * the way a Souls map joins its areas. Over it floats the Gilded City, the
+ * the way a Souls map joins its areas. Over it floats Sunhold, the
  * shut sky city; under it the Underneath, caverns cut from the rock. Lifts,
  * wells and stairs join the tiers at the same spot on the grid, so what is
  * above a place is really above it, as in Dark Souls, where the depths lie
@@ -554,7 +554,7 @@ export function solidCells(t: Pick<AtlasTier, "props" | "fences">): Set<string> 
   return out;
 }
 
-/** What one walking a beat goes round: all that stops the captain but a cave, which they go into, and the half tile that
+/** What one walking a beat goes round: all that stops the hero but a cave, which they go into, and the half tile that
  *  a house's or a mine's art spans past its base on either side and the row behind. */
 export function inTheWay(t: Pick<AtlasTier, "props" | "fences">): Set<string> {
   const out = solidCells({ props: t.props.filter((p) => p.art !== "cave"), fences: t.fences });
@@ -1502,7 +1502,7 @@ function surface(rng: Rng): AtlasTier {
     return { at, place, ward, fire, boss, exit };
   })();
 
-  // Tinker Crags: the rock climbs to the Tinker Peak, where the Gnome Lift stands.
+  // Brasscrag: the rock climbs to the Tinker Peak, where the Gnome Lift stands.
   t.relief({ area: "crags", at: { col: 68, row: 8 }, rx: 11, ry: 6, levels: 3, core: { at: { col: 69, row: 5 }, r: 2.2 } });
   // The Bridgehead's ledge out to the Sky Bridge, too thin after the shrink for the relief to raise.
   t.block(2, 73, 5, 5, 1);
@@ -1545,7 +1545,7 @@ function surface(rng: Rng): AtlasTier {
   who("harpoonShark", 2, 34, { to: { col: 10, row: 34 } });
   who("rubberDuck", 22, 55);
 
-  // Last Harbour: the town round its square, the castle on the height, the docks.
+  // Lanternport: the town round its square, the castle on the height, the docks.
   prop("castle", 46, 38, { color: "blue" });
   prop("monastery", 40, 42, { color: "blue" });
   prop("house1", 47, 42, { color: "blue" });
@@ -1597,7 +1597,7 @@ function surface(rng: Rng): AtlasTier {
   who("thief", 13, 21, { to: { col: 17, row: 21 } });
   t.bosses.push({ name: "The Ember Bull", area: "emberwood", col: 14, row: 7 });
 
-  // Tinker Crags: huts on the low rock, gold on the steps, the lift on the peak.
+  // Brasscrag: huts on the low rock, gold on the steps, the lift on the peak.
   prop("gnomeTower", 54, 10);
   for (const [c, r] of [[58, 17], [62, 18], [66, 18]] as const) prop("gnomeHut", c, r);
   prop("goldMine", 72, 15);
@@ -1652,7 +1652,7 @@ function surface(rng: Rng): AtlasTier {
 
 function sky(rng: Rng): AtlasTier {
   const t = tierBuilder("sky", rng);
-  // The Gilded City over the Greyfall, its Throne Stair over the Grey Keep's; the Steps over the castle, the Watch Lift over the Keep's.
+  // Sunhold over Greyfall, its Throne Stair over the Grey Keep's; the Steps over the castle, the Watch Lift over the Keep's.
   t.real("gilded", 88, 2);
   t.real("steps", 29, 13);
   // The Sun Hall hung under the city's south edge, between the Sun Steps and the Throne Isle.
@@ -1668,7 +1668,7 @@ function sky(rng: Rng): AtlasTier {
   t.gate("cloud-bridge", "Cloud Bridge", "open", "steps", "gilded", { col: 54, row: 15 }, { col: 67, row: 7 }, "A rope bridge over nothing at all, from Cloudstair to the gnome-kings' landing.", 2);
 
   const { prop, who } = t;
-  // The Gilded City: the high hall, its gnomes and guards; the Throne Isle's black stone at its east end.
+  // Sunhold: the high hall, its gnomes and guards; the Throne Isle's black stone at its east end.
   prop("castle", 104, 10, { color: "yellow" });
   prop("tower", 97, 3, { color: "yellow" });
   prop("house2", 96, 16, { color: "yellow" });

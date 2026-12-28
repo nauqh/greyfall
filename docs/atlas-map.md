@@ -28,9 +28,9 @@ survives) and lays it as the area's lowland with its top left at `x0, y0`.
 - **Lands stand at least three tiles apart,** or `separate()` eats the shore
   between them.
 - **Lifts line up on the grid,** so the lands of the sky and the Underneath are
-  placed under or over the surface land each lift joins. The Gilded City's two
+  placed under or over the surface land each lift joins. Sunhold's two
   lifts are too far apart on the surface for one city to span, so the Gnome
-  Lift lands on a small Gilded islet over the Crags, bridged to the city.
+  Lift lands on a small islet of its own over Brasscrag, bridged to the city.
 
 
 ## Heights

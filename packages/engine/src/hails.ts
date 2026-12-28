@@ -1,4 +1,4 @@
-// What the unnamed folk call out as the wanderer comes by: one line, over their heads, never a talk. Only the living
+// What the unnamed folk call out as the hero comes by: one line, over their heads, never a talk. Only the living
 // have any: the taken do not look up. Every line is copied into its land's questline.md, under the same rules as a talk.
 
 import { districtOf, savedCell, type AreaMap } from "./areas.ts";
@@ -16,7 +16,7 @@ export interface Hail {
   /** Only while every `when` flag has happened and no `unless` flag has. */
   when?: WorldFlag | readonly WorldFlag[];
   unless?: WorldFlag | readonly WorldFlag[];
-  /** Only once their hold holds the wanderer this high, an index into `RANKS`. */
+  /** Only once their hold holds the hero this high, an index into `RANKS`. */
   rank?: number;
 }
 
@@ -39,7 +39,7 @@ export const HAILS: Partial<Record<AreaId, readonly Hail[]>> = {
     ...say({ by: "blue", at: ["The Northwood", "Old Town"], unless: "emberGateOpen" }, "The Ember Gate? Dunn has it, and Dunn won't open it."),
     ...say({ by: ["blue lancer", "blue warrior"], unless: "moorGateOpen" }, "The Moor Gate's bar only lifts from the moor side."),
     ...say({ by: "blue", at: ["The Lower Town", "Lookout Hill", "The Upper Town"], unless: "weaverDead" }, "There's wings down the Old Well. Take a bow with you."),
-    // What the captain has changed.
+    // What the hero has changed.
     ...say({ by: "blue pawn", when: "wardenDead", unless: "warlordDead" }, "My youngest had never heard a bell. He hid under the table.", "I was up to my elbows in the wash when that bell went."),
     ...say({ by: ["blue lancer", "blue warrior", "blue archer"], when: "wardenDead", unless: "warlordDead" }, "I heard that bell and turned out with one boot on."),
     ...say({ by: "blue", when: "emberGateOpen", unless: "warlordDead" }, "My brother was out through the Ember Gate with his axe before breakfast."),

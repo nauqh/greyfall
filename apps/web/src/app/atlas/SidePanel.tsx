@@ -22,15 +22,16 @@ export interface Cursor {
 }
 
 /** Dark Souls' highlight: one solid bar that slides to the picked row, up or down, rather than each row lighting in turn.
- *  `bar` goes first in the rows' nearest positioned box, which their offsets are measured against. */
-export function useCursor(pick: number): Cursor {
+ *  `bar` goes first in the rows' nearest positioned box, which their offsets are measured against. `view` names the list,
+ *  where one panel turns between several: the same pick in another is another row. */
+export function useCursor(pick: number, view?: unknown): Cursor {
   const picked = useRef<HTMLElement | null>(null);
   const [at, setAt] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
   useLayoutEffect(() => {
     const el = picked.current;
     // Inside the row's border, so a framed row keeps its frame over the bar.
     setAt(el && { x: el.offsetLeft + el.clientLeft, y: el.offsetTop + el.clientTop, w: el.clientWidth, h: el.clientHeight });
-  }, [pick]);
+  }, [pick, view]);
   return {
     mark: (i) =>
       i === pick

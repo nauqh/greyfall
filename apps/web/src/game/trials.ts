@@ -8,10 +8,10 @@ export type Trial = "hub" | (typeof TRIALS)[number]["kind"];
 
 export const trialOf = (kind: string) => TRIALS.find((t) => t.kind === kind);
 
-/** What most captains buy, in the order they can. */
+/** What most players buy, in the order they can. */
 const GOODS: readonly ItemName[] = ["Smoked Haunch", "Ember Shard", "Brenna's Edge", "Banded Shield", "Keener Edge", "Grey-Iron Edge"];
 
-/** A new save with the level and goods a captain has on first reaching this boss. */
+/** A new save with the level and goods a hero has on first reaching this boss. */
 export function readyTrial(trial: Trial): void {
   const { level, gold } = trialOf(trial) ?? TRIALS[0];
   const storage = journeyStorage();

@@ -25,7 +25,7 @@ const STEP: Record<string, number> = { w: -1, arrowup: -1, s: 1, arrowdown: 1 };
 /** An area's name mid-sentence: "the Chapel Ward", "Lanternport". */
 const place = (id: AreaId): string => AREAS.find((a) => a.id === id)!.name.replace(/^The /, "the ");
 
-/** The first step of the road from where the captain stands, in words. */
+/** The first step of the road from where the hero stands, in words. */
 export function wayWords(from: AreaId, to: AreaId): string {
   if (from === to) return `Here, in ${place(to)}.`;
   const e = wayOn(from, to, facts());

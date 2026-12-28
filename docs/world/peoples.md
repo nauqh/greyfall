@@ -20,7 +20,7 @@ fight men for a fire. Each people answers the cold in its own way, and each
 answer is one of the answers men gave too: keep it, take it, wear it, let it
 go out.
 
-Each people stands on one side of the wanderer: folk who work and talk, or
+Each people stands on one side of the hero: folk who work and talk, or
 foes who fight. Never both, in any land. Gnomes and finfolk are folk.
 Goblins, gnolls, fenfolk, trolls, the horned, bamboo-folk and imps are foes,
 and none of them is a bystander or a named NPC anywhere. Only men are on both
@@ -56,7 +56,7 @@ and the Sky Bridge running and were paid in the leavings.
 Since the Cut no gold goes up and no pay comes down. Brasscrag is a rock full
 of gnomes who built a city in the sky, own none of it, and have every cannon
 on every rim turned on the Sky Bridge, where the Grey's dogs came over in the
-fog. They do not fight the wanderer. They tell the wanderer what Sunhold owes.
+fog. They do not fight the hero. They tell the hero what Sunhold owes.
 
 They count everything, and they remember every debt. Ask a gnome what Sunhold
 owes them and they will tell you to the coin.
@@ -404,7 +404,7 @@ The other folk's names are in [GLOSSARY.md](../../GLOSSARY.md).
 1. **Can any of them join the band?** The band is Lancer, Archer, Monk, all
    men in blue. A fenfolk, one of the horned or a bamboo-folk can now be the hero, washed blue (see
    As the hero); the same wash would serve a companion.
-2. **Do any of them talk to the wanderer?** Of the other folk only gnomes
+2. **Do any of them talk to the hero?** Of the other folk only gnomes
    do (Nim, Moss). The foe peoples never speak.
 3. **What is the finfolk word for the drowned who come back?** Keep it
-   unsaid, or let it be the one thing a finfolk ever tells the wanderer?
+   unsaid, or let it be the one thing a finfolk ever tells the hero?

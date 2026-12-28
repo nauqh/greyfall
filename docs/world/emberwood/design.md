@@ -115,7 +115,7 @@ bonfire, and up the Ash Road out.
   so the ford's fire is reached the long way round, by the Pine Ford or the
   East Bridge. On Warren Hill's crest stands Highward's old watch keep, its
   alarm bell still hung: ring it (E) and the goblins roll the boulders into
-  the Run, as they answered a horn in the shafts. The camera leaves the wanderer, settles on the pile, and
+  the Run, as they answered a horn in the shafts. The camera leaves the hero, settles on the pile, and
   watches the boulders lurch, tip off the bridge's sides one after another
   and go under, then comes back. From then the bridge is the short way from
   the Palisade to the fire and the Ash Road.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { SECOND, secondNext, TAUGHT, knows, RECKONINGS, reckoningDue, reckoningRow, reckoningStep, BLOW, bodily, AREA_WEIGHT, weighed, BOSS_KITS, bossAim, vary, FOES, GIFTS, HERO, LENT, ITEMS, LOOT, lootDrop, NPCS, LEVEL_UP, NO_LEVELS, SOFT_CAP, savedLevels, heroLevel, swingWait, HEAVY, heavyBlow, heavyCost, heavyWait, STRIKES, strikeFor, SPIRIT, SKILLS, skillFor, CHARGE, chargeLevel, titleOf, type Levels, kit, levelXp, xpLevel, xpAt, killXp, onOffer, NOTHING_WORN, toggleWorn, wearIfFree, WEIGHT, STAMINA, swingCost, PARRY, parries, SLIP, slips, COUNTER, PACE, breaksWindup, block, canAct, recover, spend, clearLine, clearShot, comboStep, drink, findPath, canReach, foeIntent, routeToward, smoothPath, struck, throughGuard, useIsland } from "../src/index.ts";
+import { SECOND, secondNext, TAUGHT, knows, RECKONINGS, areaMap, reckoningDue, reckoningRow, reckoningStep, BLOW, bodily, AREA_WEIGHT, weighed, BOSS_KITS, bossAim, vary, FOES, GIFTS, HERO, LENT, ITEMS, LOOT, lootDrop, NPCS, LEVEL_UP, NO_LEVELS, SOFT_CAP, savedLevels, heroLevel, swingWait, HEAVY, heavyBlow, heavyCost, heavyWait, STRIKES, strikeFor, SPIRIT, SKILLS, skillFor, CHARGE, chargeLevel, titleOf, type Levels, kit, levelXp, xpLevel, xpAt, killXp, onOffer, NOTHING_WORN, toggleWorn, wearIfFree, WEIGHT, STAMINA, swingCost, PARRY, parries, SLIP, slips, COUNTER, PACE, breaksWindup, block, canAct, recover, spend, clearLine, clearShot, comboStep, drink, findPath, canReach, foeIntent, routeToward, smoothPath, struck, throughGuard, useIsland } from "../src/index.ts";
 
 const goblin = FOES.torch!;
 const home = { col: 10, row: 10 };
@@ -542,6 +542,12 @@ describe("a boss's reckoning", () => {
     for (const { keys } of Object.values(RECKONINGS)) expect(keys[1]).toBeGreaterThan(keys[0]);
     expect([0.5, 0.4, 0.1].map((hp) => reckoningDue(hp, 0.5, 0))).toEqual([false, true, true]);
     expect([reckoningDue(0.3, 0.5, 1), reckoningDue(0.1, 0.5, 1), reckoningDue(0.01, 0.5, 2)]).toEqual([false, true, false]);
+  });
+
+  it("asks only for keys the Landing teaches", () => {
+    const taught = areaMap("landing").notes!.map((n) => n.text);
+    const asked = new Set(Array.from({ length: 20 }, (_, i) => reckoningRow(9, () => i / 20)).flat());
+    for (const k of asked) expect(taught.some((t) => t.startsWith(`${k}: `)), k).toBe(true);
   });
 
   it("starts the row again on a wrong key, which counts if it is the first", () => {

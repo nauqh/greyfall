@@ -41,7 +41,7 @@ export function LandBanner({ land }: { land: keyof typeof BANNERS }) {
   );
 }
 
-/** Every bonfire in the Reach, in the atlas's order of areas (Lanternport and Tidewake first), lit if rested at in this
+/** Every bonfire in Aurum, in the atlas's order of areas (Lanternport and Tidewake first), lit if rested at in this
  *  browser (or all of them in dev mode); a blocked store lights none. */
 export function checkpoints(dev: boolean): Fire[] {
   let lit = new Set<string>();

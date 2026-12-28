@@ -158,8 +158,8 @@ export const CONTROLS: Mode[] = [
       {
         title: "Menus",
         binds: [
-          { action: "Move the pick", keys: ["W", "S", "Up", "Down"] },
-          { action: "Choose", keys: ["Enter", "Mouse Left"] },
+          { action: "Pick an option", keys: ["W", "S", "Up", "Down"] },
+          { action: "Select", keys: ["E", "Enter", "Mouse Left"] },
         ],
       },
     ],

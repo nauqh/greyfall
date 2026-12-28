@@ -1,4 +1,4 @@
-/* The combos: the bestiary's page, with the keys at each row's end and the captain at work in the middle. */
+/* The combos: the bestiary's page, with the keys at each row's end and the hero at work in the middle. */
 @media (min-width: 960px) {
 	.packBody.combos {
 		grid-template-columns: clamp(330px, 27vw, 420px) minmax(0, 1fr) clamp(260px, 22vw, 380px);
